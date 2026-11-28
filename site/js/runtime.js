@@ -53,6 +53,18 @@ async function boot() {
     if (Object.keys(d).length) await F.setDoc(F.doc(fs, "usage", day), d, { merge: true });
   };
 
+  // anonyma felrapporter: vad som gick fel, var och i vilken version – utan användar-id (se reportErr i appen)
+  window.groundlyErr = async rec => {
+    if (!F.addDoc || /^(localhost|127\.)/.test(location.hostname) && !window.GROUNDLY_FIREBASE_BASE) return;
+    const s = (v, n) => String(v == null ? "" : v).slice(0, n);
+    await F.addDoc(F.collection(fs, "errlog"), { m: s(rec.m, 300), s: s(rec.s, 600), v: s(rec.v, 20), p: s(rec.p, 40), ua: s(rec.ua, 200), lang: s(rec.lang, 5), t: F.serverTimestamp() });
+  };
+  // för moderatorernas statistik: de senaste felrapporterna
+  window.groundlyErrList = async n => {
+    const q = F.query(F.collection(fs, "errlog"), F.orderBy("t", "desc"), F.limit(n || 300));
+    return (await F.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data(), t: d.data().t && d.data().t.toDate ? d.data().t.toDate().toISOString() : "" }));
+  };
+
   // vänta på första inloggningsbeskedet
   let user = await new Promise(res => { const off = A.onAuthStateChanged(auth, u => { off(); res(u); }); });
   try { await A.getRedirectResult(auth); } catch (e) {}
