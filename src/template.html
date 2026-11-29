@@ -20,30 +20,17 @@
 :root[data-fs="l"]{--fs:1.13}
 /* sidans bakgrund i det ljusa Groundly-temat: svagt grågrön (skonsammare än helvitt, de vita rutorna lyfter); --bg används som fyllnad i rutor och fält */
 :root{--page:#eff3ee}
-:root[data-theme="dark"],:root[data-theme="dusk"],:root[data-theme="warm"],:root[data-theme="dim"],:root[data-look]{--page:var(--bg)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]){--page:var(--bg)}}
+:root[data-theme="dark"],:root[data-look]{--page:var(--bg)}
+
 :root[data-fs="xl"]{--fs:1.27}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]){
-  --bg:#0c1611; --surface:#14231b; --fg:#e6efe9; --muted:#93a89b; --line:#26392e;
-  --pitch:#5fcf8a; --pitch-soft:#173a26; --chalk:#1a2c22;
-  --flood:#f2c14e; --flood-soft:#3a2f12; --two:#9db5e8; --two-soft:#1c2840; --three:#d3a6ea; --three-soft:#2f1f3a; --bad:#ff8a7a; color-scheme:dark}}
+
 :root[data-theme="dark"]{
   --bg:#0c1611; --surface:#14231b; --fg:#e6efe9; --muted:#93a89b; --line:#26392e;
   --pitch:#5fcf8a; --pitch-soft:#173a26; --chalk:#1a2c22;
   --flood:#f2c14e; --flood-soft:#3a2f12; --two:#9db5e8; --two-soft:#1c2840; --three:#d3a6ea; --three-soft:#2f1f3a; --bad:#ff8a7a; color-scheme:dark}
-:root[data-theme="dusk"]{
-  --bg:#29382f; --surface:#33453a; --fg:#ebf2ee; --muted:#b2c4b8; --line:#486052;
-  --pitch:#76d89c; --pitch-soft:#2a4a34; --chalk:#3c5044;
-  --flood:#f2c14e; --flood-soft:#46391a; --two:#a8bfee; --two-soft:#28344d; --three:#d9b0ee; --three-soft:#3a2b45; --bad:#ff9a8c; color-scheme:dark}
-:root[data-theme="warm"]{
-  --bg:#f3ebe1; --surface:#fffaf3; --fg:#2b1d12; --muted:#6f5a48; --line:#e4d4c1;
-  --pitch:#1d6b3b; --pitch-soft:#dcecd9; --chalk:#fffaf3;
-  --accent:#b4510b; --accent-soft:#fbe3cf;
-  --flood:#8a6200; --flood-soft:#f8e9c4; --two:#3b5788; --two-soft:#e3e6f0; --three:#7a4f8f; --three-soft:#efe3ef; --bad:#b23a2e; color-scheme:light}
-:root[data-theme="dim"]{
-  --bg:#d3ddd6; --surface:#e6ece8; --fg:#10231a; --muted:#475b4f; --line:#b9c8be;
-  --pitch:#1d6b3b; --pitch-soft:#c4e0cd; --chalk:#f7faf7;
-  --flood:#8a6200; --flood-soft:#efe0b4; --two:#334f80; --two-soft:#cfd9ec; --three:#6c4580; --three-soft:#e2d4ea; --bad:#a3342a; color-scheme:light}
+
+
+
 body{background:var(--page);color:var(--fg);font-family:var(--f-body);font-size:calc(15px*var(--fs));line-height:1.45}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px;display:flex;flex-direction:column;gap:14px}
 .modes{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;align-self:flex-start}
@@ -90,8 +77,8 @@ h1 span{color:var(--accent)}
 img.crest.flag{object-fit:cover;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
 img.crest.logo{object-fit:contain;background:none;box-shadow:none;border-radius:0}
 /* mörka utseenden: tunn ljus kontur runt klubbmärken så att mörka loggor (t.ex. Dinamo Tbilisi) inte försvinner mot bakgrunden */
-:root[data-theme="dark"] img.crest.logo,:root[data-theme="dusk"] img.crest.logo{filter:drop-shadow(0 0 .8px rgba(255,255,255,.95)) drop-shadow(0 0 .8px rgba(255,255,255,.6))}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) img.crest.logo{filter:drop-shadow(0 0 .8px rgba(255,255,255,.95)) drop-shadow(0 0 .8px rgba(255,255,255,.6))}}
+:root[data-theme="dark"] img.crest.logo{filter:drop-shadow(0 0 .8px rgba(255,255,255,.95)) drop-shadow(0 0 .8px rgba(255,255,255,.6))}
+
 .name{font-family:var(--f-display);font-weight:600;font-size:calc(19px*var(--fs));line-height:1.15;margin:0}
 .meta{color:var(--muted);font-size:calc(13px*var(--fs));margin-top:2px}
 .yr{text-align:right;font-family:var(--f-mono)}
@@ -139,8 +126,8 @@ img.crest.logo{object-fit:contain;background:none;box-shadow:none;border-radius:
 :root[data-style="flat"] .mseg button[aria-pressed="true"]{background:var(--accent);color:var(--chalk)}
 :root[data-look="ticket"] .mseg button[aria-pressed="true"]{background:var(--fg);color:#fff}
 :root[data-look="ticket"][data-theme="dark"] .mseg button[aria-pressed="true"]{background:var(--accent);color:#18213D}
-:root[data-look="kit"] .mseg button[aria-pressed="true"]{background:var(--fg);color:var(--surface)}
-:root[data-look="kit"]:not([data-kitbg]):not([data-theme="dark"]) .mseg button[aria-pressed="true"]{background:var(--surface);color:#141B26}
+
+
 .mseg button:focus-visible{outline:2px solid var(--accent)}
 .mgroups{display:flex;flex-direction:column;gap:8px}.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}.mgh{display:flex;align-items:center}.mghb{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:16px;min-width:0}.mghb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .mgflag{width:28px;height:20px;border-radius:3px;object-fit:cover;flex:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent)}.mgglobe{box-shadow:none;font-size:18px;text-align:center;line-height:20px}.mgname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mgn{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}.mgchev{width:16px;height:16px;color:var(--muted);transform:rotate(90deg);transition:transform .15s;flex:none}.mghb[aria-expanded="true"] .mgchev{transform:rotate(-90deg)}
@@ -539,10 +526,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .lgchk{display:flex;gap:8px;align-items:flex-start;font-size:calc(13px*var(--fs));color:var(--muted);cursor:pointer}.lgchk input{margin-top:2px;accent-color:var(--accent);width:17px;height:17px;flex:none}.lgchk b{color:var(--fg)}
 .pill.cultp{background:color-mix(in srgb,#e8ad00 18%,var(--surface));color:color-mix(in srgb,#b07a00 85%,var(--fg))}.pill.cultp .ic{width:11px;height:11px;vertical-align:-1px}
 .newtime{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--accent)}.newtime .ic{width:13px;height:13px}.mvtap{cursor:pointer}.tripwarn{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px}.tripwarn .ic{width:14px;height:14px;vertical-align:-2px}
-.resatabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);margin:0 0 4px}.resatabs button{all:unset;flex:1;text-align:center;padding:9px 10px;border-radius:999px;font-weight:600;cursor:pointer;font-size:15px}:root[data-look="kit"] .resatabs button[aria-selected="true"],:root[data-look="kit"] .tabn,:root[data-look="kit"] .toplist li:nth-child(-n+3) .topn{color:#1A2433}
+.resatabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);margin:0 0 4px}.resatabs button{all:unset;flex:1;text-align:center;padding:9px 10px;border-radius:999px;font-weight:600;cursor:pointer;font-size:15px}
 .tabn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--chalk,#fff);font-size:12px;font-weight:800;margin-left:4px;box-sizing:border-box}.resatabs button[aria-selected="true"]{background:var(--accent);color:var(--chalk,#fff)}
 .topform .rdates{display:grid;grid-template-columns:1fr 1fr;gap:10px}.topform .fld{display:grid;gap:4px;font-weight:600}.topform input{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box;min-width:0}.backtop,.tripact,#resaList .empty{scroll-margin-top:110px}.backtop{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:4px 0 10px;padding:14px 16px!important;font-size:17px!important;font-weight:700!important;border-radius:14px!important}.backtop .ic{width:18px;height:18px;transform:rotate(180deg);stroke-width:2.6}.backtop .bks{display:none}.backbot{margin-top:14px}
-.topform .chips{flex-wrap:wrap;overflow:visible}.topform .chips.topper{flex-wrap:nowrap;gap:6px}.topper .chip{flex:1 1 auto;min-width:0;padding-left:8px;padding-right:8px;justify-content:center;text-align:center;white-space:nowrap}.topform p{margin:0}.topcity{display:flex;align-items:baseline;gap:8px;min-width:0}.topcity .meta{flex:1;min-width:0}.topline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px;line-height:1.5}.toplbl{color:var(--muted);font-weight:600}.topline .link{font-size:15px;padding:0}.topline .dotsep{color:var(--muted)}.topgo .ic{width:16px;height:16px;vertical-align:-3px}.fctopline{margin:-12px 0 4px}.fctopline .topline{border-top:0;padding-top:0}
+.topform .chips{flex-wrap:wrap;overflow:visible}.topform .chips.topper{flex-wrap:nowrap;gap:6px}.topper .chip{flex:1 1 auto;min-width:0;padding-left:8px;padding-right:8px;justify-content:center;text-align:center;white-space:nowrap}.topform p{margin:0}.topcity{display:flex;align-items:baseline;gap:8px;min-width:0}.topcity .meta{flex:1;min-width:0}.topline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px;line-height:1.5}.toplbl{color:var(--muted);font-weight:600}.topline .link{font-size:15px;padding:0}.topline .dotsep{color:var(--muted)}.topgo .ic{width:16px;height:16px;vertical-align:-3px}
 .toplist:not(.more) .topx{display:none}.toplist{list-style:none;margin:4px 0 0;padding:0;display:grid}.toplist li+li .toprow{border-top:1px solid var(--line)}.toprow{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 0;color:inherit;cursor:pointer}.topmorebtn{margin-top:6px}
 .topn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--accent)}.toplist li:nth-child(-n+3) .topn{background:var(--accent);color:var(--chalk,#fff)}
 .topmain{flex:1;min-width:0;display:grid;gap:2px}.topmain b{font-size:17px}.topbits{font-weight:600;font-size:14px}.topmain .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topchev{flex:none;width:16px;height:16px;opacity:.5}
@@ -600,12 +587,12 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .ny .nymtabs .chip{background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;margin-bottom:-1.5px;color:var(--muted)!important;padding:10px 12px 9px!important;box-shadow:none!important;font-weight:600}
 .ny .nymtabs .chip[aria-pressed="true"]{color:var(--fg)!important;border-bottom-color:var(--accent)!important;font-weight:700}
 .ny .nymtabs,.ny .nyseg,.ny .commtabs,.ny .resatabs{position:sticky;top:var(--tbh,64px);z-index:40;background:var(--bg)!important;margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)))!important;margin-right:calc(-1*max(16px,env(safe-area-inset-left,0px)))!important;padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-right:max(16px,env(safe-area-inset-left,0px))!important}.ny .nyseg button,.ny .nymtabs .chip,.ny .commtabs button,.ny .resatabs button{margin-bottom:0!important;border-bottom:0!important}.ny .nyseg button[aria-pressed="true"],.ny .nymtabs .chip[aria-pressed="true"],.ny .commtabs button[aria-current="true"],.ny .resatabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--accent)!important}/* Groundly mörkt – tre varianter (Inställningar → Utseende → Mörk variant) */
-html:root:not([data-look])[data-darkv="kontrast"]:not(#_):is([data-theme="dark"]){--bg:#070B09;--page:#070B09;--surface:#18241D;--chalk:#1F2D25;--fg:#F1F6F2;--muted:#A9BBAF;--line:#33473B;--pitch:#6FD99A;--pitch-soft:#1E4A30;--soft:rgba(241,246,242,.09);--soft2:rgba(241,246,242,.15)}
-html:root:not([data-look])[data-darkv="grafit"]:not(#_):is([data-theme="dark"]){--bg:#111316;--page:#111316;--surface:#1E2227;--chalk:#262B31;--fg:#ECEFF2;--muted:#A3ABB5;--line:#353B43;--pitch:#5FD08B;--pitch-soft:#1D3527;--soft:rgba(236,239,242,.08);--soft2:rgba(236,239,242,.14)}
-html:root:not([data-look])[data-darkv="natt"]:not(#_):is([data-theme="dark"]){--bg:#0B1220;--page:#0B1220;--surface:#18223A;--chalk:#202B46;--fg:#EEF2F8;--muted:#A2AEC4;--line:#2E3A56;--pitch:#6FD08C;--pitch-soft:#1B3A2C;--soft:rgba(238,242,248,.08);--soft2:rgba(238,242,248,.14)}
-html:root:not([data-look])[data-darkv="grafit2"]:not(#_):is([data-theme="dark"]){--bg:#111316;--page:#111316;--surface:#2A2F36;--chalk:#323840;--fg:#F0F2F5;--muted:#AEB6C0;--line:#3E454E;--pitch:#5FD08B;--pitch-soft:#22402F;--soft:rgba(240,242,245,.09);--soft2:rgba(240,242,245,.15)}
-html:root:not([data-look])[data-darkv="natt2"]:not(#_):is([data-theme="dark"]){--bg:#0B1220;--page:#0B1220;--surface:#223050;--chalk:#2A395C;--fg:#F0F4FA;--muted:#AEBAD0;--line:#38476A;--pitch:#6FD08C;--pitch-soft:#1F4434;--soft:rgba(240,244,250,.09);--soft2:rgba(240,244,250,.15)}
-html:root:not([data-look])[data-darkv]:is([data-theme="dark"]) :is(.tip,.card,.mrow,.citem){box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 20px -14px rgba(0,0,0,.8)}
+
+
+
+
+
+
 .nypinbtn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;align-self:center;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--accent);background:var(--surface)}.nypinbtn:hover{border-color:var(--accent)}.nypinbtn .ic,.nypinbtn svg{width:20px;height:20px}.nywtr{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.nywtr:first-of-type{border-top:0}.nywtd{width:64px;align-self:flex-start;flex:none;display:flex;flex-direction:column;font-size:calc(14px*var(--fs))}.nywtd span{color:var(--muted)}.nywtm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}.nywtm .tmteams{margin:0}.nyteams .nyt>div{flex:1;min-width:0}.nytgo{font-size:24px;color:var(--muted);font-weight:400;margin-left:auto}.nymenu{position:relative}.nyqtags{display:flex;flex-wrap:wrap;gap:6px}.nyquiz .name{font-size:calc(22px*var(--fs))}.nycmer{display:flex;align-items:center;gap:12px}.nymenu .actdot{top:-6px;right:-6px}#moreSheet .msi{position:relative}#moreSheet .msi .actdot{top:6px;right:8px}.nysetcomm>.tip>.lbl:first-child{display:none}.nysetcomm>.tip{background:transparent;border:0;box-shadow:none;padding:0;margin:0;border-top:0;padding-top:0;border-radius:0}.nysetcomm>.tip:before{display:none}.setme{display:flex;align-items:center;gap:10px;margin:4px 0 12px}.nymore{display:flex;gap:16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.nyseg{display:none}@media all{.ny .nyseg{display:flex;margin:0 0 14px;padding:0;gap:0;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent}.ny .nyseg button{flex:1;background:transparent!important;color:var(--muted)!important;border:0;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;padding:10px 4px 9px;font-weight:600;box-shadow:none}.ny .nyseg button[aria-pressed="true"]{color:var(--fg)!important;border-bottom-color:var(--accent);font-weight:700}}
 .tip.nyprof{display:flex!important;flex-direction:row!important;align-items:center;gap:14px}.nyprof .name{margin:0}.nyprof .nypl{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:4px}
 .ny .nyhide{display:none!important}.ny #moreSheet .msi[data-bn="resa"]{display:none!important}
@@ -829,15 +816,15 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 .rform{display:grid;gap:10px}.rform .fld{display:grid;gap:4px;font-weight:600}.rform input{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box;min-width:0}.rown .rinp{display:flex;align-items:center;gap:8px}.rown .rinp input{max-width:120px}.rown .rinp b{font-weight:600}
 .rsugw{position:relative;display:block}article.tip.resaform{overflow:visible!important}.rsugh{padding:9px 14px 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.rsug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;max-height:min(60vh,440px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);overflow:hidden}.rsugi{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;cursor:pointer;font-weight:400}.rsugi+.rsugi{border-top:1px solid var(--line)}.rsugi:hover,.rsugi:focus-visible{background:var(--soft,var(--bg))}.rsugi b{font-weight:600;color:var(--fg)}
 .rdates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.triplist{display:grid;gap:10px}.tmteams{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}.tmt{display:flex;align-items:center;gap:8px;min-width:0}.tmt .crest{margin:0;flex:none}.trip.on{box-shadow:inset 0 0 0 2px var(--accent)}.tripm{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}.tripm li{cursor:pointer}html:root[data-look="kit"] :is(.btn,.chip):not(.primary):not(.danger):not([aria-pressed="true"]):not(#_){border:1.5px solid color-mix(in srgb,var(--fg) 30%,transparent);background:color-mix(in srgb,var(--surface,#fff) 60%,#fff)}html:root[data-look="kit"][data-theme="dark"] :is(.btn,.chip):not(.primary):not(.danger):not([aria-pressed="true"]):not(#_){background:color-mix(in srgb,var(--surface,#fff) 85%,#fff)}html:root .tripm li.mrow:not(#_){background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1.5px solid color-mix(in srgb,var(--accent) 35%,transparent);border-left:5px solid var(--accent);box-shadow:0 2px 6px color-mix(in srgb,var(--fg) 10%,transparent);padding:12px 14px}.tripm{gap:8px!important}.tripact{margin:4px 0 8px}
+.triplist{display:grid;gap:10px}.tmteams{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}.tmt{display:flex;align-items:center;gap:8px;min-width:0}.tmt .crest{margin:0;flex:none}.trip.on{box-shadow:inset 0 0 0 2px var(--accent)}.tripm{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}.tripm li{cursor:pointer}html:root .tripm li.mrow:not(#_){background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1.5px solid color-mix(in srgb,var(--accent) 35%,transparent);border-left:5px solid var(--accent);box-shadow:0 2px 6px color-mix(in srgb,var(--fg) 10%,transparent);padding:12px 14px}.tripm{gap:8px!important}.tripact{margin:4px 0 8px}
 @media (prefers-reduced-motion:no-preference){.card,.chip{transition:border-color .15s,background-color .15s}}
 /* Stil: mjuka kort */
 :root{--soft:color-mix(in srgb,var(--fg) 6%,transparent);--soft2:color-mix(in srgb,var(--fg) 10%,transparent);--shadow:0 1px 2px rgba(16,35,26,.06),0 3px 10px rgba(16,35,26,.05)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]){--soft:color-mix(in srgb,var(--fg) 8%,transparent);--soft2:color-mix(in srgb,var(--fg) 13%,transparent);--shadow:none}}
+
 :root[data-theme="dark"]{--soft:color-mix(in srgb,var(--fg) 8%,transparent);--soft2:color-mix(in srgb,var(--fg) 13%,transparent);--shadow:none}
-:root[data-theme="dusk"]{--soft:color-mix(in srgb,var(--fg) 8%,transparent);--soft2:color-mix(in srgb,var(--fg) 13%,transparent);--shadow:none}
-:root[data-theme="dim"]{--shadow:0 1px 2px rgba(16,35,26,.08)}
-:root[data-theme="warm"]{--soft:color-mix(in srgb,#7a4a1e 7%,transparent);--soft2:color-mix(in srgb,#7a4a1e 12%,transparent);--shadow:0 1px 2px rgba(60,35,15,.07),0 3px 10px rgba(60,35,15,.06)}
+
+
+
 :root[data-style="soft"] .card,:root[data-style="soft"] .match,:root[data-style="soft"] .tip,:root[data-style="soft"] .thread,:root[data-style="soft"] .stats div,:root[data-style="soft"] .mrow,:root[data-style="soft"] .citem,:root[data-style="soft"] .combo,:root[data-style="soft"] .trc,:root[data-style="soft"] .trsum,:root[data-style="soft"] .prog,:root[data-style="soft"] .plan,:root[data-style="soft"] .passpage,:root[data-style="soft"] .teamhead,:root[data-style="soft"] .rep,:root[data-style="soft"] .search,:root[data-style="soft"] .modes{border-color:transparent;box-shadow:var(--shadow)}
 :root[data-style="soft"] .card.sel,:root[data-style="soft"] .thread.open,:root[data-style="soft"] .rep.open,:root[data-style="soft"] .steam.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
 :root[data-style="soft"] .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -877,10 +864,10 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 #favIn,#natIn,.addclub input,#obFavIn,#amHome,#amAway{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231d6b3b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
 #obHomeIn,#homeIn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231d6b3b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
 [data-theme="dark"] #favIn,[data-theme="dark"] #natIn,[data-theme="dark"] .addclub input,[data-theme="dark"] #obFavIn,[data-theme="dark"] #amHome,[data-theme="dark"] #amAway{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
-[data-theme="dusk"] #favIn,[data-theme="dusk"] #natIn,[data-theme="dusk"] .addclub input,[data-theme="dusk"] #obFavIn,[data-theme="dusk"] #amHome,[data-theme="dusk"] #amAway{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
+
 [data-theme="dark"] #obHomeIn,[data-theme="dark"] #homeIn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
-[data-theme="dusk"] #obHomeIn,[data-theme="dusk"] #homeIn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) #favIn,:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) #natIn,:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) .addclub input,:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) #obFavIn,:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) #amHome,:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) #amAway{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) #obHomeIn,:root:not([data-theme="light"]):not([data-theme="dim"]):not([data-theme="warm"]) #homeIn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}}
+
+
 /* tydligare sökrutor */
 :root .search{border:1.5px solid color-mix(in srgb,var(--accent) 60%,var(--line))!important;background:color-mix(in srgb,var(--accent) 6%,var(--surface))!important;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 :root .search svg{color:var(--accent);width:20px;height:20px}
@@ -951,7 +938,7 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 
 /* Så funkar Groundly: egen, tydlig stil för nya användare (en planhalva i klubbgrönt) */
 :root:root .tip.howto{--hw1:#0f3b23;--hw2:#1f7543;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240' fill='none' stroke='white' stroke-opacity='.12' stroke-width='2'%3E%3Cpath d='M300 0v240'/%3E%3Ccircle cx='300' cy='120' r='52'/%3E%3Ccircle cx='300' cy='120' r='3' fill='white' fill-opacity='.12'/%3E%3Cpath d='M400 60h-48v120h48'/%3E%3C/svg%3E") right -40px center/auto 125% no-repeat,linear-gradient(150deg,var(--hw1),var(--hw2));color:#fff;border:0;box-shadow:0 6px 20px rgba(15,59,35,.28);padding:16px var(--tp) 16px;gap:6px}
-:root[data-theme="warm"] .tip.howto{--hw1:#6b2c06;--hw2:#b4510b}
+
 :root:root .tip.howto:before{display:none}
 /* Groundly-utseendet: rak linje under loggan */
 html:root:not([data-look]) .topbar:after{height:3px;bottom:-1px;background:color-mix(in srgb,var(--accent) 50%,transparent)}
@@ -1087,10 +1074,10 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .tlgcaret{display:inline-block;width:1.5px;height:1em;background:var(--fg);margin-left:1px;vertical-align:-2px;animation:tlgBlink 1s steps(1) infinite}@keyframes tlgBlink{50%{opacity:0}}
 .tlgbtn,.tlgvote{font-style:normal;justify-self:start;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}.tlgbtn{background:var(--accent);color:#fff}.tlgvote{border:1px solid var(--line);display:inline-block}
 @media (prefers-reduced-motion:reduce){.tlgtap,.tlgtap em,.tlgcaret{animation:none}}
-.fkpreview{font-size:13px;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:0 0 12px}.fkpreview a{color:inherit;font-weight:600}
-.fkhero{padding:4px 2px 14px}.fkhero h1{font-size:calc(26px*var(--fs));line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}.fkhero p{margin:0;color:var(--muted)}
-.fkcta{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fkcta>div{display:grid;gap:2px;min-width:0;flex:1 1 180px}
-.fkgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fkgo{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:12px;background:var(--card,var(--bg));border:1px solid var(--line);text-align:center;font-size:13px;font-weight:600}.fkgo:focus-visible{outline:2px solid var(--accent)}.fkgo svg{width:22px;height:22px;color:var(--accent)}
+
+
+
+
 .calsubs{display:grid;gap:6px}.calsub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.calsub:focus-visible{outline:2px solid var(--accent)}.calsub span{min-width:0}.calsub small{color:var(--muted);text-align:right;white-space:nowrap;flex-shrink:0}.calsub.on{background:var(--accent-soft);border-color:var(--accent)}.calsub.on small{color:var(--accent);font-weight:600}.calsub svg{width:16px;height:16px;vertical-align:-3px}
 .setsec h3 .ic{width:18px;height:18px;vertical-align:-3px;margin-right:2px;color:var(--accent)}
 .pushask{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:62;width:min(460px,calc(100% - 32px));box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px}.pushask p{margin:0 0 4px}.pushask .actions{margin:0}
@@ -1121,35 +1108,34 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-look="ticket"] .chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#fff}
 
 
-/* ---------- fokusläge, karusellförslag ---------- */
-:root[data-fkc] #v-hem .fkhero{display:none}:root[data-fkc] #v-hem .fkmore{margin-top:10px}
-.fcloc button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 2px 10px;font-size:calc(17px*var(--fs))}
-.fcloc button>.ic:first-child{width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:50%;background:var(--pitch-soft);color:var(--pitch)}
-.fcloc button>.ic:last-child{width:18px;height:18px;transform:rotate(90deg);color:var(--muted)}
-.fccats{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}.fccats::-webkit-scrollbar{display:none}
-.fccat{all:unset;cursor:pointer;flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:calc(13px*var(--fs));font-weight:600;text-align:center;color:var(--fg)}
-.fccat>span{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid var(--line)}
-.fccat>span .ic{width:28px;height:28px;color:var(--pitch)}
-.fcsec{margin:8px 0 18px}.fchead{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
-.fchead h2{margin:0;font-size:calc(22px*var(--fs));letter-spacing:-.01em}
-.fcarrow{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft2,rgba(0,0,0,.06))}.fcarrow .ic{width:18px;height:18px}
-.fcrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.fcrow::-webkit-scrollbar{display:none}
-.fcard{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:min(80vw,300px);scroll-snap-align:start;scroll-margin-left:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.fcban{position:relative;height:128px;background:linear-gradient(120deg,color-mix(in srgb,var(--ca) 9%,var(--bg)) 0 50%,color-mix(in srgb,var(--cb) 9%,var(--bg)) 50% 100%);display:grid;place-items:center;border-bottom:1px solid var(--line)}
-.fccr{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-top:26px}.fccr i{font-style:normal;color:var(--muted);font-weight:700;font-size:20px}
-.fccr .crest{border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.12)}.fccr img.crest{background:#fff;border:3px solid #fff}
-.fcbadge{position:absolute;z-index:2;top:10px;left:10px;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-weight:700;font-size:calc(13px*var(--fs));padding:5px 10px;border-radius:999px;white-space:nowrap}
-.fccorner{position:absolute;z-index:2;top:10px;right:10px;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-weight:700;font-size:calc(13px*var(--fs));padding:5px 10px;border-radius:999px;display:inline-flex;gap:4px;align-items:center}.fccorner .ic{width:14px;height:14px;color:#d1581e}
-.fcbody{padding:12px 14px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}
-.fct{font-size:calc(17px*var(--fs));line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fcs{color:var(--muted);font-size:calc(14px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fcm{font-size:calc(14px*var(--fs));display:flex;align-items:center;gap:8px}.fcm i{width:1px;height:14px;background:var(--line)}
-.fcfoot{margin-top:auto;border-top:1px dashed var(--line);padding:8px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
-.fcfoot .fcs{flex:1}.fcfoot .btn,.fcfoot .mini{flex:none}
-.fctile{width:min(62vw,230px)}.fcstat{height:128px;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center;background:var(--bg);border-bottom:1px solid var(--line);color:var(--muted)}
-.fcstat b{display:block;font-size:30px;line-height:1;color:var(--pitch)}.fcstat span{font-size:12px;opacity:.85}
-.fcadd{justify-content:flex-start}.fcplus{height:128px;display:grid;place-items:center;background:var(--bg);border-bottom:1px solid var(--line)}.fcplus .ic{width:44px;height:44px;color:var(--pitch)}
-.fcwait{padding:20px 0}
+/* ---------- fokusläge{display:none}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Tips för helgen som kort i sidled, i samma stil som Veckans match */
 /* ett helt kort i taget: kortet är lika brett som rutan, prickarna visar att det finns fler */
 .wkrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0 4px;padding:4px 0 6px;scrollbar-width:none}.wkrow::-webkit-scrollbar{display:none}
@@ -1181,29 +1167,28 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-edge] .tip.wkbox,:root[data-edge] .tip.nexttrip,:root[data-edge] #homeBody>.tip.nexttrip,:root[data-edge] #homeBody>.hmas>div>.tip.nexttrip{border-top:1px solid var(--line)!important}
 :root[data-edge] .tip:not(.hero):not(.onboard)::before,:root[data-edge] .tip:not(.hero):not(.onboard):before,:root[data-edge] .card:before,:root[data-edge] .rep:before,:root[data-edge] .combo:before,:root[data-edge] .match:before{display:none!important}
 :root[data-edge="none"] .tip:not(.hero):not(.onboard),:root[data-edge="none"] .card{box-shadow:0 1px 2px rgba(10,20,40,.06),0 6px 18px rgba(10,20,40,.06)}
-:root[data-edge="side"] .tip:not(.hero):not(.onboard),:root[data-edge="side"] .card,:root[data-edge="side"] .match{border-left:4px solid var(--accent)!important}
-:root[data-edge="head"] .tip:not(.hero):not(.onboard)>.sechead:first-child{position:relative;padding-bottom:11px}:root[data-edge="head"] .tip:not(.hero):not(.onboard)>.sechead:first-child:after{content:"";position:absolute;left:0;bottom:0;width:34px;height:3px;border-radius:2px;background:var(--accent)}
+
+
 .wkcard .teams.big{flex-direction:column;align-items:flex-start;gap:4px;font-size:calc(18px*var(--fs))}.wkcard .teams.big .vs{display:none}
 .wkcard .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .wkview{display:flex;gap:14px;margin-top:8px}.wkview .link{color:var(--muted)}.wkview .link.on{color:var(--fg);font-weight:700;text-decoration:none}
 .amfound{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.amfound>span{flex:1 1 200px}
 
-:root[data-fkc][data-theme="dark"] .fccat>span{box-shadow:none}
-/* fokusläget: Veckans match som mörk biljett överst */
-.tip.hero.fkdark{--tk:#18213D;background:var(--tk)!important;border-color:var(--tk)!important;color:#fff;margin-bottom:6px}
-.tip.hero.fkdark .lbl{color:#F2B84B}
-.tip.hero.fkdark .teams.big button,.tip.hero.fkdark .teams .vs,.tip.hero.fkdark b{color:#fff}
-.tip.hero.fkdark .cd,.tip.hero.fkdark .venue,.tip.hero.fkdark .meta,.tip.hero.fkdark p{color:#C9D2DE}
-.tip.hero.fkdark .link,.tip.hero.fkdark .link.more{color:#fff}
-.tip.hero.fkdark .btn{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
-.tip.hero.fkdark .btn.primary,.tip.hero.fkdark .btn[aria-pressed="true"]{background:#F2B84B;border-color:#F2B84B;color:#18213D}
-.tip.hero.fkdark .hmore,.tip.hero.fkdark .hrow{color:#fff;border-color:rgba(255,255,255,.18)}
-.tip.hero.fkdark .hrow.mrow{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
-.tip.hero.fkdark .hrow .num,.tip.hero.fkdark .hrow .venue,.tip.hero.fkdark .hrow small{color:#C9D2DE}
-.tip.hero.fkdark .hrow .mini{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
-.tip.hero.fkdark .hrow .pill{background:rgba(242,184,75,.18);color:#F2B84B}
-:root[data-look="ticket"] .tip.hero.fkdark>.lbl{border-bottom-color:rgba(255,255,255,.28)}
-.tip.hero.fkdark:after{display:none}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Veckans match blir en biljett: urklipp i kanterna och perforering */
 :root[data-look="ticket"] .tip.hero{position:relative;border:0;background:var(--surface);box-shadow:var(--shadow);overflow:visible;
   -webkit-mask:radial-gradient(circle 9px at 0 48px,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 48px,transparent 98%,#000) right/51% 100% no-repeat;
@@ -1217,21 +1202,18 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
 :root[data-look="ticket"] .bn{color:#C9D2DE}:root[data-look="ticket"] .bn[aria-current="true"]{color:#fff}
 :root[data-look="ticket"] .bnlog b{background:var(--accent);border-color:var(--bg)}
-/* --- Atlasen: groundhopparens karta --- */
-html:root[data-look="atlas"]:not(#_){--bg:#EDF0E4;--surface:#FAFBF7;--fg:#22332C;--muted:#5F6E64;--line:#C8D2B4;--chalk:#FAFBF7;
-  --accent:#1F6F8B;--accent-soft:#D5E8EF;--pitch:#2E6B4F;--pitch-soft:#DCE8DA;--soft:color-mix(in srgb,#22332C 6%,transparent);--soft2:color-mix(in srgb,#22332C 11%,transparent);
-  --f-display:"GL Familjen",system-ui,sans-serif;--f-body:"GL Familjen",system-ui,sans-serif;--r:18px;--shadow:none;color-scheme:light}
-:root[data-look="atlas"] .name,:root[data-look="atlas"] .wordmark,:root[data-look="atlas"] .intro .tagline{font-weight:700;letter-spacing:-.025em}
-:root[data-look="atlas"] .intro .tagline{font-size:calc(34px*var(--fs));line-height:1.02}
-:root[data-look="atlas"] .intro .tagline span{color:inherit}
-:root[data-look="atlas"] .lbl{text-transform:none;letter-spacing:0;color:var(--accent);font-weight:700}
-:root[data-look="atlas"] .intro .kicker{text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--accent)}
-:root[data-look="atlas"] .tip,:root[data-look="atlas"] .card{box-shadow:none}
-:root[data-look="atlas"] .btn{border-radius:12px}
-:root[data-look="atlas"] .tip.howto{background:var(--fg)}
-:root[data-look="atlas"] .bnav{background:var(--surface);box-shadow:none}
-:root[data-look="atlas"] .bnlog b{background:var(--fg);border-radius:16px;transform:rotate(45deg);border-color:var(--bg)}
-:root[data-look="atlas"] .bnlog b>*{transform:rotate(-45deg)}
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* mörka varianter av utseendena */
 html:root[data-look="ticket"][data-theme="dark"]:not(#_){--bg:#0B1224;--surface:#1A2440;--fg:#E8EDF5;--muted:#9AA6C0;--line:#2E3A5C;--chalk:#1C2642;--accent:#8AB4F8;--accent-soft:#1A2B4D;--pitch:#5FCF8A;--pitch-soft:#173A26;--soft:color-mix(in srgb,#E8EDF5 8%,transparent);--soft2:color-mix(in srgb,#E8EDF5 13%,transparent);--shadow:none;color-scheme:dark}
@@ -1240,72 +1222,60 @@ html:root[data-look="ticket"][data-theme="dark"]{--guil:rgba(232,237,245,.035)}
 :root[data-look="ticket"][data-theme="dark"] .bnlog b{color:#18213D}
 :root[data-look="ticket"][data-theme="dark"] .bnav,:root[data-look="ticket"][data-theme="dark"] .tip.howto{background:#0C1324}
 :root[data-look="ticket"][data-theme="dark"] .tip.hero{background:var(--surface)}
-html:root[data-look="atlas"][data-theme="dark"]:not(#_){--bg:#17211C;--surface:#1F2B25;--fg:#E7EDE6;--muted:#9FB0A4;--line:#34453B;--chalk:#1F2B25;--accent:#5EC3DD;--accent-soft:#173540;--pitch:#6FCF97;--pitch-soft:#1E3A2A;--soft:color-mix(in srgb,#E7EDE6 8%,transparent);--soft2:color-mix(in srgb,#E7EDE6 13%,transparent);color-scheme:dark}
-:root[data-look="atlas"][data-theme="dark"] .tip.howto{background:#0F1713}
-:root[data-look="atlas"][data-theme="dark"] .bnlog b{background:var(--accent);color:#17211C}
+
+
+
 /* textfärg (detaljer): gul, grön eller orange i alla utseenden. Mörk ton på ljus botten, ljus ton på mörk botten.
    --acc-l/--acc-ls används inne i de ljusa korten i Kvällsmatch. */
 html:root[data-acc="gold"]:not(#_){--accent:#8A5A00;--accent-soft:#F6E7C1;--acc-l:#8A5A00;--acc-ls:#F6E7C1}
 html:root[data-acc="green"]:not(#_){--accent:#1F7A45;--accent-soft:#D6EDDD;--acc-l:#1F7A45;--acc-ls:#D6EDDD}
-html:root[data-acc="orange"]:not(#_){--accent:#B4470F;--accent-soft:#FBE3CC;--acc-l:#B4470F;--acc-ls:#FBE3CC}
+
 /* vit: på ljus botten blir den textens egen mörka färg, på mörk botten vit */
 html:root[data-acc="white"]:not(#_){--accent:var(--fg);--accent-soft:color-mix(in srgb,var(--fg) 10%,transparent);--acc-l:#000000;--acc-ls:rgba(0,0,0,.08)}
-html:root[data-acc="gold"]:not(#_):is([data-theme="dark"],[data-look="kit"]){--accent:#F2C14E;--acc-d:#F2C14E;--accent-soft:rgba(242,193,78,.16)}
-html:root[data-acc="green"]:not(#_):is([data-theme="dark"],[data-look="kit"]){--accent:#6FD08C;--acc-d:#6FD08C;--accent-soft:rgba(111,208,140,.16)}
-html:root[data-acc="orange"]:not(#_):is([data-theme="dark"],[data-look="kit"]){--accent:#FF9A4D;--acc-d:#FF9A4D;--accent-soft:rgba(255,154,77,.16)}
-html:root[data-acc="white"]:not(#_):is([data-theme="dark"],[data-look="kit"]){--accent:#FFFFFF;--acc-d:#FFFFFF;--accent-soft:rgba(255,255,255,.14)}
-@media (prefers-color-scheme: dark){
-html:root[data-acc="gold"]:not(#_):not([data-look]):not([data-theme]){--accent:#F2C14E;--accent-soft:rgba(242,193,78,.16)}
-html:root[data-acc="green"]:not(#_):not([data-look]):not([data-theme]){--accent:#6FD08C;--accent-soft:rgba(111,208,140,.16)}
-html:root[data-acc="orange"]:not(#_):not([data-look]):not([data-theme]){--accent:#FF9A4D;--accent-soft:rgba(255,154,77,.16)}
-html:root[data-acc="white"]:not(#_):not([data-look]):not([data-theme]){--accent:#FFFFFF;--accent-soft:rgba(255,255,255,.14)}}
+html:root[data-acc="gold"]:not(#_)[data-theme="dark"]{--accent:#F2C14E;--acc-d:#F2C14E;--accent-soft:rgba(242,193,78,.16)}
+html:root[data-acc="green"]:not(#_)[data-theme="dark"]{--accent:#6FD08C;--acc-d:#6FD08C;--accent-soft:rgba(111,208,140,.16)}
+
+html:root[data-acc="white"]:not(#_)[data-theme="dark"]{--accent:#FFFFFF;--acc-d:#FFFFFF;--accent-soft:rgba(255,255,255,.14)}
+
 @font-face{font-family:"GL Archivo";src:url(fonts/Archivo.woff) format("woff");font-weight:400 800;font-stretch:90% 100%;font-display:swap}
-/* --- Kvällsmatch (intern nyckel "kit"): mörkblå botten utan mönster, ljusa kort och knappar ---
-   Variablerna gäller texten direkt på den mörka botten; inne i korten och knapparna byts de till mörk text på ljust. */
-html:root[data-look="kit"]{--surface:#F4F6F1;--chalk:#F4F6F1;--fg:#F2F5F1;--muted:rgba(242,245,241,.74);--line:rgba(255,255,255,.2);
+/* --- Kvällsmatch (intern nyckel "kit"): mörkblå botten utan mönster{--surface:#F4F6F1;--chalk:#F4F6F1;--fg:#F2F5F1;--muted:rgba(242,245,241,.74);--line:rgba(255,255,255,.2);
   --accent:#9BE3B3;--accent-soft:rgba(155,227,179,.16);--soft:rgba(255,255,255,.08);--soft2:rgba(255,255,255,.14);
   --f-display:"GL Archivo",system-ui,sans-serif;--f-body:"GL Archivo",system-ui,sans-serif;--r:18px;--shadow:0 10px 24px -14px rgba(0,0,0,.55);color-scheme:light}
-html:root[data-look="kit"]{--bg:#1A2433;--accent:#F2C14E;--accent-soft:rgba(242,193,78,.16);--pitch:#9BE3B3;--pitch-soft:rgba(155,227,179,.16)}
-/* ränderna: klippt gräs (breda vågräta) och kritstreck (smala lodräta); ritas en gång i ett fast lager */
-html:root[data-look="kit"] body{background:var(--bg)}
-html:root[data-look="kit"] :is(.nymenu,.tip,.card,.fcard,.rep,.match,.combo,.thread,.citem,.mrow,.plan,.prog,.trip,.trc,.trsum,.passpage,.teamhead,.stats div,.favcard,.empty,.compose,.askbox,.calpanel,.mspanel,.dsel,.search,.btn,.chip,.mini,.iconbtn,.themebtn,.modes,.commtabs,.mfilt,.mtile,.bnav,.stamp,.lmap,.arcsea,.hcard,.pub,.wchip,.pill,.cchip,.qopt,.popt,.phbtn,.phtile,.simbtn,.calopt,.plink,.fld input,.fld select,.fld textarea,.rin input){--fg:#000000;--muted:#4A5260;--line:#D7DDE6;--bg:#E6EAF0;--accent:var(--acc-l,#1E5FA0);--accent-soft:var(--acc-ls,#DCE8F5);--pitch:#1E6B3E;--pitch-soft:#DDF0E3;--soft:rgba(23,32,46,.06);--soft2:rgba(23,32,46,.11);color:var(--fg)}
-/* Kvällsmatch, mörkt: även korten och menyn blir mörka */
-html:root[data-look="kit"][data-theme="dark"]:not(#_){--bg:#1A2433;--page:#1A2433;--surface:#243248;--chalk:#243248;--fg:#F2F5F1;--muted:rgba(242,245,241,.74);--line:rgba(255,255,255,.2);--accent:var(--acc-d,#F2C14E)}
-html:root[data-look="kit"][data-theme="dark"] :is(.tip,.card,.fcard,.rep,.match,.combo,.thread,.citem,.mrow,.plan,.prog,.trip,.trc,.trsum,.passpage,.teamhead,.stats div,.favcard,.empty,.compose,.askbox,.calpanel,.mspanel,.dsel,.search,.btn,.chip,.mini,.iconbtn,.themebtn,.modes,.commtabs,.mfilt,.mtile,.bnav,.stamp,.lmap,.arcsea,.hcard,.pub,.wchip,.pill,.cchip,.qopt,.popt,.phbtn,.phtile,.simbtn,.calopt,.plink,.fld input,.fld select,.fld textarea,.rin input){--surface:#243248;--chalk:#243248;--fg:#F2F5F1;--muted:rgba(242,245,241,.72);--line:rgba(255,255,255,.14);--bg:#1E2A3C;--accent:var(--acc-d,#F2C14E);--accent-soft:rgba(242,193,78,.16);--pitch:#9BE3B3;--pitch-soft:rgba(155,227,179,.16);--soft:rgba(255,255,255,.07);--soft2:rgba(255,255,255,.12);color:var(--fg)}
-html:root[data-look="kit"][data-theme="dark"] .btn.primary{background:var(--accent);color:#1A2433}
-html:root[data-look="kit"][data-theme="dark"] :is(.chip,.mfilt button,.commtabs button)[aria-pressed="true"]{background:var(--accent)!important;color:#1A2433!important;border-color:var(--accent)!important}
-html:root[data-look="kit"][data-theme="dark"] :is(.tip,.card,.rep,.match,.combo,.thread,.trc,.trsum,.prog,.plan,.trip,.teamhead,.favcard,.fcard){border-color:rgba(255,255,255,.08)}
-:root[data-look="kit"] :is(.tip,.card,.rep,.match,.combo,.thread,.trc,.trsum,.prog,.plan,.trip,.teamhead,.favcard){border-color:transparent;box-shadow:var(--shadow)}
-:root[data-look="kit"] :is(.tip,.card,.rep,.combo,.match):before{display:none}
-:root[data-look="kit"] .name,:root[data-look="kit"] .intro .tagline{font-weight:800;font-stretch:92%;letter-spacing:-.02em}
-:root[data-look="kit"] .intro .tagline span{color:inherit}
-:root[data-look="kit"] .lbl{text-transform:none;letter-spacing:0;font-weight:700;color:var(--accent)}
-:root[data-look="kit"] .intro .kicker{text-transform:none;letter-spacing:0;color:var(--accent)}
-:root[data-look="kit"] .btn{border-radius:12px;border-color:transparent}
-:root[data-look="kit"] .btn.primary{background:#DCEBFA;color:#123E6B;border-color:transparent}
-:root[data-look="kit"] .chip[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
-/* rutan för nya blir ett ljust kort med stegen i ljusa rutor */
-:root[data-look="kit"] .tip.howto{background:var(--surface)}
-:root[data-look="kit"] .tip.howto .name{color:var(--fg)}
-:root[data-look="kit"] .tip.howto .howsub{color:var(--muted)}
-:root[data-look="kit"] .tip.howto .itile{background:var(--soft);border-color:transparent;color:var(--fg);backdrop-filter:none}
-:root[data-look="kit"] .tip.howto .itile b{color:var(--fg)}
-:root[data-look="kit"] .tip.howto .itile small{color:var(--muted)}
-:root[data-look="kit"] .tip.howto .itile .ic{color:var(--accent)}
-/* knappar, val och tomma rutor som annars är genomskinliga blir ljusa, så att den mörka texten syns */
-:root[data-look="kit"] :is(.chip,.btn,.mini,.iconbtn,.empty):not(.primary):not([aria-pressed="true"]){background:var(--surface)}
-:root:root[data-look="kit"] :is(.btn,.mini)[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}:root:root[data-look="kit"][data-theme="dark"] :is(.btn,.mini)[aria-pressed="true"]{color:#17211C}
-:root[data-look="kit"] .tip.howto .itile:after{background:var(--accent);color:#fff}
-:root[data-look="kit"] .tip.howto .howeye{background:var(--accent-soft);color:var(--accent)}
-/* Kvällsmatch med ljus botten (Inställningar → Utseende → Bakgrund): texten direkt på botten blir mörk, korten vita */
-html:root[data-look="kit"][data-kitbg]:not([data-theme="dark"]):not(#_):not(#_){--surface:#FFFFFF;--chalk:#FFFFFF;--fg:#141B26;--muted:#4A5260;--line:rgba(20,27,38,.14);--accent:var(--acc-l,#1E5FA0);--accent-soft:var(--acc-ls,#DCE8F5);--pitch:#1E6B3E;--pitch-soft:#DDF0E3;--soft:rgba(23,32,46,.06);--soft2:rgba(23,32,46,.11);--shadow:0 8px 22px -14px rgba(20,30,50,.35);color-scheme:light}
-html:root[data-look="kit"][data-kitbg="blue"]:not([data-theme="dark"]):not(#_):not(#_){--bg:#DCE5EF;--page:#DCE5EF}
-html:root[data-look="kit"][data-kitbg="sand"]:not([data-theme="dark"]):not(#_):not(#_){--bg:#EDE7DB;--page:#EDE7DB}
-html:root[data-look="kit"][data-kitbg]:not([data-theme="dark"]) .chip[aria-pressed="true"]{background:#141B26;color:#fff;border-color:#141B26}
-html:root[data-look="kit"][data-kitbg]:not([data-theme="dark"]) .bnav{box-shadow:0 -6px 20px -12px rgba(20,30,50,.35)}
-/* menyn längst ner: ljus med rundade hörn */
-:root[data-look="kit"] .bnav{border-top:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px -12px rgba(0,0,0,.5)}
-:root[data-look="kit"] .bnlog b{border-color:var(--surface)}
+
+
+
+/* Kvällsmatch{--bg:#1A2433;--page:#1A2433;--surface:#243248;--chalk:#243248;--fg:#F2F5F1;--muted:rgba(242,245,241,.74);--line:rgba(255,255,255,.2);--accent:var(--acc-d,#F2C14E)}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* knappar, val och tomma rutor som annars är genomskinliga blir ljusa{background:var(--surface)}
+
+
+
+/* Kvällsmatch med ljus botten (Inställningar → Utseende → Bakgrund): texten direkt på botten blir mörk{--surface:#FFFFFF;--chalk:#FFFFFF;--fg:#141B26;--muted:#4A5260;--line:rgba(20,27,38,.14);--accent:var(--acc-l,#1E5FA0);--accent-soft:var(--acc-ls,#DCE8F5);--pitch:#1E6B3E;--pitch-soft:#DDF0E3;--soft:rgba(23,32,46,.06);--soft2:rgba(23,32,46,.11);--shadow:0 8px 22px -14px rgba(20,30,50,.35);color-scheme:light}
+
+
+
+
+
+
 /* vit: vita detaljer i mörkt läge; i ljust läge blir de i textfärgen eftersom vitt inte syns på ljus botten */
 .accdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px var(--line)}
 /* toppraden: ogenomskinlig i stället för suddig glaseffekt, som annars räknas om vid varje scrollsteg */
@@ -1416,7 +1386,7 @@ html:root[data-look="kit"][data-kitbg]:not([data-theme="dark"]) .bnav{box-shadow
 /* egen regel: ett id i :is()-listan ovan höjer hela regelns vikt och tar över t.ex. valda knappar */
 /* uppdateringsrutan är alltid mörk med vit text, i alla utseenden och teman */
 html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;color:#fff!important}html:root #updBar>span{color:#fff!important}html:root #updBar .x{color:#c3cad8!important}
-html:root[data-look="kit"] #updBar .btn.primary{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+
 @media (min-width:1024px){#homeBody>.hmas{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
 /* spalterna slutar i samma höjd: sista rutan i varje spalt sträcks ut */
 #homeBody>.hmas>div>:last-child{flex:1 1 auto}#homeBody>.hmas>div>.tip{align-content:start;justify-content:flex-start}#homeBody>.hmas.hbuild{align-items:start}#homeBody>.hmas.hbuild>div>:last-child{flex:none}
@@ -5366,7 +5336,6 @@ function renderHome0(){const el=document.getElementById("homeBody");if(!el)retur
   // eller tills de loggat 3 matcher. Sedan försvinner rutan.
   if(myState==="ready"&&!MY.since&&dbNs)setTimeout(()=>{if(!MY.since)mutate(d=>{d.since=today();});},0);
   const fresh=isNewbie();
-  if(look==="modern"){const it=document.getElementById("intro");if(it)it.style.display="none";el.innerHTML=carouselHome(ob);return;}
   {const it=document.getElementById("intro");if(it)it.style.display="";}
   const nyIn=NY&&myState==="ready";document.documentElement.classList.toggle("nyin",nyIn);
   // testversionen: inloggade får ingen välkomsttext; överst nästa resa, dina lag och helgens tips
@@ -5551,47 +5520,6 @@ function derbyCd(m){const day=m.kickoff?dayKey(new Date(m.kickoff)):m.dateFrom;i
 // Veckans match: på bred skärm är "Mer om matchen" utfällt från början (rutan är ändå hög där); null = inte valt själv
 const homeMore={wk:false,derby:false,news:false,hot:false,board:false,hero:null,wkOpen:false};
 // fokusläge: en mening under rubriken (utan antal serier, så att den passar alla länder)
-// fokusläge: en mening om vad appen är, matcher nära dig, logga en match, din säsong och vägar vidare
-// ---------- fokusläge, förslag: startsida med karuseller (scrolla i sidled), ljus eller mörk ----------
-// Utseendet Modern: ljus eller mörk karusell efter vald Färg (data-fkc på roten).
-// Utseendet Modern = karusellstartsidan (ljus eller mörk efter Färg)
-function fkStyle(){return typeof look!=="undefined"&&look==="modern"?(effLookTheme()==="dark"?"mork":"ljus"):"vanlig";}
-
-function fcBanner(m,badge,corner){const c=id=>(COLORS[id]||["#2f6b47","#ffffff"])[0];
-  return`<div class="fcban" style="--ca:${c(m.home)};--cb:${c(m.away)}">${badge?`<span class="fcbadge">${badge}</span>`:""}${corner?`<span class="fccorner">${corner}</span>`:""}
-    <div class="fccr">${crest(m.home,m.homeName,54)}<i>–</i>${crest(m.away,m.awayName,54)}</div></div>`;}
-function fcMatch(m,opt){opt=opt||{};const hl=homeLL(),ll=GEO[m.city];const km=hl&&ll?roadKm(hl.ll,ll):null;
-  const when=m.kickoff?`${esc(dayLabel(dayKey(new Date(m.kickoff))).split(" ")[0])} ${timeOf(m.kickoff)}`:$t("datum ej klart");
-  const dby=derbyOf(m),fav=isFav(m.home)||isFav(m.away),n=hypeCount(m._id);
-  const badge=opt.badge!==undefined?opt.badge:dby?$t("Derby"):fav?$t("Ditt lag"):"";
-  return`<div class="fcard mrow"${mrowAttr(m)}>${fcBanner(m,badge,n?`${ic("flame")} ${n}`:"")}
-    <div class="fcbody"><b class="fct">${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}</b><span class="fcs">${esc([m.venue,$t(m.city)].filter(Boolean).join(" · "))}</span>
-    <span class="fcm">${when}${km!=null?`<i></i>${km<5?$t("i stan"):esc(milTxt(km))}`:""}</span></div>
-    <div class="fcfoot"><span class="fcs">${esc(m.comp||"")}</span>${opt.btn==="tix"?tixMini(m):hypeBtn(m)}</div></div>`;}
-function fcSection(title,go,cards){return cards?`<section class="fcsec"><div class="fchead"><h2>${title}</h2>${go?`<button class="fcarrow" ${go} aria-label="${$t("Visa alla")}">${ic("chev")}</button>`:""}</div><div class="fcrow">${cards}</div></section>`:"";}
-function carouselHome(ob){const logged=myState==="ready";
-  const loc=`<div class="fcloc"><button data-homeedit="1">${ic("mpin")}<b>${homeTown?$t("Nära {0}",[esc(homeTown)]):$t("Välj hemort")}</b>${ic("chev")}</button></div>`;
-  const go=(attr,icon,t)=>`<button class="fkgo" ${attr}>${ic(icon)}<span>${t}</span></button>`;
-  const cats=`<section class="fkmore"><h3 class="sec">${$t("Upptäck mer")}</h3><div class="fkgrid">${go('data-gomode="tips"',"flame",$t("Derbyn och tips"))}${go('data-gomode="arenor"',"stadium",$t("Arenor"))}${go('data-gomode="klubbar"',"ball",$t("Klubbar"))}${go('data-gomode="tabell"',"table",$t("Tabeller"))}${go('data-gomode="landslag"',"globe",$t("Landslag"))}${go('data-gomode="flode"',"chat",$t("Community"))}</div></section>`;
-  if(dbState!=="ready")return loc+modAlertHtml()+`<p class="meta fcwait">${$t("Hämtar matchschemat…")}</p>`+ob+cats;
-  const hot=hypeCandidates().slice(0,8);
-  const s1=fcSection($t("Veckans matcher"),'data-gomode="matcher"',hot.map((m,i)=>fcMatch(m,i===0?{badge:$t("Veckans match")}:{})).join(""));
-  // helgen nära hemorten
-  // ingen hemort ännu, eller man har tryckt på "Nära …": visa hemortsformuläret (samma som på vanliga startsidan)
-  let s2="";const p=homeLL();if(!homeTown||homeEdit||!p){try{s2=weekendHtml();}catch(e){}}else if(p){const[from,to]=weekendRange();const nowW=Date.now()-2*36e5;
-    const wk=MATCHES.filter(m=>m.kickoff?(mTs(m)>nowW&&koDay(m.kickoff)>=from&&koDay(m.kickoff)<=to):(m.dateFrom<=to&&m.dateTo>=from)).map(m=>{const ll=GEO[m.city];return{m,km:ll?roadKm(p.ll,ll):null};}).filter(x=>x.km!==null&&x.km<=300).sort((a,b)=>a.km-b.km).slice(0,10);
-    s2=fcSection($t("Nära dig i helgen"),'data-gomode="matcher"',wk.map(x=>fcMatch(x.m,{badge:x.km<5?$t("i stan"):esc(milTxt(x.km)),btn:"tix"})).join(""));{const tl=topLine();if(tl)s2+=`<div class="fctopline">${tl}</div>`;}}
-  // min fotboll
-  let s3="";if(logged){const y=myYearStats();const fl=favList();const tiles=[];
-    tiles.push(`<button class="fcard fctile" data-gomine="1"><div class="fcstat"><div><b>${y.matches}</b><span>${$tn(y.matches,"match","matcher")}</span></div><div><b>${y.arenas}</b><span>${$tn(y.arenas,"arena","arenor")}</span></div><div><b>${y.countries}</b><span>${$tn(y.countries,"land","länder")}</span></div></div><div class="fcbody"><b class="fct">${$t("Din säsong {0}",[YEAR])}</b><span class="fcs">${$t("Statistik, karta och listor")}</span></div></button>`);
-    const nx=fl.length?MATCHES.filter(m=>(fl.includes(m.home)||fl.includes(m.away))&&m.kickoff&&Date.parse(m.kickoff)>Date.now()).sort(sortM)[0]:null;
-    if(nx)tiles.push(fcMatch(nx,{badge:$t("Ditt lag")}));
-    const last=(MY.attended||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
-    if(last)tiles.push(`<button class="fcard fctile" data-gomine="1">${fcBanner({home:last.home,away:last.away,homeName:last.homeName,awayName:last.awayName},$t("Senast loggad"),"")}<div class="fcbody"><b class="fct">${esc(last.homeName)} – ${esc(last.awayName)}${last.score?" "+esc(last.score):""}</b><span class="fcs">${esc([last.venue,shortDate(last.date+"T12:00:00")].filter(Boolean).join(" · "))}</span></div></button>`);
-    tiles.push(`<button class="fcard fctile fcadd" data-plus="log"><span class="fcplus">${ic("plus")}</span><div class="fcbody"><b class="fct">${$t("Logga en match")}</b><span class="fcs">${$t("Spara den på tio sekunder.")}</span></div></button>`);
-    s3=fcSection($t("Min fotboll"),'data-gomine="1"',tiles.join(""));}
-  else s3=`<article class="tip fkcta"><div><b>${$t("Varit på en match?")}</b><span class="meta">${$t("Spara den på tio sekunder, så börjar din groundhopperstatistik.")}</span></div><button class="btn primary" data-glogin="up">${ic("plus")} ${$t("Logga en match")}</button></article>`;
-  return loc+modAlertHtml()+moveHtml()+remindHtml()+s2+s1+ob+s3+cats;}
 const moreBtn=(k,n)=>n>3?`<button class="link more" data-homemore="${k}">${homeMore[k]?$t("Visa färre"):$t("Visa fler ({0})",[n-3])}</button>`:"";
 // "visa mer" på Hem: fäll ut under, skärmen står still. Fälls något ihop och rutans topp hamnat ovanför skärmen, skrolla till rutans topp.
 document.addEventListener("click",e=>{const t=e.target.closest("[data-homemore]");if(!t)return;const k=t.dataset.homemore;if(/^hero/.test(k))factsLoad(()=>renderHome());const card=t.closest("article");const idx=card?[...card.parentElement.children].indexOf(card):-1;
@@ -6874,29 +6802,19 @@ let deepJump=null;
       setTimeout(tick,300);};
     setTimeout(tick,600);}}
 // ---------- tema ----------
-// bara Ljust och Mörkt i alla utseenden. Har man inte valt följer appen telefonen, och rätt knapp visas som vald.
-const THEMES=[["light",$t("Ljust")],["dark",$t("Mörkt")]];
-const sysDark=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 const STYLES=[["soft",$t("Mjuka kort")],["flat",$t("Platt")],["frame",$t("Med ramar")]];
-// Modern och Atlasen är gömda (koden finns kvar); den som hade dem får Groundly
-const LOOKS=[["std",$t("Groundly")],["ticket",$t("Biljetten")]];const DARKLOOK={kit:1};let look="ticket";try{const t=store.get("fk-look");if(LOOKS.some(x=>x[0]===t))look=t;}catch(e){}
-// textfärg i alla utseenden; tidigare val (röd, blå, vit, lila) faller tillbaka på standard
-const ACCS=[["std",$t("Standard"),""],["gold",$t("Gul"),"#F2C14E"],["green",$t("Grön"),"#2E9A57"],["orange",$t("Orange"),"#F07F2A"],["white",$t("Vit"),"#FFFFFF"]];let acc="green";try{let t=store.get("fk-acc");if(ACCS.some(x=>x[0]===t))acc=t;}catch(e){}
-const LOOK_THEMES=THEMES;let lookTheme="dark";try{const t=store.get("fk-looktheme");if(LOOK_THEMES.some(x=>x[0]===t))lookTheme=t;}catch(e){}
-const FSIZES=[["m",$t("Normal")],["l",$t("Större")],["xl",$t("Störst")]];let kitbg=store.get("fk-kitbg")||"";let wm=store.get("fk-wm")||"";let darkv=store.get("fk-darkv")||"";const edge="none";let fsize="m";try{const t=store.get("fk-fs");if(FSIZES.some(x=>x[0]===t))fsize=t;}catch(e){}
+// två utseenden (nov 2026): Groundly är alltid ljust, Biljetten alltid mörkt. Övriga (Modern, Atlasen, Kvällsmatch) är borttagna.
+const LOOKS=[["std",$t("Groundly ljus")],["ticket",$t("Biljetten mörk")]];let look="ticket";try{const t=store.get("fk-look");if(LOOKS.some(x=>x[0]===t))look=t;}catch(e){}
+// textfärg: grön, gul eller vit. Tidigare val (standard, orange m.fl.) blir grön.
+const ACCS=[["green",$t("Grön"),"#2E9A57"],["gold",$t("Gul"),"#F2C14E"],["white",$t("Vit"),"#FFFFFF"]];let acc="green";try{let t=store.get("fk-acc");if(ACCS.some(x=>x[0]===t))acc=t;}catch(e){}
+const FSIZES=[["m",$t("Normal")],["l",$t("Större")],["xl",$t("Störst")]];let wm=store.get("fk-wm")||"";let fsize="m";try{const t=store.get("fk-fs");if(FSIZES.some(x=>x[0]===t))fsize=t;}catch(e){}
 let uiStyle="frame";try{const t=store.get("fk-style");if(STYLES.some(x=>x[0]===t))uiStyle=t;}catch(e){}
-// Halvmörkt (dusk) är borttaget; den som hade valt det får Mörkt
-// Halvmörkt och Dämpat blir Mörkt, Varmt blir Ljust
-let theme="auto";try{let t=store.get("fk-theme");if(t==="dusk"||t==="dim")t="dark";if(t==="warm")t="light";if(THEMES.some(x=>x[0]===t))theme=t;}catch(e){}
-const effTheme=()=>theme==="auto"?(sysDark()?"dark":"light"):theme;
-const effLookTheme=()=>DARKLOOK[look]?(lookTheme==="dark"?"dark":"light"):lookTheme==="auto"?(sysDark()?"dark":"light"):lookTheme;
-function applyTheme(){setTimeout(rememberBg,0);const r=document.documentElement;if(darkv&&NY)r.setAttribute("data-darkv",darkv);else r.removeAttribute("data-darkv");if(wm&&NY)r.setAttribute("data-wm",wm);else r.removeAttribute("data-wm");if(kitbg)r.setAttribute("data-kitbg",kitbg);else r.removeAttribute("data-kitbg");if(edge)r.setAttribute("data-edge",edge);else r.removeAttribute("data-edge");requestAnimationFrame(()=>{if(typeof fitTagline==="function")fitTagline();});if(fsize==="m")r.removeAttribute("data-fs");else r.setAttribute("data-fs",fsize);
-  if(acc!=="std")r.setAttribute("data-acc",acc);else r.removeAttribute("data-acc");
-  if(look==="modern"){r.removeAttribute("data-look");r.setAttribute("data-theme",effLookTheme());}else if(look!=="std"){r.setAttribute("data-look",look);r.setAttribute("data-theme",effLookTheme());}else{r.removeAttribute("data-look");if(theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",theme);}
+const effTheme=()=>look==="std"?"light":"dark";
+function applyTheme(){setTimeout(rememberBg,0);const r=document.documentElement;r.setAttribute("data-edge","none");if(wm&&NY)r.setAttribute("data-wm",wm);else r.removeAttribute("data-wm");requestAnimationFrame(()=>{if(typeof fitTagline==="function")fitTagline();});if(fsize==="m")r.removeAttribute("data-fs");else r.setAttribute("data-fs",fsize);
+  r.setAttribute("data-acc",acc);
+  if(look!=="std")r.setAttribute("data-look",look);else r.removeAttribute("data-look");r.setAttribute("data-theme",effTheme());
   // fokuslägets karusellförslag: mörk variant använder appens mörka tema
-  {const st=fkStyle();r.toggleAttribute("data-fkc",st!=="vanlig");if(st==="mork")r.setAttribute("data-theme","dark");}
-  const row=document.getElementById("themeRow");r.setAttribute("data-style",typeof look!=="undefined"&&look==="kit"&&uiStyle==="flat"?"soft":uiStyle);
-  if(row)row.innerHTML=`<span class="tlbl">${$t("Färg")}</span>`+THEMES.map(([k,l])=>`<button class="chip" data-theme-pick="${k}" aria-pressed="${effTheme()===k}">${l}</button>`).join("")+`<span class="tlbl">${$t("Stil")}</span>`+STYLES.map(([k,l])=>`<button class="chip" data-style-pick="${k}" aria-pressed="${uiStyle===k}">${l}</button>`).join("");}
+  r.setAttribute("data-style",uiStyle);}
 // kom ihåg bakgrundsfärgen så att startskärmen nästa gång får samma färg som appen
 // iPhone sparar startbilden när appen läggs till på hemskärmen. Vi ritar den i appens egen bakgrundsfärg
 // (inte telefonens ljust/mörkt-läge), så att det inte blinkar ljust → mörkt när appen startar.
@@ -6907,7 +6825,7 @@ let splashC="";function iosSplash(c){try{if(navigator.standalone!==false||c===sp
   const url=cv.toDataURL("image/png");document.querySelectorAll('link[rel="apple-touch-startup-image"]').forEach(l=>l.remove());
   const l=document.createElement("link");l.rel="apple-touch-startup-image";l.href=url;document.head.appendChild(l);splashC=c;}catch(e){}}
 function rememberBg(){requestAnimationFrame(()=>{try{const c=getComputedStyle(document.body).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"){store.set("gl-bg",c);iosSplash(c);document.documentElement.style.background=c;const t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c);}}catch(e){}});}
-applyTheme();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{applyTheme();if(typeof setOpen!=="undefined"&&setOpen)openSettings();});}catch(e){}
+applyTheme();
 // ---------- inställningar: logga, utseende, notiser, hemort ----------
 const BRAND_LOGOS=[["stadion",$t("Stadion")],["enkel",$t("Stadion ljus")],
   ["boll",$t("Boll")],["boll-orange",$t("Boll orange")],["plats",$t("Kartnål")],["g-gron",$t("G grön")],["g-orange","G orange"],["dynamisk","G i farten"]];
@@ -6951,19 +6869,14 @@ const SET_X=new Set();
 function settingsHtml(){const sec=(t,b)=>`<section class="setsec"><h3>${t}</h3>${b}</section>`;
   const grp=(k,t,sum,b)=>`<details class="setgrp" data-sk="${k}"${SET_X.has(k)?" open":""}><summary><span class="sgt">${t}</span>${sum?`<span class="sgs">${sum}</span>`:""}<span class="sgchev" aria-hidden="true"></span></summary><div class="sgb">${b}</div></details>`;
   const lname=(LANG_LIST.find(x=>x[0]===LANG)||[,""])[1];const lk=(LOOKS.find(x=>x[0]===look)||[,""])[1];
-  const th=look==="std"?(THEMES.find(x=>x[0]===effTheme())||[,""])[1]:(LOOK_THEMES.find(x=>x[0]===effLookTheme())||[,""])[1];
   const nb=myState==="ready"&&Array.isArray(MY.blocked)?MY.blocked.length:0;
   return`<div id="setOv" class="phview on askov" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="compose askbox pvbox msbox setbox">
    <div class="mshead"><h2 id="setT">${$t("Inställningar")}</h2><button class="btn small" id="setClose">${$t("Klar")}</button></div>
    ${NY&&myId&&dbNs?(()=>{let nm="";try{nm=MYNAME||"";}catch(e){}return`<div class="setme">${avatar(myId,36)}<div style="flex:1;min-width:0"><b>${esc(weakName(nm)?$t("Inget namn valt"):nm)}</b></div><button class="btn small" data-myname="1">${weakName(nm)?$t("Välj namn"):$t("Ändra namn och initialer")}</button></div>`;})():""}
    ${grp("home",`${ic("trip")} ${$t("Hemort")}`,esc([homeTown||$t("Ingen hemort"),UNIT==="mi"?"miles":UNIT].join(" · ")),`<div class="lbl">${$t("Hemort")}</div><form class="homeform" id="setHome"><label class="fld" for="setHomeIn">${$t("Används för helgtips, avstånd och resor")}<input id="setHomeIn" list="cities" maxlength="60" value="${esc(homeTown)}" placeholder="${$t("t.ex. Jönköping")}"></label><button class="btn small primary" type="submit">${$t("Spara")}</button>${locBtn()}</form><div class="lbl" style="margin-top:12px">${$t("Avstånd")}</div><div class="chips wrapchips">${[["auto",$t("Automatiskt")],["mil","mil"],["km","km"],["mi","miles"]].map(([k,l])=>`<button class="chip" data-unit-pick="${k}" aria-pressed="${unitPick===k}">${l}</button>`).join("")}</div><p class="hint">${$t("Automatiskt betyder att appen väljer efter ditt land: mil i Sverige och Norge, miles i Storbritannien och USA, annars km.")}</p>`)}
-   ${grp("look",`${ic("star")} ${$t("Utseende")}`,esc([lk,th].filter(Boolean).join(" · ")),`<div class="lbl">${$t("Tema")}</div><div class="chips wrapchips">${LOOKS.map(([k,l])=>`<button class="chip" data-look-pick="${k}" aria-pressed="${look===k}">${l}</button>`).join("")}</div>
-     ${look==="std"?`<div class="lbl">${$t("Färg")}</div><div class="chips wrapchips">${THEMES.map(([k,l])=>`<button class="chip" data-theme-pick="${k}" aria-pressed="${effTheme()===k}">${l}</button>`).join("")}</div>`:`<div class="lbl">${$t("Färg")}</div><div class="chips wrapchips">${LOOK_THEMES.map(([k,l])=>`<button class="chip" data-looktheme-pick="${k}" aria-pressed="${effLookTheme()===k}">${l}</button>`).join("")}</div>
-`}
-     ${look==="kit"&&effLookTheme()!=="dark"?`<div class="lbl">${$t("Bakgrund")}</div><div class="chips wrapchips">${[["",$t("Mörkblå")],["blue",$t("Ljusblå")],["sand",$t("Sand")]].map(([k,l])=>`<button class="chip" data-kitbg-pick="${k||"std"}" aria-pressed="${kitbg===k}">${l}</button>`).join("")}</div>`:""}
-     <div class="lbl">${$t("Textfärg")}</div><div class="chips wrapchips">${ACCS.map(([k,l,c])=>`<button class="chip" data-acc-pick="${k}" aria-pressed="${acc===k}">${c?`<span class="accdot" style="background:${c}"></span>`:""}${l}</button>`).join("")}</div>
-     <div class="lbl">${$t("Stil")}</div><div class="chips wrapchips">${STYLES.filter(([k])=>!(look==="kit"&&k==="flat")).map(([k,l])=>`<button class="chip" data-style-pick="${k}" aria-pressed="${uiStyle===k||(look==="kit"&&uiStyle==="flat"&&k==="soft")}">${l}</button>`).join("")}</div>
-     ${NY&&look==="std"?`<div class="lbl">${$t("Mörk variant")}</div><div class="chips wrapchips">${[["",$t("Nuvarande")],["kontrast",$t("Kontrast")],["grafit",$t("Grafit")],["grafit2",$t("Grafit ljusare kort")],["natt",$t("Nattblå")],["natt2",$t("Nattblå ljusare kort")]].map(([k,l])=>`<button class="chip" data-darkv-pick="${k||"std"}" aria-pressed="${darkv===k}">${l}</button>`).join("")}</div>`:""}
+   ${grp("look",`${ic("star")} ${$t("Utseende")}`,esc(lk),`<div class="chips wrapchips">${LOOKS.map(([k,l])=>`<button class="chip" data-look-pick="${k}" aria-pressed="${look===k}">${l}</button>`).join("")}</div>
+     <div class="lbl">${$t("Textfärg")}</div><div class="chips wrapchips">${ACCS.map(([k,l,c])=>`<button class="chip" data-acc-pick="${k}" aria-pressed="${acc===k}"><span class="accdot" style="background:${c}"></span>${l}</button>`).join("")}</div>
+     <div class="lbl">${$t("Stil")}</div><div class="chips wrapchips">${STYLES.map(([k,l])=>`<button class="chip" data-style-pick="${k}" aria-pressed="${uiStyle===k}">${l}</button>`).join("")}</div>
      ${NY?`<div class="lbl">${$t("Typsnitt för loggan")}</div><div class="chips wrapchips">${[["",$t("Nuvarande")],["archivo","Archivo Black"],["barlow","Barlow Condensed"],["saira","Saira Condensed"]].map(([k,l])=>`<button class="chip" data-wm-pick="${k||"std"}" aria-pressed="${wm===k}">${l}</button>`).join("")}</div>`:""}
      <div class="lbl">${$t("Textstorlek")}</div><div class="chips wrapchips">${FSIZES.map(([k,l],i)=>`<button class="chip" data-fs-pick="${k}" aria-pressed="${fsize===k}" style="font-size:${[14,16,18][i]}px">${l}</button>`).join("")}</div>
      <div class="lbl">${$t("Logga|bild")}</div><div class="logogrid">${BRAND_LOGOS.map(([k,l])=>`<button class="logopick" data-logo-pick="${k}" aria-pressed="${logoPick===k}" title="${esc(l)}"><img src="logos/${k}.png" alt="" width="64" height="64" loading="lazy"><span>${esc(l)}</span></button>`).join("")}</div>
@@ -6990,21 +6903,17 @@ function openSettings(){setOpen=true;setTimeout(fillPushBox,0);const ov=document
   if(ov){const box=ov.querySelector(".setbox");const y=box.scrollTop;const t=document.createElement("div");t.innerHTML=settingsHtml();const nb=t.querySelector(".setbox");box.innerHTML=nb.innerHTML;box.scrollTop=y;requestAnimationFrame(()=>{if(Math.abs(box.scrollTop-y)>1)box.scrollTop=y;});return;}
   document.body.insertAdjacentHTML("beforeend",settingsHtml());}
 function closeSettings(){setOpen=false;document.getElementById("setOv")?.remove();}
-document.addEventListener("click",e=>{const b=e.target.closest("#themeBtn,#setClose,#setOv,[data-theme-pick],[data-style-pick],[data-logo-pick],[data-fs-pick],[data-edge-pick],[data-wm-pick],[data-darkv-pick],[data-kitbg-pick],[data-look-pick],[data-looktheme-pick],[data-acc-pick]");if(!b)return;
-  if(b.dataset.kitbgPick){kitbg=b.dataset.kitbgPick==="std"?"":b.dataset.kitbgPick;if(kitbg)store.set("fk-kitbg",kitbg);else store.del("fk-kitbg");applyTheme();if(setOpen)openSettings();return;}
-  if(b.dataset.darkvPick){darkv=b.dataset.darkvPick==="std"?"":b.dataset.darkvPick;if(darkv)store.set("fk-darkv",darkv);else store.del("fk-darkv");if(darkv&&theme!=="dark"){theme="dark";try{store.set("fk-theme","dark")}catch(e){}}applyTheme();if(setOpen)openSettings();return;}
+document.addEventListener("click",e=>{const b=e.target.closest("#themeBtn,#setClose,#setOv,[data-style-pick],[data-logo-pick],[data-fs-pick],[data-wm-pick],[data-look-pick],[data-acc-pick]");if(!b)return;
   if(b.dataset.wmPick){wm=b.dataset.wmPick==="std"?"":b.dataset.wmPick;if(wm)store.set("fk-wm",wm);else store.del("fk-wm");applyTheme();if(setOpen)openSettings();return;}
-  if(b.dataset.edgePick){store.del("fk-edge");applyTheme();if(setOpen)openSettings();return;}
   if(b.dataset.fsPick){fsize=b.dataset.fsPick;store.set("fk-fs",fsize);applyTheme();if(setOpen)openSettings();return;}
   if(b.id==="themeBtn"){openSettings();return;}
   if(b.id==="setClose"||(b.id==="setOv"&&e.target===b)){closeSettings();return;}
   if(b.id==="setOv")return;
   if(b.dataset.logoPick){logoPick=b.dataset.logoPick;store.set("fk-logo",logoPick);applyLogo();openSettings();return;}
   if(b.dataset.accPick){acc=b.dataset.accPick;store.set("fk-acc",acc);applyTheme();if(setOpen)openSettings();return;}
-  if(b.dataset.lookthemePick){lookTheme=b.dataset.lookthemePick;store.set("fk-looktheme",lookTheme);applyTheme();if(setOpen)openSettings();return;}
   if(b.dataset.lookPick){look=b.dataset.lookPick;store.set("fk-look",look);applyTheme();if(mode==="hem")renderHome();if(setOpen)openSettings();return;}
   if(b.dataset.stylePick){uiStyle=b.dataset.stylePick;store.set("fk-style",uiStyle);applyTheme();if(setOpen)openSettings();return;}
-  theme=b.dataset.themePick;store.set("fk-theme",theme);applyTheme();if(setOpen)openSettings();},true);
+},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&setOpen)closeSettings();});
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.notif;if(!k)return;store.set("fk-n-"+k,e.target.checked?"1":"0");try{actBadge();}catch(x){}if(mode==="hem")renderHome();});
 document.addEventListener("submit",e=>{if(e.target.id!=="setHome")return;e.preventDefault();const v=document.getElementById("setHomeIn").value.trim().slice(0,60);homeTown=v;if(v)store.set("fk-home",v);else store.del("fk-home");pushHomeSync();toast(v?$t("Hemort: {0}",[v]):$t("Hemorten är borttagen"));render();});
@@ -7199,7 +7108,7 @@ let QUIET_UNTIL=0,QUIET_MODE="";
 function syncHearts(){document.querySelectorAll("[data-wishm]").forEach(b=>{const on=isWishM(b.dataset.wishm);b.setAttribute("aria-pressed",String(on));if(b.classList.contains("nyheart")){b.setAttribute("aria-label",on?$t("Sparad i Vill gå"):$t("Vill gå"));const sv=b.querySelector("svg");if(sv)sv.setAttribute("fill",on?"currentColor":"none");}});}
 function render(){if(Date.now()<QUIET_UNTIL&&mode===QUIET_MODE){syncHearts();return;}
   const SUB={tabell:$t("Serietabeller räknade från matchresultaten i appen"),hem:$t("En community för dig som reser på fotboll – fråga, tipsa och inspireras av andra i forumet"),quiz:$t("Gissa flaggan – hur många landslag känner du igen?"),resa:$t("Välj stad och datum, se alla matcher där och spara resan."),landslag:$t("Världens 211 landslag med flagga och hemmaarena, plus Europas U21-lag och kommande mästerskap"),arenor:$t("Arenor med kapacitet, betyg, tillgänglighet och nästa match"),klubbar:$t("{0} klubbar · grundår, arena, kapacitet och meriter",[CLUBS.length]),matcher:$t("Matcher per ort, datum och avstånd · tider i din tidszon"),tips:$t("Derbyn värda resan och klubbar med en egen kultur"),forum:$t("Frågor och tips från andra som reser på fotboll"),reportage:(PH()?$t("Berättelser och bilder från andras fotbollsresor"):$t("Berättelser från andras fotbollsresor")),mine:$t("Matcher du varit på och klubbar du vill besöka"),profil:$t("Du i communityn: namn, vänner, det du skrivit och vad andra ser")};
-  {const sb=document.getElementById("sub");{const it=document.getElementById("intro");if(it)it.style.display=look==="modern"&&mode==="hem"?"none":"";}if(mode==="hem"){sb.textContent=$t("Hitta matcher över hela världen, planera din nästa fotbollsresa, samla allt du har sett och dela upplevelserna med andra som älskar fotboll.");const kk=document.getElementById("kicker");if(kk)kk.textContent=$t("Möt. Upptäck. Upplev.");}else sb.textContent=SUB[mode];}
+  {const sb=document.getElementById("sub");{const it=document.getElementById("intro");if(it)it.style.display="";}if(mode==="hem"){sb.textContent=$t("Hitta matcher över hela världen, planera din nästa fotbollsresa, samla allt du har sett och dela upplevelserna med andra som älskar fotboll.");const kk=document.getElementById("kicker");if(kk)kk.textContent=$t("Möt. Upptäck. Upplev.");}else sb.textContent=SUB[mode];}
   {const TT={hem:"",tabell:$t("Tabeller"),klubbar:$t("Klubbar"),landslag:$t("Landslag"),arenor:$t("Arenor"),matcher:$t("Matcher"),tips:$t("Tips"),quiz:$t("Quiz"),resa:$t("Planera resa"),reportage:$t("Matchberättelser"),flode:$t("Aktivitet"),forum:$t("Forum"),mine:$t("Min fotboll"),profil:$t("Mitt konto")};const tt=document.getElementById("tbTitle");if(tt)tt.textContent=TT[mode]||"";
    const intro=document.getElementById("intro");if(intro)intro.hidden=mode!=="hem";}
   document.getElementById("foot").innerHTML=mode==="klubbar"
