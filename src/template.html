@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" id="favLink" href="logos/dynamisk.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"></noscript>
 <style>
 /* Layout: samma stomme som Ölkartan — vyväxlare Klubbar/Matcher, sökfält, filterchips, lista med utfällbara kort. Gräsgrönt + kritvitt, strålkastargult för Europacup. */
 :root{--chevd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--chevw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
@@ -1438,6 +1438,7 @@ html:root[data-look="kit"] #updBar .btn.primary{background:var(--accent)!importa
 .nexttrip .ntempty{margin:6px 0 2px;font-size:15px}.nexttrip .topline{margin-top:10px}
 </style>
 
+<div id="splash" aria-hidden="true"><img src="icon-192.png" alt=""><b>Groundly</b></div>
 <div class="wrap">
   <div class="modes" role="group" aria-label="Välj vy">
     <button class="mode" id="m-hem" data-mode="hem" aria-pressed="false">Hem</button>
@@ -1958,6 +1959,9 @@ try{localStorage.removeItem("fk-fokus");localStorage.removeItem("fk-fkstyle");}c
 }
 // ---------- testversion: ny startsida, lugnare matchrader och ny meny. ?ny=1 slår på, ?ny=0 stänger av ----------
 try{if(window.Capacitor||/; wv\)/.test(navigator.userAgent))document.documentElement.classList.add("native");}catch(e){}
+// startbilden tonas bort när appen är ritad (och senast efter 6 s)
+(function(){const hide=()=>{const sp=document.getElementById("splash");document.documentElement.classList.add("gready");if(!sp||sp.classList.contains("out"))return;sp.classList.add("out");setTimeout(()=>sp.remove(),400);};
+  const go=()=>requestAnimationFrame(()=>requestAnimationFrame(hide));if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();setTimeout(hide,6000);})();
 try{const upd=()=>{const t=document.querySelector(".topbar");if(t)document.documentElement.style.setProperty("--tbh",(t.getBoundingClientRect().height-1)+"px");};window.addEventListener("load",upd);window.addEventListener("resize",upd);setTimeout(upd,300);if(window.ResizeObserver)addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".topbar");if(t)new ResizeObserver(upd).observe(t);});}catch(e){}
 // nya designen är standard sedan nov 2026; "fk-ny"="0" betyder att man själv valt den gamla
 let NY=true;try{const q=new URLSearchParams(location.search).get("ny");if(q==="1")store.set("fk-ny","1");if(q==="0")store.set("fk-ny","0");NY=store.get("fk-ny")!=="0";}catch(e){}
