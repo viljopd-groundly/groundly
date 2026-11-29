@@ -1885,8 +1885,17 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 window.addEventListener("pagehide",flushUsage);
 setTimeout(()=>{try{usageStart();}catch(e){}},1500);
 // ändringar i den egna loggen räknas som antal (inte vad)
-function usageDelta(){if(myState!=="ready")return;const c={a:(MY.attended||[]).length,w:(MY.wishMatches||[]).length,t:(MY.trips||[]).length};
+function usageDelta(){if(myState!=="ready")return;setTimeout(countTripCities,0);const c={a:(MY.attended||[]).length,w:(MY.wishMatches||[]).length,t:(MY.trips||[]).length};
   if(USE_LAST){if(c.a>USE_LAST.a)track("log",c.a-USE_LAST.a);if(c.w>USE_LAST.w)track("wish",c.w-USE_LAST.w);if(c.t>USE_LAST.t)track("trip_new",c.t-USE_LAST.t);}USE_LAST=c;}
+// populära resmål: varje kommande resa räknas en gång (per stad i resan), även resor som sparats innan räkningen fanns
+function countTripCities(){try{if(myState!=="ready"||typeof window.groundlyBump!=="function")return;let done=[];try{done=JSON.parse(store.get("gl-tripc")||"[]");}catch(e){}const seen=new Set(done);
+  for(const t of myTrips()){if(!t||!t.id||seen.has(t.id)||tripIsDone(t)||countTripCities.busy.has(t.id))continue;
+    const cs=[...new Set(tripLegs(t).map(l=>Object.keys(GEO).find(k=>norm(k)===norm(l.city||""))).filter(Boolean))];if(!cs.length)continue;countTripCities.busy.add(t.id);
+    // markeras som räknad först när databasen tagit emot det (annars nytt försök nästa gång)
+    Promise.all(cs.map(c=>window.groundlyBump("tripcity",new Date().toISOString().slice(0,7),c.slice(0,60),1))).then(()=>{cs.forEach(c=>{TRIPC[c]=(TRIPC[c]||0)+1;TRIPC_SEEN.add(c);});
+      let d2=[];try{d2=JSON.parse(store.get("gl-tripc")||"[]");}catch(e){}d2.push(t.id);store.set("gl-tripc",JSON.stringify(d2.slice(-200)));}).catch(()=>{}).finally(()=>countTripCities.busy.delete(t.id));}
+  }catch(e){}}
+countTripCities.busy=new Set();
 const USE_CLICK=[["[data-mopen]","m_open"],["[data-calmany],[data-cal]","cal"],["[data-fav]","fav"],["[data-glogin]","login_click"],["[data-tripshare]","trip_share"],["[data-legadd]","trip_leg"],["[data-triplog]","trip_log"],
   ['[data-resatab="top"]',"trip_top"],["[data-tophome],[data-gotop]","home_top"],["[data-topcity]","top_city"],['[aria-controls="plusSheet"]',"plus"]];
 document.addEventListener("click",e=>{const el=e.target&&e.target.closest?e.target:null;if(!el)return;
