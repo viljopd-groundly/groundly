@@ -6866,13 +6866,15 @@ let uiStyle="frame";try{const t=store.get("fk-style");if(STYLES.some(x=>x[0]===t
 let theme="auto";try{let t=store.get("fk-theme");if(t==="dusk"||t==="dim")t="dark";if(t==="warm")t="light";if(THEMES.some(x=>x[0]===t))theme=t;}catch(e){}
 const effTheme=()=>theme==="auto"?(sysDark()?"dark":"light"):theme;
 const effLookTheme=()=>DARKLOOK[look]?(lookTheme==="dark"?"dark":"light"):lookTheme==="auto"?(sysDark()?"dark":"light"):lookTheme;
-function applyTheme(){const r=document.documentElement;if(darkv&&NY)r.setAttribute("data-darkv",darkv);else r.removeAttribute("data-darkv");if(wm&&NY)r.setAttribute("data-wm",wm);else r.removeAttribute("data-wm");if(kitbg)r.setAttribute("data-kitbg",kitbg);else r.removeAttribute("data-kitbg");if(edge)r.setAttribute("data-edge",edge);else r.removeAttribute("data-edge");requestAnimationFrame(()=>{if(typeof fitTagline==="function")fitTagline();});if(fsize==="m")r.removeAttribute("data-fs");else r.setAttribute("data-fs",fsize);
+function applyTheme(){setTimeout(rememberBg,0);const r=document.documentElement;if(darkv&&NY)r.setAttribute("data-darkv",darkv);else r.removeAttribute("data-darkv");if(wm&&NY)r.setAttribute("data-wm",wm);else r.removeAttribute("data-wm");if(kitbg)r.setAttribute("data-kitbg",kitbg);else r.removeAttribute("data-kitbg");if(edge)r.setAttribute("data-edge",edge);else r.removeAttribute("data-edge");requestAnimationFrame(()=>{if(typeof fitTagline==="function")fitTagline();});if(fsize==="m")r.removeAttribute("data-fs");else r.setAttribute("data-fs",fsize);
   if(acc!=="std")r.setAttribute("data-acc",acc);else r.removeAttribute("data-acc");
   if(look==="modern"){r.removeAttribute("data-look");r.setAttribute("data-theme",effLookTheme());}else if(look!=="std"){r.setAttribute("data-look",look);r.setAttribute("data-theme",effLookTheme());}else{r.removeAttribute("data-look");if(theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",theme);}
   // fokuslägets karusellförslag: mörk variant använder appens mörka tema
   {const st=fkStyle();r.toggleAttribute("data-fkc",st!=="vanlig");if(st==="mork")r.setAttribute("data-theme","dark");}
   const row=document.getElementById("themeRow");r.setAttribute("data-style",typeof look!=="undefined"&&look==="kit"&&uiStyle==="flat"?"soft":uiStyle);
   if(row)row.innerHTML=`<span class="tlbl">${$t("Färg")}</span>`+THEMES.map(([k,l])=>`<button class="chip" data-theme-pick="${k}" aria-pressed="${effTheme()===k}">${l}</button>`).join("")+`<span class="tlbl">${$t("Stil")}</span>`+STYLES.map(([k,l])=>`<button class="chip" data-style-pick="${k}" aria-pressed="${uiStyle===k}">${l}</button>`).join("");}
+// kom ihåg bakgrundsfärgen så att startskärmen nästa gång får samma färg som appen
+function rememberBg(){requestAnimationFrame(()=>{try{const c=getComputedStyle(document.body).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"){store.set("gl-bg",c);document.documentElement.style.background=c;const t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c);}}catch(e){}});}
 applyTheme();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{applyTheme();if(typeof setOpen!=="undefined"&&setOpen)openSettings();});}catch(e){}
 // ---------- inställningar: logga, utseende, notiser, hemort ----------
 const BRAND_LOGOS=[["stadion",$t("Stadion")],["enkel",$t("Stadion ljus")],
