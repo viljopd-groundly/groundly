@@ -6864,7 +6864,7 @@ const LOOKS=[["std",$t("Groundly")],["ticket",$t("Biljetten")]];const DARKLOOK={
 // textfärg i alla utseenden; tidigare val (röd, blå, vit, lila) faller tillbaka på standard
 const ACCS=[["std",$t("Standard"),""],["gold",$t("Gul"),"#F2C14E"],["green",$t("Grön"),"#2E9A57"],["orange",$t("Orange"),"#F07F2A"],["white",$t("Vit"),"#FFFFFF"]];let acc="green";try{let t=store.get("fk-acc");if(ACCS.some(x=>x[0]===t))acc=t;}catch(e){}
 const LOOK_THEMES=THEMES;let lookTheme="dark";try{const t=store.get("fk-looktheme");if(LOOK_THEMES.some(x=>x[0]===t))lookTheme=t;}catch(e){}
-const FSIZES=[["m",$t("Normal")],["l",$t("Större")],["xl",$t("Störst")]];let kitbg=store.get("fk-kitbg")||"";let wm=store.get("fk-wm")||"";let darkv=store.get("fk-darkv")||"";let edge=store.get("fk-edge")||"none";if(edge==="std")edge="";let fsize="m";try{const t=store.get("fk-fs");if(FSIZES.some(x=>x[0]===t))fsize=t;}catch(e){}
+const FSIZES=[["m",$t("Normal")],["l",$t("Större")],["xl",$t("Störst")]];let kitbg=store.get("fk-kitbg")||"";let wm=store.get("fk-wm")||"";let darkv=store.get("fk-darkv")||"";const edge="none";let fsize="m";try{const t=store.get("fk-fs");if(FSIZES.some(x=>x[0]===t))fsize=t;}catch(e){}
 let uiStyle="frame";try{const t=store.get("fk-style");if(STYLES.some(x=>x[0]===t))uiStyle=t;}catch(e){}
 // Halvmörkt (dusk) är borttaget; den som hade valt det får Mörkt
 // Halvmörkt och Dämpat blir Mörkt, Varmt blir Ljust
@@ -6938,7 +6938,6 @@ function settingsHtml(){const sec=(t,b)=>`<section class="setsec"><h3>${t}</h3>$
      <div class="lbl">${$t("Stil")}</div><div class="chips wrapchips">${STYLES.filter(([k])=>!(look==="kit"&&k==="flat")).map(([k,l])=>`<button class="chip" data-style-pick="${k}" aria-pressed="${uiStyle===k||(look==="kit"&&uiStyle==="flat"&&k==="soft")}">${l}</button>`).join("")}</div>
      ${NY&&look==="std"?`<div class="lbl">${$t("Mörk variant")}</div><div class="chips wrapchips">${[["",$t("Nuvarande")],["kontrast",$t("Kontrast")],["grafit",$t("Grafit")],["grafit2",$t("Grafit ljusare kort")],["natt",$t("Nattblå")],["natt2",$t("Nattblå ljusare kort")]].map(([k,l])=>`<button class="chip" data-darkv-pick="${k||"std"}" aria-pressed="${darkv===k}">${l}</button>`).join("")}</div>`:""}
      ${NY?`<div class="lbl">${$t("Typsnitt för loggan")}</div><div class="chips wrapchips">${[["",$t("Nuvarande")],["archivo","Archivo Black"],["barlow","Barlow Condensed"],["saira","Saira Condensed"]].map(([k,l])=>`<button class="chip" data-wm-pick="${k||"std"}" aria-pressed="${wm===k}">${l}</button>`).join("")}</div>`:""}
-     <div class="lbl">${$t("Rutornas kant")}</div><div class="chips wrapchips">${[["none",$t("Ingen kant")],["",$t("Streck överst")],["side",$t("Kant till vänster")],["head",$t("Streck under rubriken")]].map(([k,l])=>`<button class="chip" data-edge-pick="${k||"std"}" aria-pressed="${edge===k}">${l}</button>`).join("")}</div>
      <div class="lbl">${$t("Textstorlek")}</div><div class="chips wrapchips">${FSIZES.map(([k,l],i)=>`<button class="chip" data-fs-pick="${k}" aria-pressed="${fsize===k}" style="font-size:${[14,16,18][i]}px">${l}</button>`).join("")}</div>
      <div class="lbl">${$t("Logga|bild")}</div><div class="logogrid">${BRAND_LOGOS.map(([k,l])=>`<button class="logopick" data-logo-pick="${k}" aria-pressed="${logoPick===k}" title="${esc(l)}"><img src="logos/${k}.png" alt="" width="64" height="64" loading="lazy"><span>${esc(l)}</span></button>`).join("")}</div>
      <p class="hint">${$t("Loggan syns uppe till vänster och på fliken i webbläsaren. Ikonen på hemskärmen bestäms när appen läggs till och ändras inte.")}</p>`)}
@@ -6967,7 +6966,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#themeBtn,#setCl
   if(b.dataset.kitbgPick){kitbg=b.dataset.kitbgPick==="std"?"":b.dataset.kitbgPick;if(kitbg)store.set("fk-kitbg",kitbg);else store.del("fk-kitbg");applyTheme();if(setOpen)openSettings();return;}
   if(b.dataset.darkvPick){darkv=b.dataset.darkvPick==="std"?"":b.dataset.darkvPick;if(darkv)store.set("fk-darkv",darkv);else store.del("fk-darkv");if(darkv&&theme!=="dark"){theme="dark";try{store.set("fk-theme","dark")}catch(e){}}applyTheme();if(setOpen)openSettings();return;}
   if(b.dataset.wmPick){wm=b.dataset.wmPick==="std"?"":b.dataset.wmPick;if(wm)store.set("fk-wm",wm);else store.del("fk-wm");applyTheme();if(setOpen)openSettings();return;}
-  if(b.dataset.edgePick){edge=b.dataset.edgePick==="std"?"":b.dataset.edgePick;if(edge==="none")store.del("fk-edge");else store.set("fk-edge",edge||"std");applyTheme();if(setOpen)openSettings();return;}
+  if(b.dataset.edgePick){store.del("fk-edge");applyTheme();if(setOpen)openSettings();return;}
   if(b.dataset.fsPick){fsize=b.dataset.fsPick;store.set("fk-fs",fsize);applyTheme();if(setOpen)openSettings();return;}
   if(b.id==="themeBtn"){openSettings();return;}
   if(b.id==="setClose"||(b.id==="setOv"&&e.target===b)){closeSettings();return;}
