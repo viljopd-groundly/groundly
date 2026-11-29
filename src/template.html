@@ -6959,6 +6959,7 @@ function settingsHtml(){const sec=(t,b)=>`<section class="setsec"><h3>${t}</h3>$
    <label class="setsw"><input type="checkbox" data-nytoggle="1"${NY?" checked":""}><span><b>${$t("Ny design")}</b><small>${$t("Stäng av för att använda den gamla designen")}</small></span></label>
    <div class="actions setlinks"><button class="btn small" data-homecust="1">${ic("pencil")} ${$t("Anpassa startsidan")}</button><button class="btn small" data-privacy="1">${ic("shield")} ${$t("Integritet och villkor")}</button><button class="btn small" data-feedback="1">${ic("chat")} ${$t("Tyck till")}</button></div>
    ${NY?"":`<p class="hint">${$t("Konto, inloggning och Radera mitt konto finns under knappen med din bokstav uppe till höger.")}</p>`}
+   <p class="hint" style="text-align:center;opacity:.6">Groundly · ${esc(BUILD_ID)}</p>
   </div></div>`;}
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("[data-nytoggle]"))return;if(t.checked)store.set("fk-ny","1");else store.set("fk-ny","0");location.replace(location.pathname);});
 // fäll ut/ihop själva (i stället för webbläsarens standard) och håll rubriken på exakt samma plats i rutan
