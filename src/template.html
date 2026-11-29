@@ -6860,7 +6860,7 @@ const THEMES=[["light",$t("Ljust")],["dark",$t("Mörkt")]];
 const sysDark=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 const STYLES=[["soft",$t("Mjuka kort")],["flat",$t("Platt")],["frame",$t("Med ramar")]];
 // Modern och Atlasen är gömda (koden finns kvar); den som hade dem får Groundly
-const LOOKS=[["std",$t("Groundly")],["ticket",$t("Biljetten")],["kit",$t("Kvällsmatch")]];const DARKLOOK={kit:1};let look="ticket";try{const t=store.get("fk-look");if(LOOKS.some(x=>x[0]===t))look=t;}catch(e){}
+const LOOKS=[["std",$t("Groundly")],["ticket",$t("Biljetten")]];const DARKLOOK={kit:1};let look="ticket";try{const t=store.get("fk-look");if(LOOKS.some(x=>x[0]===t))look=t;}catch(e){}
 // textfärg i alla utseenden; tidigare val (röd, blå, vit, lila) faller tillbaka på standard
 const ACCS=[["std",$t("Standard"),""],["gold",$t("Gul"),"#F2C14E"],["green",$t("Grön"),"#2E9A57"],["orange",$t("Orange"),"#F07F2A"],["white",$t("Vit"),"#FFFFFF"]];let acc="green";try{let t=store.get("fk-acc");if(ACCS.some(x=>x[0]===t))acc=t;}catch(e){}
 const LOOK_THEMES=THEMES;let lookTheme="dark";try{const t=store.get("fk-looktheme");if(LOOK_THEMES.some(x=>x[0]===t))lookTheme=t;}catch(e){}
