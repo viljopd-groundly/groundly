@@ -3025,5 +3025,10 @@
  "Ingen har planerat någon fotbollsresa den senaste tiden. Bli först!": "Kukaan ei ole suunnitellut jalkapallomatkaa viime aikoina. Ole ensimmäinen!",
  "Vill gå och resmål": "Haluan mennä ja kohteet",
  "Lägger du en match i Vill gå räknas den anonymt in i Communitys lista Flest vill gå – bara antal, aldrig vem – om du inte har valt bort topplistorna. På samma sätt räknas städer du planerar resor till anonymt för listan Populära resmål.": "Kun lisäät ottelun Haluan mennä -listalle, se lasketaan nimettömästi yhteisön Halutuimmat-listaan – vain määrä, ei koskaan kuka – ellet ole kieltäytynyt kärkilistoista. Samalla tavalla kaupungit, joihin suunnittelet matkoja, lasketaan nimettömästi Suositut kohteet -listaan.",
- "Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher som många vill gå på.": "Kärkilistat näyttävät vain määriä, ja vain niiltä, jotka eivät ole kieltäytyneet. Viikon ottelu valitaan paikallisotteluista, suosikkijoukkueistasi, kotimaasi ja kotikaupunkisi lähellä pelattavista otteluista sekä otteluista, joihin moni haluaa mennä."
+ "Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher som många vill gå på.": "Kärkilistat näyttävät vain määriä, ja vain niiltä, jotka eivät ole kieltäytyneet. Viikon ottelu valitaan paikallisotteluista, suosikkijoukkueistasi, kotimaasi ja kotikaupunkisi lähellä pelattavista otteluista sekä otteluista, joihin moni haluaa mennä.",
+ "1 match ligger i dina resor.": "1 ottelu on matkoissasi.",
+ "{n} matcher ligger i dina resor.": "{n} ottelua on matkoissasi.",
+ "Visa Mina resor": "Näytä Omat matkat",
+ "Tillagd i resan – du hittar den under Mina resor": "Lisätty matkaan – löydät sen kohdasta Omat matkat",
+ "Borttagen från resan": "Poistettu matkasta"
 }
