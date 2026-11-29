@@ -6879,7 +6879,16 @@ function applyTheme(){setTimeout(rememberBg,0);const r=document.documentElement;
   const row=document.getElementById("themeRow");r.setAttribute("data-style",typeof look!=="undefined"&&look==="kit"&&uiStyle==="flat"?"soft":uiStyle);
   if(row)row.innerHTML=`<span class="tlbl">${$t("Färg")}</span>`+THEMES.map(([k,l])=>`<button class="chip" data-theme-pick="${k}" aria-pressed="${effTheme()===k}">${l}</button>`).join("")+`<span class="tlbl">${$t("Stil")}</span>`+STYLES.map(([k,l])=>`<button class="chip" data-style-pick="${k}" aria-pressed="${uiStyle===k}">${l}</button>`).join("");}
 // kom ihåg bakgrundsfärgen så att startskärmen nästa gång får samma färg som appen
-function rememberBg(){requestAnimationFrame(()=>{try{const c=getComputedStyle(document.body).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"){store.set("gl-bg",c);document.documentElement.style.background=c;const t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c);}}catch(e){}});}
+// iPhone sparar startbilden när appen läggs till på hemskärmen. Vi ritar den i appens egen bakgrundsfärg
+// (inte telefonens ljust/mörkt-läge), så att det inte blinkar ljust → mörkt när appen startar.
+let splashC="";function iosSplash(c){try{if(navigator.standalone!==false||c===splashC)return;const img=new Image();img.onload=()=>{try{
+  const d=window.devicePixelRatio||1,w=screen.width,h=screen.height,cv=document.createElement("canvas");cv.width=w*d;cv.height=h*d;const x=cv.getContext("2d");x.scale(d,d);
+  x.fillStyle=c;x.fillRect(0,0,w,h);const m=(c.match(/[0-9]+/g)||[0,0,0]).map(Number),lum=(m[0]*299+m[1]*587+m[2]*114)/1000;
+  const s=120,y0=h/2-s/2-28;x.save();x.beginPath();if(x.roundRect)x.roundRect(w/2-s/2,y0,s,s,27);else x.rect(w/2-s/2,y0,s,s);x.clip();x.drawImage(img,w/2-s/2,y0,s,s);x.restore();
+  x.fillStyle=lum>150?"#0f1f14":"#fff";x.font="800 30px -apple-system,system-ui,Helvetica,sans-serif";x.textAlign="center";x.textBaseline="top";x.fillText("Groundly",w/2,y0+s+16);
+  const url=cv.toDataURL("image/png");document.querySelectorAll('link[rel="apple-touch-startup-image"]').forEach(l=>l.remove());
+  const l=document.createElement("link");l.rel="apple-touch-startup-image";l.href=url;document.head.appendChild(l);splashC=c;}catch(e){}};img.src="apple-touch-icon.png";}catch(e){}}
+function rememberBg(){requestAnimationFrame(()=>{try{const c=getComputedStyle(document.body).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"){store.set("gl-bg",c);iosSplash(c);document.documentElement.style.background=c;const t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c);}}catch(e){}});}
 applyTheme();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{applyTheme();if(typeof setOpen!=="undefined"&&setOpen)openSettings();});}catch(e){}
 // ---------- inställningar: logga, utseende, notiser, hemort ----------
 const BRAND_LOGOS=[["stadion",$t("Stadion")],["enkel",$t("Stadion ljus")],
