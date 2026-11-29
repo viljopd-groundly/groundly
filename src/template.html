@@ -3008,7 +3008,10 @@ function checkUpdate(){if(updShown||!("serviceWorker"in navigator)||!navigator.s
 function showUpdateBar(){if(updShown)return;updShown=true;const el=document.createElement("div");el.id="updBar";el.setAttribute("role","status");
   el.innerHTML=`<span>${ic("download")} ${esc($t("Ny version finns"))}</span><button type="button" class="btn small primary" data-updnow="1">${esc($t("Uppdatera"))}</button><button type="button" class="x" data-updx="1" aria-label="${esc($t("Stäng"))}">×</button>`;document.body.appendChild(el);}
 document.addEventListener("click",e=>{if(e.target.closest("[data-updnow]")){location.reload();return;}if(e.target.closest("[data-updx]"))document.getElementById("updBar")?.remove();});
-addEventListener("load",()=>setTimeout(checkUpdate,2500));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate();});
+// har appen legat i bakgrunden en stund laddas den nya versionen direkt (man är ändå inte mitt i något), annars visas "Ny version finns"
+let hiddenAt=0;
+addEventListener("load",()=>setTimeout(checkUpdate,2500));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hiddenAt=Date.now();return;}
+  const away=hiddenAt&&Date.now()-hiddenAt>10*60000;if(away&&"serviceWorker"in navigator&&navigator.serviceWorker.controller&&!document.querySelector("input:focus,textarea:focus")){updLast=Date.now();fetch("index.html?__check=1",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.changed)location.reload();}).catch(()=>{});}else checkUpdate();});
 // "För oss som älskar fotboll." ska rymmas på en rad i alla utseenden: krymp texten tills den får plats
 function fitTagline(){const el=document.getElementById("tagline");if(!el||!el.offsetParent)return;el.style.fontSize="";el.style.whiteSpace="nowrap";
   const max=parseFloat(getComputedStyle(el).fontSize),w=el.clientWidth;if(!w)return;let f=max;

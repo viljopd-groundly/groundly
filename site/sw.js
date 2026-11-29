@@ -1,6 +1,6 @@
 // Groundly service worker: gör appen snabb vid återbesök och användbar utan täckning.
-//  - sidan (index.html): sparad kopia direkt, så att appen öppnar snabbt även utan täckning.
-//    Appen frågar sedan (index.html?__check=1) om det finns en ny version; då sparas den och appen visar "Ny version finns".
+//  - sidan (index.html): nätet först (max 3 s), annars sparad kopia – så att appen alltid startar med senaste versionen.
+//    Står appen öppen frågar den (index.html?__check=1) om det finns en ny version; då sparas den och appen uppdateras.
 //  - appens filer och data (js, data/*.json, archive/*.json, ikoner): sparad kopia direkt, uppdateras i bakgrunden
 //  - Firebase-biblioteken och typsnitt (versionerade): sparad kopia, hämtas bara en gång
 //  - allt annat (inloggning, databasen, API:er): går direkt till nätet, sparas aldrig
@@ -21,8 +21,18 @@ self.addEventListener("fetch", e => {
   const scope = new URL(self.registration.scope).pathname;
   const rest = url.pathname.startsWith(scope) ? url.pathname.slice(scope.length) : url.pathname;
   if (req.mode === "navigate" && same && rest !== "" && rest !== "index.html") { e.respondWith(fetch(req).catch(() => caches.match(req))); return; }
+  // appen själv: nätet först, så att man alltid får senaste versionen när appen startar.
+  // Svarar nätet inte inom 3 s (dålig täckning) eller alls (flygplansläge) används den sparade kopian.
   if (req.mode === "navigate") {
-    e.respondWith(fromCache("index.html").then(hit => hit || fetch(req, { cache: "no-cache" }).then(r => put(new Request("index.html"), r))).catch(() => fetch(req)));
+    e.respondWith((async () => {
+      const net = fetch(req, { cache: "no-cache" }).then(r => { if (r && r.ok) put(new Request("index.html"), r.clone()); return r; });
+      const hit = await fromCache("index.html");
+      if (!hit) return net;
+      const timeout = new Promise(res => setTimeout(() => res(null), 3000));
+      try { const r = await Promise.race([net, timeout]); if (r && r.ok) return r; } catch (x) {}
+      e.waitUntil(net.catch(() => {}));
+      return hit;
+    })());
     return;
   }
   // inställningsfilen (nycklar för påminnelser, inloggning m.m.): alltid färsk från nätet, sparad kopia bara utan täckning
