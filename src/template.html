@@ -1439,7 +1439,7 @@ html:root[data-look="kit"] #updBar .btn.primary{background:var(--accent)!importa
 </style>
 
 <div id="splash" aria-hidden="true"><div class="sp"><img src="apple-touch-icon.png" alt=""><b>Groundly</b></div></div>
-<script>/* samma läge som iPhones startbild (som ritas mot hela skärmen) så att bilden inte hoppar */try{if(navigator.standalone){var sp=document.querySelector("#splash .sp"),off=screen.height-window.innerHeight;if(off>=0&&off<120)sp.style.top=(screen.height/2-88-off)+"px";}}catch(e){}</script>
+<script>/* hemskärmsappen på iPhone visar redan sin egen startbild tills sidan ritas – en andra bild ovanpå gör att det hoppar */try{if(navigator.standalone){var sp=document.getElementById("splash");sp.parentNode.removeChild(sp);}}catch(e){}</script>
 <div class="wrap">
   <div class="modes" role="group" aria-label="Välj vy">
     <button class="mode" id="m-hem" data-mode="hem" aria-pressed="false">Hem</button>
