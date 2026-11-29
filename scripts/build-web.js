@@ -187,7 +187,7 @@ const head = `<!doctype html>
 (function(){var c=null;try{c=localStorage.getItem("gl-bg")}catch(e){}if(!c)c="rgb(11, 18, 36)";var m=c.match(/[0-9]+/g)||[0,0,0],l=(+m[0]*299+ +m[1]*587+ +m[2]*114)/1000;var r=document.documentElement;r.style.setProperty("--gbg",c);r.style.setProperty("--gfg",l>150?"#0f1f14":"#fff");r.style.background=c;
 try{var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c)}catch(e){}})();
 </script>
-<style>#splash{position:fixed;inset:0;z-index:99999;background:var(--gbg,#0b1224);transition:opacity .3s}#splash .sp{position:absolute;left:0;right:0;top:calc(50% - 88px);text-align:center}#splash img{display:block;margin:0 auto;width:120px;height:120px;border-radius:27px}#splash b{display:block;margin-top:16px;line-height:30px;height:30px;color:var(--gfg,#fff);font:800 30px/30px -apple-system,system-ui,Helvetica,sans-serif;white-space:nowrap}#splash.out{opacity:0;pointer-events:none}</style>
+<style>#splash{position:fixed;inset:0;z-index:99999;background:var(--gbg,#0b1224);transition:opacity .3s}#splash .sp{position:absolute;left:0;right:0;top:calc(50% - 88px);text-align:center}#splash img{display:block;margin:0 auto;width:120px;height:120px;border-radius:27px}#splash b{display:block;margin-top:16px;line-height:30px;height:30px;color:var(--gfg,#fff);font:800 30px/30px -apple-system,system-ui,Helvetica,sans-serif;white-space:nowrap}#splash.ios{transition:opacity .45s ease}#splash.out{opacity:0;pointer-events:none}</style>
 <script>
 // språk: ?lang=xx, sparat val (fk-lang) eller telefonens språk; okänt språk ger engelska. Översättningen laddas före appen.
 (function(){var ok={sv:1,en:1,nb:1,da:1,de:1,es:1,fr:1,it:1,nl:1,pl:1,pt:1,fi:1,is:1},L=null; // språk som är färdigöversatta
