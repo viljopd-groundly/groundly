@@ -88,7 +88,7 @@ module.exports=[
 ["cl-colocolo", "Colo-Colo", "colo colo", "Chile", "Santiago", 1925, "Primera División (Chile)", 1, "Estadio Monumental David Arellano", 47017, "El Cacique", ["Copa Libertadores 1991"], 1],
 ["cl-palestino", "Palestino", "", "Chile", "Santiago", 1920, "Primera División (Chile)", 1, "Estadio Municipal de La Cisterna", 12000, "Los Árabes", [], 1],
 ["cl-ohiggins", "O'Higgins", "o higgins ohiggins", "Chile", "Rancagua", 1955, "Primera División (Chile)", 1, "Estadio El Teniente", 14450, "El Capo de Provincia", [], 1],
-["cl-uchile", "Universidad de Chile", "u de chile", "Chile", "Santiago", 1927, "Primera División (Chile)", 1, "Estadio Nacional", 28500, "La U", ["Copa Sudamericana 2011"], 1],
+["cl-uchile", "Universidad de Chile", "u de chile", "Chile", "Santiago", 1927, "Primera División (Chile)", 1, "Estadio Nacional", 48665, "La U", ["Copa Sudamericana 2011"], 1],
 ["cl-udeconce", "Universidad de Concepción", "universidad de concepcion u de concepcion", "Chile", "Concepción (Chile)", 1994, "Primera División (Chile)", 1, "Estadio Municipal Alcaldesa Ester Roa Rebolledo", 33000, "El Campanil", [], 1],
 ["cl-evertonvin", "Everton de Viña del Mar", "everton de vina del mar everton de vina everton vina", "Chile", "Viña del Mar", 1909, "Primera División (Chile)", 1, "Estadio Sausalito", 23360, "Los Ruleteros", [], 1],
 ["cl-unioncaler", "Unión La Calera", "union la calera", "Chile", "La Calera", 1954, "Primera División (Chile)", 1, "Estadio Municipal Nicolás Chahuán Nazar", 15000, "Los Cementeros", [], 1],

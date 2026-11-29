@@ -2733,7 +2733,7 @@ const tipDerbyCard=([id,name,ids,where,why])=>{const nm=dbState==="ready"?nextMe
         ${nm?nextBox($t("Nästa möte"),nm,`${esc(tnm(nm,"home"))} – ${esc(tnm(nm,"away"))}`):`<div class="next">${dbState==="ready"?$t("Inget möte i det inlagda schemat just nu."):$t("Laddar schema…")}</div>`}
         ${tipFeedback("derby",id,null)}
       </article>`;};
-const tipArenaCard=([id,why])=>{const c=C[id];if(!c||!c.s)return"";const k=arenaKey(c.s);const ax=arenas().find(x=>x.k===k);const sharers=ax?ax.clubs:[c];const sf=surfaceOf(c);const visited=myState==="ready"&&visitedStadiums().has(c.s);
+const tipArenaCard=([id,why])=>{const c=C[id];if(!c||!c.s)return"";const ax=clubArena(c);const sharers=ax?ax.clubs:[c];const sf=surfaceOf(c);const visited=myState==="ready"&&visitedStadiums().has(c.s);
       return`<article class="tip tipx"${tipBand(sharers.map(o=>o.id))}><div class="tip-head"><h2 class="name">${esc(c.s)}</h2><span class="meta">${esc([cityLbl(c),$t(c.c)].join(", "))}</span></div>
         <div class="teams">${sharers.map(o=>`<button data-open="${esc(o.id)}">${crest(o.id,o.n,22)}${esc(o.n)}${favStar(o.id)}</button>`).join('<span class="vs">·</span>')}</div>
         <div class="mp">${c.cap?`<span class="pill">${$t("{0} platser",[fmtCap(c.cap)])}</span>`:""}${sf?`<span class="pill">${esc(SURF_LBL[sf.v])}</span>`:""}${visited?`<span class="pill t1">${$t("Besökt {0}",[OK])}</span>`:""}</div>
@@ -2753,7 +2753,7 @@ let tipsQ="",tipsLastQ="";
 function tipHay(kind,row){const k=kind+":"+row[0];if(tipHay.c[k])return tipHay.c[k];let ids=[],extra=[];
   if(kind==="derby"){ids=row[2];extra=[row[1],$t(row[1]),row[3],$t(row[3]),row[4],$t(row[4])];}
   else{ids=[row[0]];extra=[row[1],$t(row[1])];}
-  ids.forEach(id=>{const c=C[id];if(!c)return;const kt=kontOf(c.c);extra.push(c.n,c.a,c.nick,c.city,c.s,c.c,$t(c.c),c.l,kt,kt&&$t(kt));if(kind==="arena"){const k2=arenaKey(c.s);const ax=arenas().find(x=>x.k===k2);if(ax)ax.clubs.forEach(o=>extra.push(o.n));}});
+  ids.forEach(id=>{const c=C[id];if(!c)return;const kt=kontOf(c.c);extra.push(c.n,c.a,c.nick,c.city,c.s,c.c,$t(c.c),c.l,kt,kt&&$t(kt));if(kind==="arena"){const ax=clubArena(c);if(ax)ax.clubs.forEach(o=>extra.push(o.n));}});
   return tipHay.c[k]=norm(extra.filter(Boolean).join(" "));}
 tipHay.c={};
 function tipsSearchHtml(q){const toks=norm(q).split(" ").filter(Boolean);
@@ -4566,9 +4566,14 @@ try{const s=store.get("fk-asort");if(["cap","rate","az"].includes(s))aSort=s;}ca
 try{const c=store.get("fk-acountry");if(c)aCountry=c;else if(NY)aCountry="__home";const f=JSON.parse(store.get("fk-afilt")||"[]");if(Array.isArray(f))f.filter(k=>["rated","vis","notv"].includes(k)).forEach(k=>aFilt.add(k));}catch(e){}
 const aSave=()=>{store.set("fk-acountry",aCountry);store.set("fk-afilt",JSON.stringify([...aFilt]));};
 let ARENAS=null;
+const clubArena=c=>c&&c.s?arenas().find(x=>x.clubs.includes(c))||null:null;
 function arenas(){if(ARENAS)return ARENAS;const map=new Map();
-  Object.values(C).forEach(c=>{if(!c.s)return;const k=arenaKey(c.s);if(!map.has(k))map.set(k,{k,s:c.s,city:c.city,c:c.c,cap:c.cap||null,clubs:[]});const x=map.get(k);x.clubs.push(c);if(c.cap&&(!x.cap||c.cap>x.cap))x.cap=c.cap;});
-  ARENAS=[...map.values()];ARENAS.forEach(x=>{x.hay=norm([x.s,x.city,x.c,...x.clubs.map(c=>c.n+" "+(c.a||""))].join(" "));});return ARENAS;}
+  // samma namn i olika länder/städer (Estadio Nacional, Allianz Stadium, Stadio Comunale …) är olika arenor
+  const sameCity=(a,b)=>{a=norm(a||"");b=norm(b||"");return a===b||(a&&b&&(a.startsWith(b)||b.startsWith(a)));};
+  Object.values(C).forEach(c=>{if(!c.s)return;const k=arenaKey(c.s);let gs=map.get(k);if(!gs)map.set(k,gs=[]);
+    let x=gs.find(g=>g.c===c.c&&(sameCity(g.city,c.city)||(c.cap&&g.clubs.some(o=>o.cap===c.cap))||!c.cap||g.clubs.every(o=>!o.cap)));
+    if(!x)gs.push(x={k,s:c.s,city:c.city,c:c.c,cap:c.cap||null,clubs:[]});x.clubs.push(c);if(c.cap&&(!x.cap||c.cap>x.cap))x.cap=c.cap;});
+  ARENAS=[];map.forEach(gs=>{gs.forEach(x=>{x.dup=gs.length>1;ARENAS.push(x);});});ARENAS.forEach(x=>{x.hay=norm([x.s,x.city,x.c,...x.clubs.map(c=>c.n+" "+(c.a||""))].join(" "));});return ARENAS;}
 // kommande matcher per arena: index som byggs en gång per matchschema (i stället för att gå igenom alla matcher för varje arena)
 var UPIDX=null;
 function upIndex(){const now=Date.now()-2*36e5;const day=today();
@@ -4576,7 +4581,7 @@ function upIndex(){const now=Date.now()-2*36e5;const day=today();
   const byKey=new Map(),byHome=new Map(),allHome=new Map();const push=(mp,k,m)=>{let a=mp.get(k);if(!a)mp.set(k,a=[]);a.push(m);};
   for(const m of MATCHES){if(!(m.kickoff?Date.parse(m.kickoff)>now:m.dateTo>=day))continue;push(allHome,m.home,m);if(m.venue)push(byKey,arenaKey(m.venue),m);else push(byHome,m.home,m);}
   return UPIDX={m:MATCHES,day,at:Date.now(),byKey,byHome,allHome};}
-function arenaUpcoming(x){if(dbState!=="ready")return[];const I=upIndex();const out=[...(I.byKey.get(x.k)||[])];x.clubs.forEach(c=>{const h=I.byHome.get(c.id);if(h)out.push(...h);});return out.sort(sortM);}
+function arenaUpcoming(x){if(dbState!=="ready")return[];const I=upIndex();const out=(I.byKey.get(x.k)||[]).filter(m=>!x.dup||(C[m.home]?x.clubs.includes(C[m.home])||(C[m.home].c===x.c&&!arenas().some(y=>y!==x&&y.k===x.k&&y.c===x.c)):true));x.clubs.forEach(c=>{const h=I.byHome.get(c.id);if(h)out.push(...h);});return out.sort(sortM);}
 const arenaVisited=x=>myState==="ready"&&visitedStadiums().has(x.s);
 const arenaHasAcc=a=>ACC.some(([k])=>a.acc[k].y||a.acc[k].n);
 const AFILT=[["rated",$t("Har betyg")],["vis",$t("Besökta")],["notv",$t("Inte besökta")]];
