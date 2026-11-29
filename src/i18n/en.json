@@ -2212,7 +2212,6 @@
  "Rätta texter där de står": "Fix texts where they appear",
  "Hittade ingen översatt text här. Prova att trycka direkt på texten.": "No translated text found here. Try tapping right on the text.",
  "Välj vilken text du vill rätta.": "Choose which text you want to fix.",
- "Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher andra peppar.": "The leaderboards only show numbers, and only for those who haven't opted out. Match of the week is chosen from derbies, your favourite teams, matches in your country and near your home town, and matches others are hyped about.",
  "Leipzigderbyt": "The Leipzig derby",
  "Thüringenderbyt": "The Thuringia derby",
  "Fifederbyt": "The Fife derby",
@@ -3105,5 +3104,14 @@
  "Dina rättigheter": "Your rights",
  "Du kan när som helst se och spara det du har lagt in (säkerhetskopia under Min fotboll), rätta det och radera det. Uppgifterna behandlas för att appen ska fungera för dig och, för den anonyma statistiken och felrapporterna, för att vi ska kunna förbättra appen. Har du frågor skriver du via Tyck till. Du kan också vända dig till Integritetsskyddsmyndigheten (IMY).": "You can see and save what you have entered at any time (backup under My football), correct it and delete it. Your data is processed so that the app works for you and, for the anonymous statistics and error reports, so that we can improve the app. If you have questions, write via Feedback. You can also contact the Swedish Authority for Privacy Protection (IMY).",
  "Du måste vara minst 13 år för att skapa ett konto.": "You must be at least 13 years old to create an account.",
- "Du behåller rätten till det du skriver och laddar upp, men ger Groundly rätt att visa det i appen så länge det ligger kvar.": "You keep the rights to what you write and upload, but give Groundly the right to show it in the app for as long as it stays there."
+ "Du behåller rätten till det du skriver och laddar upp, men ger Groundly rätt att visa det i appen så länge det ligger kvar.": "You keep the rights to what you write and upload, but give Groundly the right to show it in the app for as long as it stays there.",
+ "Flest vill gå": "Most wanted",
+ "Matcherna flest har lagt i Vill gå inför de närmaste dagarna.": "The matches most people have added to Want to go for the next few days.",
+ "Ingen har lagt någon match i Vill gå än. Här är några heta kandidater!": "Nobody has added a match to Want to go yet. Here are some hot candidates!",
+ "Populära resmål": "Popular destinations",
+ "Städerna flest planerar fotbollsresor till just nu.": "The cities most people are planning football trips to right now.",
+ "Ingen har planerat någon fotbollsresa den senaste tiden. Bli först!": "Nobody has planned a football trip lately. Be the first!",
+ "Vill gå och resmål": "Want to go and destinations",
+ "Lägger du en match i Vill gå räknas den anonymt in i Communitys lista Flest vill gå – bara antal, aldrig vem – om du inte har valt bort topplistorna. På samma sätt räknas städer du planerar resor till anonymt för listan Populära resmål.": "If you add a match to Want to go, it is counted anonymously in the Community list Most wanted – only the number, never who – unless you have opted out of the leaderboards. In the same way, cities you plan trips to are counted anonymously for the Popular destinations list.",
+ "Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher som många vill gå på.": "The leaderboards only show numbers, and only for those who have not opted out. Match of the week is chosen from derbies, your favourite teams, matches in your country and near your home town, and matches many people want to go to."
 }

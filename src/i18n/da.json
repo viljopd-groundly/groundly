@@ -2123,7 +2123,6 @@
  "Rätta texter där de står": "Ret tekster, hvor de står",
  "Hittade ingen översatt text här. Prova att trycka direkt på texten.": "Fandt ingen oversat tekst her. Prøv at trykke direkte på teksten.",
  "Välj vilken text du vill rätta.": "Vælg hvilken tekst du vil rette.",
- "Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher andra peppar.": "Toplisterne viser kun antal, og kun for dem, der ikke har fravalgt det. Ugens kamp vælges blandt derbyer, dine favorithold, kampe i dit land og nær din hjemby og kampe, andre glæder sig til.",
  "Leipzigderbyt": "Leipzig-derbyet",
  "Thüringenderbyt": "Thüringen-derbyet",
  "Fifederbyt": "Fife-derbyet",
@@ -3018,5 +3017,14 @@
  "Dina rättigheter": "Dine rettigheder",
  "Du kan när som helst se och spara det du har lagt in (säkerhetskopia under Min fotboll), rätta det och radera det. Uppgifterna behandlas för att appen ska fungera för dig och, för den anonyma statistiken och felrapporterna, för att vi ska kunna förbättra appen. Har du frågor skriver du via Tyck till. Du kan också vända dig till Integritetsskyddsmyndigheten (IMY).": "Du kan til enhver tid se og gemme det, du har lagt ind (sikkerhedskopi under Min fodbold), rette det og slette det. Oplysningerne behandles, for at appen kan fungere for dig, og – for den anonyme statistik og fejlrapporterne – for at vi kan forbedre appen. Har du spørgsmål, skriver du via Giv feedback. Du kan også henvende dig til den svenske tilsynsmyndighed (IMY).",
  "Du måste vara minst 13 år för att skapa ett konto.": "Du skal være mindst 13 år for at oprette en konto.",
- "Du behåller rätten till det du skriver och laddar upp, men ger Groundly rätt att visa det i appen så länge det ligger kvar.": "Du beholder rettighederne til det, du skriver og uploader, men giver Groundly ret til at vise det i appen, så længe det ligger der."
+ "Du behåller rätten till det du skriver och laddar upp, men ger Groundly rätt att visa det i appen så länge det ligger kvar.": "Du beholder rettighederne til det, du skriver og uploader, men giver Groundly ret til at vise det i appen, så længe det ligger der.",
+ "Flest vill gå": "Flest vil gå",
+ "Matcherna flest har lagt i Vill gå inför de närmaste dagarna.": "Kampene flest har lagt i Vil gå de nærmeste dage.",
+ "Ingen har lagt någon match i Vill gå än. Här är några heta kandidater!": "Ingen har lagt en kamp i Vil gå endnu. Her er nogle hotte kandidater!",
+ "Populära resmål": "Populære rejsemål",
+ "Städerna flest planerar fotbollsresor till just nu.": "Byerne flest planlægger fodboldrejser til lige nu.",
+ "Ingen har planerat någon fotbollsresa den senaste tiden. Bli först!": "Ingen har planlagt en fodboldrejse for nylig. Bliv den første!",
+ "Vill gå och resmål": "Vil gå og rejsemål",
+ "Lägger du en match i Vill gå räknas den anonymt in i Communitys lista Flest vill gå – bara antal, aldrig vem – om du inte har valt bort topplistorna. På samma sätt räknas städer du planerar resor till anonymt för listan Populära resmål.": "Lægger du en kamp i Vil gå, tælles den anonymt med i Communitys liste Flest vil gå – kun antal, aldrig hvem – medmindre du har fravalgt toplisterne. På samme måde tælles byer, du planlægger rejser til, anonymt for listen Populære rejsemål.",
+ "Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher som många vill gå på.": "Toplisterne viser kun antal, og kun for dem, der ikke har fravalgt det. Ugens kamp vælges blandt derbyer, dine favorithold, kampe i dit land og nær din hjemby og kampe, som mange vil se."
 }

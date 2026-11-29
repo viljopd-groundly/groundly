@@ -1896,7 +1896,6 @@
  "Topplistan visas när du är inloggad.": "Kärkilista näkyy, kun olet kirjautunut.",
  "Topplistor": "Kärkilistat",
  "Topplistor {0}": "Kärkilistat {0}",
- "Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher andra peppar.": "Kärkilistat näyttävät vain määriä ja vain niille, jotka eivät ole kieltäytyneet. Viikon ottelu valitaan derbyistä, suosikkijoukkueistasi, omassa maassasi ja kotipaikkasi lähellä pelattavista otteluista sekä otteluista, joita muut odottavat.",
  "Topplistorna visas när du är inloggad.": "Kärkilistat näkyvät, kun olet kirjautunut.",
  "Totalt": "Yhteensä",
  "Tre saker du gör i appen. Tryck för att börja.": "Kolme asiaa, joita teet sovelluksessa. Napauta aloittaaksesi.",
@@ -3017,5 +3016,14 @@
  "Dina rättigheter": "Oikeutesi",
  "Du kan när som helst se och spara det du har lagt in (säkerhetskopia under Min fotboll), rätta det och radera det. Uppgifterna behandlas för att appen ska fungera för dig och, för den anonyma statistiken och felrapporterna, för att vi ska kunna förbättra appen. Har du frågor skriver du via Tyck till. Du kan också vända dig till Integritetsskyddsmyndigheten (IMY).": "Voit milloin tahansa nähdä ja tallentaa syöttämäsi tiedot (varmuuskopio kohdassa Oma jalkapallo), korjata ne ja poistaa ne. Tietoja käsitellään, jotta sovellus toimii sinulle, ja nimettömien tilastojen ja virheraporttien osalta, jotta voimme parantaa sovellusta. Kysymykset voit lähettää Palaute-toiminnolla. Voit myös kääntyä Ruotsin tietosuojaviranomaisen (IMY) puoleen.",
  "Du måste vara minst 13 år för att skapa ett konto.": "Sinun on oltava vähintään 13-vuotias luodaksesi tilin.",
- "Du behåller rätten till det du skriver och laddar upp, men ger Groundly rätt att visa det i appen så länge det ligger kvar.": "Säilytät oikeudet kirjoittamaasi ja lataamaasi sisältöön, mutta annat Groundlylle oikeuden näyttää sitä sovelluksessa niin kauan kuin se on siellä."
+ "Du behåller rätten till det du skriver och laddar upp, men ger Groundly rätt att visa det i appen så länge det ligger kvar.": "Säilytät oikeudet kirjoittamaasi ja lataamaasi sisältöön, mutta annat Groundlylle oikeuden näyttää sitä sovelluksessa niin kauan kuin se on siellä.",
+ "Flest vill gå": "Halutuimmat",
+ "Matcherna flest har lagt i Vill gå inför de närmaste dagarna.": "Ottelut, jotka useimmat ovat lisänneet Haluan mennä -listalle lähipäiville.",
+ "Ingen har lagt någon match i Vill gå än. Här är några heta kandidater!": "Kukaan ei ole vielä lisännyt ottelua Haluan mennä -listalle. Tässä muutama kuuma ehdokas!",
+ "Populära resmål": "Suositut kohteet",
+ "Städerna flest planerar fotbollsresor till just nu.": "Kaupungit, joihin useimmat suunnittelevat jalkapallomatkoja juuri nyt.",
+ "Ingen har planerat någon fotbollsresa den senaste tiden. Bli först!": "Kukaan ei ole suunnitellut jalkapallomatkaa viime aikoina. Ole ensimmäinen!",
+ "Vill gå och resmål": "Haluan mennä ja kohteet",
+ "Lägger du en match i Vill gå räknas den anonymt in i Communitys lista Flest vill gå – bara antal, aldrig vem – om du inte har valt bort topplistorna. På samma sätt räknas städer du planerar resor till anonymt för listan Populära resmål.": "Kun lisäät ottelun Haluan mennä -listalle, se lasketaan nimettömästi yhteisön Halutuimmat-listaan – vain määrä, ei koskaan kuka – ellet ole kieltäytynyt kärkilistoista. Samalla tavalla kaupungit, joihin suunnittelet matkoja, lasketaan nimettömästi Suositut kohteet -listaan.",
+ "Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher som många vill gå på.": "Kärkilistat näyttävät vain määriä, ja vain niiltä, jotka eivät ole kieltäytyneet. Viikon ottelu valitaan paikallisotteluista, suosikkijoukkueistasi, kotimaasi ja kotikaupunkisi lähellä pelattavista otteluista sekä otteluista, joihin moni haluaa mennä."
 }

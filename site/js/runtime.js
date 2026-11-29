@@ -59,6 +59,20 @@ async function boot() {
     const s = (v, n) => String(v == null ? "" : v).slice(0, n);
     await F.addDoc(F.collection(fs, "errlog"), { m: s(rec.m, 300), s: s(rec.s, 600), v: s(rec.v, 20), p: s(rec.p, 40), ua: s(rec.ua, 200), lang: s(rec.lang, 5), t: F.serverTimestamp() });
   };
+  // anonyma räknare: hur många som lagt en match i Vill gå (wishcnt/{match}) och vilka städer folk planerar resor till (tripcity/{år-mån})
+  window.groundlyBump = async (coll, id, field, delta) => {
+    if (!F.increment || !/^(wishcnt|tripcity)$/.test(coll)) return;
+    await F.setDoc(F.doc(fs, coll, id), { [field]: F.increment(delta) }, { merge: true });
+  };
+  window.groundlyWishTop = async n => {
+    const q = F.query(F.collection(fs, "wishcnt"), F.orderBy("n", "desc"), F.limit(n || 150));
+    const o = {}; (await F.getDocs(q)).docs.forEach(d => { const v = d.data().n; if (v > 0) o[d.id] = v; }); return o;
+  };
+  window.groundlyTripCities = async months => {
+    const o = {};
+    for (const m of months) { try { const s = await F.getDoc(F.doc(fs, "tripcity", m)); if (s.exists()) for (const [k, v] of Object.entries(s.data())) if (Number.isFinite(v) && v > 0) o[k] = (o[k] || 0) + v; } catch (e) {} }
+    return o;
+  };
   // för moderatorernas statistik: de senaste felrapporterna
   window.groundlyErrList = async n => {
     const q = F.query(F.collection(fs, "errlog"), F.orderBy("t", "desc"), F.limit(n || 300));
