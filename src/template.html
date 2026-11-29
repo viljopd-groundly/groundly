@@ -1712,10 +1712,9 @@ const SURF_SRC={se:["Fotbollsresultat.com, Allsvenskan 2026","https://fotbollsre
 const SURF_LBL={nat:$t("Naturgräs"),hyb:$t("Hybridgräs"),art:$t("Konstgräs"),nh:$t("Naturgräs eller hybridgräs")};
 const NO_ART_LEAGUES=new Set(["Premier League","La Liga","Serie A","Bundesliga","Ligue 1","Championship","Champions League"]);
 // arena -> klubbar som spelar där; byggs en gång per renderingsvarv (listor frågar om hundratals arenor)
-let _ac=null;function clubsAt(k){if(!_ac){_ac=new Map();Object.values(C).forEach(o=>{if(!o.s)return;const kk=arenaKey(o.s);if(!_ac.has(kk))_ac.set(kk,[]);_ac.get(kk).push(o);});setTimeout(()=>{_ac=null;},0);}return _ac.get(k)||[];}
-function surfaceOf(c){if(!c||!c.s)return null;const k=arenaKey(c.s);
+function surfaceOf(c){if(!c||!c.s)return null;const k=rkOf(c);
   const crowd={};Object.values(RATINGS).forEach(d=>{const r=d&&d.r&&d.r[k];const v=r&&r.tr&&r.tr.surf;if(v&&SURF_LBL[v])crowd[v]=(crowd[v]||0)+1;});
-  const sharers=clubsAt(k);const src=sharers.map(o=>SURF_CLUB[o.id]).find(Boolean);
+  const sharers=(clubArena(c)||{clubs:[c]}).clubs;const src=sharers.map(o=>SURF_CLUB[o.id]).find(Boolean);
   if(src)return{v:src[0],src:SURF_SRC[src[1]]};
   const top=Object.entries(crowd).sort((a,b)=>b[1]-a[1])[0];if(top)return{v:top[0],crowd:top[1]};
   if(sharers.some(o=>NO_ART_LEAGUES.has(o.l)))return{v:"nh",rule:true};return null;}
@@ -3316,7 +3315,7 @@ async function startMine(db,uid){
     if(!myNewDone&&navigator.onLine!==false&&!(s.metadata&&s.metadata.fromCache)&&(fresh||(data&&data.vis2!==true&&!pend))){myNewDone=true;setTimeout(()=>{try{const was=MY.pub&&MY.share;mutate(d=>{d.pub=true;d.share=true;d.vis2=true;});if(!fresh&&!was)toast($t("Du syns nu i topplistorna och för vänner. Du kan välja bort det under Inställningar för communityn."));}catch(e){}},400);}
     if(pend&&(!server||!server.savedAt||String(pend.savedAt)>String(server.savedAt))){MY=normMy(pend);setTimeout(retryPending,500);}else{MY=normMy(server);if(pend)store.del(PENDING_KEY);}
     if(MY_LS){const base=MY_LS.d;MY_LS=null;myLsDirty=false;if(myBefore){MY=normMy(merge3(base,myBefore,JSON.parse(JSON.stringify(MY))));if(myStale)myDirty=true;else setTimeout(saveMy,0);}}
-    myState="ready";saveMySnap();if(!USE_LAST){USE_LAST={a:(MY.attended||[]).length,w:(MY.wishMatches||[]).length,t:(MY.trips||[]).length};track("s_in");}
+    myState="ready";saveMySnap();try{moveMyRatings();}catch(e){}if(!USE_LAST){USE_LAST={a:(MY.attended||[]).length,w:(MY.wishMatches||[]).length,t:(MY.trips||[]).length};track("s_in");}
     // rita bara om när något faktiskt ändrats – annars blinkar klubbmärkena till när samma sida ritas om
     if(prevKey===null||prevKey!==JSON.stringify(MY))render();setTimeout(()=>{try{syncStats();}catch(e){}},800);},
     ()=>{if(MY_LS){MY_LS=null;MY=normMy({});}myState="none";render();});}
@@ -3328,7 +3327,7 @@ const ACC=[["wc",$t("Rullstolsplatser")],["step",$t("Stegfri väg in")],["toilet
 let RATINGS={},ratingsState="loading",ratingsNs=null,rateOpen=null,rateDraft=null,rateBusy=false,rateMsg="",rateDelConfirm=false;
 const _ak=new Map();const arenaKey=s=>{if(_ak.has(s))return _ak.get(s);const k=norm(s||"").replace(/ /g,"-").slice(0,80)||null;_ak.set(s,k);return k;};
 const dec=x=>x.toFixed(1).replace(".",",");
-function arenaAgg(stadium){const k=arenaKey(stadium);const out={n:0,avg:{},cnt:{},acc:{},total:null};
+function arenaAgg(stadium){const k=rkAny(stadium);const out={n:0,avg:{},cnt:{},acc:{},total:null};
   RCATS.forEach(([c])=>{out.avg[c]=0;out.cnt[c]=0;});ACC.forEach(([a])=>out.acc[a]={y:0,n:0});if(!k)return out;
   Object.values(RATINGS).forEach(d=>{const r=d&&d.r&&d.r[k];if(!r)return;out.n++;
     RCATS.forEach(([c])=>{const x=+r[c];if(x>=1&&x<=5){out.avg[c]+=x;out.cnt[c]++;}});
@@ -3393,7 +3392,7 @@ document.addEventListener("input",e=>{const id=e.target.id;if(/^(am|ea)(Venue|Ci
   const m=h&&a&&d?MATCHES.find(m=>m.home===h&&m.away===a&&(m.kickoff?koDay(m.kickoff):m.dateFrom)===d):null;const hc=h&&C[h];
   const ven=(m&&m.venue)||(hc&&(venueAt(h,d)||hc.s))||"",city=(m&&m.city)||(hc&&hc.city)||"",land=(m&&m.country)||(hc&&!isNat(hc)?hc.c:hc&&hc.c)||"";
   if((id==="amAway"||id==="eaAway"||(pre==="ea"&&id==="eaDate"))&&!m)return;put("Venue",ven);put("City",city?$t(city):"");put("Country",land);});
-const myRating=c=>{const k=arenaKey(c.s);return k&&myId&&RATINGS[myId]&&RATINGS[myId].r?RATINGS[myId].r[k]||null:null;};
+const myRating=c=>{const k=c&&c.s?rkOf(c):null;return k&&myId&&RATINGS[myId]&&RATINGS[myId].r?RATINGS[myId].r[k]||null:null;};
 const canRate=c=>!!c.s&&!!myId&&ratingsState==="ready"&&visitedStadiums().has(c.s);
 function ratingSummary(a){
   const bars=a.n&&a.total!=null?`<div class="rgrid">${RCATS.map(([k,l])=>`<span>${l}</span><span class="rbar"><i style="width:${a.avg[k]?a.avg[k]/5*100:0}%"></i></span><b>${a.avg[k]!=null?dec(a.avg[k]):"–"}</b>`).join("")}</div>`:"";
@@ -3401,17 +3400,17 @@ function ratingSummary(a){
   const acc=ACC.map(chip).filter(Boolean);
   return{bars,acc:acc.join(""),wc:chip(ACC[0])||"",n:a.n};}
 // all tillgänglighetsinfo i en egen ruta
-function accHtml(id){const c=C[id];const s=ratingSummary(arenaAgg(c.s));
+function accHtml(id){const c=C[id];const s=ratingSummary(arenaAgg(c));
   return`<div id="accOv" class="phview on askov" role="dialog" aria-modal="true" aria-labelledby="accT"><div class="compose askbox pvbox msbox"><div class="mshead"><h2 id="accT" class="msteams">${$t("Tillgänglighet · {0}",[esc(c.s)])}</h2><button class="btn small" id="accClose">${$t("Stäng")}</button></div>
     ${s.acc?`<div class="accs">${s.acc}</div><p class="meta">${$t("Rapporterat av besökare – siffran visar hur många. Stäm av med klubben inför besöket.")}</p>`:`<p class="meta">${$t("Ingen information än. Fråga klubbens biljettkontor eller tillgänglighetsansvarig inför besöket, och rapportera gärna här efteråt.")}</p>`}
     ${accForum(c)}</div></div>`;}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-accmore],#accClose,#accOv");if(!t)return;if(t.id==="accOv"&&e.target!==t)return;
   if(t.dataset.accmore){const o=document.getElementById("accOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",accHtml(t.dataset.accmore));return;}
   const o=document.getElementById("accOv");if(o)o.remove();});
-function ratingRow(c){if(!c.s)return"";const a=arenaAgg(c.s);const s=ratingSummary(a);
+function ratingRow(c){if(!c.s)return"";const a=arenaAgg(c);const s=ratingSummary(a);
   return`<dt>${$t("Arenabetyg")}</dt><dd>${s.bars?`${s.bars}<div class="meta">${$t("{0} {1} betygsatt {2}",[a.n,a.n===1?$t("besökare har"):$t("besökare har|pl"),esc(c.s)])}</div>`:`<span class="meta">${$t("Inga betyg än.")}${canRate(c)?"":$t(" Har du loggat en match här kan du betygsätta arenan.")}</span>`}</dd>
   <dt>${$t("Tillgänglighet")}</dt><dd><div class="accs">${s.wc||`<span class="acc">${$t("Rullstolsplatser")}<small>${$t("ingen uppgift")}</small></span>`}<button class="mini" data-accmore="${esc(c.id)}">${$t("Mer tillgänglighetsinfo")}</button></div></dd>`;}
-function ratingPill(c){if(!c.s||ratingsState!=="ready")return"";const a=arenaAgg(c.s);return a.total!=null?`<span class="pill ec">${STAR(1)} ${dec(a.total)}</span>`:"";}
+function ratingPill(c){if(!c.s||ratingsState!=="ready")return"";const a=arenaAgg(c);return a.total!=null?`<span class="pill ec">${STAR(1)} ${dec(a.total)}</span>`:"";}
 function rateButton(c){if(!canRate(c))return"";return`<button class="btn small" data-rate="${esc(c.id)}">${myRating(c)?$t("Ändra betyg och fakta"):$t("Betygsätt och lägg till fakta")}</button>`;}
 function rateEditor(c){if(rateOpen!==c.id||!rateDraft)return"";const d=rateDraft;
   return`<div class="rate-ed" data-noclose="1"><h3>${$t("Betyg och fakta för {0}",[esc(c.s)])}</h3>
@@ -3425,19 +3424,26 @@ async function writeRatings(mine){if(!ratingsNs||!myId)return;rateBusy=true;rate
   try{await ratingsNs.doc("ratings/"+myId).set({r:mine});RATINGS={...RATINGS,[myId]:{r:mine}};rateOpen=null;rateDraft=null;rateDelConfirm=false;}
   catch(e){rateMsg=e&&e.code==="invalid_argument"?$t("Du har inte behörighet att spara betyg på den här sidan."):$t("Kunde inte spara. Försök igen.");}
   finally{rateBusy=false;render();}}
-function saveRating(id){const c=C[id];const k=arenaKey(c&&c.s);if(!k)return;const d=rateDraft||{acc:{}};
+function saveRating(id){const c=C[id];const k=c&&c.s?rkOf(c):null;if(!k)return;const d=rateDraft||{acc:{}};
   const trv=cleanTravel(d);const has=RCATS.some(([x])=>d[x])||ACC.some(([a])=>d.acc[a])||Object.keys(trv).length>0;if(!has){rateMsg=$t("Fyll i minst ett betyg eller en uppgift.");render();return;}
   const entry={at:new Date().toISOString(),acc:{}};RCATS.forEach(([x])=>{if(d[x])entry[x]=d[x];});ACC.forEach(([a])=>{if(d.acc[a])entry.acc[a]=d.acc[a];});Object.assign(entry,trv);
   const mine={...((RATINGS[myId]&&RATINGS[myId].r)||{})};mine[k]=entry;writeRatings(mine);}
+// betyg från före nov 2026 på arenor som delar namn med en annan arena låg under namnet. Har jag bara besökt
+// den andra arenan (t.ex. Stadio Comunale i Gorgonzola och inte den i Chiavari) flyttas mitt betyg dit – en gång.
+let rkMoved=false;function moveMyRatings(){if(rkMoved||ratingsState!=="ready"||myState!=="ready"||!myId)return;rkMoved=true;
+  const mine=(RATINGS[myId]&&RATINGS[myId].r)||{};const vis=new Set(visitedMap().keys());const out={...mine};let ch=false;
+  arenas().forEach(x=>{if(!x.dup||x.rk!==x.k||!mine[x.k])return;const others=arenas().filter(y=>y.k===x.k&&y!==x);
+    if(x.clubs.some(c=>vis.has(c.id)))return;const hit=others.filter(y=>y.clubs.some(c=>vis.has(c.id)));
+    if(hit.length===1&&!out[hit[0].rk]){out[hit[0].rk]=mine[x.k];delete out[x.k];ch=true;}});
+  if(ch)writeRatings(out);}
 function startRatings(db){ratingsNs=db;if(!db){ratingsState="none";return;}
-  db.collection("ratings").onSnapshot(s=>{queueFlode();const o={};s.docs.forEach(d=>{o[d.id]=d.data();});RATINGS=o;ratingsState="ready";if(mode!=="forum")render();},()=>{ratingsState="none";});}
+  db.collection("ratings").onSnapshot(s=>{queueFlode();const o={};s.docs.forEach(d=>{o[d.id]=d.data();});RATINGS=o;ratingsState="ready";try{moveMyRatings();}catch(e){}if(mode!=="forum")render();},()=>{ratingsState="none";});}
 function renderTopRated(){if(ratingsState==="loading")return`<div class="empty">${$t("Hämtar betyg…")}</div>`;
   if(ratingsState!=="ready")return`<div class="empty">${$t("Betygen kan inte visas här. Öppna sidan inloggad på claude.ai.")}</div>`;
-  const map=new Map();Object.values(C).forEach(c=>{if(!c.s)return;const k=arenaKey(c.s);if(!map.has(k))map.set(k,{s:c.s,clubs:[],city:c.city,country:c.c});map.get(k).clubs.push(c);});
-  const rows=[...map.values()].map(x=>({...x,a:arenaAgg(x.s)})).filter(x=>x.a.n>0).sort((p,q)=>(q.a.total??-1)-(p.a.total??-1)||q.a.n-p.a.n);
+  const rows=arenas().map(x=>({s:x.s,rk:x.rk,clubs:x.clubs,city:x.city,country:x.c,a:arenaAgg(x)})).filter(x=>x.a.n>0).sort((p,q)=>(q.a.total??-1)-(p.a.total??-1)||q.a.n-p.a.n);
   if(!rows.length)return`<div class="empty"><b>${$t("Inga arenor har betyg än.")}</b><div>${$t("Markera en klubb du besökt och tryck")} <b>${$t("Betygsätt arenan")}</b> ${$t("på klubbkortet. Där kan du också rapportera tillgänglighet.")}</div></div>`;
   return rows.map((x,i)=>{const s=ratingSummary(x.a);return`<article class="tip"><div class="tip-head"><h2 class="name">${x.a.total!=null?i+1+". ":""}${esc(x.s)}</h2><span class="meta">${$t("{0}, {1} · {2} betyg",[esc($t(x.city)),esc($t(x.country)),x.a.n])}</span></div>
-    <div class="teams">${x.clubs.map(c=>`<button data-open="${esc(c.id)}">${crest(c.id,c.n,24)}${esc(c.n)}${favStar(c.id)}</button>`).join('<span class="vs">·</span>')}</div>${s.bars}${accDet(arenaKey(x.s),s.acc)}</article>`;}).join("");}
+    <div class="teams">${x.clubs.map(c=>`<button data-open="${esc(c.id)}">${crest(c.id,c.n,24)}${esc(c.n)}${favStar(c.id)}</button>`).join('<span class="vs">·</span>')}</div>${s.bars}${accDet(x.rk,s.acc)}</article>`;}).join("");}
 
 // ---------- dubbelmatcher ----------
 let matchView="list";try{const mv=store.get("fk-mview");if((mv==="plan"&&AI_ON)||mv==="team")matchView=mv;}catch(e){}
@@ -3748,7 +3754,7 @@ function featClick(t){
     t.parentElement.querySelectorAll("[data-racc]").forEach(b=>b.setAttribute("aria-pressed",String((rateDraft.acc[k]||"")===b.dataset.racc.split(":")[1])));return;}
   if(t.dataset.rsave){saveRating(t.dataset.rsave);return;}
   if(t.dataset.rcancel){rateOpen=null;rateDraft=null;rateMsg="";renderClubs();return;}
-  if(t.dataset.rdel){if(!rateDelConfirm){rateDelConfirm=true;renderClubs();return;}const c=C[t.dataset.rdel];const mine={...((RATINGS[myId]&&RATINGS[myId].r)||{})};delete mine[arenaKey(c.s)];writeRatings(mine);return;}
+  if(t.dataset.rdel){if(!rateDelConfirm){rateDelConfirm=true;renderClubs();return;}const c=C[t.dataset.rdel];const mine={...((RATINGS[myId]&&RATINGS[myId].r)||{})};delete mine[rkOf(c)];writeRatings(mine);return;}
   if(t.dataset.ryn){const[g,k,v]=t.dataset.ryn.split(":");rateDraft[g]=rateDraft[g]||{};if(v)rateDraft[g][k]=v;else delete rateDraft[g][k];
     t.parentElement.querySelectorAll("[data-ryn]").forEach(b=>{const p=b.dataset.ryn.split(":");b.setAttribute("aria-pressed",String((rateDraft[p[0]]&&rateDraft[p[0]][p[1]]||"")===p[2]));});return;}
   if(t.dataset.homeedit){homeEdit=true;render();setTimeout(()=>document.getElementById("homeIn")?.focus({preventScroll:true}),0);return;}
@@ -3834,7 +3840,7 @@ const gcalStamp=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
 // efter matchen behövs inte hotell, resa, kalender eller pepp – bara matchinfo och "Jag var där"
 const calLink=m=>{if(mPast(m)||!m.kickoff)return"";return calBtn({...m,city:m.city&&$t(m.city),country:m.country},"mini",$t("Kalender"));};
 const hotelLink=(m,cls="mini")=>m.city&&!mPast(m)?extLink(bookingUrl(m.venue,m.city,matchDate(m)),adLabel($t("Hotell")),cls):"";
-function pubList(c){const k=arenaKey(c.s);if(!k)return[];const out=[];const seed=SEEDMAP.get(k);
+function pubList(c){const k=rkOf(c);if(!k)return[];const out=[];const seed=k===arenaKey(c.s)?SEEDMAP.get(k):null;
   if(seed)seed.pubs.forEach(([n,cr,w,t],i)=>out.push({key:`ed:${k}:${i}`,name:n,crowd:cr,walk:w,text:$t(t),ed:true}));
   Object.entries(PUBS).forEach(([uid,d])=>(d&&Array.isArray(d.tips)?d.tips:[]).forEach(p=>{if(p&&p.arena===k&&p.name&&p.id)out.push({key:`${uid}:${p.id}`,name:String(p.name),crowd:p.crowd,walk:p.walk,text:p.text?String(p.text):"",uid,id:p.id});}));
   const votes={};Object.values(PUBS).forEach(d=>Object.keys((d&&d.votes)||{}).forEach(v=>{votes[v]=(votes[v]||0)+1;}));
@@ -3854,7 +3860,7 @@ function pubFormHtml(c){const f=pubForm||{crowd:""};
     <label class="fld" for="pfText">${$t("Tips (valfritt)")}<textarea id="pfText" rows="2" maxlength="280" placeholder="${$t("Adress, stämning, vad man ska beställa…")}">${esc(f.text||"")}</textarea></label>
     <p class="hint">${$t("Tänk på säkerheten: skriv bara att en pub passar bortafans om du vet att de är välkomna där.")}</p>
     <div class="actions"><button class="btn small primary" type="submit">${$t("Publicera tipset")}</button><button class="btn small" type="button" data-pubcancel="1">${$t("Avbryt")}</button></div></form>`;}
-function prepBlock(c){if(!c.s)return"";const pubs=pubList(c);const seed=SEEDMAP.get(arenaKey(c.s));const canTip=!!myId&&pubsState==="ready";
+function prepBlock(c){if(!c.s)return"";const pubs=pubList(c);const seed=rkOf(c)===arenaKey(c.s)?SEEDMAP.get(arenaKey(c.s)):null;const canTip=!!myId&&pubsState==="ready";
   return`<div class="prep" data-noclose="1"><h3>${$t("Inför matchen")}</h3>
    <div class="actions">${extLink(bookingUrl(c.s,c.city),adLabel($t("Hotell nära arenan")),"btn small")}${tourLink(c)}${extLink(mapsSearch($t("pub nära {0}, {1}",[c.s,c.city])),$t("Pubar på kartan"),"btn small")}<button class="btn small" data-tripfor="${esc(c.id)}" aria-expanded="${tripOpen===c.id}">${$t("Ta dig till arenan")}</button></div>${tripOpen===c.id?tripPanel(c):""}
    <h4 class="pubhd">${$t("Pubtips före match")}</h4>
@@ -3889,7 +3895,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="pubForm")return;e.preve
   const name=document.getElementById("pfName").value.trim();if(!name){pubMsg=$t("Skriv pubens namn.");renderClubs();return;}
   const walk=Math.round(+document.getElementById("pfWalk").value);const text=document.getElementById("pfText").value.trim().slice(0,280);
   const crowd=pubForm&&CROWD[pubForm.crowd]?pubForm.crowd:null;
-  writePubs(d=>{d.tips.push({id:newId(),arena:arenaKey(c.s),name:name.slice(0,80),crowd,walk:walk>0&&walk<=120?walk:null,text,lang:LANG,at:new Date().toISOString()});});
+  writePubs(d=>{d.tips.push({id:newId(),arena:rkOf(c),name:name.slice(0,80),crowd,walk:walk>0&&walk<=120?walk:null,text,lang:LANG,at:new Date().toISOString()});});
   pubOpen=null;pubForm=null;renderClubs();});
 
 // ---------- resa och biljetter ----------
@@ -3933,7 +3939,7 @@ function cleanTravel(d){const out={};["tr","tk"].forEach(g=>{const src=d[g]||{};
   [...TR_YN,...TK_YN].filter(x=>x[0]===g).forEach(([,k])=>{if(src[k]==="y"||src[k]==="n")o[k]=src[k];});
   if(g==="tr"&&["nat","hyb","art"].includes(src.surf))o.surf=src.surf;
   if(Object.keys(o).length)out[g]=o;});return out;}
-function travelAgg(stadium){const k=arenaKey(stadium);const a={n:0,st:{},walks:[],yn:{},where:[],price:[],away:[]};if(!k)return a;
+function travelAgg(stadium){const k=rkAny(stadium);const a={n:0,st:{},walks:[],yn:{},where:[],price:[],away:[]};if(!k)return a;
   const rows=Object.values(RATINGS).map(d=>d&&d.r&&d.r[k]).filter(r=>r&&(r.tr||r.tk)).sort((x,y)=>String(y.at||"").localeCompare(String(x.at||"")));
   rows.forEach(r=>{a.n++;const tr=r.tr||{},tk=r.tk||{};if(tr.station)a.st[tr.station]=(a.st[tr.station]||0)+1;if(+tr.walk>0)a.walks.push(+tr.walk);
     [["kombi",tr.kombi],["extra",tr.extra],["member",tk.member]].forEach(([n,v])=>{if(v!=="y"&&v!=="n")return;a.yn[n]=a.yn[n]||{y:0,n:0};a.yn[n][v]++;});
@@ -3941,7 +3947,7 @@ function travelAgg(stadium){const k=arenaKey(stadium);const a={n:0,st:{},walks:[
   return a;}
 const ynChip=(a,k,l)=>{const x=a.yn[k];if(!x)return"";const yes=x.y>=x.n;return`<span class="acc ${yes?"y":"n"}">${yes?OK:NO} ${l}<small>${yes?x.y:x.n}</small></span>`;};
 const uniq=arr=>[...new Set(arr)];
-function travelRows(c,parts){if(!c.s)return parts?{tr:"",tk:""}:"";const a=travelAgg(c.s);
+function travelRows(c,parts){if(!c.s)return parts?{tr:"",tk:""}:"";const a=travelAgg(c);
   const st=Object.entries(a.st).sort((x,y)=>y[1]-x[1])[0];const walk=a.walks.length?a.walks.slice().sort((x,y)=>x-y)[Math.floor(a.walks.length/2)]:null;
   // visas bara när svaret är ja (lokaltrafik ingår / extratrafik brukar finnas)
   const yesOnly=(k,l)=>{const x=a.yn[k];return x&&x.y>x.n?ynChip(a,k,l):"";};
@@ -3993,7 +3999,7 @@ function similarRow(c){if(isNat(c))return"";const list=similarClubs(c);if(!list.
 
 // ---------- arenasammanfattning ----------
 const SUM={};
-function arenaDossier(c){const k=arenaKey(c.s);const a=arenaAgg(c.s),t=travelAgg(c.s);
+function arenaDossier(c){const k=arenaKey(c.s);const a=arenaAgg(c),t=travelAgg(c);
   const pubs=pubList(c).slice(0,8).map(p=>({namn:p.name,publik:p.crowd?CROWD[p.crowd]:null,promenad_min:p.walk||null,tips:p.text||null,gillas_av:p.votes,redaktionens_tips:!!p.ed}));
   const posts=forumState==="ready"?allPosts():[];const threads=posts.filter(p=>!p.parent&&p.club===c.id).slice(0,8).map(th=>({kategori:KIND_L[th.kind]||th.kind,rubrik:String(th.title||"").slice(0,120),text:String(th.body||"").slice(0,300),svar:posts.filter(r=>r.parent===th.key).slice(0,4).map(r=>String(r.body||"").slice(0,200))}));
   const acc={};ACC.forEach(([kk,l])=>{const x=a.acc[kk];if(x.y||x.n)acc[l]={ja:x.y,nej:x.n};});
@@ -4053,7 +4059,7 @@ const PLAN_TOOLS=[
     const toks=norm(inp.query||"").split(" ").filter(Boolean);const co=inp.country?norm(inp.country):null;let near=null;if(inp.near){near=resolveCity(inp.near);if(!near)throw new Error(`Okänd ort "${inp.near}".`);}const rad=+inp.radius_km||80;
     const cult=Object.fromEntries(TIPS.cult);
     return Object.values(C).filter(c=>(!toks.length||toks.every(t=>clubHay(c).includes(t)))&&(!co||norm(c.c)===co)&&(!inp.cult_only||CULTSET.has(c.id))&&(!near||(GEO[c.city]&&haversine(near[1],GEO[c.city])<=rad))).slice(0,25)
-      .map(c=>{const a=arenaAgg(c.s);return{id:c.id,namn:c.n,stad:c.city,land:c.c,serie:c.l,arena:c.s,kapacitet:c.cap,grundad:c.f,kultklubb:CULTSET.has(c.id)?cult[c.id]:false,arenabetyg:a.total!=null?+a.total.toFixed(1):null};});}},
+      .map(c=>{const a=arenaAgg(c);return{id:c.id,namn:c.n,stad:c.city,land:c.c,serie:c.l,arena:c.s,kapacitet:c.cap,grundad:c.f,kultklubb:CULTSET.has(c.id)?cult[c.id]:false,arenabetyg:a.total!=null?+a.total.toFixed(1):null};});}},
  {name:"arenainfo",description:"Hämtar pubtips, betyg, tillgänglighet, resa och biljettinfo för en klubbs arena.",
   inputSchema:{type:"object",properties:{club_id:{type:"string"}},required:["club_id"]},
   execute(inp){const c=C[String(inp.club_id)];if(!c)throw new Error("Okänt klubb-id. Hämta id med sok_klubbar eller sok_matcher.");planLogAdd(`Läser arenainfo för ${c.s}`);return arenaDossier(c).data;}}
@@ -4571,13 +4577,22 @@ try{const c=store.get("fk-acountry");if(c)aCountry=c;else if(NY)aCountry="__home
 const aSave=()=>{store.set("fk-acountry",aCountry);store.set("fk-afilt",JSON.stringify([...aFilt]));};
 let ARENAS=null;
 const clubArena=c=>c&&c.s?arenas().find(x=>x.clubs.includes(c))||null:null;
+// nyckeln som betyg, pubtips och resfakta sparas under för en klubbs arena
+const rkOf=c=>{const x=clubArena(c);return x?x.rk:arenaKey(c&&c.s);};
+// arenaAgg/travelAgg tar en arena (från arenas()), en klubb eller ett arenanamn
+const rkAny=v=>v&&typeof v==="object"?(v.rk||rkOf(v)):arenaKey(v);
 function arenas(){if(ARENAS)return ARENAS;const map=new Map();
   // samma namn i olika länder/städer (Estadio Nacional, Allianz Stadium, Stadio Comunale …) är olika arenor
   const sameCity=(a,b)=>{a=norm(a||"");b=norm(b||"");return a===b||(a&&b&&(a.startsWith(b)||b.startsWith(a)));};
   Object.values(C).forEach(c=>{if(!c.s)return;const k=arenaKey(c.s);let gs=map.get(k);if(!gs)map.set(k,gs=[]);
     let x=gs.find(g=>g.c===c.c&&(sameCity(g.city,c.city)||(c.cap&&g.clubs.some(o=>o.cap===c.cap))||!c.cap||g.clubs.every(o=>!o.cap)));
     if(!x)gs.push(x={k,s:c.s,city:c.city,c:c.c,cap:c.cap||null,clubs:[]});x.clubs.push(c);if(c.cap&&(!x.cap||c.cap>x.cap))x.cap=c.cap;});
-  ARENAS=[];map.forEach(gs=>{gs.forEach(x=>{x.dup=gs.length>1;ARENAS.push(x);});});ARENAS.forEach(x=>{x.hay=norm([x.s,x.city,x.c,...x.clubs.map(c=>c.n+" "+(c.a||""))].join(" "));});return ARENAS;}
+  ARENAS=[];map.forEach(gs=>{
+    // betyg, pubtips och resfakta sparas per arena (rk). Den största arenan med ett namn behåller den gamla nyckeln (namnet),
+    // övriga får namnet + stad, så att t.ex. Stadio Comunale i Chiavari och i Gorgonzola inte delar betyg.
+    const eu=x=>kontOf(x.c)==="Europa"?1:0,tier=x=>Math.min(...x.clubs.map(c=>c.t||9));
+    const prim=gs.length>1?gs.slice().sort((a,b)=>eu(b)-eu(a)||tier(a)-tier(b)||(b.cap||0)-(a.cap||0)||b.clubs.length-a.clubs.length)[0]:gs[0];
+    gs.forEach(x=>{x.dup=gs.length>1;x.rk=x===prim?x.k:(x.k+"--"+(norm(x.city||x.c||"").replace(/ /g,"-")||"x")).slice(0,120);ARENAS.push(x);});});ARENAS.forEach(x=>{x.hay=norm([x.s,x.city,x.c,...x.clubs.map(c=>c.n+" "+(c.a||""))].join(" "));});return ARENAS;}
 // kommande matcher per arena: index som byggs en gång per matchschema (i stället för att gå igenom alla matcher för varje arena)
 var UPIDX=null;
 function upIndex(){const now=Date.now()-2*36e5;const day=today();
@@ -4592,7 +4607,7 @@ const AFILT=[["rated",$t("Har betyg")],["vis",$t("Besökta")],["notv",$t("Inte b
 const ASORT=[["cap",$t("Störst först")],["rate",$t("Bäst betyg")],["az",$t("A–Ö")]];
 function arenaList(){const toks=norm(aq)?norm(aq).split(" "):[];
   let list=arenas().filter(x=>inCountry({c:x.c,l:x.clubs&&x.clubs[0]&&x.clubs[0].l})&&toks.every(t=>x.hay.includes(t)));
-  list=list.map(x=>({...x,a:arenaAgg(x.s)}));
+  list=list.map(x=>({...x,a:arenaAgg(x)}));
   if(aFilt.has("rated"))list=list.filter(x=>x.a.n>0);
   if(aFilt.has("notv")&&myState==="ready")list=list.filter(x=>!arenaVisited(x));
   if(aFilt.has("vis")&&myState==="ready")list=list.filter(x=>arenaVisited(x));
@@ -4609,7 +4624,7 @@ function arenaCard(x){const s=ratingSummary(x.a);const up=arenaUpcoming(x);const
    <div class="apills">${x.cap?`<span class="pill">${$t("{0} platser",[fmtCap(x.cap)])}</span>`:`<span class="pill">${$t("Kapacitet saknas")}</span>`}${(()=>{const sf=surfaceOf(x.clubs[0]);return sf?`<span class="pill">${esc(SURF_LBL[sf.v])}</span>`:"";})()}${shared?`<span class="pill ec">${$t("Delas av {0} klubbar",[x.clubs.length])}</span>`:""}${arenaVisited(x)?`<span class="pill t1">${$t("Besökt {0}",[OK])}</span>`:""}${x.a.n?`<span class="pill">${x.a.total!=null?STAR(1)+" "+dec(x.a.total)+" · ":""}${$t("{0} betyg",[x.a.n])}</span>`:""}</div>
    <div class="teams">${x.clubs.map(c=>`<button data-open="${esc(c.id)}">${crest(c.id,c.n,24)}${esc(c.n)}${favStar(c.id)}</button>`).join('<span class="vs">·</span>')}</div>
    ${up.length?`<div class="anext"><b>${$t("Nästa match:")}</b> ${esc(up[0].homeName)} – ${esc(up[0].awayName)}, ${esc(nextTxt(up[0]))}${up.length>1?` <span class="meta">${$t("(+{0} till i schemat)",[up.length-1])}</span>`:""}</div>`:""}
-   ${NY?(s.bars||accDet(x.k,s.acc)?`<details class="nyrate"><summary>${s.n?$t("Betyg från besökare"):$t("Tillgänglighet")}</summary>${s.bars}${accDet(x.k,s.acc)}</details>`:""):s.bars+accDet(x.k,s.acc)}
+   ${NY?(s.bars||accDet(x.rk,s.acc)?`<details class="nyrate"><summary>${s.n?$t("Betyg från besökare"):$t("Tillgänglighet")}</summary>${s.bars}${accDet(x.rk,s.acc)}</details>`:""):s.bars+accDet(x.rk,s.acc)}
    ${NY?`<div class="actions"><button class="btn small" data-open="${esc(c0.id)}">${$t("Arenafakta")}</button>${x.city?`<button class="btn small" data-nyplancity="${esc(x.city)}">${ic("trip")} ${$t("Planera resan")}</button>`:""}</div>`:""}<div class="actions"${NY?' style="display:none"':""}><button class="btn small" data-open="${esc(c0.id)}">${shared?$t("Visa arenafakta"):$t("Visa klubb och arenafakta")}</button><button class="btn small" data-tripfor="${esc(c0.id)}" aria-expanded="${tripOpen===c0.id}">${$t("Ta dig till arenan")}</button>${extLink(bookingUrl(x.s,x.city,up[0]?matchDate(up[0]):null),adLabel($t("Hotell")),"btn small")}${pubs?`<button class="btn small" data-open="${esc(c0.id)}" data-topub="1">${$t("{0} pubtips",[pubs])}</button>`:""}</div>${tripOpen===c0.id?tripPanel(C[c0.id]):""}
   </article>`;}
 function renderArenas(){
