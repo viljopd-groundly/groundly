@@ -2675,7 +2675,7 @@ function matchSheetHtml(m){const H=C[m.home],A=C[m.away];const now=Date.now();co
     ${past?"":`<h3>${$t("Biljetter")}</h3>${tix||`<p class="meta">${$t("Vi har ingen biljettlänk för den här matchen.")}</p>`}${awayTix}`}
     ${det}
     ${past||!m.city||homeIsLocal(m.city)?"":`<h3 id="msResa">${$t("Resa")}</h3><div class="actions">${omioLink(homeTown,m.city)}${homeTown?extLink(transitUrl(homeTown,placeStr(m.venue,m.city)),$t("Resväg från {0}",[esc(homeTown)]),"btn small"):""}</div>`}
-    <div class="mp">${myBtns(m)}${hotelLink(m)}${!mPast(m)&&m.city&&homeIsLocal(m.city)?extLink(omioUrl(homeLL()?.name||homeTown,m.city),OMIO_ON?adLabel($t("Resa")):$t("Resa"),"mini"):""}${calLink(m)}</div>
+    <div class="mp">${myBtns(m)}${hypeBtn(m).replace('class="btn small"','class="mini"')}${hotelLink(m)}${!mPast(m)&&m.city&&homeIsLocal(m.city)?extLink(omioUrl(homeLL()?.name||homeTown,m.city),OMIO_ON?adLabel($t("Resa")):$t("Resa"),"mini"):""}${calLink(m)}</div>
     ${past?"":`<p class="hint">${$t("Tider kan flyttas, till exempel för tv. Kolla hos klubben innan du bokar resa.")}</p>`}
   </div></div>`;}
 let msId=null;
@@ -5456,7 +5456,7 @@ async function homeClick(t){
   if(t.dataset.pub!==undefined){const on=t.dataset.pub==="1";mutate(d=>{d.pub=on;});syncStats();toast(on?$t("Du syns nu i topplistorna."):$t("Du syns inte längre i topplistorna."));return;}
   if(t.dataset.hype){if(!dbNs||!myId||hypeBusy)return;const mid=t.dataset.hype;const cur=HYPE[myId]&&Array.isArray(HYPE[myId].ids)?HYPE[myId].ids:[];
     const next=cur.includes(mid)?cur.filter(x=>x!==mid):[...cur,mid].slice(-60);hypeBusy=true;
-    try{await dbNs.doc("hype/"+myId).set({ids:next});HYPE={...HYPE,[myId]:{ids:next}};}catch(e){toast($t("Kunde inte spara."));}hypeBusy=false;if(mode==="flode")renderFlode();else renderHome();return;}
+    try{await dbNs.doc("hype/"+myId).set({ids:next});HYPE={...HYPE,[myId]:{ids:next}};}catch(e){toast($t("Kunde inte spara."));}hypeBusy=false;if(typeof msId!=="undefined"&&msId)refreshMatchSheet();if(mode==="flode")renderFlode();else renderHome();return;}
   if(t.dataset.homerep){goToItem("r",t.dataset.homerep);return;}
   if(t.dataset.homethread){goToItem("t",t.dataset.homethread);return;}
   if(t.dataset.gorep){setMode("reportage");return;}
