@@ -3539,8 +3539,10 @@ function afterMine(){if(mySub==="arenas"&&arView!=="pass"){drawLiveMap();drawMap
 // ---------- klick för de nya funktionerna ----------
 const isFeatBtn=t=>t.dataset.mview||t.dataset.dspeed||t.dataset.dmargin||t.dataset.wishall||t.dataset.rate||t.dataset.rstar||t.dataset.racc||t.dataset.rsave||t.dataset.rcancel||t.dataset.rdel||t.dataset.year||t.dataset.ryn||t.dataset.homeedit||t.dataset.homecancel||t.dataset.tripfor||t.dataset.fmt||t.dataset.mapr||t.dataset.arsel||t.dataset.trall||t.dataset.arselReset||t.dataset.arselSave||t.dataset.sharematch||t.dataset.savecard||t.dataset.copycard||t.dataset.sharecard;
 // hoppa direkt till det öppnade klubbkortet (sökrutan ovanför behöver inte synas)
+// hur mycket som ligger fast överst: menyraden plus eventuella fasta flikrader (Klubbar/Landslag/Arenor m.fl.)
+function stickyOff(tb){let off=(tb?tb.getBoundingClientRect().height:0)+8;document.querySelectorAll(".nymtabs,.nyseg,.commtabs,.resatabs").forEach(x=>{if(x.offsetParent&&getComputedStyle(x).position==="sticky")off+=x.getBoundingClientRect().height;});return off;}
 function scrollToCard(sub){const go=()=>{const card=document.querySelector('section[id^="v-"]:not([hidden]) .card.sel');if(!card){window.scrollTo({top:0});return;}const el=(sub&&card.querySelector(sub))||card;
-  const tb=document.querySelector(".topbar");const off=(tb?tb.getBoundingClientRect().height:0)+8;const y=Math.max(0,el.getBoundingClientRect().top+window.scrollY-off);
+  const tb=document.querySelector(".topbar");const off=stickyOff(tb);const y=Math.max(0,el.getBoundingClientRect().top+window.scrollY-off);
   // sidan är kort en stund efter vybytet (korten ovanför ritas först när de syns); se till att den räcker, annars hamnar man fel och hoppar sedan
   if(document.documentElement.scrollHeight<y+innerHeight){document.body.style.minHeight=(y+innerHeight+40)+"px";clearTimeout(scrollToCard.t);scrollToCard.t=setTimeout(()=>{document.body.style.minHeight="";},700);}
   window.scrollTo({top:y});};
@@ -4564,7 +4566,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
     if(y0!==null){const fix=()=>{const c1=q0();if(c1){const d=c1.getBoundingClientRect().top-y0;if(Math.abs(d)>0.5)window.scrollBy(0,d);}};fix();requestAnimationFrame(fix);}
     // stängs kortet när man läst långt ner: visa klubben överst i stället för att hamna längre ner i listan
     if(closing){try{window.__keepCancel&&window.__keepCancel();}catch(e){}const card=document.querySelector(`section[id^="v-"]:not([hidden]) [data-club="${CSS.escape(id)}"]`);
-      if(card){const tb=document.querySelector(".topbar");const off=(tb?tb.getBoundingClientRect().height:0)+8;const top=card.getBoundingClientRect().top;
+      if(card){const tb=document.querySelector(".topbar");const off=stickyOff(tb);const top=card.getBoundingClientRect().top;
         if(top<off||top>innerHeight-80){window.scrollTo({top:Math.max(0,top+scrollY-off)});
           // korten ovanför har uppskattad höjd tills de ritas (content-visibility), så håll klubben på plats en kort stund
           let stop=false;const halt=()=>{stop=true;};["wheel","touchstart","keydown"].forEach(ev=>window.addEventListener(ev,halt,{once:true,passive:true}));const until=Date.now()+900;
@@ -4775,7 +4777,7 @@ function startRepDraft(o){
   // redigera: formuläret öppnas där reportaget ligger, och skärmen står kvar
   if(o&&o.editing&&mode==="reportage"){const key=myId+":"+o.editing;const art=document.querySelector(`[data-rep="${CSS.escape(key)}"]`)?.closest("article");const y0=art?art.getBoundingClientRect().top:null;
     repDraft=newDraft(o);repMsg="";repTopSig="";repOpen=key;renderReports();renderRepPhotos();
-    const a2=document.querySelector(`[data-repedit-art="${CSS.escape(key)}"]`);if(a2){const tb=document.querySelector(".topbar");const off=(tb?tb.getBoundingClientRect().height:0)+8;const top=a2.getBoundingClientRect().top;
+    const a2=document.querySelector(`[data-repedit-art="${CSS.escape(key)}"]`);if(a2){const tb=document.querySelector(".topbar");const off=stickyOff(tb);const top=a2.getBoundingClientRect().top;
       const want=y0!=null&&y0>=off?y0:off;if(Math.abs(top-want)>2)window.scrollBy(0,top-want);}
     document.getElementById("rTitle")?.focus({preventScroll:true});return;}
   repDraft=newDraft(o);repMsg="";repTopSig="";repClub=null;repSort="nya";if(mode!=="reportage")setMode("reportage");else renderReports();
@@ -5467,7 +5469,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   RESA_DRAFT={city:inp.value,from:document.getElementById("rFrom").value,to:document.getElementById("rTo").value};inp.blur();});
 // visa resultatet för vald stad: rulla dit direkt och kontrollera igen strax efter
 // (på iPhone kunde en mjuk rullning avbrytas när man tryckt på en rad högt upp, och man hamnade vid Mina resor)
-function resaToResult(sel){let user=false;const stop=()=>{user=true;};addEventListener("touchstart",stop,{once:true,passive:true});addEventListener("wheel",stop,{once:true,passive:true});const go=()=>{if(user)return;const el=((sel&&document.querySelector(sel))||document.querySelector("#resaList .reshead,#resaList .tripact,#resaList .empty"));if(!el)return;const tb=document.querySelector(".topbar");const off=(tb?tb.getBoundingClientRect().height:0)+8;const y=el.getBoundingClientRect().top+scrollY-off;if(Math.abs(scrollY-y)>30)window.scrollTo({top:Math.max(0,y)});};
+function resaToResult(sel){let user=false;const stop=()=>{user=true;};addEventListener("touchstart",stop,{once:true,passive:true});addEventListener("wheel",stop,{once:true,passive:true});const go=()=>{if(user)return;const el=((sel&&document.querySelector(sel))||document.querySelector("#resaList .reshead,#resaList .tripact,#resaList .empty"));if(!el)return;const tb=document.querySelector(".topbar");const off=stickyOff(tb);const y=el.getBoundingClientRect().top+scrollY-off;if(Math.abs(scrollY-y)>30)window.scrollTo({top:Math.max(0,y)});};
   requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,350);setTimeout(go,800);}
 // behåll det som redan är ifyllt (stad och datum) när man byter avstånd
 function resaKeepForm(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};const ci=g("rCity");if(document.getElementById("rCity"))RESA.city=ci.slice(0,60);
