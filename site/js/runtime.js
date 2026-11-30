@@ -28,6 +28,29 @@ const mapPath = p => {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+const FSC = window.__fsCount = { r: 0, w: 0 };
+function countFs(M) {
+  const F = { ...M };
+  const srv = x => x && x.metadata && !x.metadata.fromCache;
+  F.getDoc = async (...a) => { const x = await M.getDoc(...a); if (srv(x)) FSC.r++; return x; };
+  F.getDocs = async (...a) => { const x = await M.getDocs(...a); if (srv(x)) FSC.r += Math.max(1, x.size); return x; };
+  for (const k of ["setDoc", "updateDoc", "deleteDoc", "addDoc"]) if (M[k]) F[k] = (...a) => { FSC.w++; return M[k](...a); };
+  F.onSnapshot = (...a) => {
+    const i = a.findIndex(x => typeof x === "function"); if (i < 0) return M.onSnapshot(...a);
+    const cb = a[i]; let first = true, prev = null;
+    a[i] = x => {
+      try {
+        if (srv(x)) {
+          if (typeof x.docChanges === "function") { FSC.r += first ? Math.max(1, x.size) : x.docChanges().length; first = false; }
+          else if (!x.metadata.hasPendingWrites) { const j = JSON.stringify(x.exists() ? x.data() : null); if (first || j !== prev) FSC.r++; first = false; prev = j; }
+        }
+      } catch (e) {}
+      return cb(x);
+    };
+    return M.onSnapshot(...a);
+  };
+  return F;
+}
 async function boot() {
   if (!CONFIG || !CONFIG.apiKey || /DIN_|YOUR_/.test(CONFIG.apiKey)) { console.warn("[groundly] firebase-config.js saknas – kör utan konton"); done(NONE); return; }
   let app, A, F, S = null;
@@ -37,6 +60,9 @@ async function boot() {
     if (CONFIG.storageBucket && CONFIG.photos !== false) { try { S = await import(`${FB}/firebase-storage.js`); } catch (e) { S = null; } }
   } catch (e) { console.warn("[groundly] kunde inte ladda Firebase", e); done(NONE); return; }
 
+  // ungefärlig räkning av databasens läsningar och skrivningar från den här enheten (för Statistik, gratisplanens gränser).
+  // Läsningar ur webbläsarens cache räknas inte – de kostar inget. Skickas med den anonyma statistiken (fs_r/fs_w).
+  const M_setDoc = F.setDoc; F = countFs(F);
   const fbApp = app.initializeApp(CONFIG); window.__groundlyApp = fbApp; // behövs av påminnelserna längre ner (annat kodblock)
   const auth = A.getAuth(fbApp);
   try { auth.languageCode = LANGC; } catch (e) {}
@@ -49,8 +75,11 @@ async function boot() {
   window.groundlyUsage = async counts => {
     if (!F.increment || /^(localhost|127\.)/.test(location.hostname) && !window.GROUNDLY_FIREBASE_BASE) return;
     const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
-    const d = {}; for (const [k, n] of Object.entries(counts)) if (Number.isInteger(n) && n > 0 && n < 1000) d[k] = F.increment(n);
+    const d = {}; for (const [k, n] of Object.entries(counts)) if (Number.isInteger(n) && n > 0 && n < (k.startsWith("fs_") ? 100000 : 1000)) d[k] = F.increment(n);
+    // fs_r/fs_w skrivs för sig, så att övrig statistik inte går förlorad om databasreglerna inte har uppdaterats än
+    const fsk = {}; for (const k of ["fs_r", "fs_w"]) if (d[k]) { fsk[k] = d[k]; delete d[k]; }
     if (Object.keys(d).length) await F.setDoc(F.doc(fs, "usage", day), d, { merge: true });
+    if (Object.keys(fsk).length) try { await M_setDoc(F.doc(fs, "usage", day), fsk, { merge: true }); } catch (e) {}
   };
 
   // anonyma felrapporter: vad som gick fel, var och i vilken version – utan användar-id (se reportErr i appen)
