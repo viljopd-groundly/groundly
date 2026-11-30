@@ -27,6 +27,7 @@ for (const [pkg, files] of pick) {
     }
   }
 }
+// CSS:en klistras in överst i src/template.html (familjen heter där "Bricolage Grotesque", utan "Variable")
 fs.writeFileSync(path.join(OUT, "fonts.css"), css);
 console.log(fs.readdirSync(OUT).join("\n"));
 console.log(css);

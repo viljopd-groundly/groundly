@@ -53,7 +53,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   // versionerade bibliotek och typsnitt: sparad kopia
-  if (url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/") || url.hostname === "fonts.gstatic.com" || url.hostname === "fonts.googleapis.com") {
+  if (url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/")) {
     e.respondWith(fromCache(req).then(r => r || fetch(req).then(x => put(req, x))));
     return;
   }
