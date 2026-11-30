@@ -96,7 +96,7 @@ async function boot() {
     try {
       const s = await F.getDoc(profRef(u.uid));
       const name = (wanted || (s.exists() && s.data().name) || (u.displayName || "").split(" ")[0] || "Supporter").slice(0, 40);
-      if (!s.exists() || wanted) await F.setDoc(profRef(u.uid), { name, at: new Date().toISOString() }, { merge: true });
+      if (!s.exists() || wanted) await F.setDoc(profRef(u.uid), stamp({ name, at: new Date().toISOString() }), { merge: true });
     } catch (e) { console.warn("[groundly] profil", e); }
   }
   if (user) ensureProfile(user);
@@ -111,6 +111,7 @@ async function boot() {
   }
 
   // ---------- db ----------
+  const PRELOAD = { forum: 1, comments: 1 };
   const LAZY = { forum: ["forum", "tips", "profil", "hem", "flode"], pubs: ["klubbar", "arenor", "landslag", "matcher", "tips"], tipnotes: ["tips", "mine"], fixes: ["mine"], comments: ["reportage", "flode"] };
   // _u = senast ändrad (servertid). Används för att bara hämta det som ändrats sedan cachen byggdes.
   // Fältet syns aldrig för appen; _gone markerar ett raderat konto tills cachen byggts om.
@@ -187,8 +188,9 @@ async function boot() {
           const go = () => { if (!off && !dead) { off = sub(); window.removeEventListener("gmode", h); } };
           const h = ev => { if (need.includes(ev.detail)) go(); };
           window.addEventListener("gmode", h);
-          // hämtas ändå i bakgrunden en stund efter start, så att vyn är klar när man öppnar den
-          setTimeout(() => (window.requestIdleCallback || (f => f()))(go), 6000);
+          // forum och kommentarer hämtas ändå i bakgrunden en stund efter start (aktivitetsmärket behöver dem);
+          // pubtips, tipsanteckningar och rättelser först när vyn öppnas – den senast kända kopian visas direkt
+          if (PRELOAD[name]) setTimeout(() => (window.requestIdleCallback || (f => f()))(go), 6000);
           return () => { dead = true; window.removeEventListener("gmode", h); if (off) off(); };
         }
       };
@@ -196,19 +198,22 @@ async function boot() {
   };
 
   // ---------- user ----------
-  const NAMES = {}, PROFS = {};
+  const NAMES = {}, PROFS = {}; let profBaseP = null;
   const userNs = {
     async id() { return user ? user.uid : null; },
     async canEdit() { return isAdmin(); },
-    async setName(n) { const v = String(n || "").trim().slice(0, 40); if (!user || !v) throw err("invalid_argument"); await F.setDoc(profRef(user.uid), { name: v, at: new Date().toISOString() }, { merge: true }); NAMES[user.uid] = v; return v; },
+    async setName(n) { const v = String(n || "").trim().slice(0, 40); if (!user || !v) throw err("invalid_argument"); await F.setDoc(profRef(user.uid), stamp({ name: v, at: new Date().toISOString() }), { merge: true }); NAMES[user.uid] = v; return v; },
     // favoritlag och land (flagga) visas vid ens namn; namnet måste redan finnas (reglerna kräver det)
     async setProfile(p) { if (!user) throw err("invalid_argument"); const ok = v => typeof v === "string" && /^[\w-]{1,24}$/.test(v) ? v : null;
       const name = NAMES[user.uid] || (await (async () => { try { const s = await F.getDoc(profRef(user.uid)); return s.exists() ? s.data().name : ""; } catch (e) { return ""; } })()) || (user.displayName || "").split(" ")[0] || "Supporter";
       const ini = p && typeof p.ini === "string" && /^[\p{L}\p{N}]{1,3}$/u.test(p.ini) ? p.ini : null;
-      await F.setDoc(profRef(user.uid), { name: String(name).slice(0, 40), fav: ok(p && p.fav), cc: ok(p && p.cc), ini }, { merge: true }); PROFS[user.uid] = { fav: ok(p && p.fav), cc: ok(p && p.cc), ini }; },
+      await F.setDoc(profRef(user.uid), stamp({ name: String(name).slice(0, 40), fav: ok(p && p.fav), cc: ok(p && p.cc), ini }), { merge: true }); PROFS[user.uid] = { fav: ok(p && p.fav), cc: ok(p && p.cc), ini }; },
     async profiles(ids) {
       const out = {};
+      // namn och favoritlag läses i första hand ur läscachen (meta/cache, byggs varannan timme) – en läsning per profil bara för helt nya konton
+      const pb = await (profBaseP || (profBaseP = cacheBase("profiles").catch(() => null)));
       await Promise.all([...new Set(ids)].slice(0, 200).map(async id => {
+        if (!(id in NAMES) && pb && pb.docs && pb.docs[id]) { const d = pb.docs[id]; NAMES[id] = String(d.name || ""); PROFS[id] = { fav: typeof d.fav === "string" ? d.fav : null, cc: typeof d.cc === "string" ? d.cc : null, ini: typeof d.ini === "string" ? d.ini.slice(0, 3) : null }; }
         if (!(id in NAMES)) { try { const s = await F.getDoc(profRef(id)); const d = s.exists() ? s.data() : {}; NAMES[id] = String(d.name || ""); PROFS[id] = { fav: typeof d.fav === "string" ? d.fav : null, cc: typeof d.cc === "string" ? d.cc : null, ini: typeof d.ini === "string" ? d.ini.slice(0, 3) : null }; } catch (e) { NAMES[id] = ""; PROFS[id] = {}; } }
         out[id] = { name: NAMES[id], ...(PROFS[id] || {}) };
       }));
