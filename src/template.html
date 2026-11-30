@@ -1227,12 +1227,11 @@ html:root[data-look="ticket"][data-theme="dark"]{--guil:rgba(232,237,245,.035)}
 html:root[data-acc="gold"]:not(#_){--accent:#8A5A00;--accent-soft:#F6E7C1;--acc-l:#8A5A00;--acc-ls:#F6E7C1}
 html:root[data-acc="green"]:not(#_){--accent:#1F7A45;--accent-soft:#D6EDDD;--acc-l:#1F7A45;--acc-ls:#D6EDDD}
 
-/* vit: på ljus botten blir den textens egen mörka färg, på mörk botten vit */
-html:root[data-acc="white"]:not(#_){--accent:var(--fg);--accent-soft:color-mix(in srgb,var(--fg) 10%,transparent);--acc-l:#000000;--acc-ls:rgba(0,0,0,.08)}
+/* vit: på ljus botten blir den textens egen mörka färg{--accent:var(--fg);--accent-soft:color-mix(in srgb,var(--fg) 10%,transparent);--acc-l:#000000;--acc-ls:rgba(0,0,0,.08)}
 html:root[data-acc="gold"]:not(#_)[data-theme="dark"]{--accent:#F2C14E;--acc-d:#F2C14E;--accent-soft:rgba(242,193,78,.16)}
 html:root[data-acc="green"]:not(#_)[data-theme="dark"]{--accent:#6FD08C;--acc-d:#6FD08C;--accent-soft:rgba(111,208,140,.16)}
 
-html:root[data-acc="white"]:not(#_)[data-theme="dark"]{--accent:#FFFFFF;--acc-d:#FFFFFF;--accent-soft:rgba(255,255,255,.14)}
+
 
 @font-face{font-family:"GL Archivo";src:url(fonts/Archivo.woff) format("woff");font-weight:400 800;font-stretch:90% 100%;font-display:swap}
 /* --- Kvällsmatch (intern nyckel "kit"): mörkblå botten utan mönster{--surface:#F4F6F1;--chalk:#F4F6F1;--fg:#F2F5F1;--muted:rgba(242,245,241,.74);--line:rgba(255,255,255,.2);
@@ -6802,8 +6801,8 @@ let deepJump=null;
 const STYLES=[["soft",$t("Mjuka kort")],["frame",$t("Med ramar")]];
 // två utseenden (nov 2026): Groundly är alltid ljust, Biljetten alltid mörkt. Övriga (Modern, Atlasen, Kvällsmatch) är borttagna.
 const LOOKS=[["std",$t("Groundly ljus")],["ticket",$t("Biljetten mörk")]];let look="ticket";try{const t=store.get("fk-look");if(LOOKS.some(x=>x[0]===t))look=t;}catch(e){}
-// textfärg: grön, gul eller vit. Tidigare val (standard, orange m.fl.) blir grön.
-const ACCS=[["green",$t("Grön"),"#2E9A57"],["gold",$t("Gul"),"#F2C14E"],["white",$t("Vit"),"#FFFFFF"]];let acc="green";try{let t=store.get("fk-acc");if(ACCS.some(x=>x[0]===t))acc=t;}catch(e){}
+// textfärg: grön eller gul. Tidigare val (standard, orange m.fl.) blir grön.
+const ACCS=[["green",$t("Grön"),"#2E9A57"],["gold",$t("Gul"),"#F2C14E"]];let acc="green";try{let t=store.get("fk-acc");if(ACCS.some(x=>x[0]===t))acc=t;}catch(e){}
 const FSIZES=[["m",$t("Normal")],["l",$t("Större")],["xl",$t("Störst")]];let fsize="m";try{const t=store.get("fk-fs");if(FSIZES.some(x=>x[0]===t))fsize=t;}catch(e){}
 let uiStyle="frame";try{const t=store.get("fk-style");if(STYLES.some(x=>x[0]===t))uiStyle=t;}catch(e){}
 const effTheme=()=>look==="std"?"light":"dark";
