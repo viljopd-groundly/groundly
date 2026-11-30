@@ -21,16 +21,11 @@
 /* sidans bakgrund i det ljusa Groundly-temat: svagt grågrön (skonsammare än helvitt, de vita rutorna lyfter); --bg används som fyllnad i rutor och fält */
 :root{--page:#eff3ee}
 :root[data-theme="dark"],:root[data-look]{--page:var(--bg)}
-
 :root[data-fs="xl"]{--fs:1.27}
-
 :root[data-theme="dark"]{
   --bg:#0c1611; --surface:#14231b; --fg:#e6efe9; --muted:#93a89b; --line:#26392e;
   --pitch:#5fcf8a; --pitch-soft:#173a26; --chalk:#1a2c22;
   --flood:#f2c14e; --flood-soft:#3a2f12; --two:#9db5e8; --two-soft:#1c2840; --three:#d3a6ea; --three-soft:#2f1f3a; --bad:#ff8a7a; color-scheme:dark}
-
-
-
 body{background:var(--page);color:var(--fg);font-family:var(--f-body);font-size:calc(15px*var(--fs));line-height:1.45}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px;display:flex;flex-direction:column;gap:14px}
 .modes{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;align-self:flex-start}
@@ -78,7 +73,6 @@ img.crest.flag{object-fit:cover;background:var(--surface);box-shadow:0 0 0 1px v
 img.crest.logo{object-fit:contain;background:none;box-shadow:none;border-radius:0}
 /* mörka utseenden: tunn ljus kontur runt klubbmärken så att mörka loggor (t.ex. Dinamo Tbilisi) inte försvinner mot bakgrunden */
 :root[data-theme="dark"] img.crest.logo{filter:drop-shadow(0 0 .8px rgba(255,255,255,.95)) drop-shadow(0 0 .8px rgba(255,255,255,.6))}
-
 .name{font-family:var(--f-display);font-weight:600;font-size:calc(19px*var(--fs));line-height:1.15;margin:0}
 .meta{color:var(--muted);font-size:calc(13px*var(--fs));margin-top:2px}
 .yr{text-align:right;font-family:var(--f-mono)}
@@ -119,15 +113,13 @@ img.crest.logo{object-fit:contain;background:none;box-shadow:none;border-radius:
 .teams button{all:unset;cursor:pointer;border-bottom:1px dotted var(--muted)}
 .teams button:has(.crest),.cname:has(.crest){border-bottom:0;text-decoration:underline dotted var(--muted);text-decoration-thickness:1px;text-underline-offset:5px}.tno{display:inline-flex;align-items:center;gap:6px;min-width:0}.tno .crest{margin:0;flex:none}.scored .srow .tno{gap:6px}
 .teams button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.teams .vs{color:var(--muted);font-weight:500;margin:0 6px}.citem .cname:has(.crest){display:inline-flex;align-items:center;gap:10px}.citem .cname .crest{margin:0;flex:none}#city::-webkit-search-cancel-button{-webkit-appearance:none;display:none}.mquick{margin-top:8px}.mquick[hidden]{display:none}/* Tid/Land/Serie: en sammanhängande list med ram (grupperar samma matcher), vald del i samma färg som valda knappar */
+.teams .vs{color:var(--muted);font-weight:500;margin:0 6px}.citem .cname:has(.crest){display:inline-flex;align-items:center;gap:10px}.citem .cname .crest{margin:0;flex:none}#city::-webkit-search-cancel-button{-webkit-appearance:none;display:none}.mquick{margin-top:8px}.mquick[hidden]{display:none}
+/* Tid/Land/Serie: en sammanhängande list med ram (grupperar samma matcher), vald del i samma färg som valda knappar */
 .mseg{display:flex;background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:3px;margin:10px 0 4px;gap:2px}
 .mseg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:5px 6px;border-radius:9px;font-weight:700;font-size:calc(13px*var(--fs,1));color:var(--muted)}
 .mseg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-
 :root[data-look="ticket"] .mseg button[aria-pressed="true"]{background:var(--fg);color:#fff}
 :root[data-look="ticket"][data-theme="dark"] .mseg button[aria-pressed="true"]{background:var(--accent);color:#18213D}
-
-
 .mseg button:focus-visible{outline:2px solid var(--accent)}
 .mgroups{display:flex;flex-direction:column;gap:8px}.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}.mgh{display:flex;align-items:center}.mghb{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:16px;min-width:0}.mghb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .mgflag{width:28px;height:20px;border-radius:3px;object-fit:cover;flex:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent)}.mgglobe{box-shadow:none;font-size:18px;text-align:center;line-height:20px}.mgname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mgn{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}.mgchev{width:16px;height:16px;color:var(--muted);transform:rotate(90deg);transition:transform .15s;flex:none}.mghb[aria-expanded="true"] .mgchev{transform:rotate(-90deg)}
@@ -544,7 +536,8 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .reshead{display:block;margin:22px 0 10px;padding-top:14px;border-top:3px solid var(--accent)}.reshead .lbl{margin:0 0 4px}.reshead .name{font-family:var(--f-display,inherit);font-size:28px;font-weight:800;line-height:1.1;margin:0}.reshead .name .meta{font-family:var(--f-body,inherit);font-size:16px;font-weight:600;color:var(--muted)}.rhsum{margin:4px 0 0;font-size:15px;color:var(--muted)}
 .triphead{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;cursor:pointer}.thmain{flex:1;min-width:0;display:block}.triphead .name{font-family:var(--f-display,inherit);font-size:22px;font-weight:800}.thsum{display:block;margin-top:4px;font-size:14px;color:var(--muted)}.thchev{flex:none;width:30px;height:30px;padding:7px;box-sizing:border-box;border-radius:50%;background:var(--soft);transform:rotate(90deg);transition:transform .2s,background-color .2s;stroke-width:3}.triphead[aria-expanded="true"] .thchev{transform:rotate(-90deg);background:var(--accent);color:var(--chalk,#fff)}.trip.closed{padding-top:14px;padding-bottom:14px}.tripview{margin:6px 0 2px}.tmore{min-width:44px;font-size:18px;letter-spacing:1px}.tripmenu{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}.ckprog{float:right;text-transform:none;letter-spacing:0;font-weight:700;color:var(--accent)}.ckhint{margin:8px 0 0;font-size:13px}
 .setgrp{border-top:1px solid var(--line);padding:2px 0}.setgrp>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 2px;cursor:pointer;font-weight:700;font-size:16px;line-height:1.25}.setgrp>summary::-webkit-details-marker{display:none}.setgrp>summary{-webkit-tap-highlight-color:transparent;outline:none}.setbox{overflow-anchor:none}
-/* rutan ska sitta fast upptill, annars flyttar den sig när en grupp fälls ut (den centreras) */#setOv{justify-content:flex-start!important;align-items:center}#setOv .setbox{margin-top:calc(env(safe-area-inset-top,0px) + 16px)!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 32px)!important}
+/* rutan ska sitta fast upptill, annars flyttar den sig när en grupp fälls ut (den centreras) */
+#setOv{justify-content:flex-start!important;align-items:center}#setOv .setbox{margin-top:calc(env(safe-area-inset-top,0px) + 16px)!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 32px)!important}
 .sgchev{flex:none;position:relative;width:30px;height:30px;margin-left:8px;border-radius:50%;background:var(--soft);transition:transform .2s,background-color .2s}.sgchev::after{content:"";position:absolute;inset:0;background:var(--fg);-webkit-mask:var(--chevd) center/16px no-repeat;mask:var(--chevd) center/16px no-repeat}.setgrp[open] .sgchev{transform:rotate(180deg);background:var(--accent)}.setgrp[open] .sgchev::after{background:var(--chalk,#fff)}.sgt{display:inline-flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;margin-right:auto}.sgt .ic{width:18px;height:18px}.sgs{font-weight:500;font-size:14px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}.sgs+*{margin-left:0}.setgrp .sgb{padding:0 2px 18px}.setgrp .sgb>.lbl{display:block;margin:18px 0 8px!important;line-height:1.2}.setgrp .sgb>.lbl:first-child{margin-top:2px!important}.setgrp .sgb>.chips{margin:0!important;gap:8px}.setgrp .sgb .hint{margin-top:10px}.setlinks{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .mtop{display:flex;gap:8px;align-items:stretch}.mtop .search{flex:1;min-width:0;margin:0}.mfbtn{all:unset;box-sizing:border-box;flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:14px;background:var(--soft);color:var(--fg);font-weight:700;font-size:15px;cursor:pointer}.mfbtn b{background:var(--accent);color:var(--chalk,#fff);border-radius:999px;font-size:12px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px;box-sizing:border-box}
 .mactive{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px}.mchip{all:unset;cursor:pointer;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--fg);font-size:13px;font-weight:700}.mchip span[aria-hidden]{margin-left:2px;opacity:.7}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -561,10 +554,6 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .ny .commtabs button,.ny .resatabs button{background:transparent!important;color:var(--muted)!important;border-radius:0!important;border-bottom:3px solid transparent!important;margin-bottom:-1.5px;padding:10px 4px 9px!important;box-shadow:none!important}
 .ny .commtabs button[aria-current="true"],.ny .resatabs button[aria-selected="true"]{color:var(--fg)!important;border-bottom-color:var(--accent)!important;font-weight:700}
 @font-face{font-family:"WM Archivo";src:url(fonts/WmArchivo.woff) format("woff");font-display:swap}@font-face{font-family:"WM Barlow";src:url(fonts/WmBarlow.woff) format("woff");font-display:swap}@font-face{font-family:"WM Saira";src:url(fonts/WmSaira.woff) format("woff");font-display:swap}
-
-
-
-
 #tblMine{margin:0 0 12px}#tblMine .lbl{margin:0 0 6px}#tblMine .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tblstar{all:unset;cursor:pointer;display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--muted);padding:4px;border-radius:8px}.tblstar svg{width:22px;height:22px}.tblstar.on{color:#e0a400}.tblstar.on svg{fill:currentColor}.nyyr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.nyyr div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.nyyr b{display:block;font-size:calc(26px*var(--fs));font-family:var(--f-display)}.nyyr span{font-size:13px;color:var(--muted)}.nytvr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.nytvr span{flex:1;min-width:0}.nytvr .ic{width:16px;height:16px;color:var(--muted)}.nywhere{margin-top:6px}.nyseen{align-self:center;background:var(--pitch-soft,var(--accent-soft));color:var(--pitch,var(--accent));font-weight:600}.nyacts{display:flex;flex-wrap:wrap;gap:8px}.nytvtag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.nytvtag .ic{width:14px;height:14px}.nylr{display:flex;align-items:center;gap:12px;margin-top:4px}.nylast .nylr{flex-direction:column;align-items:flex-start;gap:10px}.nylast .nylr b{display:block}@media(max-width:760px){html{scroll-padding-bottom:120px;scroll-padding-top:90px}}.nymtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 14px;padding:2px}.nymtabs::-webkit-scrollbar{display:none}.nymtabs .chip{flex:0 0 auto}.nymtabs small{opacity:.7;font-weight:600}.ny .favcard.tone{background:linear-gradient(90deg,var(--fc) 0 5px,transparent 5px),var(--surface)!important;padding-left:20px}.nystatl{margin-top:4px;font-weight:700;font-size:calc(14px*var(--fs))}.nymorez{margin-top:4px}.nymorez>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:10px 2px}.ny .tip.arena h2.name{text-transform:none!important;font-size:calc(21px*var(--fs))!important;line-height:1.2;letter-spacing:0!important}.ny .tip.arena .tip-head{display:block}.ny .tip.arena .tip-head .meta{display:block;margin-top:2px}.nyrate{margin:6px 0 2px}.nyrate>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:6px 0}@media(max-width:760px){.ny .topbar{column-gap:0!important}.ny .topbar>.gacc{margin-left:auto;margin-right:10px}.ny .topbar .nymenu{order:99;margin-left:auto;margin-right:0}
 /* mobil: menyraden ska ligga kant i kant upptill redan från start (annars syns en remsa från body-marginalen som försvinner när raden fastnar vid scroll) */
 @media (max-width:760px){.ny .topbar{margin-top:-24px!important}}
@@ -587,12 +576,6 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .ny .nymtabs .chip{background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;margin-bottom:-1.5px;color:var(--muted)!important;padding:10px 12px 9px!important;box-shadow:none!important;font-weight:600}
 .ny .nymtabs .chip[aria-pressed="true"]{color:var(--fg)!important;border-bottom-color:var(--accent)!important;font-weight:700}
 .ny .nymtabs,.ny .nyseg,.ny .commtabs,.ny .resatabs{position:sticky;top:var(--tbh,64px);z-index:40;background:var(--bg)!important;margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)))!important;margin-right:calc(-1*max(16px,env(safe-area-inset-left,0px)))!important;padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-right:max(16px,env(safe-area-inset-left,0px))!important}.ny .nyseg button,.ny .nymtabs .chip,.ny .commtabs button,.ny .resatabs button{margin-bottom:0!important;border-bottom:0!important}.ny .nyseg button[aria-pressed="true"],.ny .nymtabs .chip[aria-pressed="true"],.ny .commtabs button[aria-current="true"],.ny .resatabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--accent)!important}/* Groundly mörkt – tre varianter (Inställningar → Utseende → Mörk variant) */
-
-
-
-
-
-
 .nypinbtn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;align-self:center;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--accent);background:var(--surface)}.nypinbtn:hover{border-color:var(--accent)}.nypinbtn .ic,.nypinbtn svg{width:20px;height:20px}.nywtr{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.nywtr:first-of-type{border-top:0}.nywtd{width:64px;align-self:flex-start;flex:none;display:flex;flex-direction:column;font-size:calc(14px*var(--fs))}.nywtd span{color:var(--muted)}.nywtm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}.nywtm .tmteams{margin:0}.nyteams .nyt>div{flex:1;min-width:0}.nytgo{font-size:24px;color:var(--muted);font-weight:400;margin-left:auto}.nymenu{position:relative}.nyqtags{display:flex;flex-wrap:wrap;gap:6px}.nyquiz .name{font-size:calc(22px*var(--fs))}.nycmer{display:flex;align-items:center;gap:12px}.nymenu .actdot{top:-6px;right:-6px}#moreSheet .msi{position:relative}#moreSheet .msi .actdot{top:6px;right:8px}.nysetcomm>.tip>.lbl:first-child{display:none}.nysetcomm>.tip{background:transparent;border:0;box-shadow:none;padding:0;margin:0;border-top:0;padding-top:0;border-radius:0}.nysetcomm>.tip:before{display:none}.setme{display:flex;align-items:center;gap:10px;margin:4px 0 12px}.nymore{display:flex;gap:16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.nyseg{display:none}@media all{.ny .nyseg{display:flex;margin:0 0 14px;padding:0;gap:0;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent}.ny .nyseg button{flex:1;background:transparent!important;color:var(--muted)!important;border:0;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;padding:10px 4px 9px;font-weight:600;box-shadow:none}.ny .nyseg button[aria-pressed="true"]{color:var(--fg)!important;border-bottom-color:var(--accent);font-weight:700}}
 .tip.nyprof{display:flex!important;flex-direction:row!important;align-items:center;gap:14px}.nyprof .name{margin:0}.nyprof .nypl{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:4px}
 .ny .nyhide{display:none!important}.ny #moreSheet .msi[data-bn="resa"]{display:none!important}
@@ -645,11 +628,6 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .obrow{display:flex;flex-direction:column;gap:1px;font-size:calc(14px*var(--fs));border-top:1px dashed var(--line);padding-top:7px}.obrow>.meta:first-child{font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .blogo{border-radius:9px;object-fit:cover;width:34px;height:34px;display:block}
 .setbox{max-height:min(86vh,760px);overflow:auto}.setsec{border-top:1px solid var(--line);padding:12px 0 4px;display:flex;flex-direction:column;gap:8px}.setsec h3{margin:0;font-size:calc(16px*var(--fs))}
-
-
-
-
-
 .setsw{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.setsw input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}.setsw b{display:block;font-size:calc(14px*var(--fs))}.setsw small{color:var(--muted);font-size:calc(12px*var(--fs))}
 .accdet>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-weight:600;font-size:calc(14px*var(--fs));padding:6px 0}.accdet>summary::-webkit-details-marker{display:none}
 .accdet>summary .meta{font-weight:500}.accdet>summary:after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 0 0 4px;flex:none}
@@ -779,7 +757,6 @@ img.rph.gone{visibility:hidden}
 .phview .btn{align-self:flex-end}
 .rmeta .crest{margin-right:6px}
 footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direction:column;gap:4px}
-
 /* Bottenmeny i mobilen: fem val, Logga i mitten, resten under Mer */
 .bnav,.msheet{display:none}
 @media (max-width:760px){
@@ -791,7 +768,8 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
   .bn[aria-current="true"]{color:var(--accent)}
   .bn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .bnlog b{display:grid;place-items:center;width:46px;height:46px;margin-top:-22px;border-radius:50%;background:var(--accent);color:var(--chalk);font:700 28px/1 var(--f-body);box-shadow:0 4px 12px rgba(0,0,0,.2);border:3px solid var(--surface)}
-  .bnlog span{color:inherit;white-space:nowrap} /* Skapa-texten i samma färg som de andra menyknapparna */
+  .bnlog span{color:inherit;white-space:nowrap}
+/* Skapa-texten i samma färg som de andra menyknapparna */
 .bnlog[aria-expanded="true"] span{color:var(--accent)}
   .msheet:not([hidden]){display:block;position:fixed;inset:0;z-index:58}
   .msback{position:absolute;inset:0;background:rgba(0,0,0,.35)}
@@ -820,11 +798,7 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 @media (prefers-reduced-motion:no-preference){.card,.chip{transition:border-color .15s,background-color .15s}}
 /* Stil: mjuka kort */
 :root{--soft:color-mix(in srgb,var(--fg) 6%,transparent);--soft2:color-mix(in srgb,var(--fg) 10%,transparent);--shadow:0 1px 2px rgba(16,35,26,.06),0 3px 10px rgba(16,35,26,.05)}
-
 :root[data-theme="dark"]{--soft:color-mix(in srgb,var(--fg) 8%,transparent);--soft2:color-mix(in srgb,var(--fg) 13%,transparent);--shadow:none}
-
-
-
 :root[data-style="soft"] .card,:root[data-style="soft"] .match,:root[data-style="soft"] .tip,:root[data-style="soft"] .thread,:root[data-style="soft"] .stats div,:root[data-style="soft"] .mrow,:root[data-style="soft"] .citem,:root[data-style="soft"] .combo,:root[data-style="soft"] .trc,:root[data-style="soft"] .trsum,:root[data-style="soft"] .prog,:root[data-style="soft"] .plan,:root[data-style="soft"] .passpage,:root[data-style="soft"] .teamhead,:root[data-style="soft"] .rep,:root[data-style="soft"] .search,:root[data-style="soft"] .modes{border-color:transparent;box-shadow:var(--shadow)}
 :root[data-style="soft"] .card.sel,:root[data-style="soft"] .thread.open,:root[data-style="soft"] .rep.open,:root[data-style="soft"] .steam.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
 :root[data-style="soft"] .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -832,7 +806,8 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 :root[data-style="soft"] .btn,:root[data-style="soft"] .chip,:root[data-style="soft"] .mini,:root[data-style="soft"] .themebtn,:root[data-style="soft"] .iconbtn{border-color:transparent;background:var(--soft)}
 @media (hover:hover){:root[data-style="soft"] .btn:hover,:root[data-style="soft"] .chip:hover,:root[data-style="soft"] .mini:hover{background:var(--soft2)}}
 :root[data-style="soft"] .btn.primary{background:var(--accent);border-color:var(--accent)}
-:root[data-style="soft"] .btn[aria-pressed="true"],:root[data-style="soft"] .mini[aria-pressed="true"],:root[data-style="soft"] .mini[aria-pressed="true"]:hover,:root[data-style="soft"] .btn[aria-pressed="true"]:hover{border-color:transparent;background:var(--accent);color:var(--chalk)} /* valda knappar (Sparad, Peppad, Var där) ska synas tydligt */
+:root[data-style="soft"] .btn[aria-pressed="true"],:root[data-style="soft"] .mini[aria-pressed="true"],:root[data-style="soft"] .mini[aria-pressed="true"]:hover,:root[data-style="soft"] .btn[aria-pressed="true"]:hover{border-color:transparent;background:var(--accent);color:var(--chalk)}
+/* valda knappar (Sparad, Peppad, Var där) ska synas tydligt */
 :root[data-style="soft"] .chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg)}
 @media (hover:hover){:root[data-style="soft"] .btn.primary:hover{filter:brightness(1.08)}}
 :root[data-style="soft"] .pub,:root[data-style="soft"] .simbtn,:root[data-style="soft"] .hcard,:root[data-style="soft"] .qopt,:root[data-style="soft"] .popt,:root[data-style="soft"] .matchfs,:root[data-style="soft"] .phtile,:root[data-style="soft"] .betadot{border-color:transparent}
@@ -846,46 +821,19 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 :root[data-style="soft"] .ko.tbd{border:0;background:var(--soft)}
 :root[data-style="soft"] .seasonimg{border:0}
 :root[data-style="soft"] .topbar{border-bottom-color:transparent;box-shadow:0 1px 0 var(--soft2)}
-@media (min-width:761px){:root[data-style="soft"] .topbar{border-color:transparent;box-shadow:var(--shadow)}}
-
-
-
-
-
-
-
-
+@media (min-width:761px){:root[data-style="soft"] .topbar{border-color:transparent;box-shadow:var(--shadow)}}/* Stil: platt *//* Platt: rutor som ändå har egen bakgrund (helgtips, Veckans match, Så funkar) behåller luft och rundade hörn *//* alla rutor på startsidan: samma luft som de andra stilarna */
 /* sökfält för klubb och ort ser ut som sökrutorna */
 #favIn,#natIn,.addclub input,#obFavIn,#amHome,#amAway,#obHomeIn,#homeIn{border:1.5px solid color-mix(in srgb,var(--accent) 60%,var(--line))!important;background-color:color-mix(in srgb,var(--accent) 6%,var(--surface))!important;background-repeat:no-repeat;background-position:11px 50%;background-size:19px;padding:10px 12px 10px 38px!important;border-radius:12px!important;font-size:calc(16px*var(--fs))!important}
 #favIn:focus,#natIn:focus,.addclub input:focus,#obFavIn:focus,#amHome:focus,#amAway:focus,#obHomeIn:focus,#homeIn:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);outline:none!important}
 #favIn,#natIn,.addclub input,#obFavIn,#amHome,#amAway{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231d6b3b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
 #obHomeIn,#homeIn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231d6b3b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
 [data-theme="dark"] #favIn,[data-theme="dark"] #natIn,[data-theme="dark"] .addclub input,[data-theme="dark"] #obFavIn,[data-theme="dark"] #amHome,[data-theme="dark"] #amAway{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
-
 [data-theme="dark"] #obHomeIn,[data-theme="dark"] #homeIn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
-
-
 /* tydligare sökrutor */
 :root .search{border:1.5px solid color-mix(in srgb,var(--accent) 60%,var(--line))!important;background:color-mix(in srgb,var(--accent) 6%,var(--surface))!important;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 :root .search svg{color:var(--accent);width:20px;height:20px}
 :root .search input::placeholder{color:color-mix(in srgb,var(--fg) 55%,transparent)}
 :root .search:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:58;font:600 calc(14px*var(--fs)) var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--fg);color:var(--bg);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .backpill[hidden]{display:none}
 @media (min-width:900px){.backpill{bottom:24px}}
@@ -932,10 +880,8 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 #clubList>.card.sel,#repList>.rep.open{content-visibility:visible;contain-intrinsic-size:none}
 .link.more{align-self:flex-start;margin-top:2px;font-weight:600;color:var(--accent)}
 .scorein{display:flex;align-items:center;gap:8px}.scorein .scnum{width:3.2em;text-align:center;font-size:calc(18px*var(--fs));font-weight:700}.scdash{font-weight:800;font-size:calc(20px*var(--fs));color:var(--fg)}
-
 /* Så funkar Groundly: egen, tydlig stil för nya användare (en planhalva i klubbgrönt) */
 :root:root .tip.howto{--hw1:#0f3b23;--hw2:#1f7543;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240' fill='none' stroke='white' stroke-opacity='.12' stroke-width='2'%3E%3Cpath d='M300 0v240'/%3E%3Ccircle cx='300' cy='120' r='52'/%3E%3Ccircle cx='300' cy='120' r='3' fill='white' fill-opacity='.12'/%3E%3Cpath d='M400 60h-48v120h48'/%3E%3C/svg%3E") right -40px center/auto 125% no-repeat,linear-gradient(150deg,var(--hw1),var(--hw2));color:#fff;border:0;box-shadow:0 6px 20px rgba(15,59,35,.28);padding:16px var(--tp) 16px;gap:6px}
-
 :root:root .tip.howto:before{display:none}
 /* Groundly-utseendet: rak linje under loggan */
 html:root:not([data-look]) .topbar:after{height:3px;bottom:-1px;background:color-mix(in srgb,var(--accent) 50%,transparent)}
@@ -954,7 +900,6 @@ html:root:not([data-look]) .tip.hero{isolation:isolate}
 .tip.howto .itile{padding:11px 8px 10px}
 .tip.howto .itile small{color:rgba(255,255,255,.8)}
 .tip.howto .itile:focus-visible{outline:2px solid #f2c14e}
-
 /* startsidans rubrik och toppraden: tydligare, så att de håller emot den gröna Så funkar-rutan */
 .intro{padding:4px 0 2px}
 .intro .tagline{font:800 calc(25px*var(--fs))/1.15 var(--f-display);letter-spacing:-.02em;color:var(--fg);margin-top:4px;text-wrap:balance}
@@ -966,7 +911,6 @@ html:root:not([data-look]) .tip.hero{isolation:isolate}
 .topbar .blogo{width:38px;height:38px}
 .topbar:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--band);pointer-events:none}
 @media (min-width:761px){.topbar{overflow:hidden}}
-
 /* kalenderval */
 .calov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
 .calpanel{background:var(--surface);color:var(--fg);width:100%;max-width:440px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
@@ -980,14 +924,11 @@ html:root:not([data-look]) .tip.hero{isolation:isolate}
 .calopt>b .ic{width:18px;height:18px}
 .calopt span{display:flex;flex-direction:column}
 .calopt small{font-weight:400;color:var(--muted);font-size:calc(12px*var(--fs))}
-
 /* Community: växla mellan Forum och Reportage */
 .commtabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
 .commtabs button{all:unset;position:relative;box-sizing:border-box;cursor:pointer;text-align:center;font:600 calc(15px*var(--fs)) var(--f-body);color:var(--muted);padding:9px 10px;border-radius:9px}
 .commtabs button[aria-current="true"]{background:var(--accent);color:var(--chalk)}
 .commtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-
-
 /* månadens skribenter */
 .writers{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
 .writers .wlbl{flex:1 1 100%;font-size:calc(12px*var(--fs));font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:5px}
@@ -1003,13 +944,12 @@ html:root:not([data-look]) .tip.hero{isolation:isolate}
 .tip.community .writers{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 
 .commline{font-size:calc(13px*var(--fs));color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.match.mrow>.teams,.match.mrow>.venue,.match.mrow>.commline,.match.mrow>.mp{grid-column:2} /* matchberättelse-raden ska inte knuffa knapparna till vänsterkolumnen */
+.match.mrow>.teams,.match.mrow>.venue,.match.mrow>.commline,.match.mrow>.mp{grid-column:2}
+/* matchberättelse-raden ska inte knuffa knapparna till vänsterkolumnen */
 .commline .ic{width:14px;height:14px;color:var(--accent)}
 @media (max-width:760px){#fkUndo.offer{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
-
 /* menyraden ska ligga still: ingen gummibandseffekt i den installerade appen */
 @media (display-mode:standalone){html,body{overscroll-behavior-y:none}}
-
 /* anmälan */
 .flagbtn{color:var(--muted)!important;font-weight:500!important}
 .flagdone{font-size:calc(12px*var(--fs))}
@@ -1019,7 +959,6 @@ html:root:not([data-look]) .tip.hero{isolation:isolate}
 .flagq{font-style:italic}
 .pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .forumrules{font-size:calc(13px*var(--fs));color:var(--muted);border-left:3px solid var(--accent-soft);padding-left:10px}
-
 /* namn och profiler */
 .ulink{all:unset;cursor:pointer;font-weight:inherit;color:inherit;border-bottom:1px dotted currentColor}
 .ulink:focus-visible{color:var(--accent);outline:none}@media (hover:hover){.ulink:hover{color:var(--accent)}}
@@ -1036,20 +975,17 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .plink.static{cursor:default}
 @media (hover:hover){.plink:not(.static):hover{border-color:var(--accent)}}
 .nextone{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.nextone .nd{font-weight:600}
-
 /* herr/dam på samma klubbkort */
 .cteams{grid-column:1/-1;display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;justify-self:start;min-width:180px}
 .cteams button{all:unset;cursor:pointer;text-align:center;padding:6px 16px;border-radius:7px;font:600 calc(14px*var(--fs)) var(--f-body);color:var(--muted)}
 .cteams button[aria-pressed="true"]{background:var(--accent);color:var(--chalk)}
 .cteams button:focus-visible{outline:2px solid var(--accent)}
-
 /* Min profil */
 .profcard .profhead h2{margin:0}
 .pplist{display:flex;flex-direction:column;gap:6px}
 .pprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pprow .ulink{font-weight:600;flex:1}
 .pav.sm{width:28px;height:28px;font-size:calc(13px*var(--fs))}
-
 /* profilbild: klubbmärke + flagga */
 .uav{position:relative;display:inline-grid;place-items:center;width:var(--s);height:var(--s);flex:0 0 auto;vertical-align:middle;margin-right:5px}
 .uav>.crest{width:100%!important;height:100%!important}
@@ -1071,10 +1007,6 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .tlgcaret{display:inline-block;width:1.5px;height:1em;background:var(--fg);margin-left:1px;vertical-align:-2px;animation:tlgBlink 1s steps(1) infinite}@keyframes tlgBlink{50%{opacity:0}}
 .tlgbtn,.tlgvote{font-style:normal;justify-self:start;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}.tlgbtn{background:var(--accent);color:#fff}.tlgvote{border:1px solid var(--line);display:inline-block}
 @media (prefers-reduced-motion:reduce){.tlgtap,.tlgtap em,.tlgcaret{animation:none}}
-
-
-
-
 .calsubs{display:grid;gap:6px}.calsub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.calsub:focus-visible{outline:2px solid var(--accent)}.calsub span{min-width:0}.calsub small{color:var(--muted);text-align:right;white-space:nowrap;flex-shrink:0}.calsub.on{background:var(--accent-soft);border-color:var(--accent)}.calsub.on small{color:var(--accent);font-weight:600}.calsub svg{width:16px;height:16px;vertical-align:-3px}
 .setsec h3 .ic{width:18px;height:18px;vertical-align:-3px;margin-right:2px;color:var(--accent)}
 .pushask{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:62;width:min(460px,calc(100% - 32px));box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px}.pushask p{margin:0 0 4px}.pushask .actions{margin:0}
@@ -1102,39 +1034,8 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-look="ticket"] .intro .kicker{text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--accent)}
 :root[data-look="ticket"] .btn.primary{background:var(--fg);border-color:var(--fg);color:#fff}
 :root[data-look="ticket"] .btn{border-radius:10px}
-:root[data-look="ticket"] .chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#fff}
-
-
-/* ---------- fokusläge{display:none}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Tips för helgen som kort i sidled, i samma stil som Veckans match */
-/* ett helt kort i taget: kortet är lika brett som rutan, prickarna visar att det finns fler */
+:root[data-look="ticket"] .chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#fff}/* ---------- fokusläge, karusellförslag ---------- */
+/* Tips för helgen som kort i sidled, i samma stil som Veckans match *//* ett helt kort i taget: kortet är lika brett som rutan, prickarna visar att det finns fler */
 .wkrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0 4px;padding:4px 0 6px;scrollbar-width:none}.wkrow::-webkit-scrollbar{display:none}
 .wkrow>.wkcard{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;margin:0}
 @media (min-width:1024px){.hot .hotcard .hotlist,.hothome .hotlist{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;row-gap:8px}}
@@ -1164,28 +1065,10 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-edge] .tip.wkbox,:root[data-edge] .tip.nexttrip,:root[data-edge] #homeBody>.tip.nexttrip,:root[data-edge] #homeBody>.hmas>div>.tip.nexttrip{border-top:1px solid var(--line)!important}
 :root[data-edge] .tip:not(.hero):not(.onboard)::before,:root[data-edge] .tip:not(.hero):not(.onboard):before,:root[data-edge] .card:before,:root[data-edge] .rep:before,:root[data-edge] .combo:before,:root[data-edge] .match:before{display:none!important}
 :root[data-edge="none"] .tip:not(.hero):not(.onboard),:root[data-edge="none"] .card{box-shadow:0 1px 2px rgba(10,20,40,.06),0 6px 18px rgba(10,20,40,.06)}
-
-
 .wkcard .teams.big{flex-direction:column;align-items:flex-start;gap:4px;font-size:calc(18px*var(--fs))}.wkcard .teams.big .vs{display:none}
 .wkcard .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .wkview{display:flex;gap:14px;margin-top:8px}.wkview .link{color:var(--muted)}.wkview .link.on{color:var(--fg);font-weight:700;text-decoration:none}
-.amfound{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.amfound>span{flex:1 1 200px}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+.amfound{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.amfound>span{flex:1 1 200px}/* fokusläget: Veckans match som mörk biljett överst */
 /* Veckans match blir en biljett: urklipp i kanterna och perforering */
 :root[data-look="ticket"] .tip.hero{position:relative;border:0;background:var(--surface);box-shadow:var(--shadow);overflow:visible;
   -webkit-mask:radial-gradient(circle 9px at 0 48px,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 48px,transparent 98%,#000) right/51% 100% no-repeat;
@@ -1198,20 +1081,7 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-look="ticket"] .tip.howto{background:var(--fg)}
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
 :root[data-look="ticket"] .bn{color:#C9D2DE}:root[data-look="ticket"] .bn[aria-current="true"]{color:#fff}
-:root[data-look="ticket"] .bnlog b{background:var(--accent);border-color:var(--bg)}
-
-
-
-
-
-
-
-
-
-
-
-
-
+:root[data-look="ticket"] .bnlog b{background:var(--accent);border-color:var(--bg)}/* --- Atlasen: groundhopparens karta --- */
 /* mörka varianter av utseendena */
 html:root[data-look="ticket"][data-theme="dark"]:not(#_){--bg:#0B1224;--surface:#1A2440;--fg:#E8EDF5;--muted:#9AA6C0;--line:#2E3A5C;--chalk:#1C2642;--accent:#8AB4F8;--accent-soft:#1A2B4D;--pitch:#5FCF8A;--pitch-soft:#173A26;--soft:color-mix(in srgb,#E8EDF5 8%,transparent);--soft2:color-mix(in srgb,#E8EDF5 13%,transparent);--shadow:none;color-scheme:dark}
 html:root[data-look="ticket"][data-theme="dark"]{--guil:rgba(232,237,245,.035)}
@@ -1219,64 +1089,18 @@ html:root[data-look="ticket"][data-theme="dark"]{--guil:rgba(232,237,245,.035)}
 :root[data-look="ticket"][data-theme="dark"] .bnlog b{color:#18213D}
 :root[data-look="ticket"][data-theme="dark"] .bnav,:root[data-look="ticket"][data-theme="dark"] .tip.howto{background:#0C1324}
 :root[data-look="ticket"][data-theme="dark"] .tip.hero{background:var(--surface)}
-
-
-
 /* textfärg (detaljer): gul, grön eller orange i alla utseenden. Mörk ton på ljus botten, ljus ton på mörk botten.
    --acc-l/--acc-ls används inne i de ljusa korten i Kvällsmatch. */
 html:root[data-acc="gold"]:not(#_){--accent:#8A5A00;--accent-soft:#F6E7C1;--acc-l:#8A5A00;--acc-ls:#F6E7C1}
-html:root[data-acc="green"]:not(#_){--accent:#1F7A45;--accent-soft:#D6EDDD;--acc-l:#1F7A45;--acc-ls:#D6EDDD}
-
-/* vit: på ljus botten blir den textens egen mörka färg{--accent:var(--fg);--accent-soft:color-mix(in srgb,var(--fg) 10%,transparent);--acc-l:#000000;--acc-ls:rgba(0,0,0,.08)}
-html:root[data-acc="gold"]:not(#_)[data-theme="dark"]{--accent:#F2C14E;--acc-d:#F2C14E;--accent-soft:rgba(242,193,78,.16)}
-html:root[data-acc="green"]:not(#_)[data-theme="dark"]{--accent:#6FD08C;--acc-d:#6FD08C;--accent-soft:rgba(111,208,140,.16)}
-
-
-
-@font-face{font-family:"GL Archivo";src:url(fonts/Archivo.woff) format("woff");font-weight:400 800;font-stretch:90% 100%;font-display:swap}
-/* --- Kvällsmatch (intern nyckel "kit"): mörkblå botten utan mönster{--surface:#F4F6F1;--chalk:#F4F6F1;--fg:#F2F5F1;--muted:rgba(242,245,241,.74);--line:rgba(255,255,255,.2);
-  --accent:#9BE3B3;--accent-soft:rgba(155,227,179,.16);--soft:rgba(255,255,255,.08);--soft2:rgba(255,255,255,.14);
-  --f-display:"GL Archivo",system-ui,sans-serif;--f-body:"GL Archivo",system-ui,sans-serif;--r:18px;--shadow:0 10px 24px -14px rgba(0,0,0,.55);color-scheme:light}
-
-
-
-/* Kvällsmatch{--bg:#1A2433;--page:#1A2433;--surface:#243248;--chalk:#243248;--fg:#F2F5F1;--muted:rgba(242,245,241,.74);--line:rgba(255,255,255,.2);--accent:var(--acc-d,#F2C14E)}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* knappar, val och tomma rutor som annars är genomskinliga blir ljusa{background:var(--surface)}
-
-
-
-/* Kvällsmatch med ljus botten (Inställningar → Utseende → Bakgrund): texten direkt på botten blir mörk{--surface:#FFFFFF;--chalk:#FFFFFF;--fg:#141B26;--muted:#4A5260;--line:rgba(20,27,38,.14);--accent:var(--acc-l,#1E5FA0);--accent-soft:var(--acc-ls,#DCE8F5);--pitch:#1E6B3E;--pitch-soft:#DDF0E3;--soft:rgba(23,32,46,.06);--soft2:rgba(23,32,46,.11);--shadow:0 8px 22px -14px rgba(20,30,50,.35);color-scheme:light}
-
-
-
-
-
-
+html:root[data-acc="green"]:not(#_){--accent:#1F7A45;--accent-soft:#D6EDDD;--acc-l:#1F7A45;--acc-ls:#D6EDDD}/* vit: på ljus botten blir den textens egen mörka färg, på mörk botten vit */
+html:root[data-acc="gold"]:not(#_):not(#_)[data-theme="dark"]{--accent:#F2C14E;--acc-d:#F2C14E;--accent-soft:rgba(242,193,78,.16)}
+html:root[data-acc="green"]:not(#_):not(#_)[data-theme="dark"]{--accent:#6FD08C;--acc-d:#6FD08C;--accent-soft:rgba(111,208,140,.16)}
+@font-face{font-family:"GL Archivo";src:url(fonts/Archivo.woff) format("woff");font-weight:400 800;font-stretch:90% 100%;font-display:swap}/* --- Kvällsmatch (intern nyckel "kit"): mörkblå botten utan mönster, ljusa kort och knappar ---
+   Variablerna gäller texten direkt på den mörka botten; inne i korten och knapparna byts de till mörk text på ljust. *//* ränderna: klippt gräs (breda vågräta) och kritstreck (smala lodräta); ritas en gång i ett fast lager *//* Kvällsmatch, mörkt: även korten och menyn blir mörka *//* rutan för nya blir ett ljust kort med stegen i ljusa rutor *//* knappar, val och tomma rutor som annars är genomskinliga blir ljusa, så att den mörka texten syns *//* Kvällsmatch med ljus botten (Inställningar → Utseende → Bakgrund): texten direkt på botten blir mörk, korten vita *//* menyn längst ner: ljus med rundade hörn */
 /* vit: vita detaljer i mörkt läge; i ljust läge blir de i textfärgen eftersom vitt inte syns på ljus botten */
 .accdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px var(--line)}
 /* toppraden: ogenomskinlig i stället för suddig glaseffekt, som annars räknas om vid varje scrollsteg */
 :root[data-look] .topbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
-
 /* ---------- dator: toppmeny i full bredd, bredare innehåll ---------- */
 .dnav{display:none}
 @media (min-width:761px){
@@ -1296,8 +1120,8 @@ html:root[data-acc="green"]:not(#_)[data-theme="dark"]{--accent:#6FD08C;--acc-d:
   .dplus{margin-left:auto;background:var(--accent);color:var(--chalk,#fff);padding:8px 16px 8px 12px}
   .dplus:hover{background:var(--accent);color:var(--chalk,#fff);filter:brightness(1.08)}
   .dplus .ic{width:17px;height:17px}
-  /* Mer och Skapa fälls ner under knappen */
-  .msheet:not([hidden]){display:block;position:fixed;inset:0;z-index:58}
+/* Mer och Skapa fälls ner under knappen */
+.msheet:not([hidden]){display:block;position:fixed;inset:0;z-index:58}
   .msheet .msback{position:absolute;inset:0;background:transparent}
   .msheet .mspanel{position:absolute;top:var(--ddy,64px);left:var(--ddx,24px);width:min(440px,calc(100vw - 32px));padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18)}
   #moreSheet .msgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -1379,10 +1203,8 @@ html:root[data-acc="green"]:not(#_)[data-theme="dark"]{--accent:#6FD08C;--acc-d:
 .nexttrip .meta{margin:2px 0 0}.nexttrip .ntnext{margin:6px 0 0;font-size:14px}
 .ntbar{height:6px;border-radius:999px;background:var(--soft);margin-top:10px;overflow:hidden}.ntbar i{display:block;height:100%;background:var(--accent);border-radius:999px}
 :root[data-look="ticket"] .nexttrip .ntcity{text-transform:uppercase;font-weight:800}
-/* egen regel: ett id i :is()-listan ovan höjer hela regelns vikt och tar över t.ex. valda knappar */
-/* uppdateringsrutan är alltid mörk med vit text, i alla utseenden och teman */
+/* egen regel: ett id i :is()-listan ovan höjer hela regelns vikt och tar över t.ex. valda knappar *//* uppdateringsrutan är alltid mörk med vit text, i alla utseenden och teman */
 html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;color:#fff!important}html:root #updBar>span{color:#fff!important}html:root #updBar .x{color:#c3cad8!important}
-
 @media (min-width:1024px){#homeBody>.hmas{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
 /* spalterna slutar i samma höjd: sista rutan i varje spalt sträcks ut */
 #homeBody>.hmas>div>:last-child{flex:1 1 auto}#homeBody>.hmas>div>.tip{align-content:start;justify-content:flex-start}#homeBody>.hmas.hbuild{align-items:start}#homeBody>.hmas.hbuild>div>:last-child{flex:none}
