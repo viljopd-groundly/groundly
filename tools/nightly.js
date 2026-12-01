@@ -89,6 +89,10 @@ const API=[
  ["Egyptian Premier League","Egypten","Egypt",1,"eg.1",/^premier league$/],["Botola Pro","Marocko","Morocco",1,"ma.1",/^botola pro$/],["Premiership (Sydafrika)","Sydafrika","South-Africa",1,"za.1",/^premier soccer league$/],
  ["Bundesliga (Österrike)","Österrike","Austria",1,"at.1",/^bundesliga$/],["Super League (Schweiz)","Schweiz","Switzerland",1,"ch.1",/^super league$/],["Chance Liga","Tjeckien","Czech-Republic",1,"cz.1",/^(czech liga|chance liga)$/],
  ["Süper Lig","Turkiet","Turkey",1,"tr.1",/^s(u|ü)per lig$/],["Super League (Grekland)","Grekland","Greece",1,"gr.1",/^super league 1$/],["HNL","Kroatien","Croatia",1,"hr.1",/^hnl$/],
+ // cuper (dec 2026): lag från lägre divisioner som saknas i appen visas med namn, utan klubbkort
+ ["ÖFB-Cup","Österrike","Austria","CUP","at.cup",/^(cup|ofb cup|ofb-cup)$/],["Schweiziska cupen","Schweiz","Switzerland","CUP","ch.cup",/^(schweizer cup|swiss cup)$/],["Finska cupen","Finland","Finland","CUP","fi.cup",/^suomen cup$/],
+ ["Isländska cupen","Island","Iceland","CUP","is.cup",/^(cup|mjolkurbikarinn)$/],["Skotska ligacupen","Skottland","Scotland","CUP","sco.lc",/^league cup$/],["Polska cupen","Polen","Poland","CUP","pl.cup",/^(cup|puchar polski)$/],
+ ["Turkiska cupen","Turkiet","Turkey","CUP","tr.cup",/^(cup|turkiye kupasi|türkiye kupası|ziraat türkiye kupası)$/],["Grekiska cupen","Grekland","Greece","CUP","gr.cup",/^(cup|greek cup)$/],["Tjeckiska cupen","Tjeckien","Czech-Republic","CUP","cz.cup",/^(cup|mol cup|czech cup)$/],
  ["Superliga (Serbien)","Serbien","Serbia",1,"rs.1",/^super liga$/],["NB I","Ungern","Hungary",1,"hu.1",/^nb i$/],["Premier Division (Irland)","Irland","Ireland",1,"ie.1",/^premier division$/],
  ["Liga MX","Mexiko","Mexico",1,"mx.1",/^liga mx$/],
  ["Kategoria Superiore","Albanien","Albania",1,"al.1",/^superliga$/],["Primera Divisió (Andorra)","Andorra","Andorra",1,"ad.1",/^1a divisi/],["Premier League (Armenien)","Armenien","Armenia",1,"am.1",/^premier league$/],
@@ -160,6 +164,8 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
   function findOther(nm){const seen=new Set(["England","Spanien","Italien","Tyskland","Frankrike","Nederländerna","Portugal","Skottland","Belgien","Sverige","Norge","Danmark","Polen"]);for(const c of new Set(clubs.map(x=>x[3]))){if(seen.has(c))continue;const r=find(nm,c);if(r)return r;}return null;}
   let EXTRA={teams:{}};try{EXTRA=JSON.parse(fs.readFileSync(path.join(TOOLS,"extra_ids.json"),"utf8"));}catch(e){}
   const teamMap=Object.assign({},WOMEN.teams,EXTRA.teams);// API-lag-id -> vårt id
+  // klubbmärkenas API-id (tools/logo_ids.json, vårt id -> API-id) känner också igen lag vars API-namn skiljer sig (Kooteepee = KTP, AB Copenhagen = AB)
+  try{const LI=JSON.parse(fs.readFileSync(path.join(TOOLS,"logo_ids.json"),"utf8"));for(const[ours,aid]of Object.entries(LI))if(+aid>0&&!(aid in teamMap))teamMap[aid]=ours;}catch(e){}
   const tid=(t,country)=>{if(!t)return null;if(t.id in teamMap)return teamMap[t.id];if(/\sW$/.test(t.name||"")){teamMap[t.id]=null;return null;}const c=findAny(t.name,country);teamMap[t.id]=c?c[0]:null;return teamMap[t.id];};
   const unmatched={};
   try{
