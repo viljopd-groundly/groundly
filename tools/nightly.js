@@ -149,7 +149,7 @@ let NATW=new Set();try{NATW=new Set(JSON.parse(fs.readFileSync(path.join(TOOLS,"
 const natFindW=name=>{if(!/\sW$/.test(name||"")||/\bU\d\d\b/.test(name))return null;const id=natFind(String(name).replace(/\s+W$/,""));return id&&NATW.has("w"+id)?"w"+id:null;};
 if(NATW.size)API.push(["Damlandskamper","*","World","CUP","int.wfr",/^friendlies women$/,true,"w"],["VM-kval dam","*","World","CUP","wc.wq",/^world cup - women - qualification europe$/,true,"w"],["Nations League dam","*","World","CUP","uefa.wnl",/^uefa nations league - women$/,true,"w"]);
 if(NATS.length)API.push(["Nations League","*","World","CUP","uefa.nl",/^uefa nations league$/,false,true],["VM-kval","*","World","CUP","wc.q",/^world cup - qualification europe$/,false,true],["EM-kval","*","World","CUP","ec.q",/^euro championship - qualification$/,false,true],["Landskamper","*","World","CUP","int.fr",/^friendlies$/,false,true]);
-const apiStat={};const extra={standings:{},players:{},squads:{},events:{}};
+const NATIDS={};const apiStat={};const extra={standings:{},players:{},squads:{},events:{}};
 if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();const BASE=(process.env.API_FOOTBALL_BASE||"https://v3.football.api-sports.io").replace(/\/$/,"");
   const local=/^http:\/\/(127\.0\.0\.1|localhost)/.test(BASE);let calls=0,gap=220;
   // anropstak per natt (API_CAP, standard 6500), räknat på det som redan använts i dag. Trupper hoppas över först, sedan spelarlistor.
@@ -207,7 +207,7 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
       const L=lg[key];let fx;try{fx=get(`fixtures?league=${L.id}&season=${L.season}&timezone=UTC`);}catch(e){apiStat[lname]=String(e.message).slice(0,120);continue;}
       if(!fx.length){apiStat[lname]=0;continue;}
       for(let i=rows.length-1;i>=0;i--)if(names.has(rows[i][5]))rows.splice(i,1);// API ersätter openfootball för samma serie
-      const teams=[],tix={};const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const wid=pre||(isN==="w"?natFindW(nm):isW?tid(tm,country):isN?natFind(nm):null);const c=pre||isW||isN?(wid?[wid]:null):findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};const arc=[];let n=0;const have=new Set();
+      const teams=[],tix={};const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const wid=pre||(isN==="w"?natFindW(nm):isW?tid(tm,country):isN?natFind(nm):null);if(isN&&wid&&tm&&+tm.id>0)NATIDS[tm.id]=wid;const c=pre||isW||isN?(wid?[wid]:null):findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};const arc=[];let n=0;const have=new Set();
       for(const f of fx){const st=f.fixture.status&&f.fixture.status.short;if(["PST","CANC","ABD","AWD","WO"].includes(st))continue;
         const hn=f.teams.home.name,an=f.teams.away.name,iso8=f.fixture.date,date=iso8.slice(0,10);const fin=["FT","AET","PEN"].includes(st);const gh=fin?f.goals.home:null,ga=fin?f.goals.away:null;const tbd=st==="TBD"||/T00:00:00/.test(iso8);
         const pen=f.score&&f.score.penalty&&f.score.penalty.home!=null?`${f.score.penalty.home}-${f.score.penalty.away}`:"";
@@ -277,6 +277,8 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
         if(useG||useA){extra.players[lname]={...P,...(useG?{goals:ownG}:{}),...(useA?{assists:ownA}:{}),own:[useG?"goals":null,useA?"assists":null].filter(Boolean)};choice[lname]=`egen ${useG?"skytteliga ("+ownG[0][2]+" vs API "+apiG+")":""}${useA?" assist ("+ownA[0][2]+" vs API "+apiA+")":""}`;}}
       apiStat.egnaSpelarligor=choice;}
     // klubbmärken: vårt klubb-id -> API-Footballs lag-id (bilderna hämtas i ett eget steg, de räknas inte mot kvoten)
+    // landslagens API-id -> vårt id, för liveresultaten (build-web lägger in dem i site/data/apiteams.json)
+    try{const NF=path.join(TOOLS,"nat_ids.json");let N={};try{N=JSON.parse(fs.readFileSync(NF,"utf8"));}catch(e){}Object.assign(N,NATIDS);fs.writeFileSync(NF,JSON.stringify(N));apiStat.landslagsId=Object.keys(N).length;}catch(e){}
     try{const LF=path.join(TOOLS,"logo_ids.json");let L={};try{L=JSON.parse(fs.readFileSync(LF,"utf8"));}catch(e){}let nNew=0;
       for(const[a,b]of Object.entries(teamMap)){if(b&&!/^w?nt-/.test(b)&&!L[b]&&+a>0){L[b]=+a;nNew++;}}fs.writeFileSync(LF,JSON.stringify(L));apiStat.klubbmärken={kända:Object.keys(L).length,nya:nNew};}catch(e){apiStat.klubbmärken="fel: "+String(e.message).slice(0,80);}
     apiStat.anrop=calls;apiStat.okändaLag=Object.entries(unmatched).sort((a,b)=>b[1]-a[1]).slice(0,25).map(x=>x[0]);
