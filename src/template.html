@@ -5244,7 +5244,7 @@ function nextTripHtml0(){const td=today();if(myState!=="ready")return noTripHtml
   const chips=comps.length?`<div class="ntcomps">${comps.slice(0,6).map(c=>`<span class="pill">${esc($t(c))}</span>`).join("")}${comps.length>6?`<span class="pill">+${comps.length-6}</span>`:""}</div>`:"";
   const bar=I&&I.total?`<div class="ntbk"><span>${$t("Att boka: {0} av {1} klart",[I.done,I.total])}</span><div class="ntbar" role="img" aria-label="${esc($t("Att boka: {0} av {1} klart",[I.done,I.total]))}"><i style="width:${Math.round(I.done/I.total*100)}%"></i></div></div>`:"";
   const head=`<div class="sechead"><div class="lbl">${$t("Din nästa resa")}</div><button class="link" data-nexttrip="${esc(t.id)}">${$t("Visa resan")}</button></div>`;
-  const city=`<span class="ntcity">${esc(tripName(t))}${flags?`<span class="ntflags">${flags}</span>`:""}</span>`;
+  const city=`<span class="ntcity">${flags?`<span class="ntflags">${flags}</span>`:""}${esc(tripName(t))}</span>`;
   const range=esc(resaRange(sp.from,sp.to))+(L&&!pk.length?" · "+$t("Inga matcher valda än"):"");
   // resans matcher som pågår just nu: ställning och minut direkt i kortet
   const lvM=pkA.filter(x=>x.m.live&&!x.m.live.done);const lvH=lvM.length?`<div class="ntlive">${lvM.map(x=>liveRowHtml(x.m,"")).join("")}</div>`:"";
