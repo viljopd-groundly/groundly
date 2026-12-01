@@ -1,0 +1,5916 @@
+{
+ "fetched": "2026-12-01T09:27:26.550Z",
+ "countries": [
+  {
+   "country": "Austria",
+   "fetched": "2026-12-01T09:18:10.838Z",
+   "all": [
+    "220 | Cup | Cup",
+    "219 | 2. Liga | League",
+    "218 | Bundesliga | League",
+    "222 | Regionalliga - Mitte | League",
+    "221 | Regionalliga - Ost | League",
+    "223 | Regionalliga - West | League",
+    "224 | Landesliga - Burgenland | League",
+    "225 | Landesliga - Karnten | League",
+    "226 | Landesliga - Niederosterreich | League",
+    "227 | Landesliga - Oberosterreich | League",
+    "228 | Landesliga - Salzburg | League",
+    "229 | Landesliga - Steiermark | League",
+    "230 | Landesliga - Tirol | League",
+    "231 | Landesliga - Vorarlbergliga | League",
+    "232 | Landesliga - Wien | League",
+    "484 | Frauenliga | League",
+    "687 | Regionalliga - Tirol | League",
+    "688 | Regionalliga - Salzburg | League",
+    "1238 | Regionalliga - South | League",
+    "1239 | Regionalliga - North | League"
+   ],
+   "leagues": [
+    {
+     "id": 222,
+     "name": "Regionalliga - Mitte",
+     "season": 2025,
+     "seasons": [
+      [
+       2011,
+       "2011-08-02",
+       "2012-06-01",
+       false,
+       true
+      ],
+      [
+       2012,
+       "2012-08-03",
+       "2013-06-01",
+       false,
+       true
+      ],
+      [
+       2013,
+       "2013-08-02",
+       "2014-05-30",
+       false,
+       true
+      ],
+      [
+       2014,
+       "2014-08-01",
+       "2015-05-29",
+       false,
+       true
+      ],
+      [
+       2015,
+       "2015-07-24",
+       "2016-06-01",
+       false,
+       true
+      ],
+      [
+       2016,
+       "2016-07-22",
+       "2017-06-09",
+       false,
+       true
+      ],
+      [
+       2017,
+       "2017-07-21",
+       "2018-05-18",
+       false,
+       true
+      ],
+      [
+       2018,
+       "2018-07-27",
+       "2019-06-07",
+       false,
+       true
+      ],
+      [
+       2019,
+       "2019-07-26",
+       "2020-06-05",
+       true,
+       true
+      ],
+      [
+       2020,
+       "2020-08-14",
+       "2021-06-04",
+       true,
+       true
+      ],
+      [
+       2021,
+       "2021-07-22",
+       "2022-06-10",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-07-22",
+       "2023-06-09",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-07-28",
+       "2024-06-07",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-02",
+       "2025-06-06",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-08-01",
+       "2026-06-05",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1402,
+       "name": "SV Lafnitz",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Lafnitz",
+        "city": "Lafnitz",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.3706,
+        16.0141
+       ]
+      },
+      {
+       "id": 4940,
+       "name": "Gleisdorf 09",
+       "founded": 2009,
+       "venue": {
+        "name": "Solarstadion der Stadt Gleisdorf",
+        "city": "Gleisdorf",
+        "capacity": 1700,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.1054,
+        15.7098
+       ]
+      },
+      {
+       "id": 4942,
+       "name": "Gurten",
+       "founded": null,
+       "venue": {
+        "name": "Park21-Arena Gurten",
+        "city": "Gurten",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2437,
+        13.3399
+       ]
+      },
+      {
+       "id": 4946,
+       "name": "Kalsdorf",
+       "founded": null,
+       "venue": {
+        "name": "Sportzentrum Kalsdorf",
+        "city": "Kalsdorf bei Graz",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        46.9623,
+        15.4762
+       ]
+      },
+      {
+       "id": 4959,
+       "name": "St. Anna",
+       "founded": 1974,
+       "venue": {
+        "name": "Bollwerk-Arena",
+        "city": "Aigen",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.7916,
+        13.0839
+       ]
+      },
+      {
+       "id": 4962,
+       "name": "Treibach",
+       "founded": null,
+       "venue": {
+        "name": "Turnerwald-Stadion",
+        "city": "Althofen",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        46.8714,
+        14.4699
+       ]
+      },
+      {
+       "id": 4972,
+       "name": "Deutschlandsberger SC",
+       "founded": null,
+       "venue": {
+        "name": "Koralmstadion",
+        "city": "Deutschlandsberg",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 30,
+       "ll": [
+        46.8226,
+        15.2253
+       ]
+      },
+      {
+       "id": 4979,
+       "name": "Oedt",
+       "founded": null,
+       "venue": {
+        "name": "Transdanubia Sportanlage",
+        "city": "Traun/Oedt",
+        "capacity": 2112,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2158,
+        14.2084
+       ]
+      },
+      {
+       "id": 4996,
+       "name": "Weiz",
+       "founded": 1924,
+       "venue": {
+        "name": "SIEMENS Energy Stadion",
+        "city": "Weiz",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.2174,
+        15.6222
+       ]
+      },
+      {
+       "id": 8250,
+       "name": "Ried II",
+       "founded": null,
+       "venue": {
+        "name": "Innviertel Arena",
+        "city": "Ried Im Innkreis",
+        "capacity": 7680,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2086,
+        13.4884
+       ]
+      },
+      {
+       "id": 8253,
+       "name": "Wolfsberger AC II",
+       "founded": null,
+       "venue": {
+        "name": "Stadion Sankt Andrä",
+        "city": "Sankt Andrä",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        46.7669,
+        14.8218
+       ]
+      },
+      {
+       "id": 8332,
+       "name": "Voitsberg",
+       "founded": 1921,
+       "venue": {
+        "name": "Münzer Bioindustrie Sportpark Voitsberg",
+        "city": "Voitsberg",
+        "capacity": 2500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.0505,
+        15.1475
+       ]
+      },
+      {
+       "id": 11225,
+       "name": "LASK Juniors",
+       "founded": null,
+       "venue": {
+        "name": "voestalpine Stadion",
+        "city": "Pasching",
+        "capacity": 7870,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2361,
+        14.2282
+       ]
+      },
+      {
+       "id": 19193,
+       "name": "Wohnbau Dietach",
+       "founded": null,
+       "venue": {
+        "name": "DietachArena",
+        "city": "Dietach",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 30,
+       "ll": [
+        48.0911,
+        14.4159
+       ]
+      },
+      {
+       "id": 21390,
+       "name": "Velden",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Velden",
+        "city": "Velden am Wörthersee",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        46.608,
+        14.0343
+       ]
+      },
+      {
+       "id": 21534,
+       "name": "Wallern / Marienkirchen",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz SV Zaunergroup Wallern",
+        "city": "Wallern an der Trattnach",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2321,
+        13.9462
+       ]
+      }
+     ],
+     "fixtures": 240
+    },
+    {
+     "id": 221,
+     "name": "Regionalliga - Ost",
+     "season": 2026,
+     "seasons": [
+      [
+       2011,
+       "2011-08-05",
+       "2012-05-31",
+       false,
+       true
+      ],
+      [
+       2012,
+       "2012-08-03",
+       "2013-05-29",
+       false,
+       true
+      ],
+      [
+       2013,
+       "2013-08-02",
+       "2014-05-28",
+       false,
+       true
+      ],
+      [
+       2014,
+       "2014-08-01",
+       "2015-05-30",
+       false,
+       true
+      ],
+      [
+       2015,
+       "2015-07-31",
+       "2016-06-03",
+       false,
+       true
+      ],
+      [
+       2016,
+       "2016-08-05",
+       "2017-05-26",
+       false,
+       true
+      ],
+      [
+       2017,
+       "2017-08-04",
+       "2018-05-27",
+       false,
+       true
+      ],
+      [
+       2018,
+       "2018-08-03",
+       "2019-06-07",
+       false,
+       true
+      ],
+      [
+       2019,
+       "2019-08-02",
+       "2020-05-30",
+       true,
+       true
+      ],
+      [
+       2020,
+       "2020-08-21",
+       "2021-06-28",
+       true,
+       true
+      ],
+      [
+       2021,
+       "2021-07-30",
+       "2022-05-29",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-07-29",
+       "2023-05-27",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-07-28",
+       "2024-06-01",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-02",
+       "2025-06-07",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-08-01",
+       "2026-06-06",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-07-31",
+       "2027-05-29",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1397,
+       "name": "SV Horn",
+       "founded": 1922,
+       "venue": {
+        "name": "Sparkasse Horn Arena",
+        "city": "Horn",
+        "capacity": 5500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.6637,
+        15.6563
+       ]
+      },
+      {
+       "id": 4941,
+       "name": "Gloggnitz",
+       "founded": 1922,
+       "venue": {
+        "name": "Krammer-Arena",
+        "city": "Gloggnitz",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.6758,
+        15.9374
+       ]
+      },
+      {
+       "id": 4951,
+       "name": "Leobendorf",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Leobendorf",
+        "city": "Leobendorf",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.3787,
+        16.3299
+       ]
+      },
+      {
+       "id": 4952,
+       "name": "Mannsdorf-Großenzersdorf",
+       "founded": 1985,
+       "venue": {
+        "name": "Aulandstadion",
+        "city": "Mannsdorf",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.1476,
+        16.6637
+       ]
+      },
+      {
+       "id": 4955,
+       "name": "Parndorf",
+       "founded": 1919,
+       "venue": {
+        "name": "Heidebodenstadion",
+        "city": "Parndorf",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.9946,
+        16.863
+       ]
+      },
+      {
+       "id": 4961,
+       "name": "Traiskirchen",
+       "founded": 1927,
+       "venue": {
+        "name": "ARBÖ-Arena",
+        "city": "Traiskirchen",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.0139,
+        16.2952
+       ]
+      },
+      {
+       "id": 4965,
+       "name": "Wiener SC",
+       "founded": 1883,
+       "venue": {
+        "name": "Sportplatz Trainingszentrum",
+        "city": "Wien",
+        "capacity": 1400,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2084,
+        16.3725
+       ]
+      },
+      {
+       "id": 4966,
+       "name": "Wiener Viktoria",
+       "founded": 1931,
+       "venue": {
+        "name": "Sportplatz Wiener Viktoria",
+        "city": "Wien",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 30,
+       "ll": [
+        48.2084,
+        16.3725
+       ]
+      },
+      {
+       "id": 4982,
+       "name": "Scheiblingkirchen",
+       "founded": null,
+       "venue": {
+        "name": "Pittentalstadion",
+        "city": "Scheiblingkirchen",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.6588,
+        16.1343
+       ]
+      },
+      {
+       "id": 5008,
+       "name": "Wienerberg",
+       "founded": 1921,
+       "venue": {
+        "name": "Wienerberg Arena",
+        "city": "Wien",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2084,
+        16.3725
+       ]
+      },
+      {
+       "id": 8365,
+       "name": "Donau",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz SV Donau",
+        "city": "Wien",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2309,
+        16.4221
+       ]
+      },
+      {
+       "id": 8366,
+       "name": "Fach-Donaufeld",
+       "founded": 1912,
+       "venue": {
+        "name": "Sportplatz Donaufeld",
+        "city": "Wien",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2084,
+        16.3725
+       ]
+      },
+      {
+       "id": 8367,
+       "name": "Favoritner AC",
+       "founded": null,
+       "venue": {
+        "name": "FavAC - Platz",
+        "city": "Wien",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        48.2084,
+        16.3725
+       ]
+      },
+      {
+       "id": 11200,
+       "name": "Oberwart",
+       "founded": null,
+       "venue": {
+        "name": "Informstadion",
+        "city": "Oberwart",
+        "capacity": 7000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.2819,
+        16.2086
+       ]
+      },
+      {
+       "id": 25119,
+       "name": "Krems / Rehberg",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 30
+      },
+      {
+       "id": 27886,
+       "name": "Mattersburg SV 2020",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 30
+      }
+     ],
+     "fixtures": 240
+    },
+    {
+     "id": 223,
+     "name": "Regionalliga - West",
+     "season": 2026,
+     "seasons": [
+      [
+       2011,
+       "2011-07-29",
+       "2012-05-28",
+       false,
+       true
+      ],
+      [
+       2012,
+       "2012-07-27",
+       "2013-06-01",
+       false,
+       true
+      ],
+      [
+       2013,
+       "2013-07-27",
+       "2014-05-31",
+       false,
+       true
+      ],
+      [
+       2014,
+       "2014-07-25",
+       "2015-06-06",
+       false,
+       true
+      ],
+      [
+       2015,
+       "2015-07-24",
+       "2016-06-01",
+       false,
+       true
+      ],
+      [
+       2016,
+       "2016-07-22",
+       "2017-05-27",
+       false,
+       true
+      ],
+      [
+       2017,
+       "2017-07-21",
+       "2018-05-19",
+       false,
+       true
+      ],
+      [
+       2018,
+       "2018-07-27",
+       "2019-06-07",
+       false,
+       true
+      ],
+      [
+       2019,
+       "2019-07-27",
+       "2020-06-12",
+       true,
+       true
+      ],
+      [
+       2020,
+       "2020-08-01",
+       "2021-06-12",
+       true,
+       true
+      ],
+      [
+       2021,
+       "2021-07-17",
+       "2022-04-02",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-07-23",
+       "2023-04-01",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-07-28",
+       "2024-06-08",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-03",
+       "2025-06-07",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-07-30",
+       "2026-06-13",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-07-31",
+       "2027-05-30",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 4255,
+       "name": "Dornbirn",
+       "founded": 1913,
+       "venue": {
+        "name": "Sparkasse Arena Birkenwiese",
+        "city": "Dornbirn",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.4136,
+        9.7424
+       ]
+      },
+      {
+       "id": 4945,
+       "name": "Hohenems",
+       "founded": 1923,
+       "venue": {
+        "name": "Herrenriedstadion",
+        "city": "Hohenems",
+        "capacity": 2800,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.364,
+        9.6893
+       ]
+      },
+      {
+       "id": 4947,
+       "name": "Kitzbühel",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Langau",
+        "city": "Kitzbühel",
+        "capacity": 1900,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.4348,
+        12.405
+       ]
+      },
+      {
+       "id": 4948,
+       "name": "Kufstein",
+       "founded": 1919,
+       "venue": {
+        "name": "Kufstein-Arena",
+        "city": "Kufstein",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.5886,
+        12.1675
+       ]
+      },
+      {
+       "id": 4957,
+       "name": "Schwaz",
+       "founded": 1921,
+       "venue": {
+        "name": "Silberstadt Arena Schwaz",
+        "city": "Schwaz",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.3359,
+        11.7038
+       ]
+      },
+      {
+       "id": 4968,
+       "name": "Wolfurt",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Wolfurt",
+        "city": "Wolfurt",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.477,
+        9.7601
+       ]
+      },
+      {
+       "id": 4981,
+       "name": "SVG Reichenau",
+       "founded": null,
+       "venue": {
+        "name": "Kunstrasen Reichenau Hauptspielfeld",
+        "city": "Innsbruck",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 30,
+       "ll": [
+        47.2654,
+        11.3928
+       ]
+      },
+      {
+       "id": 8255,
+       "name": "Lauterach",
+       "founded": null,
+       "venue": {
+        "name": "Sportanlage Bruno Pezzey",
+        "city": "Lauterach",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.461,
+        9.7225
+       ]
+      },
+      {
+       "id": 8256,
+       "name": "Rheindorf Altach II",
+       "founded": 1929,
+       "venue": {
+        "name": "CASHPOINT Arena",
+        "city": "Altach",
+        "capacity": 8500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.3545,
+        9.6519
+       ]
+      },
+      {
+       "id": 8258,
+       "name": "Röthis",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz an der Ratz",
+        "city": "Röthis",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.2922,
+        9.6535
+       ]
+      },
+      {
+       "id": 8335,
+       "name": "Fügen",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Fügen",
+        "city": "Fügen",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.3466,
+        11.8581
+       ]
+      },
+      {
+       "id": 8344,
+       "name": "Swarovski Tirol II",
+       "founded": null,
+       "venue": {
+        "name": "Gernot Langes Stadion",
+        "city": "Wattens",
+        "capacity": 5200,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.2951,
+        11.5824
+       ]
+      },
+      {
+       "id": 8359,
+       "name": "Lochau",
+       "founded": 1946,
+       "venue": {
+        "name": "Stadion Hoferfeld",
+        "city": "Lochau",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.5294,
+        9.7534
+       ]
+      },
+      {
+       "id": 8361,
+       "name": "Lustenau",
+       "founded": 1907,
+       "venue": {
+        "name": "Stadion an der Holzstraße",
+        "city": "Lustenau",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.4227,
+        9.6643
+       ]
+      },
+      {
+       "id": 14709,
+       "name": "Imst",
+       "founded": null,
+       "venue": {
+        "name": "Velly Arena Imst",
+        "city": "Imst",
+        "capacity": 2500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        47.2382,
+        10.7407
+       ]
+      },
+      {
+       "id": 27905,
+       "name": "SK St. Johann",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 30
+      }
+     ],
+     "fixtures": 240
+    },
+    {
+     "id": 1238,
+     "name": "Regionalliga - South",
+     "season": 2026,
+     "seasons": [
+      [
+       2026,
+       "2026-07-31",
+       "2026-11-06",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1402,
+       "name": "SV Lafnitz",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Lafnitz",
+        "city": "Lafnitz",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        47.3706,
+        16.0141
+       ]
+      },
+      {
+       "id": 1405,
+       "name": "Austria Klagenfurt",
+       "founded": null,
+       "venue": {
+        "name": "Wörthersee Stadion",
+        "city": "Klagenfurt am Wörthersee",
+        "capacity": 32000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.6088,
+        14.2774
+       ]
+      },
+      {
+       "id": 4934,
+       "name": "Allerheiligen",
+       "founded": 1967,
+       "venue": {
+        "name": "Sportanlage Allerheiligen",
+        "city": "Allerheiligen bei Wildon",
+        "capacity": 2200,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.9154,
+        15.5529
+       ]
+      },
+      {
+       "id": 4940,
+       "name": "Gleisdorf 09",
+       "founded": 2009,
+       "venue": {
+        "name": "Solarstadion der Stadt Gleisdorf",
+        "city": "Gleisdorf",
+        "capacity": 1700,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        47.1054,
+        15.7098
+       ]
+      },
+      {
+       "id": 4946,
+       "name": "Kalsdorf",
+       "founded": null,
+       "venue": {
+        "name": "Sportzentrum Kalsdorf",
+        "city": "Kalsdorf bei Graz",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.9623,
+        15.4762
+       ]
+      },
+      {
+       "id": 4962,
+       "name": "Treibach",
+       "founded": null,
+       "venue": {
+        "name": "Turnerwald-Stadion",
+        "city": "Althofen",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.8714,
+        14.4699
+       ]
+      },
+      {
+       "id": 4967,
+       "name": "Wolfsberg",
+       "founded": null,
+       "venue": {
+        "name": "ATSV Arena",
+        "city": "Wolfsberg",
+        "capacity": 2520,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.8391,
+        14.8452
+       ]
+      },
+      {
+       "id": 4972,
+       "name": "Deutschlandsberger SC",
+       "founded": null,
+       "venue": {
+        "name": "Koralmstadion",
+        "city": "Deutschlandsberg",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 14,
+       "ll": [
+        46.8226,
+        15.2253
+       ]
+      },
+      {
+       "id": 4987,
+       "name": "Völkermarkt",
+       "founded": null,
+       "venue": {
+        "name": "Lilienberg-Arena",
+        "city": "Völkermarkt",
+        "capacity": 1800,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.6604,
+        14.6341
+       ]
+      },
+      {
+       "id": 4996,
+       "name": "Weiz",
+       "founded": 1924,
+       "venue": {
+        "name": "SIEMENS Energy Stadion",
+        "city": "Weiz",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        47.2174,
+        15.6222
+       ]
+      },
+      {
+       "id": 8253,
+       "name": "Wolfsberger AC II",
+       "founded": null,
+       "venue": {
+        "name": "Stadion Sankt Andrä",
+        "city": "Sankt Andrä",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.7669,
+        14.8218
+       ]
+      },
+      {
+       "id": 8273,
+       "name": "Bleiburg",
+       "founded": null,
+       "venue": {
+        "name": "Karl-Kornberger-Stadion",
+        "city": "Bleiburg",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.5837,
+        14.7974
+       ]
+      },
+      {
+       "id": 21390,
+       "name": "Velden",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Velden",
+        "city": "Velden am Wörthersee",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.608,
+        14.0343
+       ]
+      },
+      {
+       "id": 21533,
+       "name": "Tillmitsch",
+       "founded": null,
+       "venue": {
+        "name": "Nunner Arena Tillmitsch",
+        "city": "Tillmitsch",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.8139,
+        15.5338
+       ]
+      },
+      {
+       "id": 21723,
+       "name": "Donau Klagenfurt",
+       "founded": null,
+       "venue": {
+        "name": "Installateur Wank Arena Donau Klagenfurt",
+        "city": "Klagenfurt am Wörthersee",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 14,
+       "ll": [
+        46.6239,
+        14.3076
+       ]
+      },
+      {
+       "id": 28052,
+       "name": "Hartberg (Am)",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 14
+      }
+     ],
+     "fixtures": 112
+    },
+    {
+     "id": 1239,
+     "name": "Regionalliga - North",
+     "season": 2026,
+     "seasons": [
+      [
+       2026,
+       "2026-07-31",
+       "2027-05-29",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1406,
+       "name": "SK Vorwarts Steyr",
+       "founded": 1919,
+       "venue": {
+        "name": "LIWEST Arena",
+        "city": "Steyr",
+        "capacity": 8600,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        48.039,
+        14.4191
+       ]
+      },
+      {
+       "id": 4942,
+       "name": "Gurten",
+       "founded": null,
+       "venue": {
+        "name": "Park21-Arena Gurten",
+        "city": "Gurten",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        48.2437,
+        13.3399
+       ]
+      },
+      {
+       "id": 4958,
+       "name": "Seekirchen",
+       "founded": 1945,
+       "venue": {
+        "name": "Sportzentrum Seekirchen",
+        "city": "Seekirchen am Wallersee",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        47.9027,
+        13.1452
+       ]
+      },
+      {
+       "id": 4974,
+       "name": "Grödig",
+       "founded": 1948,
+       "venue": {
+        "name": "Stadion Grödig",
+        "city": "Grödig",
+        "capacity": 4132,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        47.7432,
+        13.0477
+       ]
+      },
+      {
+       "id": 4980,
+       "name": "Pinzgau Saalfelden",
+       "founded": null,
+       "venue": {
+        "name": "1508 SaalfeldenArena",
+        "city": "Saalfelden am Steinernen Meer",
+        "capacity": 1250,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        47.4266,
+        12.8481
+       ]
+      },
+      {
+       "id": 4994,
+       "name": "TSV St. Johann",
+       "founded": 1949,
+       "venue": {
+        "name": "Sportplatz St. Johann",
+        "city": "St. Johann im Pongau",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        47.3,
+        13.3
+       ]
+      },
+      {
+       "id": 8250,
+       "name": "Ried II",
+       "founded": null,
+       "venue": {
+        "name": "Innviertel Arena",
+        "city": "Ried Im Innkreis",
+        "capacity": 7680,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        48.2086,
+        13.4884
+       ]
+      },
+      {
+       "id": 8261,
+       "name": "Wals-Grünau",
+       "founded": 1957,
+       "venue": {
+        "name": "Hans-Ludwig-Stadion",
+        "city": "Wals",
+        "capacity": 1800,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        47.791,
+        12.9652
+       ]
+      },
+      {
+       "id": 8294,
+       "name": "Bad Schallerbach",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz SV Sedda Bad Schallerbach",
+        "city": "Bad Schallerbach",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        48.2304,
+        13.9194
+       ]
+      },
+      {
+       "id": 11225,
+       "name": "LASK Juniors",
+       "founded": null,
+       "venue": {
+        "name": "voestalpine Stadion",
+        "city": "Pasching",
+        "capacity": 7870,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        48.2361,
+        14.2282
+       ]
+      },
+      {
+       "id": 14714,
+       "name": "Kuchl",
+       "founded": null,
+       "venue": {
+        "name": "Kuchl - Andreas Wimmer Arena",
+        "city": "Kuchl",
+        "capacity": 1200,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        47.6258,
+        13.1451
+       ]
+      },
+      {
+       "id": 19193,
+       "name": "Wohnbau Dietach",
+       "founded": null,
+       "venue": {
+        "name": "DietachArena",
+        "city": "Dietach",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 28,
+       "ll": [
+        48.0911,
+        14.4159
+       ]
+      },
+      {
+       "id": 19315,
+       "name": "UFC Hallein",
+       "founded": 2020,
+       "venue": {
+        "name": "Thomas Stangassinger Sportanlage",
+        "city": "Hallein",
+        "capacity": 1330,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        47.6822,
+        13.0956
+       ]
+      },
+      {
+       "id": 21534,
+       "name": "Wallern / Marienkirchen",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz SV Zaunergroup Wallern",
+        "city": "Wallern an der Trattnach",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 28,
+       "ll": [
+        48.2321,
+        13.9462
+       ]
+      },
+      {
+       "id": 27885,
+       "name": "Leonfelden",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 28
+      }
+     ],
+     "fixtures": 210
+    }
+   ]
+  },
+  {
+   "country": "Denmark",
+   "fetched": "2026-12-01T09:20:42.455Z",
+   "all": [
+    "119 | Superliga | League",
+    "120 | 1. Division | League",
+    "124 | Denmark Series - Group 1 | League",
+    "125 | Denmark Series - Group 2 | League",
+    "126 | Denmark Series - Group 3 | League",
+    "121 | DBU Pokalen | Cup",
+    "122 | 2. Division | League",
+    "123 | 2nd Division - Group 2 | League",
+    "127 | Denmark Series - Group 4 | League",
+    "638 | Kvindeliga | League",
+    "862 | 3. Division | League",
+    "982 | Denmark Series - Promotion Round | League",
+    "983 | Denmark Series - Relegation Round | League",
+    "1244 | B-Liga Women | League"
+   ],
+   "leagues": [
+    {
+     "id": 862,
+     "name": "3. Division",
+     "season": 2026,
+     "seasons": [
+      [
+       2021,
+       "2021-08-07",
+       "2022-06-11",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-08-06",
+       "2023-06-17",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-08-04",
+       "2024-06-15",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-02",
+       "2025-06-14",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-08-02",
+       "2026-06-13",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-07-31",
+       "2027-04-03",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 2062,
+       "name": "FC Helsingor",
+       "founded": 2005,
+       "venue": {
+        "name": "Helsingør Ny Stadion OPV",
+        "city": "Helsingør",
+        "capacity": 6733,
+        "surface": "artificial turf"
+       },
+       "matches": 22,
+       "ll": [
+        56.0349,
+        12.613
+       ]
+      },
+      {
+       "id": 6012,
+       "name": "Brønshøj",
+       "founded": 1919,
+       "venue": {
+        "name": "Tingbjerg Idrætspark",
+        "city": "Brønshøj",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 22,
+       "ll": [
+        55.7193,
+        12.4932
+       ]
+      },
+      {
+       "id": 6018,
+       "name": "Frem",
+       "founded": 1886,
+       "venue": {
+        "name": "Valby Idrætspark",
+        "city": "København",
+        "capacity": 11966,
+        "surface": "artificial turf"
+       },
+       "matches": 22,
+       "ll": [
+        55.6471,
+        12.5145
+       ]
+      },
+      {
+       "id": 6027,
+       "name": "Holbæk B&I",
+       "founded": null,
+       "venue": {
+        "name": "Holbæk Sportsby",
+        "city": "Holbæk",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 22,
+       "ll": [
+        55.6978,
+        11.6873
+       ]
+      },
+      {
+       "id": 6028,
+       "name": "Holstebro",
+       "founded": 1921,
+       "venue": {
+        "name": "Krøyer Park",
+        "city": "Holstebro",
+        "capacity": 15000,
+        "surface": "grass"
+       },
+       "matches": 22,
+       "ll": [
+        56.359,
+        8.6159
+       ]
+      },
+      {
+       "id": 6065,
+       "name": "Vanløse",
+       "founded": 1921,
+       "venue": {
+        "name": "Vanløse IP",
+        "city": "Vanløse",
+        "capacity": 10000,
+        "surface": "artificial turf"
+       },
+       "matches": 22,
+       "ll": [
+        55.6876,
+        12.4904
+       ]
+      },
+      {
+       "id": 8635,
+       "name": "Næsby",
+       "founded": null,
+       "venue": {
+        "name": "ALPI Arena Næsby",
+        "city": "Odense",
+        "capacity": 4500,
+        "surface": "grass"
+       },
+       "matches": 22,
+       "ll": [
+        55.3997,
+        10.3852
+       ]
+      },
+      {
+       "id": 8645,
+       "name": "Ishøj",
+       "founded": null,
+       "venue": {
+        "name": "Ishøj Idrætscenter",
+        "city": "Ishøj",
+        "capacity": 1226,
+        "surface": "grass"
+       },
+       "matches": 22,
+       "ll": [
+        55.6167,
+        12.3691
+       ]
+      },
+      {
+       "id": 11507,
+       "name": "Hørsholm-Usserød",
+       "founded": null,
+       "venue": {
+        "name": "Hørsholm Idrætspark",
+        "city": "Rungsted Kyst",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 22,
+       "ll": [
+        55.8824,
+        12.5315
+       ]
+      },
+      {
+       "id": 11532,
+       "name": "Ringsted",
+       "founded": null,
+       "venue": {
+        "name": "Ringsted Stadion",
+        "city": "Ringsted",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 22,
+       "ll": [
+        55.4468,
+        11.8076
+       ]
+      },
+      {
+       "id": 11566,
+       "name": "Sundby",
+       "founded": 1922,
+       "venue": {
+        "name": "Sundby Idrætspark",
+        "city": "København",
+        "capacity": 7200,
+        "surface": "artificial turf"
+       },
+       "matches": 22,
+       "ll": [
+        55.6483,
+        12.6013
+       ]
+      },
+      {
+       "id": 14443,
+       "name": "ASA Aarhus",
+       "founded": null,
+       "venue": {
+        "name": "ASA grounds (boldbaner)",
+        "city": "Århus",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 22,
+       "ll": [
+        56.1496,
+        10.2134
+       ]
+      }
+     ],
+     "fixtures": 132
+    }
+   ]
+  },
+  {
+   "country": "Norway",
+   "fetched": "2026-12-01T09:21:09.634Z",
+   "all": [
+    "103 | Eliteserien | League",
+    "104 | 1. Division | League",
+    "557 | Super Cup | Cup",
+    "105 | NM Cupen | Cup",
+    "473 | 2. Division - Group 1 | League",
+    "474 | 2. Division - Group 2 | League",
+    "774 | 3. Division - Girone 1 | League",
+    "775 | 3. Division - Girone 2 | League",
+    "776 | 3. Division - Girone 3 | League",
+    "777 | 3. Division - Girone 4 | League",
+    "778 | 3. Division - Girone 5 | League",
+    "779 | 3. Division - Girone 6 | League",
+    "725 | Toppserien | League",
+    "823 | Nasjonal U19 Champions League | Cup",
+    "915 | 1. Division Women | League",
+    "1054 | 2. Division - Play-offs | League",
+    "1215 | Obos Supercup | Cup"
+   ],
+   "leagues": [
+    {
+     "id": 774,
+     "name": "3. Division - Girone 1",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-08-08",
+       "2020-10-31",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-07",
+       "2021-10-30",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-04-09",
+       "2022-10-22",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-04-10",
+       "2023-10-29",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-04-06",
+       "2024-10-27",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-03-29",
+       "2025-10-25",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-04-06",
+       "2026-10-31",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 6967,
+       "name": "Asker",
+       "founded": 1889,
+       "venue": {
+        "name": "Føyka Kunstgress",
+        "city": "Asker",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.6813,
+        10.4748
+       ]
+      },
+      {
+       "id": 6974,
+       "name": "Bærum",
+       "founded": 1910,
+       "venue": {
+        "name": "AJ Arena",
+        "city": "Sandvika",
+        "capacity": 2000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.8883,
+        10.5299
+       ]
+      },
+      {
+       "id": 6987,
+       "name": "Frigg",
+       "founded": 1904,
+       "venue": {
+        "name": "Tørteberg kunstgress 2",
+        "city": "Oslo",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9133,
+        10.739
+       ]
+      },
+      {
+       "id": 6995,
+       "name": "Heming",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 26
+      },
+      {
+       "id": 6999,
+       "name": "IF Ready",
+       "founded": 1907,
+       "venue": {
+        "name": "Gressbanen",
+        "city": "Oslo",
+        "capacity": 2000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9508,
+        10.6768
+       ]
+      },
+      {
+       "id": 7005,
+       "name": "Lokomotiv Oslo",
+       "founded": 1999,
+       "venue": {
+        "name": "Tørteberg kunstgress",
+        "city": "Oslo",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9133,
+        10.739
+       ]
+      },
+      {
+       "id": 7015,
+       "name": "Nordstrand",
+       "founded": 1891,
+       "venue": {
+        "name": "Nordstrand kunstgress",
+        "city": "Oslo",
+        "capacity": 1100,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9133,
+        10.739
+       ]
+      },
+      {
+       "id": 7042,
+       "name": "Ullern",
+       "founded": 1909,
+       "venue": {
+        "name": "Ullern kunstgress",
+        "city": "Oslo",
+        "capacity": 2000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9268,
+        10.6321
+       ]
+      },
+      {
+       "id": 10114,
+       "name": "Vålerenga II",
+       "founded": 1913,
+       "venue": {
+        "name": "Intility Arena",
+        "city": "Oslo",
+        "capacity": 18000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9179,
+        10.8066
+       ]
+      },
+      {
+       "id": 16868,
+       "name": "SF Grei",
+       "founded": 1919,
+       "venue": {
+        "name": "Greibanen",
+        "city": "Oslo",
+        "capacity": 1200,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9578,
+        10.8616
+       ]
+      },
+      {
+       "id": 18924,
+       "name": "Gamle Oslo",
+       "founded": 2001,
+       "venue": {
+        "name": "Vallhall Arena",
+        "city": "Oslo",
+        "capacity": 5500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9203,
+        10.8052
+       ]
+      },
+      {
+       "id": 21420,
+       "name": "KFUM II",
+       "founded": null,
+       "venue": {
+        "name": "KFUM Arena",
+        "city": "Oslo",
+        "capacity": 3300,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.8896,
+        10.7831
+       ]
+      },
+      {
+       "id": 23423,
+       "name": "Union Carl Berner",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 26
+      },
+      {
+       "id": 25912,
+       "name": "Konnerud",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 26
+      }
+     ],
+     "fixtures": 182
+    },
+    {
+     "id": 775,
+     "name": "3. Division - Girone 2",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-08-08",
+       "2020-10-31",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-07",
+       "2021-10-30",
+       true,
+       false
+      ],
+      [
+       2022,
+       "2022-04-09",
+       "2022-10-22",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-04-10",
+       "2023-10-29",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-04-06",
+       "2024-10-26",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-03-29",
+       "2025-10-25",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-04-06",
+       "2026-10-31",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 6973,
+       "name": "Byåsen",
+       "founded": 1921,
+       "venue": {
+        "name": "Byåsen Arena",
+        "city": "Trondheim",
+        "capacity": 1800,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.3938,
+        10.3482
+       ]
+      },
+      {
+       "id": 6996,
+       "name": "Herd",
+       "founded": 1932,
+       "venue": {
+        "name": "AMFI Moa Stadion",
+        "city": "Ålesund",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        62.4802,
+        6.5551
+       ]
+      },
+      {
+       "id": 7013,
+       "name": "NTNUI",
+       "founded": 1984,
+       "venue": {
+        "name": "Koteng Arena",
+        "city": "Trondheim",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.4451,
+        10.4519
+       ]
+      },
+      {
+       "id": 7014,
+       "name": "Nardo",
+       "founded": null,
+       "venue": {
+        "name": "Phonereparatøren Arena",
+        "city": "Trondheim",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.4304,
+        10.3952
+       ]
+      },
+      {
+       "id": 7030,
+       "name": "Spjelkavik",
+       "founded": 1932,
+       "venue": {
+        "name": "Spjelkavik kunstgress",
+        "city": "Ålesund",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        62.4607,
+        6.3708
+       ]
+      },
+      {
+       "id": 10113,
+       "name": "Rosenborg II",
+       "founded": 1917,
+       "venue": {
+        "name": "Skoglunden",
+        "city": "Trondheim",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 26,
+       "ll": [
+        63.4304,
+        10.3952
+       ]
+      },
+      {
+       "id": 12817,
+       "name": "Molde II",
+       "founded": 1911,
+       "venue": {
+        "name": "Aker Stadion",
+        "city": "Molde",
+        "capacity": 11800,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        62.7334,
+        7.1481
+       ]
+      },
+      {
+       "id": 12824,
+       "name": "Orkla",
+       "founded": 1998,
+       "venue": {
+        "name": "Orkla Sparebank Stadion",
+        "city": "Fannrem",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.2659,
+        9.814
+       ]
+      },
+      {
+       "id": 12864,
+       "name": "Strindheim",
+       "founded": 1926,
+       "venue": {
+        "name": "Leangen Bolig Arena",
+        "city": "Trondheim",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.4304,
+        10.3952
+       ]
+      },
+      {
+       "id": 16222,
+       "name": "Aalesund II",
+       "founded": 1914,
+       "venue": {
+        "name": "Color Line Stadion",
+        "city": "Ålesund",
+        "capacity": 10778,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        62.4697,
+        6.1886
+       ]
+      },
+      {
+       "id": 16223,
+       "name": "Melhus",
+       "founded": null,
+       "venue": {
+        "name": "ÆESTOLT Banen Kunstgress",
+        "city": "Melhus",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.1814,
+        10.3081
+       ]
+      },
+      {
+       "id": 16224,
+       "name": "Ranheim II",
+       "founded": null,
+       "venue": {
+        "name": "EXTRA Arena",
+        "city": "Ranheim",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.4283,
+        10.5251
+       ]
+      },
+      {
+       "id": 16226,
+       "name": "Volda",
+       "founded": null,
+       "venue": {
+        "name": "Sparebank 1 Bana",
+        "city": "Volda",
+        "capacity": 2000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        62.0804,
+        6.2744
+       ]
+      },
+      {
+       "id": 25498,
+       "name": "Kvik Trondheim",
+       "founded": 1900,
+       "venue": {
+        "name": "Rosenborg Kunstgress",
+        "city": "Trondheim",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.4304,
+        10.3952
+       ]
+      }
+     ],
+     "fixtures": 182
+    },
+    {
+     "id": 776,
+     "name": "3. Division - Girone 3",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-08-08",
+       "2020-10-31",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-07",
+       "2021-10-30",
+       true,
+       false
+      ],
+      [
+       2022,
+       "2022-04-09",
+       "2022-10-22",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-04-10",
+       "2023-10-29",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-04-06",
+       "2024-10-27",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-03-29",
+       "2025-10-25",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-04-06",
+       "2026-10-31",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 6980,
+       "name": "Fana",
+       "founded": 1920,
+       "venue": {
+        "name": "Nesttun Kunstgress",
+        "city": "Bergen",
+        "capacity": 700,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.3943,
+        5.3259
+       ]
+      },
+      {
+       "id": 6990,
+       "name": "Fyllingsdalen",
+       "founded": 2011,
+       "venue": {
+        "name": "Varden Amfi",
+        "city": "Bergen",
+        "capacity": 3800,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.3415,
+        5.2685
+       ]
+      },
+      {
+       "id": 7043,
+       "name": "Vard",
+       "founded": 1916,
+       "venue": {
+        "name": "Sakkestad gras",
+        "city": "Haugesund",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 26,
+       "ll": [
+        59.4682,
+        5.0828
+       ]
+      },
+      {
+       "id": 12825,
+       "name": "Os",
+       "founded": 1905,
+       "venue": {
+        "name": "Kuventræ Idrettsplass kunstgress",
+        "city": "Os",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        62.4152,
+        11.4097
+       ]
+      },
+      {
+       "id": 16216,
+       "name": "Djerv",
+       "founded": null,
+       "venue": {
+        "name": "Djervbanen",
+        "city": "Haugesund",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.4226,
+        5.2737
+       ]
+      },
+      {
+       "id": 16218,
+       "name": "Brann II",
+       "founded": null,
+       "venue": {
+        "name": "Varden Amfi",
+        "city": "Bergen",
+        "capacity": 3800,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.3415,
+        5.2685
+       ]
+      },
+      {
+       "id": 16219,
+       "name": "Sogndal II",
+       "founded": 1926,
+       "venue": {
+        "name": "Fosshaugane Campus",
+        "city": "Sogndal",
+        "capacity": 5623,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        61.232,
+        7.0857
+       ]
+      },
+      {
+       "id": 16220,
+       "name": "Stord",
+       "founded": 1914,
+       "venue": {
+        "name": "Stord Stadion",
+        "city": "Leirvik",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 26,
+       "ll": [
+        59.7744,
+        5.49
+       ]
+      },
+      {
+       "id": 18435,
+       "name": "Førde",
+       "founded": 1920,
+       "venue": {
+        "name": "Førde Stadion",
+        "city": "Førde",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 26,
+       "ll": [
+        61.4527,
+        5.8647
+       ]
+      },
+      {
+       "id": 18925,
+       "name": "Gneist",
+       "founded": null,
+       "venue": {
+        "name": "Liland kunstgress",
+        "city": "Bergen",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.2841,
+        5.2441
+       ]
+      },
+      {
+       "id": 19719,
+       "name": "Varegg",
+       "founded": 1947,
+       "venue": {
+        "name": "Stemmemyren kunstgressbane",
+        "city": "Bergen",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.3943,
+        5.3259
+       ]
+      },
+      {
+       "id": 22870,
+       "name": "Askøy",
+       "founded": 2022,
+       "venue": {
+        "name": "Follese Tertnes Holding Arena",
+        "city": "Strusshamn",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.4045,
+        5.1923
+       ]
+      },
+      {
+       "id": 22871,
+       "name": "Åsane II",
+       "founded": null,
+       "venue": {
+        "name": "Myrdal kunstgress 2",
+        "city": "Ulset",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        63.3274,
+        10.4845
+       ]
+      },
+      {
+       "id": 27276,
+       "name": "Austevoll",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 26
+      }
+     ],
+     "fixtures": 182
+    },
+    {
+     "id": 777,
+     "name": "3. Division - Girone 4",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-08-08",
+       "2020-10-31",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-06",
+       "2021-10-30",
+       true,
+       false
+      ],
+      [
+       2022,
+       "2022-04-09",
+       "2022-10-22",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-04-10",
+       "2023-10-29",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-04-06",
+       "2024-10-26",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-03-29",
+       "2025-10-25",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-04-06",
+       "2026-10-31",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 6971,
+       "name": "Brodd",
+       "founded": 1913,
+       "venue": {
+        "name": "Midjord kunstgras",
+        "city": "Stavanger",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        58.97,
+        5.7318
+       ]
+      },
+      {
+       "id": 6982,
+       "name": "Flekkerøy",
+       "founded": 1950,
+       "venue": {
+        "name": "Cemo Arena Flekkerøy",
+        "city": "Kristiansand",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        58.0856,
+        7.9319
+       ]
+      },
+      {
+       "id": 6997,
+       "name": "Hinna",
+       "founded": 1917,
+       "venue": {
+        "name": "Wintershallbanen Kunstgress",
+        "city": "Stavanger",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        58.97,
+        5.7318
+       ]
+      },
+      {
+       "id": 7009,
+       "name": "Madla",
+       "founded": 1939,
+       "venue": {
+        "name": "Madla Handelslag Stadion",
+        "city": "Hafrsfjord",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        58.924,
+        5.6535
+       ]
+      },
+      {
+       "id": 7047,
+       "name": "Vindbjart",
+       "founded": null,
+       "venue": {
+        "name": "Sparebanken Sør-banen Vennesla",
+        "city": "Vennesla",
+        "capacity": 4500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        58.3399,
+        7.7708
+       ]
+      },
+      {
+       "id": 7049,
+       "name": "Åkra",
+       "founded": 1939,
+       "venue": {
+        "name": "Åkra kunstgress",
+        "city": "Åkrehamn",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.2608,
+        5.186
+       ]
+      },
+      {
+       "id": 9975,
+       "name": "Odd II",
+       "founded": 1894,
+       "venue": {
+        "name": "Skagerak Arena",
+        "city": "Skien",
+        "capacity": 13500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.2116,
+        9.59
+       ]
+      },
+      {
+       "id": 12812,
+       "name": "Mandalskameratene",
+       "founded": 1912,
+       "venue": {
+        "name": "Idrettsparken Stadion",
+        "city": "Mandal",
+        "capacity": 4500,
+        "surface": "grass"
+       },
+       "matches": 26,
+       "ll": [
+        58.0268,
+        7.4535
+       ]
+      },
+      {
+       "id": 12860,
+       "name": "Staal Jørpeland",
+       "founded": 1919,
+       "venue": {
+        "name": "Jørpeland stadion",
+        "city": "Jørpeland",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.0289,
+        6.0333
+       ]
+      },
+      {
+       "id": 12891,
+       "name": "Viking II",
+       "founded": 1899,
+       "venue": {
+        "name": "SR-Bank Arena",
+        "city": "Stavanger",
+        "capacity": 16508,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        58.97,
+        5.7318
+       ]
+      },
+      {
+       "id": 16231,
+       "name": "Stabæk II",
+       "founded": 1912,
+       "venue": {
+        "name": "Nadderud Kunstgress",
+        "city": "Bekkestua",
+        "capacity": 1600,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9173,
+        10.59
+       ]
+      },
+      {
+       "id": 18439,
+       "name": "Haugesund II",
+       "founded": null,
+       "venue": {
+        "name": "Haugebanen",
+        "city": "Haugesund",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 26,
+       "ll": [
+        59.4236,
+        5.2671
+       ]
+      },
+      {
+       "id": 23424,
+       "name": "Varhaug",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 26
+      },
+      {
+       "id": 25500,
+       "name": "Våg",
+       "founded": 1938,
+       "venue": {
+        "name": "Karuss kunstgress",
+        "city": "Kristiansand",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        58.0856,
+        7.9319
+       ]
+      }
+     ],
+     "fixtures": 182
+    },
+    {
+     "id": 778,
+     "name": "3. Division - Girone 5",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-08-08",
+       "2020-10-31",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-07",
+       "2021-10-30",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-04-09",
+       "2022-10-22",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-04-10",
+       "2023-10-29",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-04-06",
+       "2024-10-26",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-03-29",
+       "2025-10-25",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-04-06",
+       "2026-10-31",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 6965,
+       "name": "Alta",
+       "founded": 1946,
+       "venue": {
+        "name": "SmartDok Arena",
+        "city": "Alta",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        69.9666,
+        23.2733
+       ]
+      },
+      {
+       "id": 6984,
+       "name": "Fløya",
+       "founded": null,
+       "venue": {
+        "name": "Fløyabanen",
+        "city": "Tromsø",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        69.6767,
+        18.9597
+       ]
+      },
+      {
+       "id": 6994,
+       "name": "Harstad",
+       "founded": 1903,
+       "venue": {
+        "name": "Harstad Stadion",
+        "city": "Harstad",
+        "capacity": 4000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        68.8038,
+        16.5359
+       ]
+      },
+      {
+       "id": 7024,
+       "name": "Skjervøy",
+       "founded": 1930,
+       "venue": {
+        "name": "Lerøy Stadion",
+        "city": "Skjervøy",
+        "capacity": 1200,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        70.171,
+        20.699
+       ]
+      },
+      {
+       "id": 7025,
+       "name": "Skjetten",
+       "founded": 1967,
+       "venue": {
+        "name": "Skjetten Stadion",
+        "city": "Skjetten",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9663,
+        10.9986
+       ]
+      },
+      {
+       "id": 12865,
+       "name": "Strømsgodset II",
+       "founded": 1907,
+       "venue": {
+        "name": "Marienlyst Stadion",
+        "city": "Drammen",
+        "capacity": 8935,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.7344,
+        10.2016
+       ]
+      },
+      {
+       "id": 16206,
+       "name": "Kongsvinger II",
+       "founded": null,
+       "venue": {
+        "name": "Gjemselund Stadion",
+        "city": "Kongsvinger",
+        "capacity": 5684,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.1952,
+        11.9875
+       ]
+      },
+      {
+       "id": 16207,
+       "name": "Lillestrøm II",
+       "founded": 1917,
+       "venue": {
+        "name": "LSK-hallen",
+        "city": "Lillestrøm",
+        "capacity": 2300,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9614,
+        11.0708
+       ]
+      },
+      {
+       "id": 16228,
+       "name": "Finnsnes",
+       "founded": 1922,
+       "venue": {
+        "name": "Finnsnes kunstgress",
+        "city": "Finnsnes",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        69.2355,
+        17.9813
+       ]
+      },
+      {
+       "id": 16232,
+       "name": "Tromsø II",
+       "founded": 1920,
+       "venue": {
+        "name": "Romssa Arena",
+        "city": "Tromsø",
+        "capacity": 8585,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        69.6489,
+        18.9343
+       ]
+      },
+      {
+       "id": 18444,
+       "name": "Bossekop",
+       "founded": null,
+       "venue": {
+        "name": "Coop-banen",
+        "city": "Alta",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        69.9666,
+        23.2733
+       ]
+      },
+      {
+       "id": 19711,
+       "name": "Skedsmo",
+       "founded": 1980,
+       "venue": {
+        "name": "Skedsmo stadion kunstgress",
+        "city": "Skedsmokorset",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.0046,
+        11.0328
+       ]
+      },
+      {
+       "id": 22867,
+       "name": "Ulfstind",
+       "founded": 1966,
+       "venue": {
+        "name": "TUIL Arena",
+        "city": "Tromsø",
+        "capacity": 2192,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        69.6461,
+        19.017
+       ]
+      },
+      {
+       "id": 27277,
+       "name": "Fauske Sprint",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 26
+      }
+     ],
+     "fixtures": 182
+    },
+    {
+     "id": 779,
+     "name": "3. Division - Girone 6",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-08-08",
+       "2020-10-31",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-06",
+       "2021-10-30",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-04-09",
+       "2022-10-22",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-04-10",
+       "2023-10-29",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-04-06",
+       "2024-10-27",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-03-29",
+       "2025-10-26",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-04-06",
+       "2026-10-31",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 2156,
+       "name": "Elverum",
+       "founded": 1907,
+       "venue": {
+        "name": "Elverum Stadion",
+        "city": "Elverum",
+        "capacity": 2000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.8876,
+        11.5545
+       ]
+      },
+      {
+       "id": 6972,
+       "name": "Brumunddal",
+       "founded": 1895,
+       "venue": {
+        "name": "OBOS-bana",
+        "city": "Brumunddal",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.8849,
+        10.9418
+       ]
+      },
+      {
+       "id": 6986,
+       "name": "Fram",
+       "founded": 1894,
+       "venue": {
+        "name": "Framparken",
+        "city": "Larvik",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 26,
+       "ll": [
+        59.0495,
+        10.0508
+       ]
+      },
+      {
+       "id": 6992,
+       "name": "Gjøvik-Lyn",
+       "founded": null,
+       "venue": {
+        "name": "Gjøvik stadion",
+        "city": "Gjøvik",
+        "capacity": 11000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        60.7996,
+        10.6812
+       ]
+      },
+      {
+       "id": 7018,
+       "name": "Oppsal",
+       "founded": 1912,
+       "venue": {
+        "name": "Trasop kunstgress",
+        "city": "Oslo",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.905,
+        10.8475
+       ]
+      },
+      {
+       "id": 7052,
+       "name": "Ørn Horten",
+       "founded": 1904,
+       "venue": {
+        "name": "Lystlunden Stadion",
+        "city": "Horten",
+        "capacity": 4000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.4196,
+        10.4873
+       ]
+      },
+      {
+       "id": 16215,
+       "name": "Sarpsborg 08 II",
+       "founded": 2000,
+       "venue": {
+        "name": "Sarpsborg Stadion",
+        "city": "Sarpsborg",
+        "capacity": 8022,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.2863,
+        11.0977
+       ]
+      },
+      {
+       "id": 18437,
+       "name": "Lillehammer",
+       "founded": 1999,
+       "venue": {
+        "name": "Stampesletta",
+        "city": "Lillehammer",
+        "capacity": 2000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        61.1186,
+        10.4755
+       ]
+      },
+      {
+       "id": 18930,
+       "name": "Råde",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 26
+      },
+      {
+       "id": 21349,
+       "name": "Drøbak / Frogn",
+       "founded": 1920,
+       "venue": {
+        "name": "Seiersten stadion",
+        "city": "Drøbak",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.6682,
+        10.6365
+       ]
+      },
+      {
+       "id": 21418,
+       "name": "Sandefjord II",
+       "founded": null,
+       "venue": {
+        "name": "Gamle Stadion",
+        "city": "Sandefjord",
+        "capacity": 2000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.1342,
+        10.2033
+       ]
+      },
+      {
+       "id": 22868,
+       "name": "Bjørkelangen",
+       "founded": null,
+       "venue": {
+        "name": "Bjørkelangen kunstgress",
+        "city": "Bjørkelangen",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.8442,
+        11.5212
+       ]
+      },
+      {
+       "id": 25499,
+       "name": "Lyn II",
+       "founded": 1896,
+       "venue": {
+        "name": "Kringsjå kunstgress",
+        "city": "Oslo",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 26,
+       "ll": [
+        59.9133,
+        10.739
+       ]
+      },
+      {
+       "id": 27278,
+       "name": "Raelingen",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 26
+      }
+     ],
+     "fixtures": 182
+    }
+   ]
+  },
+  {
+   "country": "Germany",
+   "fetched": "2026-12-01T09:23:47.276Z",
+   "all": [
+    "78 | Bundesliga | League",
+    "79 | 2. Bundesliga | League",
+    "80 | 3. Liga | League",
+    "529 | Super Cup | Cup",
+    "81 | DFB Pokal | Cup",
+    "82 | Frauen Bundesliga | League",
+    "488 | U19 Bundesliga | League",
+    "83 | Regionalliga - Bayern | League",
+    "84 | Regionalliga - Nord | League",
+    "85 | Regionalliga - Nordost | League",
+    "86 | Regionalliga - SudWest | League",
+    "87 | Regionalliga - West | League",
+    "715 | DFB Junioren Pokal | Cup",
+    "744 | Oberliga - Schleswig-Holstein | League",
+    "745 | Oberliga - Hamburg | League",
+    "746 | Oberliga - Mittelrhein | League",
+    "747 | Oberliga - Westfalen | League",
+    "748 | Oberliga - Niedersachsen | League",
+    "749 | Oberliga - Bremen | League",
+    "750 | Oberliga - Hessen | League",
+    "751 | Oberliga - Niederrhein | League",
+    "752 | Oberliga - Rheinland-Pfalz / Saar | League",
+    "753 | Oberliga - Baden-Württemberg | League",
+    "754 | Oberliga - Nordost-Nord | League",
+    "755 | Oberliga - Nordost-Süd | League",
+    "938 | Oberliga - Bayern Nord | League",
+    "939 | Oberliga - Bayern Süd | League",
+    "947 | DFB Pokal - Women | Cup",
+    "988 | Oberliga - Promotion Round | League",
+    "989 | Oberliga - Relegation Round | League",
+    "1002 | Regionalliga - Promotion Play-offs | League",
+    "1003 | Regionalliga - Relegation Round | League",
+    "1034 | 2. Frauen Bundesliga | League",
+    "1137 | Supercup der Frauen | League"
+   ],
+   "leagues": [
+    {
+     "id": 745,
+     "name": "Oberliga - Hamburg",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-09-18",
+       "2021-03-14",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-13",
+       "2022-05-15",
+       true,
+       false
+      ],
+      [
+       2022,
+       "2022-07-29",
+       "2023-05-07",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-07-28",
+       "2024-05-19",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-02",
+       "2025-05-18",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-07-25",
+       "2026-05-17",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-07-24",
+       "2027-05-23",
+       false,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1662,
+       "name": "Tus Dassendorf",
+       "founded": 1948,
+       "venue": {
+        "name": "Sportplatz Dassendorf",
+        "city": "Dassendorf",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        53.4932,
+        10.3539
+       ]
+      },
+      {
+       "id": 9338,
+       "name": "Altona 93",
+       "founded": 1893,
+       "venue": {
+        "name": "Adolf-Jäger-Kampfbahn",
+        "city": "Hamburg",
+        "capacity": 8000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        53.5555,
+        9.9116
+       ]
+      },
+      {
+       "id": 12746,
+       "name": "Buchholz",
+       "founded": 1908,
+       "venue": {
+        "name": "Otto-Koch-Kampfbahn",
+        "city": "Buchholz in der Nordheide",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        53.3148,
+        9.8648
+       ]
+      },
+      {
+       "id": 12821,
+       "name": "Niendorfer TSV",
+       "founded": null,
+       "venue": {
+        "name": "Sportanlage Sachsenweg",
+        "city": "Hamburg",
+        "capacity": 3500,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        53.5502,
+        10.0013
+       ]
+      },
+      {
+       "id": 12828,
+       "name": "Paloma",
+       "founded": null,
+       "venue": {
+        "name": "Jonny Rehbein Sportplatz",
+        "city": "Hamburg",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.584,
+        10.0349
+       ]
+      },
+      {
+       "id": 12878,
+       "name": "Teutonia Ottensen",
+       "founded": null,
+       "venue": {
+        "name": "Gottfried-Tönsfeld Sportplatz",
+        "city": "Hamburg",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.5502,
+        10.0013
+       ]
+      },
+      {
+       "id": 12890,
+       "name": "Victoria Hamburg",
+       "founded": 1895,
+       "venue": {
+        "name": "Stadion Hoheluft",
+        "city": "Hamburg",
+        "capacity": 5004,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.5872,
+        9.9697
+       ]
+      },
+      {
+       "id": 14796,
+       "name": "Süderelbe",
+       "founded": 1949,
+       "venue": {
+        "name": "Sportanlage Kiesbarg",
+        "city": "Hamburg",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.5502,
+        10.0013
+       ]
+      },
+      {
+       "id": 16078,
+       "name": "HEBC",
+       "founded": null,
+       "venue": {
+        "name": "Professor-Reinmüller-Platz",
+        "city": "Hamburg",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.5745,
+        9.952
+       ]
+      },
+      {
+       "id": 16083,
+       "name": "Sasel",
+       "founded": 1925,
+       "venue": {
+        "name": "Sportplatz Parkweg",
+        "city": "Hamburg",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.6554,
+        10.1116
+       ]
+      },
+      {
+       "id": 16085,
+       "name": "Concordia",
+       "founded": 2013,
+       "venue": {
+        "name": "Sportpark Hinschenfelde",
+        "city": "Hamburg",
+        "capacity": 4500,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        53.5812,
+        10.0988
+       ]
+      },
+      {
+       "id": 19470,
+       "name": "Harksheide",
+       "founded": null,
+       "venue": {
+        "name": "Kunstrasenplatz collatz+schwartz Sportpark",
+        "city": "Norderstedt",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.709,
+        9.9892
+       ]
+      },
+      {
+       "id": 20851,
+       "name": "ETSV Hamburg",
+       "founded": null,
+       "venue": {
+        "name": "Kunstrasenplatz Mittlerer Landweg",
+        "city": "Hamburg",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.5502,
+        10.0013
+       ]
+      },
+      {
+       "id": 20895,
+       "name": "Vorwärts-Wacker 04",
+       "founded": 1904,
+       "venue": {
+        "name": "Kunstrasenplatz Öjendorfer Weg",
+        "city": "Hamburg",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.5502,
+        10.0013
+       ]
+      },
+      {
+       "id": 26173,
+       "name": "HT16",
+       "founded": null,
+       "venue": {
+        "name": "Kunstrasenplatz Legienstraße",
+        "city": "Hamburg",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.5502,
+        10.0013
+       ]
+      },
+      {
+       "id": 26174,
+       "name": "Nikola Tesla",
+       "founded": null,
+       "venue": {
+        "name": "Vorhornweg Platz 1",
+        "city": "Hamburg",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        53.5502,
+        10.0013
+       ]
+      },
+      {
+       "id": 27365,
+       "name": "Pinneberg",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 34
+      },
+      {
+       "id": 28012,
+       "name": "Norderstedt II",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 34
+      }
+     ],
+     "fixtures": 306
+    },
+    {
+     "id": 747,
+     "name": "Oberliga - Westfalen",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-09-06",
+       "2021-06-20",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-28",
+       "2022-06-06",
+       true,
+       false
+      ],
+      [
+       2022,
+       "2022-08-13",
+       "2023-05-29",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-08-12",
+       "2024-05-26",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-09",
+       "2025-06-01",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-08-08",
+       "2026-05-31",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-08-07",
+       "2027-05-30",
+       true,
+       false
+      ]
+     ],
+     "teams": [
+      {
+       "id": 9372,
+       "name": "Lippstadt 08",
+       "founded": 1908,
+       "venue": {
+        "name": "Liebelt-Arena",
+        "city": "Lippstadt",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.6935,
+        8.3403
+       ]
+      },
+      {
+       "id": 12726,
+       "name": "ASC Dortmund",
+       "founded": 1909,
+       "venue": {
+        "name": "Waldstadion Aplerbeck",
+        "city": "Dortmund",
+        "capacity": 2120,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.4837,
+        7.5676
+       ]
+      },
+      {
+       "id": 14527,
+       "name": "Sprockhovel",
+       "founded": null,
+       "venue": {
+        "name": "Klein Arena",
+        "city": "Sprockhövel",
+        "capacity": 3500,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        51.3667,
+        7.2486
+       ]
+      },
+      {
+       "id": 14663,
+       "name": "Eintracht Rheine",
+       "founded": 1994,
+       "venue": {
+        "name": "OBI-Arena",
+        "city": "Rheine",
+        "capacity": 7500,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        52.2945,
+        7.432
+       ]
+      },
+      {
+       "id": 14666,
+       "name": "Ennepetal",
+       "founded": null,
+       "venue": {
+        "name": "Bremenstadion",
+        "city": "Ennepetal",
+        "capacity": 6200,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.2943,
+        7.3461
+       ]
+      },
+      {
+       "id": 14667,
+       "name": "Erkenschwick",
+       "founded": 1916,
+       "venue": {
+        "name": "Stimberg-Stadion",
+        "city": "Oer-Erkenschwick",
+        "capacity": 20000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.6435,
+        7.2529
+       ]
+      },
+      {
+       "id": 14693,
+       "name": "Gievenbeck",
+       "founded": null,
+       "venue": {
+        "name": "Senger Arena",
+        "city": "Münster",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.9625,
+        7.6252
+       ]
+      },
+      {
+       "id": 14704,
+       "name": "Hiltrup",
+       "founded": 1930,
+       "venue": {
+        "name": "Rasenplatz TuS Hiltrup",
+        "city": "Münster",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.9625,
+        7.6252
+       ]
+      },
+      {
+       "id": 14753,
+       "name": "Preußen Münster II",
+       "founded": null,
+       "venue": {
+        "name": "LVM-Youngstars-Arena",
+        "city": "Münster",
+        "capacity": 1300,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        51.9625,
+        7.6252
+       ]
+      },
+      {
+       "id": 14779,
+       "name": "Schermbeck",
+       "founded": 1912,
+       "venue": {
+        "name": "Volksbank-Arena",
+        "city": "Schermbeck",
+        "capacity": 3400,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.6996,
+        6.8847
+       ]
+      },
+      {
+       "id": 14814,
+       "name": "Victoria Clarholz",
+       "founded": 2015,
+       "venue": {
+        "name": "Holzhofstadion",
+        "city": "Herzebrock",
+        "capacity": 2300,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.904,
+        8.1968
+       ]
+      },
+      {
+       "id": 16088,
+       "name": "Vreden",
+       "founded": 1921,
+       "venue": {
+        "name": "Hamalandstadion",
+        "city": "Vreden",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        52.0413,
+        6.8428
+       ]
+      },
+      {
+       "id": 17114,
+       "name": "Westfalia Kinderhaus",
+       "founded": null,
+       "venue": {
+        "name": "Sportanlage Große Wiese 1",
+        "city": "Münster",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.9625,
+        7.6252
+       ]
+      },
+      {
+       "id": 24431,
+       "name": "Verl II",
+       "founded": null,
+       "venue": {
+        "name": "Poststadion Kunstrasen 1",
+        "city": "Verl",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        51.5533,
+        7.9156
+       ]
+      },
+      {
+       "id": 26186,
+       "name": "Arminia II",
+       "founded": null,
+       "venue": {
+        "name": "Bezirkssportanlage Rußheide",
+        "city": "Bielefeld",
+        "capacity": 12000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        52.0202,
+        8.5632
+       ]
+      },
+      {
+       "id": 27324,
+       "name": "TuS Hordel",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 34
+      },
+      {
+       "id": 28001,
+       "name": "SpVgg Herne Horsthausen",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 34
+      },
+      {
+       "id": 28002,
+       "name": "Maaslingen",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 34
+      }
+     ],
+     "fixtures": 306
+    },
+    {
+     "id": 748,
+     "name": "Oberliga - Niedersachsen",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-09-05",
+       "2021-02-14",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-14",
+       "2021-12-05",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-08-05",
+       "2023-05-21",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-08-04",
+       "2024-05-18",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-03",
+       "2025-05-18",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-08-08",
+       "2026-05-17",
+       false,
+       true
+      ],
+      [
+       2026,
+       "2026-08-07",
+       "2027-05-23",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1632,
+       "name": "Germania Egestorf",
+       "founded": null,
+       "venue": {
+        "name": "Joyetech-Arena",
+        "city": "Barsinghausen",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.331,
+        9.4627
+       ]
+      },
+      {
+       "id": 1645,
+       "name": "Lüneburger SK Hansa",
+       "founded": 2008,
+       "venue": {
+        "name": "Sportanlage Sülzwiesen",
+        "city": "Lüneburg",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        53.2487,
+        10.4079
+       ]
+      },
+      {
+       "id": 9345,
+       "name": "Schwarz-Weiß Rehden",
+       "founded": 1954,
+       "venue": {
+        "name": "Sportplatz Waldsportstätten",
+        "city": "Rehden",
+        "capacity": 4350,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.6095,
+        8.4807
+       ]
+      },
+      {
+       "id": 12742,
+       "name": "Borussia Hildesheim",
+       "founded": 1906,
+       "venue": {
+        "name": "Friedrich-Ebert-Stadion",
+        "city": "Hildesheim",
+        "capacity": 8000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.1364,
+        9.9478
+       ]
+      },
+      {
+       "id": 12782,
+       "name": "Heeslinger SC",
+       "founded": 2013,
+       "venue": {
+        "name": "Waldstadion",
+        "city": "Heeslingen",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        53.3166,
+        9.3374
+       ]
+      },
+      {
+       "id": 13941,
+       "name": "Wilhelmshaven",
+       "founded": 1906,
+       "venue": {
+        "name": "Jade-Stadion",
+        "city": "Wilhelmshaven",
+        "capacity": 7500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        53.5366,
+        8.0959
+       ]
+      },
+      {
+       "id": 14629,
+       "name": "BW Lohne",
+       "founded": 1894,
+       "venue": {
+        "name": "Heinz-Dettmer-Stadion",
+        "city": "Lohne",
+        "capacity": 7150,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.6544,
+        8.2442
+       ]
+      },
+      {
+       "id": 14635,
+       "name": "Bersenbrück",
+       "founded": 1895,
+       "venue": {
+        "name": "Hasestadion",
+        "city": "Bersenbrück",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.5526,
+        7.9582
+       ]
+      },
+      {
+       "id": 14787,
+       "name": "Spelle-Venhaus",
+       "founded": 1946,
+       "venue": {
+        "name": "Getränke Hoffmann Stadion",
+        "city": "Spelle",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.3647,
+        7.4738
+       ]
+      },
+      {
+       "id": 19287,
+       "name": "Vorsfelde",
+       "founded": null,
+       "venue": {
+        "name": "Drömlingstadion",
+        "city": "Wolfsburg",
+        "capacity": 2500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.4361,
+        10.8454
+       ]
+      },
+      {
+       "id": 19721,
+       "name": "Verden 04",
+       "founded": 2004,
+       "venue": {
+        "name": "A-Platz Hubertushain",
+        "city": "Verden (Aller)",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.9405,
+        9.236
+       ]
+      },
+      {
+       "id": 21951,
+       "name": "Meppen II",
+       "founded": null,
+       "venue": {
+        "name": "Schone&Bruns-Arena",
+        "city": "Meppen",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.6947,
+        7.291
+       ]
+      },
+      {
+       "id": 24467,
+       "name": "Eintracht Braunschw. II",
+       "founded": null,
+       "venue": {
+        "name": "B-Platz Eintracht-Stadion",
+        "city": "Braunschweig",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.2647,
+        10.5236
+       ]
+      },
+      {
+       "id": 27988,
+       "name": "Drochtersen/Assel II",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 30
+      },
+      {
+       "id": 27989,
+       "name": "Hemmingen",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 30
+      },
+      {
+       "id": 27990,
+       "name": "Nordhorn",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 30
+      }
+     ],
+     "fixtures": 240
+    },
+    {
+     "id": 751,
+     "name": "Oberliga - Niederrhein",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-09-04",
+       "2021-06-20",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-21",
+       "2022-06-12",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-08-05",
+       "2023-06-04",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-08-11",
+       "2024-06-02",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-16",
+       "2025-06-01",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-08-15",
+       "2026-06-07",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-08-14",
+       "2027-06-13",
+       true,
+       false
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1322,
+       "name": "KFC Uerdingen 05",
+       "founded": 1905,
+       "venue": {
+        "name": "Grotenburg-Stadion",
+        "city": "Krefeld",
+        "capacity": 34500,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.3331,
+        6.5623
+       ]
+      },
+      {
+       "id": 9369,
+       "name": "Fortuna Düsseldorf II",
+       "founded": 1895,
+       "venue": {
+        "name": "Paul-Janes-Stadion",
+        "city": "Düsseldorf",
+        "capacity": 7150,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.225,
+        6.8271
+       ]
+      },
+      {
+       "id": 9375,
+       "name": "Wuppertaler SV",
+       "founded": 1954,
+       "venue": {
+        "name": "Stadion am Zoo",
+        "city": "Wuppertal",
+        "capacity": 23067,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.2392,
+        7.1051
+       ]
+      },
+      {
+       "id": 12818,
+       "name": "Monheim",
+       "founded": null,
+       "venue": {
+        "name": "Rheinstadion",
+        "city": "Monheim",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.0942,
+        6.8798
+       ]
+      },
+      {
+       "id": 12844,
+       "name": "SF Baumberg",
+       "founded": null,
+       "venue": {
+        "name": "BSA Grazer Strasse",
+        "city": "Monheim",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        48.8523,
+        10.8639
+       ]
+      },
+      {
+       "id": 12847,
+       "name": "SSVg Velbert",
+       "founded": 1902,
+       "venue": {
+        "name": "IMS Arena",
+        "city": "Velbert",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.3452,
+        7.0621
+       ]
+      },
+      {
+       "id": 12848,
+       "name": "Schonnebeck",
+       "founded": null,
+       "venue": {
+        "name": "Sportanlage Schetters Busch",
+        "city": "Essen",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        51.4582,
+        7.0158
+       ]
+      },
+      {
+       "id": 14523,
+       "name": "SW Essen",
+       "founded": 1900,
+       "venue": {
+        "name": "Uhlenkrugstadion",
+        "city": "Essen",
+        "capacity": 9950,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.4582,
+        7.0158
+       ]
+      },
+      {
+       "id": 14553,
+       "name": "Meerbusch",
+       "founded": 2015,
+       "venue": {
+        "name": "Sportplatz Lank",
+        "city": "Meerbusch",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        51.2965,
+        6.6691
+       ]
+      },
+      {
+       "id": 14555,
+       "name": "Sonsbeck",
+       "founded": 1919,
+       "venue": {
+        "name": "Willy-Lemkens-Sportpark",
+        "city": "Sonsbeck",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.6094,
+        6.376
+       ]
+      },
+      {
+       "id": 14689,
+       "name": "Germania Ratingen",
+       "founded": null,
+       "venue": {
+        "name": "Stadion Ratingen",
+        "city": "Ratingen",
+        "capacity": 10000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.2958,
+        6.8346
+       ]
+      },
+      {
+       "id": 14706,
+       "name": "Holzheimer SG",
+       "founded": null,
+       "venue": {
+        "name": "Kunstrasenplatz Bezirkssportanlage Holzheim",
+        "city": "Neuss",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        51.1982,
+        6.6916
+       ]
+      },
+      {
+       "id": 14780,
+       "name": "Scherpenberg",
+       "founded": null,
+       "venue": {
+        "name": "Hartplatz SV Scherpenberg",
+        "city": "Moers",
+        "capacity": 1000,
+        "surface": "cinder"
+       },
+       "matches": 34,
+       "ll": [
+        51.4513,
+        6.6284
+       ]
+      },
+      {
+       "id": 19466,
+       "name": "SC St. Tönis",
+       "founded": 2022,
+       "venue": {
+        "name": "Jahn-Sport-Anlage",
+        "city": "Tönisvorst",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        51.3167,
+        6.45
+       ]
+      },
+      {
+       "id": 19657,
+       "name": "Büderich",
+       "founded": null,
+       "venue": {
+        "name": "Bezirkssportanlage Am Eisenbrand Platz 4",
+        "city": "Meerbusch",
+        "capacity": 1500,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        51.2652,
+        6.6761
+       ]
+      },
+      {
+       "id": 23678,
+       "name": "Viktoria Jüchen-Garz.",
+       "founded": null,
+       "venue": {
+        "name": "Kunstrasenplatz Bezirkssportanlage Jüchen",
+        "city": "Jüchen",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 34,
+       "ll": [
+        51.1017,
+        6.5037
+       ]
+      },
+      {
+       "id": 26165,
+       "name": "BW Dingden",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 34
+      },
+      {
+       "id": 28003,
+       "name": "Solingen-Wald",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 34
+      }
+     ],
+     "fixtures": 306
+    }
+   ]
+  },
+  {
+   "country": "Scotland",
+   "fetched": "2026-12-01T09:25:58.094Z",
+   "all": [
+    "179 | Premiership | League",
+    "180 | Championship | League",
+    "183 | League One | League",
+    "184 | League Two | League",
+    "185 | League Cup | Cup",
+    "181 | FA Cup | Cup",
+    "182 | Challenge Cup | Cup",
+    "730 | Football League - Highland League | League",
+    "731 | Football League - Lowland League | League",
+    "992 | Football League - Championship | League",
+    "1074 | SWPL Cup | Cup",
+    "1078 | SWF Scottish Cup | Cup"
+   ],
+   "leagues": [
+    {
+     "id": 730,
+     "name": "Football League - Highland League",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-11-28",
+       "2021-04-17",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-07-24",
+       "2022-04-16",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-07-23",
+       "2023-04-15",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-07-29",
+       "2024-04-27",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-07-27",
+       "2025-04-12",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-07-26",
+       "2026-04-11",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-07-25",
+       "2027-04-10",
+       false,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 6729,
+       "name": "Banks O' Dee",
+       "founded": null,
+       "venue": {
+        "name": "Spain Park",
+        "city": "Aberdeen",
+        "capacity": 2300,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.129,
+        -2.0954
+       ]
+      },
+      {
+       "id": 6760,
+       "name": "Brora Rangers",
+       "founded": 1879,
+       "venue": {
+        "name": "Dudgeon Park",
+        "city": "Brora",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        58.0083,
+        -3.8585
+       ]
+      },
+      {
+       "id": 6768,
+       "name": "Formartine United",
+       "founded": 1946,
+       "venue": {
+        "name": "North Lodge Park",
+        "city": "Pitmedden",
+        "capacity": 1800,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.338,
+        -2.1963
+       ]
+      },
+      {
+       "id": 6769,
+       "name": "Fraserburgh",
+       "founded": 1910,
+       "venue": {
+        "name": "Bellslea Park",
+        "city": "Fraserburgh",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.6894,
+        -2.0053
+       ]
+      },
+      {
+       "id": 7432,
+       "name": "Buckie Thistle",
+       "founded": 1889,
+       "venue": {
+        "name": "Victoria Park",
+        "city": "Buckie",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.6723,
+        -2.9671
+       ]
+      },
+      {
+       "id": 7435,
+       "name": "Clachnacuddin",
+       "founded": 1886,
+       "venue": {
+        "name": "Grant Street Park",
+        "city": "Inverness",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.4858,
+        -4.2381
+       ]
+      },
+      {
+       "id": 7438,
+       "name": "Deveronvale",
+       "founded": 1938,
+       "venue": {
+        "name": "Princess Royal Park",
+        "city": "Banff",
+        "capacity": 2651,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.6635,
+        -2.518
+       ]
+      },
+      {
+       "id": 7441,
+       "name": "Forres Mechanics",
+       "founded": 1884,
+       "venue": {
+        "name": "Mosset Park",
+        "city": "Forres",
+        "capacity": 4500,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.6129,
+        -3.615
+       ]
+      },
+      {
+       "id": 7445,
+       "name": "Inverurie Loco Works",
+       "founded": 1903,
+       "venue": {
+        "name": "Harlaw Park",
+        "city": "Inverurie",
+        "capacity": 2500,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.2911,
+        -2.3826
+       ]
+      },
+      {
+       "id": 7446,
+       "name": "Keith",
+       "founded": 1919,
+       "venue": {
+        "name": "Kynoch Park",
+        "city": "Keith",
+        "capacity": 4450,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.5402,
+        -2.9461
+       ]
+      },
+      {
+       "id": 7447,
+       "name": "Lossiemouth",
+       "founded": 1945,
+       "venue": {
+        "name": "Grant Park",
+        "city": "Lossiemouth",
+        "capacity": 3250,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.7136,
+        -3.2853
+       ]
+      },
+      {
+       "id": 7448,
+       "name": "Nairn County",
+       "founded": 1914,
+       "venue": {
+        "name": "Station Park",
+        "city": "Nairn",
+        "capacity": 2250,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.579,
+        -3.8725
+       ]
+      },
+      {
+       "id": 7449,
+       "name": "Rothes",
+       "founded": 1938,
+       "venue": {
+        "name": "MacKessack Park",
+        "city": "Rothes",
+        "capacity": 2700,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.5271,
+        -3.2077
+       ]
+      },
+      {
+       "id": 7451,
+       "name": "Strathspey Thistle",
+       "founded": 1993,
+       "venue": {
+        "name": "Seafield Park",
+        "city": "Grantown-on-Spey",
+        "capacity": 1600,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.3329,
+        -3.6007
+       ]
+      },
+      {
+       "id": 7452,
+       "name": "Turriff United",
+       "founded": 1954,
+       "venue": {
+        "name": "The Haughs",
+        "city": "Turriff",
+        "capacity": 2135,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.5337,
+        -2.4528
+       ]
+      },
+      {
+       "id": 7454,
+       "name": "Wick Academy",
+       "founded": 1893,
+       "venue": {
+        "name": "Harmsworth Park",
+        "city": "Wick",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        58.4329,
+        -3.0933
+       ]
+      },
+      {
+       "id": 7521,
+       "name": "Huntly",
+       "founded": 1928,
+       "venue": {
+        "name": "Christie Park",
+        "city": "Huntly",
+        "capacity": 1800,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.4492,
+        -2.7832
+       ]
+      },
+      {
+       "id": 19792,
+       "name": "Invergordon",
+       "founded": null,
+       "venue": {
+        "name": "Invergordon Recreation Grounds",
+        "city": "Invergordon",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 34,
+       "ll": [
+        57.6884,
+        -4.1692
+       ]
+      }
+     ],
+     "fixtures": 306
+    },
+    {
+     "id": 731,
+     "name": "Football League - Lowland League",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-10-10",
+       "2021-04-17",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-07-17",
+       "2022-04-16",
+       true,
+       true
+      ],
+      [
+       2022,
+       "2022-07-23",
+       "2023-04-22",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-07-21",
+       "2024-04-27",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-07-26",
+       "2025-04-19",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-07-25",
+       "2026-04-18",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-07-25",
+       "2027-04-17",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1390,
+       "name": "Brechin",
+       "founded": 1906,
+       "venue": {
+        "name": "The Carnegie Fuels Stadium at Glebe Park",
+        "city": "Brechin",
+        "capacity": 4070,
+        "surface": "grass"
+       },
+       "matches": 29,
+       "ll": [
+        56.7315,
+        -2.66
+       ]
+      },
+      {
+       "id": 4667,
+       "name": "Cowdenbeath",
+       "founded": 1881,
+       "venue": {
+        "name": "Central Park",
+        "city": "Cowdenbeath",
+        "capacity": 5268,
+        "surface": "grass"
+       },
+       "matches": 29,
+       "ll": [
+        56.1089,
+        -3.3471
+       ]
+      },
+      {
+       "id": 6728,
+       "name": "Auchinleck Talbot",
+       "founded": 1909,
+       "venue": {
+        "name": "Beechwood Park",
+        "city": "Auchinleck",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 32,
+       "ll": [
+        55.4683,
+        -4.291
+       ]
+      },
+      {
+       "id": 6731,
+       "name": "Broxburn Athletic",
+       "founded": null,
+       "venue": {
+        "name": "Albyn Park",
+        "city": "Broxburn",
+        "capacity": 2100,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        55.9382,
+        -3.4682
+       ]
+      },
+      {
+       "id": 6742,
+       "name": "Hill Of Beath Hawthorn",
+       "founded": 1975,
+       "venue": {
+        "name": "Keirs Park",
+        "city": "Hill of Beath",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        56.0965,
+        -3.3686
+       ]
+      },
+      {
+       "id": 6744,
+       "name": "Linlithgow Rose",
+       "founded": null,
+       "venue": {
+        "name": "Prestonfield",
+        "city": "Linlithgow",
+        "capacity": 2500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        55.9727,
+        -3.6122
+       ]
+      },
+      {
+       "id": 6745,
+       "name": "Lochee United",
+       "founded": null,
+       "venue": {
+        "name": "Thomson Park",
+        "city": "Dundee",
+        "capacity": 3200,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        56.4762,
+        -3.0203
+       ]
+      },
+      {
+       "id": 6747,
+       "name": "Newton Stewart",
+       "founded": null,
+       "venue": {
+        "name": "Blairmount Park",
+        "city": "Newton Stewart",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 32,
+       "ll": [
+        54.957,
+        -4.497
+       ]
+      },
+      {
+       "id": 6756,
+       "name": "Albion Rovers",
+       "founded": 1882,
+       "venue": {
+        "name": "The Reigart Stadium",
+        "city": "Coatbridge",
+        "capacity": 2496,
+        "surface": "grass"
+       },
+       "matches": 32,
+       "ll": [
+        55.8625,
+        -4.026
+       ]
+      },
+      {
+       "id": 6759,
+       "name": "Berwick Rangers",
+       "founded": 1881,
+       "venue": {
+        "name": "Shielfield Park",
+        "city": "Berwick-upon-Tweed, Northumberland",
+        "capacity": 4476,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        55.7678,
+        -2.0028
+       ]
+      },
+      {
+       "id": 7431,
+       "name": "Bonnyrigg Rose Athletic",
+       "founded": null,
+       "venue": {
+        "name": "Ferguson Park",
+        "city": "Rosewell",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 29,
+       "ll": [
+        55.8543,
+        -3.1325
+       ]
+      },
+      {
+       "id": 7433,
+       "name": "Caledonian Braves",
+       "founded": null,
+       "venue": {
+        "name": "Alliance Park",
+        "city": "Motherwell",
+        "capacity": 1000,
+        "surface": "artificial turf"
+       },
+       "matches": 32,
+       "ll": [
+        55.7894,
+        -3.9904
+       ]
+      },
+      {
+       "id": 7434,
+       "name": "Civil Service Strollers",
+       "founded": null,
+       "venue": {
+        "name": "Christie Gillies Park",
+        "city": "Edinburgh",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        55.9762,
+        -3.2592
+       ]
+      },
+      {
+       "id": 7436,
+       "name": "Cumbernauld Colts",
+       "founded": null,
+       "venue": {
+        "name": "Broadwood Stadium",
+        "city": "Cumbernauld",
+        "capacity": 8029,
+        "surface": "artificial turf"
+       },
+       "matches": 31,
+       "ll": [
+        55.9446,
+        -4.0378
+       ]
+      },
+      {
+       "id": 7437,
+       "name": "Dalbeattie Star",
+       "founded": 1905,
+       "venue": {
+        "name": "Islecroft Stadium",
+        "city": "Dalbeattie",
+        "capacity": 3500,
+        "surface": "grass"
+       },
+       "matches": 32,
+       "ll": [
+        54.935,
+        -3.8173
+       ]
+      },
+      {
+       "id": 7439,
+       "name": "East Stirlingshire",
+       "founded": 1881,
+       "venue": {
+        "name": "Ochilview Park",
+        "city": "Stenhousemuir",
+        "capacity": 5267,
+        "surface": "artificial turf"
+       },
+       "matches": 30,
+       "ll": [
+        56.0258,
+        -3.8163
+       ]
+      },
+      {
+       "id": 7443,
+       "name": "Gala Fairydean Rovers",
+       "founded": 1908,
+       "venue": {
+        "name": "Netherdale Football Ground",
+        "city": "Galashiels",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        55.6157,
+        -2.8062
+       ]
+      },
+      {
+       "id": 7444,
+       "name": "Gretna 2008",
+       "founded": 2008,
+       "venue": {
+        "name": "Raydale Park",
+        "city": "Gretna",
+        "capacity": 3000,
+        "surface": "grass"
+       },
+       "matches": 32,
+       "ll": [
+        54.9933,
+        -3.0725
+       ]
+      },
+      {
+       "id": 7450,
+       "name": "Stirling University",
+       "founded": null,
+       "venue": {
+        "name": "Forthbank Stadium",
+        "city": "Stirling",
+        "capacity": 3808,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        56.1191,
+        -3.912
+       ]
+      },
+      {
+       "id": 15597,
+       "name": "Bo'ness United",
+       "founded": 1945,
+       "venue": {
+        "name": "Newtown Park",
+        "city": "Bo&apos;ness",
+        "capacity": 2500,
+        "surface": "artificial turf"
+       },
+       "matches": 30,
+       "ll": null
+      },
+      {
+       "id": 15598,
+       "name": "Dunipace",
+       "founded": 1888,
+       "venue": {
+        "name": "Westfield Park",
+        "city": "Denny",
+        "capacity": 2500,
+        "surface": "grass"
+       },
+       "matches": 29,
+       "ll": [
+        56.0198,
+        -3.9046
+       ]
+      },
+      {
+       "id": 15600,
+       "name": "Musselburgh Athletic",
+       "founded": 1934,
+       "venue": {
+        "name": "Olivebank Arena",
+        "city": "Musselburgh",
+        "capacity": 2500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        55.9421,
+        -3.0539
+       ]
+      },
+      {
+       "id": 15602,
+       "name": "Tranent Juniors",
+       "founded": 1911,
+       "venue": {
+        "name": "Foresters Park",
+        "city": "Tranent",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        55.9442,
+        -2.9486
+       ]
+      },
+      {
+       "id": 16845,
+       "name": "Celtic II",
+       "founded": null,
+       "venue": {
+        "name": "Excelsior Stadium",
+        "city": "Airdrie",
+        "capacity": 10171,
+        "surface": "artificial turf"
+       },
+       "matches": 32,
+       "ll": [
+        55.8603,
+        -3.9601
+       ]
+      },
+      {
+       "id": 17025,
+       "name": "Clydebank",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 31
+      },
+      {
+       "id": 17768,
+       "name": "Cumnock Juniors",
+       "founded": 1912,
+       "venue": {
+        "name": "Townhead Park",
+        "city": "Cumnock",
+        "capacity": 3000,
+        "surface": "artificial turf"
+       },
+       "matches": 32,
+       "ll": [
+        55.4527,
+        -4.2587
+       ]
+      },
+      {
+       "id": 19793,
+       "name": "Kilwinning Rangers",
+       "founded": null,
+       "venue": {
+        "name": "Kilwinning Sports Club",
+        "city": "Kilwinning",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 32,
+       "ll": [
+        55.6473,
+        -4.7072
+       ]
+      },
+      {
+       "id": 19794,
+       "name": "Pollok",
+       "founded": null,
+       "venue": {
+        "name": "Newlandsfield Park",
+        "city": "Glasgow",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 32,
+       "ll": [
+        55.8241,
+        -4.2883
+       ]
+      },
+      {
+       "id": 21900,
+       "name": "Beith",
+       "founded": null,
+       "venue": {
+        "name": "Bellsdale Park",
+        "city": "Beith",
+        "capacity": 1800,
+        "surface": null
+       },
+       "matches": 32,
+       "ll": [
+        55.7507,
+        -4.6361
+       ]
+      },
+      {
+       "id": 26605,
+       "name": " Johnstone Burgh",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 32
+      },
+      {
+       "id": 27924,
+       "name": "Largs Thistle",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 32
+      },
+      {
+       "id": 27925,
+       "name": "Renfrew",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 32
+      },
+      {
+       "id": 27926,
+       "name": "Troon FC",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 32
+      }
+     ],
+     "fixtures": 509
+    }
+   ]
+  }
+ ]
+}
