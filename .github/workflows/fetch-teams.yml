@@ -28,6 +28,6 @@ jobs:
       - run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          git add tools/teams_raw.json tools/teams_world*.json tools/team_search.json 2>/dev/null || git add tools/teams_raw.json
+          for f in tools/teams_raw.json tools/teams_world*.json tools/team_search.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "Lag från API-Football"
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
