@@ -91,6 +91,9 @@ async function boot() {
   // anonyma räknare: hur många som lagt en match i Vill gå (wishcnt/{match}) och vilka städer folk planerar resor till (tripcity/{år-mån})
   window.groundlyBump = async (coll, id, field, delta) => {
     if (!F.increment || !/^(wishcnt|tripcity)$/.test(coll)) return;
+    // resmål: ett dokument per månad och stad (tripcities/{år-mån}_{stad}), eftersom databasreglerna inte kan läsa ut
+    // vilket fält som ändrats i ett gemensamt dokument
+    if (coll === "tripcity") { const c = String(field).slice(0, 60); await F.setDoc(F.doc(fs, "tripcities", id + "_" + c.replace(/\//g, "-")), { m: id, c, n: F.increment(1) }, { merge: true }); return; }
     await F.setDoc(F.doc(fs, coll, id), { [field]: F.increment(delta) }, { merge: true });
   };
   window.groundlyWishTop = async n => {
@@ -100,6 +103,7 @@ async function boot() {
   window.groundlyTripCities = async months => {
     const o = {};
     for (const m of months) { try { const s = await F.getDoc(F.doc(fs, "tripcity", m)); if (s.exists()) for (const [k, v] of Object.entries(s.data())) if (Number.isFinite(v) && v > 0) o[k] = (o[k] || 0) + v; } catch (e) {} }
+    try { (await F.getDocs(F.query(F.collection(fs, "tripcities"), F.where("m", "in", months.slice(0, 10))))).docs.forEach(d => { const x = d.data(); if (x && typeof x.c === "string" && Number.isFinite(x.n) && x.n > 0) o[x.c] = (o[x.c] || 0) + x.n; }); } catch (e) {}
     return o;
   };
   // för moderatorernas statistik: de senaste felrapporterna
