@@ -691,7 +691,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .wordmark{font-family:var(--f-display);font-weight:800;font-size:calc(22px*var(--fs));letter-spacing:-.02em;color:var(--fg)}
 .wordmark span{color:var(--accent)}
 .betadot{font:600 9px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 4px;align-self:flex-start;margin-top:2px}
-.tbtitle{font-family:var(--f-display);font-weight:600;font-size:calc(16px*var(--fs));text-align:right;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbtitle{display:none!important;font-family:var(--f-display);font-weight:600;font-size:calc(16px*var(--fs));text-align:right;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iconbtn{all:unset;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--fg);border:1px solid var(--line);background:var(--surface)}
 .iconbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .intro .tagline{font-size:calc(15px*var(--fs));color:var(--fg);font-weight:600}
@@ -1182,8 +1182,9 @@ html:root[data-acc="green"]:not(#_):not(#_)[data-theme="dark"]{--accent:#6FD08C;
   #resaList>.tripcol{display:flex;flex-direction:column;gap:10px;grid-column:2}
   #resaList>.tripcol>h3.sec{margin:0}
   #resaList>.rescol{display:flex;flex-direction:column;gap:12px}#resaList:has(>.tripcol)>.rescol{grid-column:1}#resaList>.rescol>*{margin:0!important}
-  #resaList:not(:has(>.tripcol))>.rescol{max-width:720px}
 }
+/* dator: flikraderna lika breda som innehållet på alla sidor */
+@media (min-width:761px){.ny .nymtabs,.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}}
 /* startsidan på bred skärm: korten två och två */
 @media (min-width:1024px){
   #homeBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:14px;align-items:start}
