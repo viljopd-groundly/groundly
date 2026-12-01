@@ -1253,7 +1253,7 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
 </style>
 
 <div id="splash" aria-hidden="true"><div class="sp"><img src="apple-touch-icon.png" alt=""><b>Groundly</b></div></div>
-<script>/* hemskärmsappen på iPhone: startbilden är bara färg, loggan tonas in här */try{if(navigator.standalone)document.getElementById("splash").classList.add("ios");var sl=localStorage.getItem("fk-logo");if(sl&&/^[a-z-]+$/.test(sl)&&sl!=="dynamisk")document.querySelector("#splash img").src="logos/"+sl+".png";}catch(e){}</script>
+<script>/* hemskärmsappen på iPhone: startbilden är bara färg, loggan tonas in här */try{if(navigator.standalone)document.getElementById("splash").classList.add("ios");var sl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-gron)$/.test(sl))document.querySelector("#splash img").src="logos/"+sl+".png";}catch(e){}</script>
 <div class="wrap">
   <div class="modes" role="group" aria-label="Välj vy">
     <button class="mode" id="m-hem" data-mode="hem" aria-pressed="false">Hem</button>
@@ -1271,7 +1271,7 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
   </div>
 
   <header class="topbar">
-    <button class="brand" data-bn="hem" aria-label="Groundly, till startsidan"><img class="logo blogo" id="brandLogo" src="logos/dynamisk.png" width="34" height="34" alt="" decoding="async"><span class="wordmark"><span>Ground</span>ly</span><span class="betadot" title="Betaversion">beta</span></button><script>try{var gl=localStorage.getItem("fk-logo");if(gl&&/^[a-z-]+$/.test(gl)&&gl!=="dynamisk")document.getElementById("brandLogo").src="logos/"+gl+".png";}catch(e){}</script>
+    <button class="brand" data-bn="hem" aria-label="Groundly, till startsidan"><img class="logo blogo" id="brandLogo" src="logos/dynamisk.png" width="34" height="34" alt="" decoding="async"><span class="wordmark"><span>Ground</span>ly</span><span class="betadot" title="Betaversion">beta</span></button><script>try{var gl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-gron)$/.test(gl))document.getElementById("brandLogo").src="logos/"+gl+".png";}catch(e){}</script>
     <nav class="dnav" aria-label="Huvudmeny">
       <button class="dn" data-bn="hem">Hem</button>
       <button class="dn" data-bn="matcher">Matcher</button>
@@ -6706,7 +6706,7 @@ function rememberBg(){requestAnimationFrame(()=>{try{const c=getComputedStyle(do
 applyTheme();
 // ---------- inställningar: logga, utseende, notiser, hemort ----------
 // loggan: alltid "G i farten" (val av logga och typsnitt borttagna nov 2026)
-const BRAND_LOGOS=[["dynamisk",$t("G i farten")],["g-farten-mork",$t("Mörk|logga")],["g-farten-vit",$t("Ljus|logga")],["g-farten-orange",$t("Orange")],["g-farten-gul",$t("Gul")],["g-gron",$t("G grön")],["g-orange","G orange"]];
+const BRAND_LOGOS=[["dynamisk",$t("G i farten")],["g-farten-mork",$t("Mörk|logga")],["g-farten-vit",$t("Ljus|logga")],["g-gron",$t("G grön")]];
 let logoPick="dynamisk";try{const l=store.get("fk-logo");if(BRAND_LOGOS.some(x=>x[0]===l))logoPick=l;}catch(e){}
 function applyLogo(){const src=`logos/${logoPick}.png`;const im=document.getElementById("brandLogo");if(im&&im.getAttribute("src")!==src)im.setAttribute("src",src);
   const fl=document.getElementById("favLink");if(fl)fl.setAttribute("href",src);
