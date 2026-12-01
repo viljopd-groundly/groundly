@@ -1699,7 +1699,7 @@ function usageDelta(){if(myState!=="ready")return;setTimeout(countTripCities,0);
 // populära resmål: varje kommande resa räknas en gång (per stad i resan), även resor som sparats innan räkningen fanns
 function countTripCities(){try{if(myState!=="ready"||typeof window.groundlyBump!=="function")return;let done=[];try{done=JSON.parse(store.get("gl-tripc")||"[]");}catch(e){}const seen=new Set(done);
   for(const t of myTrips()){if(!t||!t.id||seen.has(t.id)||tripIsDone(t)||countTripCities.busy.has(t.id))continue;
-    const cs=[...new Set(tripLegs(t).map(l=>Object.keys(GEO).find(k=>norm(k)===norm(l.city||""))).filter(Boolean))];if(!cs.length)continue;countTripCities.busy.add(t.id);
+    const cs=[...new Set(tripLegs(t).map(l=>{const c=cityLL(l.city);return c&&GEO[c.name]?c.name:Object.keys(GEO).find(k=>norm(k)===norm(l.city||""));}).filter(Boolean))];if(!cs.length)continue;countTripCities.busy.add(t.id);
     // markeras som räknad först när databasen tagit emot det (annars nytt försök nästa gång)
     Promise.all(cs.map(c=>window.groundlyBump("tripcity",new Date().toISOString().slice(0,7),c.slice(0,60),1))).then(()=>{cs.forEach(c=>{TRIPC[c]=(TRIPC[c]||0)+1;TRIPC_SEEN.add(c);});
       let d2=[];try{d2=JSON.parse(store.get("gl-tripc")||"[]");}catch(e){}d2.push(t.id);store.set("gl-tripc",JSON.stringify(d2.slice(-200)));}).catch(()=>{}).finally(()=>countTripCities.busy.delete(t.id));}
