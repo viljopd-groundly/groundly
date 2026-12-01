@@ -118,7 +118,7 @@ const head = `<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${SITE_URL}">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" id="touchIcon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Groundly">
