@@ -892,9 +892,10 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 .arc .chips{padding:0 12px 12px;margin:0}
 .pdets{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:flex-start}.pdets{flex-wrap:nowrap}.pdets details{flex:1 1 0;min-width:0}.pdets .pseen summary{text-align:right}.pdets .pseen[open] summary{text-align:left}
 /* rita bara kort som syns på skärmen (snabbare långa listor) */
-#tipsList>.tip,#arenaList>.tip,#clubList>.card,#repList>.rep{content-visibility:auto;contain-intrinsic-size:auto 280px}
+/* uppskattad höjd nära den verkliga: annars hoppar sidan när korten ritas (Safari saknar scroll-förankring, det kändes som hack) */
+#tipsList>.tip{content-visibility:auto;contain-intrinsic-size:auto 380px}#repList>.rep{content-visibility:auto;contain-intrinsic-size:auto 300px}#arenaList>.tip,#clubList>.card{content-visibility:visible}
 /* matchlistan: rader utanför skärmen räknas inte om när man scrollar (det laggade) */
-#matchList>.mrow{content-visibility:auto;contain-intrinsic-size:auto 92px}
+#matchList>.mrow{content-visibility:auto;contain-intrinsic-size:auto 148px}
 /* det öppna kortet ritas alltid fullt, annars krymper sidan en bildruta när listan ritas om och skärmen hoppar */
 #clubList>.card.sel,#repList>.rep.open{content-visibility:visible;contain-intrinsic-size:none}
 .link.more{align-self:flex-start;margin-top:2px;font-weight:600;color:var(--accent)}
@@ -3018,7 +3019,7 @@ function myClick(t){
   if(t.dataset.stkind){stKind=t.dataset.stkind;store.set("fk-stkind",stKind);renderMine();return;}
   if(t.dataset.stsort){stSort=t.dataset.stsort;store.set("fk-stsort",stSort);renderMine();return;}
   if(t.dataset.mywhere){MYWHERE=t.dataset.mywhere;myYear="all";MYMORE.att=3;renderMine();return;}if(t.dataset.nytvall){MYWHERE="tv";myYear="all";mySub="been";mySubAuto=false;renderMine();window.scrollTo({top:0});return;}if(t.dataset.myyear){myYear=t.dataset.myyear;MYMORE.att=3;renderMine();return;}
-  if(t.dataset.mysub){const was=mySub;mySub=t.dataset.mysub;mySubAuto=false;store.set("fk-mysub",mySub);renderMine();if(was!==mySub){const m=document.querySelector(".mymenu");const tb=document.querySelector(".topbar");const off=(tb?tb.offsetHeight:0)+8;if(m&&m.getBoundingClientRect().top<off)window.scrollTo({top:Math.max(0,m.getBoundingClientRect().top+scrollY-off)});}return;}
+  if(t.dataset.mysub){const was=mySub;mySub=t.dataset.mysub;mySubAuto=false;store.set("fk-mysub",mySub);renderMine();if(was!==mySub){const m=document.querySelector(".mymenu");const tb=document.querySelector(".topbar");const off=stickyOff(tb);if(m&&m.getBoundingClientRect().top<off)window.scrollTo({top:Math.max(0,m.getBoundingClientRect().top+scrollY-off)});}return;}
   if(t.dataset.arview){arView=t.dataset.arview;renderMine();return;}
   if(t.id==="amOpen"){addingMatch=true;fillVenueList();renderMine();setTimeout(()=>document.getElementById("amHome")?.focus(),0);return;}
   if(t.id==="amCancel"){addingMatch=false;renderMine();return;}
@@ -4553,7 +4554,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.dataset.near){MQ=null;cityEl.value=t.dataset.near;cityQ=t.dataset.near;document.getElementById("cityClear").hidden=false;dFrom=today();dTo=addDays(today(),29);radius=+t.dataset.nr||5;store.set("fk-radius",String(radius));
     // nollställ andra filter så att alla matcher i närheten syns (lagvy, Herr/Dam, serie och "bara mina lag" kunde ligga kvar)
     matchView="list";mKind="alla";if(typeof tiers!=="undefined")tiers.clear();favOnly=false;
-    setMode("matcher");requestAnimationFrame(()=>{const el=document.getElementById("matchCount");const tb=document.querySelector(".topbar");if(el)window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-(tb?tb.offsetHeight:0)-12)});});return;}
+    setMode("matcher");requestAnimationFrame(()=>{const el=document.getElementById("matchCount");const tb=document.querySelector(".topbar");if(el)window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-stickyOff(tb)-4)});});return;}
   if(t.dataset.from){dFrom=t.dataset.from;dTo=t.dataset.to;renderMatches();return;}
   if(t.dataset.radius!==undefined&&!t.disabled){radius=+t.dataset.radius;store.set("fk-radius",String(radius));renderMatches();return;}
   if(t.dataset.mkind){mKind=t.dataset.mkind;store.set("fk-mkind",mKind);renderMatches();return;}
@@ -4566,6 +4567,8 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
     const q0=()=>document.querySelector(`section[id^="v-"]:not([hidden]) [data-club="${CSS.escape(id)}"]`);const c0=q0();const y0=c0?c0.getBoundingClientRect().top:null;
     openClub=closing?null:id;renderClubs();
     if(y0!==null){const fix=()=>{const c1=q0();if(c1){const d=c1.getBoundingClientRect().top-y0;if(Math.abs(d)>0.5)window.scrollBy(0,d);}};fix();requestAnimationFrame(fix);}
+    // öppnat kort vars överkant (märke och namn) ligger under menyn/flikraden: skrolla så att den syns
+    if(!closing)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c1=q0();if(!c1)return;const off=stickyOff(document.querySelector(".topbar"));const top=c1.getBoundingClientRect().top;if(top<off)window.scrollTo({top:Math.max(0,top+scrollY-off)});}));
     // stängs kortet när man läst långt ner: visa klubben överst i stället för att hamna längre ner i listan
     if(closing){try{window.__keepCancel&&window.__keepCancel();}catch(e){}const card=document.querySelector(`section[id^="v-"]:not([hidden]) [data-club="${CSS.escape(id)}"]`);
       if(card){const tb=document.querySelector(".topbar");const off=stickyOff(tb);const top=card.getBoundingClientRect().top;
