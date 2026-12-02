@@ -416,6 +416,7 @@ a.link{color:var(--muted)}
 .pst.ps3{border:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:var(--ink);color:#F4F0E4;mix-blend-mode:normal;opacity:.88}
 .pst .pc{font:700 calc(9px*var(--fs)) var(--f-body);text-transform:uppercase;letter-spacing:.08em;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pst b{font:800 calc(14px*var(--fs))/1.02 "GL Shoulders","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:break-word;max-width:100%}.pst.long b{font-size:calc(11px*var(--fs));letter-spacing:0}.pst.xlong b{font-size:calc(9.5px*var(--fs))}
+.pst.ps0,.pst.ps2{padding:14% 15%}.pst.ml b{font-size:calc(12px*var(--fs))}.pst.ml.long b{font-size:calc(10.5px*var(--fs))}.pst.ml .pd{letter-spacing:.02em}
 .pst .pd{font:700 calc(9px*var(--fs)) var(--f-body);letter-spacing:.06em;border-top:1.5px solid currentColor;padding-top:3px;margin-top:2px}
 .pst .pn{background:var(--ink);color:#F4F0E4;font:800 10px/1 var(--f-body);padding:3px 6px;border-radius:999px;margin-top:2px}
 .pst.ps3 .pn{background:#F4F0E4;color:var(--ink)}
@@ -4107,7 +4108,8 @@ function passStamps(){const m=new Map();
   MY.attended.forEach(a=>{const hc=a.home&&C[a.home];const s=a.venue||(hc&&hc.s)||(a.homeName?$t("{0}s arena",[a.homeName]):null);if(!s)return;const k=arenaKey(s);
     const ac=hc&&hc.s&&arenaKey(hc.s)===k?hc:clubAt(k);
     add(k,{s:ac&&ac.s||s,city:a.city||(ac&&ac.city)||(!a.venue&&hc&&hc.city)||"",country:a.country||(ac&&ac.c)||(!a.venue&&hc&&hc.c)||cityLand(a.city)||$t("Okänt land"),club:ac?ac.id:null,date:a.date,visits:1,last:`${a.homeName} ${a.score||"–"} ${a.awayName}`});});
-  return[...m.values()].map(x=>({...x,visits:Math.max(1,x.visits)}));}
+  // "Strawberry Arena (Solna)" → namn Strawberry Arena, stad Solna; "Hällevik (Sölvesborg)" → Hällevik
+  return[...m.values()].map(x=>{let s=String(x.s||""),city=String(x.city||"");const pm=/^(.+?)\s*\(([^)]+)\)$/.exec(s);if(pm){s=pm[1];city=pm[2];}city=city.replace(/\s*\([^)]*\)\s*$/,"");return{...x,s,city,visits:Math.max(1,x.visits)};});}
 function renderPass(){const st=passStamps();
   if(!st.length)return`<div class="empty"><b>${$t("Passet är tomt än.")}</b><div>${$t("Varje arena du besöker blir en stämpel. Logga en match du varit på så kommer stämpeln här.")}</div></div>`;
   const byC=new Map();st.forEach(x=>{if(!byC.has(x.country))byC.set(x.country,[]);byC.get(x.country).push(x);});
@@ -4119,7 +4121,7 @@ function renderPass(){const st=passStamps();
   h+=countries.map(([cn,list],ci)=>{const tot=totalIn(cn);const nt=ntIdOf(cn);const fl=nt&&FLAGS[nt];
     return`<section class="ppage"><div class="pphead">${fl?`<img src="${fl}" alt="">`:""}<b>${esc($t(cn))}</b><span>${list.length}${tot?$t(" av {0} arenor i appen",[tot]):""}</span>${tot?`<i class="ppbar"><i style="width:${Math.min(100,list.length/tot*100)}%"></i></i>`:""}</div><div class="pstamps">${list.sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(x=>{const hs=hashStr(x.s);const rot=(hs%13)-6;
       const k=x.club&&COLORS[x.club];const ink=k&&dark(k[0])?k[0]:k&&dark(k[1])?k[1]:INKS[ci%INKS.length];const d=x.date?new Date(x.date+"T12:00:00").toLocaleDateString(LOC,{day:"numeric",month:"short",year:"numeric"}).toUpperCase():"";
-      return`<${x.club?`button data-open="${esc(x.club)}"`:"div"} class="pst ps${hs%4}${(lw=>lw>14?" long xlong":lw>11?" long":"")(Math.max(...String(x.s).split(/\s+/).map(w=>w.length)))}" style="--ink:${ink};--rot:${rot}deg" title="${esc(x.last||x.s)}"><span class="pc">${esc(x.city||"")}</span><b>${esc(x.s)}</b><span class="pd">${esc(d)}</span>${x.visits>1?`<span class="pn">${$t("{0} besök",[x.visits])}</span>`:""}</${x.club?"button":"div"}>`;}).join("")}</div></section>`;}).join("");
+      return`<${x.club?`button data-open="${esc(x.club)}"`:"div"} class="pst ps${hs%4}${(lw=>lw>14?" long xlong":lw>11?" long":"")(Math.max(...String(x.s).split(/\s+/).map(w=>w.length)))}${String(x.s).length>11&&/\s/.test(x.s)?" ml":""}" style="--ink:${ink};--rot:${rot}deg" title="${esc(x.last||x.s)}"><span class="pc">${esc(x.city||"")}</span><b>${esc(x.s)}</b><span class="pd">${esc(d)}</span>${x.visits>1?`<span class="pn">${$t("{0} besök",[x.visits])}</span>`:""}</${x.club?"button":"div"}>`;}).join("")}</div></section>`;}).join("");
   h+=`<h3 class="sec">${$t("Dela passet")}</h3>${fmtChips()}${studioHtml("pass",$t("Mitt arenapass"))}`;
   return h;}
 // arenapasset i samma biljettstil som säsongskortet och Mina arenor: stämplarna på en stor biljett, antal och länder på små biljetter under
@@ -4142,8 +4144,9 @@ async function drawPass(){if(!document.getElementById("img-pass"))return;await f
     x.save();x.translate(cx,cy);x.rotate(((hashStr(s.s)%11)-5)*Math.PI/180);x.globalAlpha=.9;x.strokeStyle=col;x.fillStyle=col;
     const ring=(d,lw)=>{x.lineWidth=lw;x.beginPath();if(shp===1)rrect(x,-R+d,-R*.8+d,2*(R-d),1.6*(R-d),14);else if(shp===2)x.ellipse(0,0,R-d,R*.78-d,0,0,Math.PI*2);else x.arc(0,0,R-d,0,Math.PI*2);x.stroke();};ring(0,5);ring(10,2);
     x.textAlign="center";x.font=`700 ${Math.round(R*.17)}px ${F_B}`;x.fillText(fitText(x,(s.city||"").toUpperCase(),700,F_B,Math.round(R*.17),12,R*1.4),0,-R*.38);
-    const words=String(s.s).split(" ");let l1="",l2="";const fs=Math.round(R*.27);x.font=`800 ${fs}px ${F_T}`;for(const w of words){if(!l2&&x.measureText((l1+" "+w).trim()).width<=R*1.5)l1=(l1+" "+w).trim();else l2=(l2+" "+w).trim();}if(!l1){l1=l2;l2="";}
-    x.fillText(fitText(x,l1.toUpperCase(),800,F_T,fs,14,R*1.5),0,l2?R*.02:R*.1);if(l2)x.fillText(fitText(x,l2.toUpperCase(),800,F_T,fs,14,R*1.4),0,R*.3);
+    // namnet på en eller två rader; två rader delas där raderna blir jämnast (även vid bindestreck, t.ex. Karl-Liebknecht-Stadion)
+    const words=String(s.s).replace(/-(?=\S{4,})/g,"- ").split(" ");let l1=String(s.s),l2="";const fs=Math.round(R*.27);x.font=`800 ${fs}px ${F_T}`;
+    const jn=a=>a.join(" ").replace(/- /g,"-").toUpperCase();if(words.length>1&&x.measureText(l1.toUpperCase()).width>R*1.5){let best=1e9;for(let k=1;k<words.length;k++){const a=jn(words.slice(0,k)),b2=jn(words.slice(k));const w=Math.max(x.measureText(a).width,x.measureText(b2).width);if(w<best){best=w;l1=a;l2=b2;}}}x.fillText(fitText(x,l1.toUpperCase(),800,F_T,fs,14,R*1.5),0,l2?R*.02:R*.1);if(l2)x.fillText(fitText(x,l2.toUpperCase(),800,F_T,fs,14,R*1.4),0,R*.3);
     x.font=`700 ${Math.round(R*.16)}px ${F_B}`;x.fillText(s.date?s.date.slice(0,4):"",0,l2?R*.6:R*.5);x.restore();});
   if(stamps.length>n){x.fillStyle=SK.INKM;x.font=`600 26px ${F_B}`;x.textAlign="right";x.fillText($t("+ {0} till",[stamps.length-n]),bx+bw-24,by+mh-22);x.textAlign="left";}
   if(!stamps.length){x.fillStyle=SK.INK;x.font=`600 34px ${F_B}`;x.textAlign="center";x.fillText($t("Inga stämplar än"),bx+sw+(bw-sw)/2,by+mh/2);x.textAlign="left";}
