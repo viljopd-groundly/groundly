@@ -581,6 +581,8 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 #amPicks .drow .dcd b{font-size:calc(13px*var(--fs));color:var(--accent);white-space:nowrap}
 #amPicks .drow .mmain{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px;grid-area:auto!important}
 #amPicks .drow .mp{display:flex!important;flex-direction:row!important;gap:6px;margin-left:auto;flex-wrap:wrap;grid-area:auto!important;position:static!important}
+@media (max-width:560px){#amPicks .drow .mp{flex-basis:100%;justify-content:center;margin-left:0}}
+.qsug{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.qsug .chip{display:inline-flex;align-items:center;gap:8px}.qsug .chip small{color:var(--muted);font-weight:500}.qsug .ic{width:16px;height:16px}
 /* flikraden inne i Logga-rutan och arkivet hör till rutan: inte fastlåst, inte utdragen till skärmkanten */
 .ny .nyseg.nywhere{position:static!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;background:transparent!important;z-index:auto}
 /* mobil: göm bottenmenyn medan man skriver – annars lägger iPhone den mitt på skärmen ovanför tangentbordet */
@@ -1975,7 +1977,8 @@ function renderClubs(){if(mode==="landslag")return renderNat();genderChips("gClu
   const list=clubGroups(clubMatches());
   document.getElementById("clubCount").innerHTML=`<b>${list.length}</b> ${country==="landslag"?$t("landslag"):$tn(list.length,"klubb","klubbar")}${league?$t(" i {0}",[esc(lgT(league))]):q?$t(" för ”{0}”",[esc(q)]):""}${league&&hasTable(league)?` <button class="btn small" data-tbl="${esc(league)}">${ic("table")} ${$t("Visa tabell")}</button>`:""}`;
   const lk=q+"|"+country+"|"+league+"|"+gender;if(lk!==clubLimitKey){clubLimitKey=lk;clubLimit=60;}
-  let h=list.slice(0,clubLimit).map(c=>clubCard(c,false)).join("")+(list.length>clubLimit?`<button class="btn" data-cmore="1">${$t("Visa fler ({0} till)",[list.length-clubLimit])}</button>`:"");
+  // söker man på ett land: föreslå att visa alla klubbar i landet (då kommer serievalet fram)
+  let h=ctrySugHtml(q,country,"qctry",$t("Visa landets klubbar och serier"))+list.slice(0,clubLimit).map(c=>clubCard(c,false)).join("")+(list.length>clubLimit?`<button class="btn" data-cmore="1">${$t("Visa fler ({0} till)",[list.length-clubLimit])}</button>`:"");
   const nq=norm(q);
   if(nq.length>=3&&list.length<3){const r=ai[nq]||loadAi(nq);
     if(r&&r.state==="done"&&r.data)h+=clubCard(r.data,true);
@@ -4477,6 +4480,9 @@ function arenaCard(x){const s=ratingSummary(x.a);const up=arenaUpcoming(x);const
    ${NY?(s.bars||accDet(x.rk,s.acc)?`<details class="nyrate"><summary>${s.n?$t("Betyg från besökare"):$t("Tillgänglighet")}</summary>${s.bars}${accDet(x.rk,s.acc)}</details>`:""):s.bars+accDet(x.rk,s.acc)}
    ${NY?`<div class="actions"><button class="btn small" data-open="${esc(c0.id)}">${$t("Arenafakta")}</button>${x.city?`<button class="btn small" data-nyplancity="${esc(x.city)}">${ic("trip")} ${$t("Planera resan")}</button>`:""}</div>`:""}<div class="actions"${NY?' style="display:none"':""}><button class="btn small" data-open="${esc(c0.id)}">${shared?$t("Visa arenafakta"):$t("Visa klubb och arenafakta")}</button><button class="btn small" data-tripfor="${esc(c0.id)}" aria-expanded="${tripOpen===c0.id}">${$t("Ta dig till arenan")}</button>${extLink(bookingUrl(x.s,x.city,up[0]?matchDate(up[0]):null),adLabel($t("Hotell")),"btn small")}${pubs?`<button class="btn small" data-open="${esc(c0.id)}" data-topub="1">${$t("{0} pubtips",[pubs])}</button>`:""}</div>${tripOpen===c0.id?tripPanel(C[c0.id]):""}
   </article>`;}
+// sökning som liknar ett land: föreslå landsfiltret
+function ctrySugHtml(qv,cur,attr,hint){const nq=norm(qv||"");if(nq.length<2)return"";const hits=[...COUNTRIES].filter(([k,l])=>k!=="alla"&&k!==cur&&!k.startsWith("kont:")&&norm(l).startsWith(nq)).slice(0,3);
+  return hits.length?`<div class="qsug">${hits.map(([k,l])=>`<button class="chip" data-${attr}="${esc(k)}">${ic("globe")} ${esc(l)} <small>${esc(hint)}</small></button>`).join("")}</div>`:"";}
 function renderArenas(){
   if(aCountry==="__home"){const hc=homeCountry&&homeCountry();aCountry=hc||"Sverige";}if(OLD_CTRY[aCountry])aCountry=OLD_CTRY[aCountry];if(!validCountry(aCountry))aCountry="alla";
   setSel("aCountrySel",COUNTRY_OPTS(),aCountry);
@@ -4486,8 +4492,9 @@ function renderArenas(){
   document.getElementById("arenaCount").innerHTML=`<b>${list.length}</b> ${list.length===1?$t("arena"):$t("arenor")}${aq?$t(" för ”{0}”",[esc(aq)]):""}${(()=>{if(myState!=="ready")return"";const vs=visitedStadiums();const vk=new Set([...vs].map(arenaKey));const n=list.filter(x=>vk.has(x.k)).length;return n?` · <b>${n}</b> ${$t("{0} av dig",[n===1?$t("besökt"):$t("besökta")])}`:"";})()}`;
   const el=document.getElementById("arenaList");
   if(!list.length&&aFilt.has("vis")&&!visitedStadiums().size){el.innerHTML=`<div class="empty"><b>${$t("Du har inte loggat någon arena än.")}</b><div>${$t("Logga en match du varit på så hamnar arenan här.")}</div></div>`;return;}
-  if(!list.length){el.innerHTML=`<div class="empty"><b>${$t("Ingen arena matchar.")}</b><div>${$t("Prova ett annat land, ta bort ett filter eller sök på stad eller klubb.")}</div></div>`;return;}
-  el.innerHTML=list.slice(0,aLimit).map(arenaCard).join("")+(list.length>aLimit?`<button class="btn" data-amore="1">${$t("Visa fler ({0} till)",[list.length-aLimit])}</button>`:"");}
+  const asug=ctrySugHtml(aq,aCountry,"aqctry",$t("Visa landets arenor"));
+  if(!list.length){el.innerHTML=asug+`<div class="empty"><b>${$t("Ingen arena matchar.")}</b><div>${$t("Prova ett annat land, ta bort ett filter eller sök på stad eller klubb.")}</div></div>`;return;}
+  el.innerHTML=asug+list.slice(0,aLimit).map(arenaCard).join("")+(list.length>aLimit?`<button class="btn" data-amore="1">${$t("Visa fler ({0} till)",[list.length-aLimit])}</button>`:"");}
 const isArenaBtn=t=>t.dataset.acountry||t.dataset.asort||t.dataset.afilt||t.dataset.amore;
 function arenaClick(t){
   if(t.dataset.acountry){aCountry=t.dataset.acountry;aSave();aLimit=40;}
@@ -4582,6 +4589,8 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.id==="newPost"||t.id==="cancelPost"||t.dataset.fkind||t.dataset.thread||t.dataset.delpost||t.dataset.hide){forumClick(t);return;}
   if(t.dataset.country){country=t.dataset.country;league="";openClub=null;renderClubs();return;}
   if(t.dataset.league!==undefined){league=t.dataset.league;openClub=null;renderClubs();return;}
+  if(t.dataset.aqctry!==undefined){aCountry=t.dataset.aqctry;aq="";const ae=document.getElementById("aq");ae.value="";document.getElementById("aqClear").hidden=true;aSave();aLimit=40;renderArenas();return;}
+  if(t.dataset.qctry!==undefined){country=t.dataset.qctry;league="";openClub=null;q="";qEl.value="";document.getElementById("qClear").hidden=true;renderClubs();return;}
   if(t.dataset.tbl!==undefined){pendingJump=mode;if(NAV_Y==null)NAV_Y=window.scrollY;tblLeague=t.dataset.tbl;tblHL=t.dataset.tblhl||null;tblHLJump=!!tblHL;store.set("fk-tbl",tblLeague);window.scrollTo({top:0});setMode("tabell");return;}
   if(t.dataset.tblc!==undefined){const ls=tblLeagues(true).filter(x=>x.c===t.dataset.tblc);if(ls.length){tblLeague=ls[0].l;tblHL=null;store.set("fk-tbl",tblLeague);}renderTable();return;}
   if(t.dataset.tbll!==undefined){tblLeague=t.dataset.tbll;tblHL=null;store.set("fk-tbl",tblLeague);renderTable();return;}
