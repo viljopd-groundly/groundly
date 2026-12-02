@@ -1795,7 +1795,6 @@
  "Säsongen kunde inte hämtas.": "Nie udało się pobrać sezonu.",
  "Säsongen kunde inte laddas.": "Nie udało się wczytać sezonu.",
  "säsonger": "sezony",
- "Säsonger från öppen data (openfootball) och API-Football: Premier League från 1992, övriga engelska divisioner från 1998, de stora ligorna och deras andraserier från 2010–2014, cuper, Europacuperna, högstaligor i nästan alla europeiska länder samt innevarande säsong i alla serier appen följer, även Allsvenskan, Superettan och Ettan. Saknas din match lägger du till den med \"+ Lägg till match\".": "Sezony z otwartych danych (openfootball) i API-Football: Premier League od 1992, pozostałe ligi angielskie od 1998, główne ligi i ich zaplecza od 2010–2014, puchary, puchary europejskie, najwyższe ligi niemal wszystkich krajów Europy oraz bieżący sezon we wszystkich ligach śledzonych przez aplikację, w tym Allsvenskan, Superettan i Ettan. Jeśli brakuje twojego meczu, dodaj go przez \"+ Dodaj mecz\".",
  "Säsongskort": "Karta sezonu",
  "Säsongskort för ": "Karta sezonu ",
  "Säsongskort för alla säsonger": "Karta wszystkich sezonów",
@@ -3042,5 +3041,6 @@
  "Hela tabellen": "Cała tabela",
  "{0} p": "{0} pkt",
  "Visa landets klubbar och serier": "Pokaż kluby i ligi kraju",
- "Visa landets arenor": "Pokaż stadiony kraju"
+ "Visa landets arenor": "Pokaż stadiony kraju",
+ "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Mecze z wielu sezonów i lig oraz cały bieżący sezon we wszystkich ligach śledzonych przez aplikację. Jeśli brakuje twojego meczu, dodaj go przez „+ Dodaj mecz”."
 }

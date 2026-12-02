@@ -1339,7 +1339,6 @@
  "Säsongen kunde inte hämtas.": "The season couldn't be loaded.",
  "Säsongen kunde inte laddas.": "The season couldn't be loaded.",
  "Säsongen {0}": "Season {0}",
- "Säsonger från öppen data (openfootball) och API-Football: Premier League från 1992, övriga engelska divisioner från 1998, de stora ligorna och deras andraserier från 2010–2014, cuper, Europacuperna, högstaligor i nästan alla europeiska länder samt innevarande säsong i alla serier appen följer, även Allsvenskan, Superettan och Ettan. Saknas din match lägger du till den med \"+ Lägg till match\".": "Seasons from open data (openfootball) and API-Football: the Premier League from 1992, the other English divisions from 1998, the big leagues and their second tiers from 2010–2014, cups, the European cups, top divisions in almost every European country and the current season in every league the app follows, including Allsvenskan, Superettan and Ettan. If your match is missing, add it with \"+ Add match\".",
  "Säsongskort": "Season card",
  "Säsongskort för ": "Season card for ",
  "Så funkar Groundly": "How Groundly works",
@@ -3130,5 +3129,6 @@
  "Hela tabellen": "Full table",
  "{0} p": "{0} pts",
  "Visa landets klubbar och serier": "Show the country's clubs and leagues",
- "Visa landets arenor": "Show the country's stadiums"
+ "Visa landets arenor": "Show the country's stadiums",
+ "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Matches from many seasons and leagues, plus the whole current season in every league the app follows. If your match is missing, add it with “+ Add match”."
 }

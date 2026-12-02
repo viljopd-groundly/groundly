@@ -1795,7 +1795,6 @@
  "Säsongen kunde inte hämtas.": "Ekki tókst að sækja tímabilið.",
  "Säsongen kunde inte laddas.": "Ekki tókst að hlaða tímabilinu.",
  "säsonger": "tímabil",
- "Säsonger från öppen data (openfootball) och API-Football: Premier League från 1992, övriga engelska divisioner från 1998, de stora ligorna och deras andraserier från 2010–2014, cuper, Europacuperna, högstaligor i nästan alla europeiska länder samt innevarande säsong i alla serier appen följer, även Allsvenskan, Superettan och Ettan. Saknas din match lägger du till den med \"+ Lägg till match\".": "Tímabil úr opnum gögnum (openfootball) og API-Football: enska úrvalsdeildin frá 1992, aðrar enskar deildir frá 1998, stóru deildirnar og næstefstu deildir þeirra frá 2010–2014, bikarkeppnir, Evrópukeppnir, efstu deildir nær allra Evrópulanda og yfirstandandi tímabil í öllum deildum sem appið fylgir, líka Allsvenskan, Superettan og Ettan. Ef leikinn þinn vantar bætirðu honum við með \"+ Bæta við leik\".",
  "Säsongskort": "Tímabilsspjald",
  "Säsongskort för ": "Tímabilsspjald fyrir ",
  "Säsongskort för alla säsonger": "Tímabilsspjald fyrir öll tímabil",
@@ -3042,5 +3041,6 @@
  "Hela tabellen": "Öll stigatafla",
  "{0} p": "{0} st.",
  "Visa landets klubbar och serier": "Sýna félög og deildir landsins",
- "Visa landets arenor": "Sýna leikvanga landsins"
+ "Visa landets arenor": "Sýna leikvanga landsins",
+ "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Leikir frá mörgum tímabilum og deildum, auk alls yfirstandandi tímabils í öllum deildum sem appið fylgist með. Vantar leikinn þinn? Bættu honum við með „+ Bæta við leik“."
 }

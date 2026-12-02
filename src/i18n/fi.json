@@ -1795,7 +1795,6 @@
  "Säsongen kunde inte hämtas.": "Kautta ei voitu hakea.",
  "Säsongen kunde inte laddas.": "Kautta ei voitu ladata.",
  "säsonger": "kautta",
- "Säsonger från öppen data (openfootball) och API-Football: Premier League från 1992, övriga engelska divisioner från 1998, de stora ligorna och deras andraserier från 2010–2014, cuper, Europacuperna, högstaligor i nästan alla europeiska länder samt innevarande säsong i alla serier appen följer, även Allsvenskan, Superettan och Ettan. Saknas din match lägger du till den med \"+ Lägg till match\".": "Kaudet avoimesta datasta (openfootball) ja API-Footballista: Valioliiga vuodesta 1992, muut Englannin sarjat vuodesta 1998, suuret liigat ja niiden kakkossarjat vuodesta 2010–2014, cupit, eurocupit, lähes kaikkien Euroopan maiden pääsarjat sekä kuluva kausi kaikissa sovelluksen seuraamissa sarjoissa, myös Allsvenskan, Superettan ja Ettan. Jos ottelusi puuttuu, lisää se painikkeella \"+ Lisää ottelu\".",
  "Säsongskort": "Kausikortti",
  "Säsongskort för ": "Kausikortti: ",
  "Säsongskort för alla säsonger": "Kaikkien kausien kortti",
@@ -3042,5 +3041,6 @@
  "Hela tabellen": "Koko sarjataulukko",
  "{0} p": "{0} p",
  "Visa landets klubbar och serier": "Näytä maan seurat ja sarjat",
- "Visa landets arenor": "Näytä maan stadionit"
+ "Visa landets arenor": "Näytä maan stadionit",
+ "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Otteluita monelta kaudelta ja sarjasta sekä koko kuluva kausi kaikista sovelluksen seuraamista sarjoista. Jos ottelusi puuttuu, lisää se kohdasta ”+ Lisää ottelu”."
 }
