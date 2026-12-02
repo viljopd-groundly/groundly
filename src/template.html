@@ -1122,6 +1122,7 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
 /* Groundly ljus: mörkgröna menyer överst och nederst, så att de skiljer sig från sidan */
 :root.ny:not([data-look="ticket"]) .topbar{background:#173d2b!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:760px){:root.ny:not([data-look="ticket"]) .topbar{box-shadow:0 0 0 100vmax #173d2b!important;clip-path:inset(0 -100vmax)}}
 :root.ny:not([data-look="ticket"]) .topbar .wordmark,:root.ny:not([data-look="ticket"]) .topbar .wordmark *{color:#fff!important}
 :root.ny:not([data-look="ticket"]) .topbar .betadot{color:#cfe3d6!important;border-color:rgba(255,255,255,.35)!important;background:transparent!important}
 :root.ny:not([data-look="ticket"]) .topbar .dnav button,:root.ny:not([data-look="ticket"]) .topbar .dnav a{background:transparent!important;border-color:transparent!important;color:#cfe3d6!important}
