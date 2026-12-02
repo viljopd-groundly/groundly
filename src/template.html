@@ -3017,7 +3017,7 @@ function renderMine(){
     h+=addClubRow("wishClubAdd",$t("Lägg till i Vill gå"));
   }else{h+=renderChallenges();}
   // samma innehåll som redan visas: rör inte sidan (annars laddas klubbmärken och kartor om och blinkar till)
-  if(el.__h===h&&el.isConnected&&el.innerHTML)return;const tx0=el.querySelector(".nymtabs");if(tx0)NY_TABS_X=tx0.scrollLeft;el.innerHTML=h;el.__h=h;
+  if(el.__h===h&&el.isConnected&&el.innerHTML)return;const tx0=el.querySelector(".nymtabs");if(tx0)NY_TABS_X=tx0.scrollLeft;const oi=keepImgs(el);el.innerHTML=h;el.__h=h;reuseImgs(el,oi);
   {const tx=el.querySelector(".nymtabs");if(tx){tx.scrollLeft=NY_TABS_X;const on=tx.querySelector('[aria-pressed="true"]');if(on){const a=on.offsetLeft,b=a+on.offsetWidth;if(a<tx.scrollLeft||b>tx.scrollLeft+tx.clientWidth)tx.scrollLeft=Math.max(0,a-(tx.clientWidth-on.offsetWidth)/2);}tx.addEventListener("scroll",()=>{NY_TABS_X=tx.scrollLeft;},{passive:true});}}
   afterMine();}
 var NY_TABS_X=0;
@@ -5203,10 +5203,14 @@ function renderHome0(){const el=document.getElementById("homeBody");if(!el)retur
   const html=(fresh&&!nyIn?introHtml(true):"")+modAlertHtml()+moveHtml()+ob+tlAskHtml()+remindHtml()+activityHtml()+ord.filter(k=>k==="myteams"||!(fresh&&k==="intro")&&homeOn(k,!!ob)).map(k=>{try{return HOME_FN[k]();}catch(e){return"";}}).join("")+homeCustBar();
   // ritas bara om när innehållet faktiskt ändrats (under laddningen anropas detta många gånger med samma innehåll; varje omritning fick sidan att hacka)
   const wide=innerWidth>=1024;if(el._html===html&&el._wide===wide&&el.childElementCount)return;el._html=html;el._wide=wide;
-  const sx=[...el.querySelectorAll(".wkrow,.hscroll")].map(r=>r.scrollLeft);
-  el.innerHTML=html;homeMasonry(el);
+  const sx=[...el.querySelectorAll(".wkrow,.hscroll")].map(r=>r.scrollLeft);const oldImg=keepImgs(el);
+  el.innerHTML=html;homeMasonry(el);reuseImgs(el,oldImg);
   // behåll var man bläddrat i karusellerna om samma rutor finns kvar
   const rs=[...el.querySelectorAll(".wkrow,.hscroll")];if(rs.length===sx.length)rs.forEach((r,i)=>{if(sx[i])r.scrollLeft=sx[i];});}
+// vid omritning: återanvänd redan laddade bilder (klubbmärken m.m.) så att de inte blinkar eller hoppar till
+function keepImgs(el){const m=new Map();el.querySelectorAll("img[src]").forEach(i=>{if(!i.complete||!i.naturalWidth)return;const k=i.getAttribute("src");(m.get(k)||m.set(k,[]).get(k)).push(i);});return m;}
+function reuseImgs(el,m){if(!m.size)return;el.querySelectorAll("img[src]").forEach(n=>{const a=m.get(n.getAttribute("src"));const o=a&&a.shift();if(!o)return;
+  for(const at of [...o.attributes])if(!n.hasAttribute(at.name))o.removeAttribute(at.name);for(const at of [...n.attributes])if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value);n.replaceWith(o);});}
 // bred skärm: rutorna läggs i två spalter, varje ruta i den spalt som är kortast just då (inga luckor)
 const HOME_WIDE=e=>e.matches(".howto,.community,.homecust,.wide,.intro,.hometag")||!e.matches(".tip,article");
 function homeMasonry(el){if(innerWidth<1024)return;const kids=[...el.children];el.textContent="";let cols=null;let heroPend=kids.some(k=>k.matches&&k.matches(".hero"));let teamsPend=null;
