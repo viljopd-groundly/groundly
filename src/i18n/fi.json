@@ -903,7 +903,6 @@
  "Hitta hit": "Reitti",
  "Hitta i arkivet": "Hae arkistosta",
  "Hitta match i arkivet": "Etsi ottelu arkistosta",
- "Hitta matcher och boka biljett, hotell och resa via våra länkar": "Löydä otteluita ja varaa lippu, hotelli ja matka linkeistämme",
  "Hitta orten först, så kan avståndet räknas ut.": "Etsi ensin paikkakunta, niin etäisyys voidaan laskea.",
  "Hitta orten med Claude": "Etsi paikkakunta Clauden avulla",
  "Hittade ingen klubb med det namnet i listan.": "Listalta ei löytynyt seuraa tällä nimellä.",
@@ -1696,7 +1695,6 @@
  "Spara dina matcher som en fil, till exempel innan du byter telefon eller raderar kontot.": "Tallenna ottelusi tiedostoon esimerkiksi ennen puhelimen vaihtoa tai tilin poistoa.",
  "Spara matchen": "Tallenna ottelu",
  "Spara matcher du sett med laget så räknar appen ut om du är en lyckobringare.": "Tallenna joukkueen ottelut, jotka olet nähnyt, niin sovellus laskee, oletko onnenkalu.",
- "Spara matcherna du sett, betygsätt arenor och följ din statistik": "Tallenna näkemäsi ottelut, arvioi stadionit ja seuraa tilastojasi",
  "Spara planens matcher på önskelistan": "Tallenna suunnitelman ottelut toivelistalle",
  "Spara som utkast": "Tallenna luonnoksena",
  "Spara ändringar": "Tallenna muutokset",
@@ -2287,7 +2285,6 @@
  "Du kan läsa matchberättelserna. Logga in för att skriva och kommentera.": "Voit lukea ottelukertomuksia. Kirjaudu kirjoittaaksesi ja kommentoidaksesi.",
  "Du ser inte längre deras inlägg, svar, matchberättelser, kommentarer, pubtips eller legender. De får inte veta att du har blockerat dem.": "Et enää näe hänen viestejään, vastauksiaan, ottelukertomuksiaan, kommenttejaan, pubivinkkejään tai legendojaan. Hän ei saa tietää, että olet estänyt hänet.",
  "Foruminlägg, matchberättelser, kommentarer, klubblegender, kommentarer på tips, pubtips, arenabetyg, förslag på rättelser, quizresultat, gillningar, peppningar och röster syns för alla som använder appen, tillsammans med ditt visningsnamn. Topplistorna visar bara dina antal, och bara om du inte har valt bort det.": "Foorumiviestit, ottelukertomukset, kommentit, seuralegendat, vinkkien kommentit, pubivinkit, stadionarviot, korjausehdotukset, visatulokset, tykkäykset, odotukset ja äänet näkyvät kaikille sovelluksen käyttäjille näyttönimesi kanssa. Kärkilistat näyttävät vain määräsi, ja vain jos et ole kieltäytynyt.",
- "Fråga, tipsa och läs matchberättelser från andra som reser på fotboll": "Kysy, vinkkaa ja lue muiden jalkapallomatkaajien ottelukertomuksia",
  "Hämtar matchberättelser…": "Haetaan ottelukertomuksia…",
  "Här hjälper groundhoppers varandra: ställ frågor om arenor och resor, tipsa om pubar och derbyn och läs andras matchberättelser.": "Täällä groundhopperit auttavat toisiaan: kysy stadioneista ja matkoista, vinkkaa pubeja ja derbyjä ja lue muiden ottelukertomuksia.",
  "Inga matchberättelser matchar ”{0}”.": "Hakuun ”{0}” ei löytynyt ottelukertomuksia.",
@@ -3042,5 +3039,9 @@
  "Visa landets klubbar och serier": "Näytä maan seurat ja sarjat",
  "Visa landets arenor": "Näytä maan stadionit",
  "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Otteluita monelta kaudelta ja sarjasta sekä koko kuluva kausi kaikista sovelluksen seuraamista sarjoista. Jos ottelusi puuttuu, lisää se kohdasta ”+ Lisää ottelu”.",
- "Ny här? Skapa konto": "Uusi täällä? Luo tili"
+ "Ny här? Skapa konto": "Uusi täällä? Luo tili",
+ "Hitta matcher och planera resan": "Löydä otteluita ja suunnittele matka",
+ "Spara matcherna du sett och samla arenor": "Tallenna näkemäsi ottelut ja kerää stadioneja",
+ "Fråga, tipsa och läs andras matchberättelser": "Kysy, vinkkaa ja lue muiden otteluraportteja",
+ "Skapa konto – gratis": "Luo tili – ilmainen"
 }

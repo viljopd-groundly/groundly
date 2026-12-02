@@ -903,7 +903,6 @@
  "Hitta hit": "Route",
  "Hitta i arkivet": "Zoeken in het archief",
  "Hitta match i arkivet": "Wedstrijd zoeken in het archief",
- "Hitta matcher och boka biljett, hotell och resa via våra länkar": "Vind wedstrijden en boek tickets, hotel en reis via onze links",
  "Hitta orten först, så kan avståndet räknas ut.": "Zoek eerst de plaats op, dan kan de afstand worden berekend.",
  "Hitta orten med Claude": "Plaats zoeken met Claude",
  "Hittade ingen klubb med det namnet i listan.": "Geen club met die naam in de lijst gevonden.",
@@ -1696,7 +1695,6 @@
  "Spara dina matcher som en fil, till exempel innan du byter telefon eller raderar kontot.": "Sla je wedstrijden op als bestand, bijvoorbeeld voordat je van telefoon wisselt of je account verwijdert.",
  "Spara matchen": "Wedstrijd opslaan",
  "Spara matcher du sett med laget så räknar appen ut om du är en lyckobringare.": "Sla wedstrijden op die je met het team hebt gezien, dan berekent de app of je een geluksbrenger bent.",
- "Spara matcherna du sett, betygsätt arenor och följ din statistik": "Sla de wedstrijden op die je hebt gezien, beoordeel stadions en volg je statistieken",
  "Spara planens matcher på önskelistan": "Wedstrijden van het plan op de verlanglijst zetten",
  "Spara som utkast": "Opslaan als concept",
  "Spara ändringar": "Wijzigingen opslaan",
@@ -2287,7 +2285,6 @@
  "Du kan läsa matchberättelserna. Logga in för att skriva och kommentera.": "Je kunt de wedstrijdverslagen lezen. Log in om te schrijven en te reageren.",
  "Du ser inte längre deras inlägg, svar, matchberättelser, kommentarer, pubtips eller legender. De får inte veta att du har blockerat dem.": "Je ziet hun berichten, reacties, wedstrijdverslagen, opmerkingen, kroegtips en legendes niet meer. Ze krijgen niet te horen dat je hen hebt geblokkeerd.",
  "Foruminlägg, matchberättelser, kommentarer, klubblegender, kommentarer på tips, pubtips, arenabetyg, förslag på rättelser, quizresultat, gillningar, peppningar och röster syns för alla som använder appen, tillsammans med ditt visningsnamn. Topplistorna visar bara dina antal, och bara om du inte har valt bort det.": "Forumberichten, wedstrijdverslagen, reacties, clublegendes, reacties op tips, kroegtips, stadionbeoordelingen, correctievoorstellen, quizresultaten, likes, zin-in's en stemmen zijn zichtbaar voor iedereen die de app gebruikt, samen met je weergavenaam. De ranglijsten tonen alleen je aantallen, en alleen als je dat niet hebt uitgezet.",
- "Fråga, tipsa och läs matchberättelser från andra som reser på fotboll": "Vraag, tip en lees wedstrijdverslagen van anderen die voor voetbal reizen",
  "Hämtar matchberättelser…": "Wedstrijdverslagen laden…",
  "Här hjälper groundhoppers varandra: ställ frågor om arenor och resor, tipsa om pubar och derbyn och läs andras matchberättelser.": "Hier helpen groundhoppers elkaar: stel vragen over stadions en reizen, tip kroegen en derby's en lees andermans wedstrijdverslagen.",
  "Inga matchberättelser matchar ”{0}”.": "Geen wedstrijdverslagen gevonden voor ‘{0}’.",
@@ -3042,5 +3039,9 @@
  "Visa landets klubbar och serier": "Toon clubs en competities van het land",
  "Visa landets arenor": "Toon stadions van het land",
  "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Wedstrijden uit veel seizoenen en competities, plus het hele huidige seizoen van alle competities die de app volgt. Ontbreekt je wedstrijd, voeg hem dan toe met „+ Wedstrijd toevoegen”.",
- "Ny här? Skapa konto": "Nieuw hier? Account aanmaken"
+ "Ny här? Skapa konto": "Nieuw hier? Account aanmaken",
+ "Hitta matcher och planera resan": "Vind wedstrijden en plan de reis",
+ "Spara matcherna du sett och samla arenor": "Bewaar gezien wedstrijden en verzamel stadions",
+ "Fråga, tipsa och läs andras matchberättelser": "Vraag, tip en lees wedstrijdverhalen van anderen",
+ "Skapa konto – gratis": "Account aanmaken – gratis"
 }

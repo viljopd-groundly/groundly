@@ -903,7 +903,6 @@
  "Hitta hit": "Find herhen",
  "Hitta i arkivet": "Find i arkivet",
  "Hitta match i arkivet": "Find kamp i arkivet",
- "Hitta matcher och boka biljett, hotell och resa via våra länkar": "Find kampe, og book billet, hotel og rejse via vores links",
  "Hitta orten först, så kan avståndet räknas ut.": "Find byen først, så kan afstanden beregnes.",
  "Hitta orten med Claude": "Find byen med Claude",
  "Hittade ingen klubb med det namnet i listan.": "Fandt ingen klub med det navn på listen.",
@@ -1691,7 +1690,6 @@
  "Spara dina matcher som en fil, till exempel innan du byter telefon eller raderar kontot.": "Gem dine kampe som en fil, for eksempel før du skifter telefon eller sletter kontoen.",
  "Spara matchen": "Gem kampen",
  "Spara matcher du sett med laget så räknar appen ut om du är en lyckobringare.": "Gem kampe, du har set med holdet, så beregner appen, om du er en lykkebringer.",
- "Spara matcherna du sett, betygsätt arenor och följ din statistik": "Gem de kampe, du har set, bedøm stadioner, og følg din statistik",
  "Spara planens matcher på önskelistan": "Gem planens kampe på ønskelisten",
  "Spara som utkast": "Gem som kladde",
  "Spara ändringar": "Gem ændringer",
@@ -2288,7 +2286,6 @@
  "Du kan läsa matchberättelserna. Logga in för att skriva och kommentera.": "Du kan læse kampberetningerne. Log ind for at skrive og kommentere.",
  "Du ser inte längre deras inlägg, svar, matchberättelser, kommentarer, pubtips eller legender. De får inte veta att du har blockerat dem.": "Du ser ikke længere deres indlæg, svar, kampberetninger, kommentarer, pubtips eller legender. De får ikke at vide, at du har blokeret dem.",
  "Foruminlägg, matchberättelser, kommentarer, klubblegender, kommentarer på tips, pubtips, arenabetyg, förslag på rättelser, quizresultat, gillningar, peppningar och röster syns för alla som använder appen, tillsammans med ditt visningsnamn. Topplistorna visar bara dina antal, och bara om du inte har valt bort det.": "Forumindlæg, kampberetninger, kommentarer, klublegender, kommentarer på tips, pubtips, stadionbedømmelser, rettelsesforslag, quizresultater, likes, opbakning og stemmer kan ses af alle, der bruger appen, sammen med dit visningsnavn. Toplisterne viser kun dine antal, og kun hvis du ikke har fravalgt det.",
- "Fråga, tipsa och läs matchberättelser från andra som reser på fotboll": "Spørg, giv tips, og læs kampberetninger fra andre, der rejser efter fodbold",
  "Hämtar matchberättelser…": "Henter kampberetninger …",
  "Här hjälper groundhoppers varandra: ställ frågor om arenor och resor, tipsa om pubar och derbyn och läs andras matchberättelser.": "Her hjælper groundhoppere hinanden: Stil spørgsmål om stadioner og rejser, giv tips om pubber og derbyer, og læs andres kampberetninger.",
  "Inga matchberättelser matchar ”{0}”.": "Ingen kampberetninger passer til »{0}«.",
@@ -3043,5 +3040,9 @@
  "Visa landets klubbar och serier": "Vis landets klubber og rækker",
  "Visa landets arenor": "Vis landets stadioner",
  "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Kampe fra mange sæsoner og ligaer samt hele den nuværende sæson i alle rækker, appen følger. Mangler din kamp, tilføjer du den med ”+ Tilføj kamp”.",
- "Ny här? Skapa konto": "Ny her? Opret konto"
+ "Ny här? Skapa konto": "Ny her? Opret konto",
+ "Hitta matcher och planera resan": "Find kampe og planlæg rejsen",
+ "Spara matcherna du sett och samla arenor": "Gem kampene, du har set, og saml stadioner",
+ "Fråga, tipsa och läs andras matchberättelser": "Spørg, tip og læs andres kampberetninger",
+ "Skapa konto – gratis": "Opret konto – gratis"
 }

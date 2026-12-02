@@ -903,7 +903,6 @@
  "Hitta hit": "Leiðin hingað",
  "Hitta i arkivet": "Leita í safninu",
  "Hitta match i arkivet": "Finna leik í safninu",
- "Hitta matcher och boka biljett, hotell och resa via våra länkar": "Finndu leiki og bókaðu miða, hótel og ferð í gegnum tenglana okkar",
  "Hitta orten först, så kan avståndet räknas ut.": "Finndu staðinn fyrst svo hægt sé að reikna vegalengdina.",
  "Hitta orten med Claude": "Finna staðinn með Claude",
  "Hittade ingen klubb med det namnet i listan.": "Ekkert félag með þessu nafni fannst á listanum.",
@@ -1696,7 +1695,6 @@
  "Spara dina matcher som en fil, till exempel innan du byter telefon eller raderar kontot.": "Vistaðu leikina þína sem skrá, til dæmis áður en þú skiptir um síma eða eyðir reikningnum.",
  "Spara matchen": "Vista leikinn",
  "Spara matcher du sett med laget så räknar appen ut om du är en lyckobringare.": "Vistaðu leiki sem þú hefur séð með liðinu, þá reiknar appið út hvort þú færir lukku.",
- "Spara matcherna du sett, betygsätt arenor och följ din statistik": "Vistaðu leikina sem þú hefur séð, gefðu völlum einkunn og fylgstu með tölfræðinni þinni",
  "Spara planens matcher på önskelistan": "Vista leiki áætlunarinnar á óskalistann",
  "Spara som utkast": "Vista sem drög",
  "Spara ändringar": "Vista breytingar",
@@ -2287,7 +2285,6 @@
  "Du kan läsa matchberättelserna. Logga in för att skriva och kommentera.": "Þú getur lesið ferðasögurnar. Skráðu þig inn til að skrifa og gera athugasemdir.",
  "Du ser inte längre deras inlägg, svar, matchberättelser, kommentarer, pubtips eller legender. De får inte veta att du har blockerat dem.": "Þú sérð ekki lengur færslur, svör, ferðasögur, athugasemdir, krár eða goðsagnir viðkomandi. Viðkomandi fær ekki að vita að þú hafir lokað á hann.",
  "Foruminlägg, matchberättelser, kommentarer, klubblegender, kommentarer på tips, pubtips, arenabetyg, förslag på rättelser, quizresultat, gillningar, peppningar och röster syns för alla som använder appen, tillsammans med ditt visningsnamn. Topplistorna visar bara dina antal, och bara om du inte har valt bort det.": "Færslur á spjalli, ferðasögur, athugasemdir, goðsagnir félaga, athugasemdir við ráð, krár, vallareinkunnir, leiðréttingartillögur, úrslit spurningakeppna, „líkar við“, tilhlökkun og atkvæði sjást öllum sem nota appið, ásamt birtingarnafni þínu. Stigalistarnir sýna aðeins tölurnar þínar og aðeins ef þú hefur ekki afþakkað það.",
- "Fråga, tipsa och läs matchberättelser från andra som reser på fotboll": "Spurðu, gefðu ráð og lestu ferðasögur annarra sem ferðast vegna fótbolta",
  "Hämtar matchberättelser…": "Sæki ferðasögur…",
  "Här hjälper groundhoppers varandra: ställ frågor om arenor och resor, tipsa om pubar och derbyn och läs andras matchberättelser.": "Hér hjálpast groundhopparar að: spurðu um velli og ferðir, mæltu með krám og nágrannaslögum og lestu ferðasögur annarra.",
  "Inga matchberättelser matchar ”{0}”.": "Engar ferðasögur passa við „{0}“.",
@@ -3042,5 +3039,9 @@
  "Visa landets klubbar och serier": "Sýna félög og deildir landsins",
  "Visa landets arenor": "Sýna leikvanga landsins",
  "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Leikir frá mörgum tímabilum og deildum, auk alls yfirstandandi tímabils í öllum deildum sem appið fylgist með. Vantar leikinn þinn? Bættu honum við með „+ Bæta við leik“.",
- "Ny här? Skapa konto": "Ný(r) hér? Stofna reikning"
+ "Ny här? Skapa konto": "Ný(r) hér? Stofna reikning",
+ "Hitta matcher och planera resan": "Finndu leiki og skipuleggðu ferðina",
+ "Spara matcherna du sett och samla arenor": "Vistaðu leikina sem þú hefur séð og safnaðu völlum",
+ "Fråga, tipsa och läs andras matchberättelser": "Spurðu, gefðu ráð og lestu leiksögur annarra",
+ "Skapa konto – gratis": "Stofna aðgang – ókeypis"
 }

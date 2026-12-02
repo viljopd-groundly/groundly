@@ -903,7 +903,6 @@
  "Hitta hit": "Dojazd",
  "Hitta i arkivet": "Szukaj w archiwum",
  "Hitta match i arkivet": "Znajdź mecz w archiwum",
- "Hitta matcher och boka biljett, hotell och resa via våra länkar": "Znajdź mecze i zarezerwuj bilet, hotel i podróż przez nasze linki",
  "Hitta orten först, så kan avståndet räknas ut.": "Najpierw znajdź miejscowość, wtedy obliczymy odległość.",
  "Hitta orten med Claude": "Znajdź miejscowość z Claude",
  "Hittade ingen klubb med det namnet i listan.": "Nie znaleziono klubu o tej nazwie na liście.",
@@ -1696,7 +1695,6 @@
  "Spara dina matcher som en fil, till exempel innan du byter telefon eller raderar kontot.": "Zapisz swoje mecze jako plik, np. przed zmianą telefonu lub usunięciem konta.",
  "Spara matchen": "Zapisz mecz",
  "Spara matcher du sett med laget så räknar appen ut om du är en lyckobringare.": "Zapisz mecze drużyny, które widziałeś, a aplikacja obliczy, czy przynosisz szczęście.",
- "Spara matcherna du sett, betygsätt arenor och följ din statistik": "Zapisuj obejrzane mecze, oceniaj stadiony i śledź swoje statystyki",
  "Spara planens matcher på önskelistan": "Zapisz mecze z planu na liście życzeń",
  "Spara som utkast": "Zapisz jako szkic",
  "Spara ändringar": "Zapisz zmiany",
@@ -2287,7 +2285,6 @@
  "Du kan läsa matchberättelserna. Logga in för att skriva och kommentera.": "Możesz czytać relacje. Zaloguj się, aby pisać i komentować.",
  "Du ser inte längre deras inlägg, svar, matchberättelser, kommentarer, pubtips eller legender. De får inte veta att du har blockerat dem.": "Nie zobaczysz już jej wpisów, odpowiedzi, relacji, komentarzy, poleconych pubów ani legend. Ta osoba nie dowie się, że ją zablokowałeś.",
  "Foruminlägg, matchberättelser, kommentarer, klubblegender, kommentarer på tips, pubtips, arenabetyg, förslag på rättelser, quizresultat, gillningar, peppningar och röster syns för alla som använder appen, tillsammans med ditt visningsnamn. Topplistorna visar bara dina antal, och bara om du inte har valt bort det.": "Wpisy na forum, relacje, komentarze, legendy klubów, komentarze do wskazówek, polecane puby, oceny stadionów, propozycje poprawek, wyniki quizów, polubienia, oczekiwania i głosy są widoczne dla wszystkich użytkowników aplikacji razem z twoją nazwą wyświetlaną. Rankingi pokazują tylko twoje liczby i tylko wtedy, gdy tego nie wyłączyłeś.",
- "Fråga, tipsa och läs matchberättelser från andra som reser på fotboll": "Pytaj, polecaj i czytaj relacje innych podróżujących na mecze",
  "Hämtar matchberättelser…": "Wczytywanie relacji…",
  "Här hjälper groundhoppers varandra: ställ frågor om arenor och resor, tipsa om pubar och derbyn och läs andras matchberättelser.": "Tu groundhopperzy pomagają sobie nawzajem: pytaj o stadiony i podróże, polecaj puby i derby, czytaj relacje innych.",
  "Inga matchberättelser matchar ”{0}”.": "Brak relacji pasujących do „{0}”.",
@@ -3042,5 +3039,9 @@
  "Visa landets klubbar och serier": "Pokaż kluby i ligi kraju",
  "Visa landets arenor": "Pokaż stadiony kraju",
  "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Mecze z wielu sezonów i lig oraz cały bieżący sezon we wszystkich ligach śledzonych przez aplikację. Jeśli brakuje twojego meczu, dodaj go przez „+ Dodaj mecz”.",
- "Ny här? Skapa konto": "Pierwszy raz tutaj? Załóż konto"
+ "Ny här? Skapa konto": "Pierwszy raz tutaj? Załóż konto",
+ "Hitta matcher och planera resan": "Znajdź mecze i zaplanuj podróż",
+ "Spara matcherna du sett och samla arenor": "Zapisuj obejrzane mecze i zbieraj stadiony",
+ "Fråga, tipsa och läs andras matchberättelser": "Pytaj, polecaj i czytaj relacje innych",
+ "Skapa konto – gratis": "Załóż konto – za darmo"
 }
