@@ -6327,9 +6327,9 @@ async function openStats(){if(!isMod||!dbNs)return;const o0=document.getElementB
   body.innerHTML=h;}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-ustats],#ustClose,#ustOv");if(!t)return;if(t.dataset&&t.dataset.ustats){openStats();return;}
   if(t.id==="ustClose"||(t.id==="ustOv"&&e.target===t))document.getElementById("ustOv")?.remove();});
-function openPrivacy(){wipeArm=false;const o=document.getElementById("privacyOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",privacyHtml());const b=document.getElementById("pvClose");if(b)b.focus({preventScroll:true});const bx=document.querySelector(".pvbox");if(bx)bx.scrollTop=0;}
+function openPrivacy(){wipeArm=false;const o=document.getElementById("privacyOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",privacyHtml());const b=document.getElementById("pvClose");if(b)b.focus({preventScroll:true});const bx=document.querySelector(".pvbox");if(bx){bx.scrollTop=0;requestAnimationFrame(()=>{bx.scrollTop=0;});}}
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-privacy],#pvClose,#pvWipe,#privacyOv");if(!t)return;
-  if(t.dataset&&t.dataset.privacy){openPrivacy();if(t.dataset.terms){const h=document.getElementById("pvRules");if(h)setTimeout(()=>h.scrollIntoView({block:"start"}),30);}return;}
+  if(t.dataset&&t.dataset.privacy){openPrivacy();return;}
   if(t.id==="pvClose"||(t.id==="privacyOv"&&e.target===t)){document.getElementById("privacyOv").remove();return;}
   if(t.id==="pvWipe"){if(!wipeArm){wipeArm=true;t.textContent=$t("Tryck igen för att radera allt");return;}
     const photos=MY.attended.map(a=>a.photo).filter(p=>p&&PHID.test(p));const wasPub=!!MY.pub;
