@@ -583,6 +583,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
  .itile .ic{grid-row:span 2}.itile:after{top:50%!important;transform:translateY(-50%);right:12px!important}
  .itile b,.itile small{-webkit-hyphens:manual!important;hyphens:manual!important;overflow-wrap:normal!important}
  #intro{padding-top:18px}}
+.setpair{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 16px;margin-top:10px}.setpair>div{min-width:0}.setpair .chips{flex-wrap:nowrap;gap:6px}@media (max-width:340px){.setpair{grid-template-columns:auto}}
 .howcta{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px 12px;margin-top:14px}.howto .howcta .btn{white-space:nowrap;flex:none}.howto .howcta .link{white-space:nowrap;min-width:0;font-size:calc(12.5px*var(--fs))}.howto .howcta .btn{padding-left:14px;padding-right:14px}@media (max-width:359px){.howcta{flex-wrap:wrap}}.howto .howcta .link{color:#fff!important;text-decoration:underline;text-underline-offset:3px}.howto .howcta .btn.primary{background:#f2c14e!important;color:#3a2a05!important;border-color:#f2c14e!important}
 /* "Var du på någon av de här?": datum, match och knappar på en rad (knapparna till höger, under matchen på smal skärm) */
 #amPicks .drow.mrow{display:flex!important;align-items:center;gap:6px 14px;flex-wrap:wrap;grid-template-columns:none!important}
@@ -1121,18 +1122,18 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
 /* Groundly ljus: mörkgröna menyer överst och nederst, så att de skiljer sig från sidan */
-:root.ny:not([data-look="ticket"]) .topbar{background:#173d2b!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (max-width:760px){:root.ny:not([data-look="ticket"]) .topbar{box-shadow:0 0 0 100vmax #173d2b!important;clip-path:inset(0 -100vmax)}}
-:root.ny:not([data-look="ticket"]) .topbar .wordmark,:root.ny:not([data-look="ticket"]) .topbar .wordmark *{color:#fff!important}
-:root.ny:not([data-look="ticket"]) .topbar .betadot{color:#cfe3d6!important;border-color:rgba(255,255,255,.35)!important;background:transparent!important}
-:root.ny:not([data-look="ticket"]) .topbar .dnav button,:root.ny:not([data-look="ticket"]) .topbar .dnav a{background:transparent!important;border-color:transparent!important;color:#cfe3d6!important}
-:root.ny:not([data-look="ticket"]) .topbar .dnav [aria-current="true"]{background:rgba(255,255,255,.16)!important;color:#fff!important}
-:root.ny:not([data-look="ticket"]) .topbar .dnav .dplus{background:#6fcf8f!important;color:#0f2a1c!important;border-color:#6fcf8f!important}
-:root.ny:not([data-look="ticket"]) .topbar button:not(.brand):not(.dnav *){background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
-:root.ny:not([data-look="ticket"]) .bnav{background:#173d2b!important;border-top:0!important;box-shadow:none!important}
-:root.ny:not([data-look="ticket"]) .bnav .bn{color:#a9c7b5!important}
-:root.ny:not([data-look="ticket"]) .bnav .bn[aria-current="true"]{color:#fff!important}
-:root.ny:not([data-look="ticket"]) .bnav .bnlog span{color:#a9c7b5!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar{background:#173d2b!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:760px){:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar{box-shadow:0 0 0 100vmax #173d2b!important;clip-path:inset(0 -100vmax)}}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .wordmark,:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .wordmark *{color:#fff!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .betadot{color:#cfe3d6!important;border-color:rgba(255,255,255,.35)!important;background:transparent!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .dnav button,:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .dnav a{background:transparent!important;border-color:transparent!important;color:#cfe3d6!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .dnav [aria-current="true"]{background:rgba(255,255,255,.16)!important;color:#fff!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .dnav .dplus{background:#6fcf8f!important;color:#0f2a1c!important;border-color:#6fcf8f!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar button:not(.brand):not(.dnav *){background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .bnav{background:#173d2b!important;border-top:0!important;box-shadow:none!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .bnav .bn{color:#a9c7b5!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .bnav .bn[aria-current="true"]{color:#fff!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .bnav .bnlog span{color:#a9c7b5!important}
 :root[data-look="ticket"] .bn{color:#C9D2DE}:root[data-look="ticket"] .bn[aria-current="true"]{color:#fff}
 :root[data-look="ticket"] .bnlog b{background:var(--accent);border-color:var(--bg)}/* --- Atlasen: groundhopparens karta --- */
 /* mörka varianter av utseendena */
@@ -6749,13 +6750,14 @@ const LOOKS=[["std",$t("Groundly ljus")],["ticket",$t("Biljetten mörk")]];let l
 // textfärg: grön eller gul. Tidigare val (standard, orange m.fl.) blir grön.
 const ACCS=[["green",$t("Grön"),"#2E9A57"],["gold",$t("Gul"),"#F2C14E"]];let acc="green";try{let t=store.get("fk-acc");if(ACCS.some(x=>x[0]===t))acc=t;}catch(e){}
 const FSIZES=[["m",$t("Normal")],["l",$t("Större")],["xl",$t("Störst")]];let fsize="m";try{const t=store.get("fk-fs");if(FSIZES.some(x=>x[0]===t))fsize=t;}catch(e){}
+const BARS=[["dark",$t("Mörk|menyrad"),"#173d2b"],["light",$t("Ljus|menyrad"),"#eef3ee"]];let bars="dark";try{if(store.get("fk-bars")==="light")bars="light";}catch(e){}
 let uiStyle="frame";try{const t=store.get("fk-style");if(STYLES.some(x=>x[0]===t))uiStyle=t;}catch(e){}
 const effTheme=()=>look==="std"?"light":"dark";
 function applyTheme(){setTimeout(rememberBg,0);const r=document.documentElement;r.setAttribute("data-edge","none");requestAnimationFrame(()=>{if(typeof fitTagline==="function")fitTagline();});if(fsize==="m")r.removeAttribute("data-fs");else r.setAttribute("data-fs",fsize);
   r.setAttribute("data-acc",acc);
   if(look!=="std")r.setAttribute("data-look",look);else r.removeAttribute("data-look");r.setAttribute("data-theme",effTheme());
   // fokuslägets karusellförslag: mörk variant använder appens mörka tema
-  r.setAttribute("data-style",uiStyle);}
+  r.setAttribute("data-style",uiStyle);if(bars==="light")r.setAttribute("data-bars","light");else r.removeAttribute("data-bars");}
 // kom ihåg bakgrundsfärgen så att startskärmen nästa gång får samma färg som appen
 // iPhone sparar startbilden när appen läggs till på hemskärmen. Vi ritar den i appens egen bakgrundsfärg
 // (inte telefonens ljust/mörkt-läge), så att det inte blinkar ljust → mörkt när appen startar.
@@ -6818,7 +6820,7 @@ function settingsHtml(){const sec=(t,b)=>`<section class="setsec"><h3>${t}</h3>$
    ${grp("home",`${ic("trip")} ${$t("Hemort")}`,esc([homeTown||$t("Ingen hemort"),UNIT==="mi"?"miles":UNIT].join(" · ")),`<div class="lbl">${$t("Hemort")}</div><form class="homeform" id="setHome"><label class="fld" for="setHomeIn">${$t("Används för helgtips, avstånd och resor")}<input id="setHomeIn" list="cities" maxlength="60" value="${esc(homeTown)}" placeholder="${$t("t.ex. Jönköping")}"></label><button class="btn small primary" type="submit">${$t("Spara")}</button>${locBtn()}</form><div class="lbl" style="margin-top:12px">${$t("Avstånd")}</div><div class="chips wrapchips">${[["auto",$t("Automatiskt")],["mil","mil"],["km","km"],["mi","miles"]].map(([k,l])=>`<button class="chip" data-unit-pick="${k}" aria-pressed="${unitPick===k}">${l}</button>`).join("")}</div><p class="hint">${$t("Automatiskt betyder att appen väljer efter ditt land: mil i Sverige och Norge, miles i Storbritannien och USA, annars km.")}</p>`)}
    ${grp("look",`${ic("star")} ${$t("Utseende")}`,esc(lk),`<div class="chips wrapchips">${LOOKS.map(([k,l])=>`<button class="chip" data-look-pick="${k}" aria-pressed="${look===k}">${l}</button>`).join("")}</div>
      <div class="lbl">${$t("Logga|bild")}</div><div class="logogrid">${BRAND_LOGOS.map(([k,l])=>`<button class="logopick" data-logo-pick="${k}" aria-pressed="${logoPick===k}" title="${esc(l)}"><img src="logos/${k}.png" alt="" width="64" height="64" decoding="sync"><span>${esc(l)}</span></button>`).join("")}</div><p class="hint" style="margin:6px 0 0">${$t("Vill du ha den nya loggan på hemskärmen: ta bort appen därifrån och lägg till den igen.")}</p>
-     <div class="lbl">${$t("Textfärg")}</div><div class="chips wrapchips">${ACCS.map(([k,l,c])=>`<button class="chip" data-acc-pick="${k}" aria-pressed="${acc===k}"><span class="accdot" style="background:${c}"></span>${l}</button>`).join("")}</div>
+     <div class="setpair"><div><div class="lbl">${$t("Textfärg")}</div><div class="chips wrapchips">${ACCS.map(([k,l,c])=>`<button class="chip" data-acc-pick="${k}" aria-pressed="${acc===k}"><span class="accdot" style="background:${c}"></span>${l}</button>`).join("")}</div></div>${look==="std"?`<div><div class="lbl">${$t("Menyrad")}</div><div class="chips wrapchips">${BARS.map(([k,l,c])=>`<button class="chip" data-bars-pick="${k}" aria-pressed="${bars===k}"><span class="accdot" style="background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)"></span>${l}</button>`).join("")}</div></div>`:""}</div>
      <div class="lbl">${$t("Stil")}</div><div class="chips wrapchips">${STYLES.map(([k,l])=>`<button class="chip" data-style-pick="${k}" aria-pressed="${uiStyle===k}">${l}</button>`).join("")}</div>
      <div class="lbl">${$t("Textstorlek")}</div><div class="chips wrapchips">${FSIZES.map(([k,l],i)=>`<button class="chip" data-fs-pick="${k}" aria-pressed="${fsize===k}" style="font-size:${[14,16,18][i]}px">${l}</button>`).join("")}</div>`)}
    ${grp("lang",`${ic("globe")} ${$t("Språk")}`,esc(lname),`<div class="chips wrapchips">${LANG_LIST.map(([k,l])=>`<button class="chip" data-lang-pick="${k}" aria-pressed="${LANG===k}" lang="${k}">${l}</button>`).join("")}</div>${LANG!=="sv"?`<div class="actions"><button class="btn small" data-tropen="1">${ic("pencil")} ${$t("Förbättra översättningen")}</button>${MY.trHelp===true||isMod?`<button class="btn small" data-tlfix="1">${ic("pencil")} ${$t("Rätta texter där de står")}</button>`:""}</div><p class="hint" style="margin:0">${$t("Föreslå bättre texter och rösta på andras förslag.")} <button class="link" data-tlguide="1">${$t("Så gör du")}</button></p>`:""}`)}
@@ -6843,7 +6845,8 @@ function openSettings(){setOpen=true;setTimeout(fillPushBox,0);const ov=document
   if(ov){const box=ov.querySelector(".setbox");const y=box.scrollTop;const t=document.createElement("div");t.innerHTML=settingsHtml();const nb=t.querySelector(".setbox");box.innerHTML=nb.innerHTML;box.scrollTop=y;requestAnimationFrame(()=>{if(Math.abs(box.scrollTop-y)>1)box.scrollTop=y;});return;}
   document.body.insertAdjacentHTML("beforeend",settingsHtml());}
 function closeSettings(){setOpen=false;document.getElementById("setOv")?.remove();}
-document.addEventListener("click",e=>{const b=e.target.closest("#themeBtn,#setClose,#setOv,[data-style-pick],[data-fs-pick],[data-look-pick],[data-acc-pick],[data-logo-pick]");if(!b)return;
+document.addEventListener("click",e=>{const b=e.target.closest("#themeBtn,#setClose,#setOv,[data-style-pick],[data-fs-pick],[data-look-pick],[data-acc-pick],[data-logo-pick],[data-bars-pick]");if(!b)return;
+  if(b.dataset.barsPick){bars=b.dataset.barsPick;store.set("fk-bars",bars);applyTheme();if(setOpen)openSettings();return;}
   if(b.dataset.logoPick){logoPick=b.dataset.logoPick;store.set("fk-logo",logoPick);applyLogo();if(setOpen)openSettings();return;}
   if(b.dataset.fsPick){fsize=b.dataset.fsPick;store.set("fk-fs",fsize);applyTheme();if(setOpen)openSettings();return;}
   if(b.id==="themeBtn"){openSettings();return;}
