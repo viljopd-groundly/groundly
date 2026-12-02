@@ -370,7 +370,7 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
       </form>
       <div class="msg" aria-live="polite"></div>
       <div class="row" style="justify-content:space-between">
-        <button class="link" data-gswap>${up ? $t("Har du konto? Logga in") : $t("Nytt här? Skapa konto")}</button>
+        <button class="link" data-gswap>${up ? $t("Har du konto? Logga in") : $t("Ny här? Skapa konto")}</button>
         ${up ? "" : `<button class="link" data-greset>${$t("Glömt lösenordet?")}</button>`}
       </div></div>`;
     dlg.hidden = false;
