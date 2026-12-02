@@ -950,6 +950,14 @@ html:root:not([data-look]) .tip.hero{isolation:isolate}
 .intro .kicker{font:700 calc(13px*var(--fs))/1.3 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:8px}
 .wordmark{font-size:calc(25px*var(--fs))}
 .topbar .blogo{width:38px;height:38px}
+/* toppraden: G:et utan ruta blir första bokstaven i ordmärket (G + roundly). Appikonen behåller rutan. */
+.topbar #brandLogo{display:none!important}
+.topbar .brand{gap:0!important}
+.topbar .gmark{display:block;height:calc(36px*var(--fs));width:auto;margin-right:-1px;flex:none}
+:root[data-look="ticket"] .topbar .gmark{height:calc(40px*var(--fs))}
+.topbar .gm-g{display:none}
+:root:not([data-look="ticket"])[data-bars="light"] .topbar .gm-w{display:none}:root:not([data-look="ticket"])[data-bars="light"] .topbar .gm-g{display:block}
+.topbar .wordmark{position:relative;top:1px}
 .topbar:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--band);pointer-events:none}
 @media (min-width:761px){.topbar{overflow:hidden}}
 /* kalenderval */
@@ -1300,7 +1308,7 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
   </div>
 
   <header class="topbar">
-    <button class="brand" data-bn="hem" aria-label="Groundly, till startsidan"><img class="logo blogo" id="brandLogo" src="logos/dynamisk.png" width="34" height="34" alt="" decoding="async"><span class="wordmark"><span>Ground</span>ly</span><span class="betadot" title="Betaversion">beta</span></button><script>try{var gl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(gl))document.getElementById("brandLogo").src="logos/"+gl+".png";}catch(e){}</script>
+    <button class="brand" data-bn="hem" aria-label="Groundly, till startsidan"><img class="logo blogo" id="brandLogo" src="logos/dynamisk.png" width="34" height="34" alt="" decoding="async"><img class="gmark gm-w" src="logos/g-mark.png" width="44" height="40" alt=""><img class="gmark gm-g" src="logos/g-mark-green.png" width="44" height="40" alt=""><span class="wordmark" aria-hidden="true"><span>round</span>ly</span><span class="betadot" title="Betaversion">beta</span></button><script>try{var gl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(gl))document.getElementById("brandLogo").src="logos/"+gl+".png";}catch(e){}</script>
     <nav class="dnav" aria-label="Huvudmeny">
       <button class="dn" data-bn="hem">Hem</button>
       <button class="dn" data-bn="matcher">Matcher</button>
