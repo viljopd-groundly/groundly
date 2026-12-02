@@ -751,7 +751,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .msteams{font-size:calc(18px*var(--fs));line-height:1.35;margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.msteams .vs{color:var(--muted);font-weight:500}
 .msteams .link{display:inline-flex;align-items:center;gap:6px;font-size:calc(18px*var(--fs))}.msmeta{font-size:calc(14px*var(--fs));color:var(--muted)}
 .mstbl{flex:none;display:grid;gap:1px;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
-.mstr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface)}.mstr b.num{min-width:22px;text-align:right;color:var(--muted)}.mstr span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mstr small{color:var(--muted);font-weight:700}
+.mstr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface)}.mstr b.num{min-width:22px;text-align:right;color:var(--muted)}.mstr .mstn{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mstr small{color:var(--muted);font-weight:700}
 .mstr .crest.sm{top:0;margin:0}.msmeta b{color:var(--fg)}
 .msbox .detail{margin:4px 0}.msbox h3{margin:6px 0 0;font-size:calc(15px*var(--fs))}.mstk{font-size:calc(14px*var(--fs))}.mrow{cursor:pointer}.mini.mopen{font-weight:700}.mini .ic{width:13px;height:13px;vertical-align:-2px}
 @media (hover:hover){.mrow:hover{border-color:var(--muted)}.drow.mrow:hover,.hrow.mrow:hover,.next.mrow:hover{background:var(--line)}}.pvbox h3{margin:8px 0 0;font-size:calc(15px*var(--fs))}.pvbox p{margin:0;font-size:calc(14px*var(--fs))}
@@ -1664,7 +1664,7 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
 // Tillbaka: hoppar man från en vy till en annan (t.ex. arena → landslag) sparas varifrån man kom,
 // så att mobilens bakåt-gest och knappen "Tillbaka till …" leder rätt.
 const VIEW_SV={hem:$t("Hem"),klubbar:$t("Klubbar"),landslag:$t("Landslag"),arenor:$t("Arenor"),matcher:$t("Matcher"),tabell:$t("Tabeller"),tips:$t("Tips"),quiz:$t("Quiz"),resa:$t("Planera resa"),reportage:$t("Matchberättelser"),flode:$t("Aktivitet"),forum:$t("Forum"),mine:$t("Min fotboll"),profil:$t("Mitt konto")};
-let navPop=false,pendingJump=null,jumpFrom=null,topNav=false,RESA_BACK=null;
+let navPop=false,pendingJump=null,jumpFrom=null,topNav=false,RESA_BACK=null,NAV_Y=null,NAV_MS=null;
 // menyknappar (bottenmenyn och vyflikarna) är toppnivå och ger ingen tillbakapil; alla andra vybyten gör det
 function goTop(m){if(typeof TRIP_FROMHOME!=="undefined")TRIP_FROMHOME=null;if(m==="mine"&&typeof mySub!=="undefined"){mySub="home";mySubAuto=true;arView="list";}if(m==="resa"&&typeof RESA_TAB!=="undefined")RESA_TAB="plan";topNav=true;try{setMode(m);}finally{topNav=false;}}
 // mobil: lägg flikraden direkt under toppraden. Avståndet mäts i stället för att gissas, eftersom det skiljer mellan enheter (t.ex. tomma rader som ändå får mellanrum).
@@ -1688,7 +1688,9 @@ function clubBack(){const st=clubStack.pop();if(!st)return;openClub=st.openClub;
   if(st.mode==="landslag"){ntQ=st.ntQ;const el=document.getElementById("ntq");if(el)el.value=ntQ;}else{qEl.value=q;document.getElementById("qClear").hidden=!q;}
   render();syncBack();window.scrollTo(0,st.y||0);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-(st.y||0))>2)window.scrollTo(0,st.y||0);});}
 window.addEventListener("popstate",e=>{if(clubStack.length&&clubStack[clubStack.length-1].mode===mode){clubBack();return;}const st=e.state;if(!st||!st.m||!VIEW_SV[st.m])return;navPop=true;jumpFrom=st.from||null;try{setMode(st.m);}finally{navPop=false;}
-  const y=st.y||0;window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);});});
+  const y=st.y||0;window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);});
+  // kom man från en öppen matchruta (t.ex. Hela tabellen) öppnas den igen
+  if(st.ms&&typeof openMatchSheet==="function"){const ms=st.ms;try{history.replaceState({...st,ms:null},"");}catch(e){}setTimeout(()=>openMatchSheet(ms),0);}});
 // webbläsaren ska inte själv återställa scrollen vid bakåt: den gör det innan vyn hunnit bytas, så sidan hoppar (särskilt i Safari)
 try{history.scrollRestoration="manual";}catch(e){}
 // ---------- Anonym användningsstatistik ----------
@@ -1753,9 +1755,9 @@ function usageRef(){try{if(sessionStorage.getItem("fk-ref"))return;sessionStorag
 function usageStart(){try{usageRef();}catch(e){}track("s");try{track("v_"+mode);}catch(e){}setTimeout(()=>{try{track("c_"+usageCountry());}catch(e){}},4000);try{if(!store.get("fk-seen")){track("s_new");store.set("fk-seen","1");}}catch(e){}
   try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)track("s_pwa");}catch(e){}
   try{track("look_"+(typeof look!=="undefined"&&look?look:"std"));track("lang_"+LANG);if(document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches))track("dark");}catch(e){}}
-function setMode(m){const prev=mode,y0=window.scrollY;if(prev==="resa"&&m!=="resa"&&typeof resaGuard==="function"){const pop=navPop;if(resaGuard(()=>setMode(m))){if(pop){try{history.pushState({m:"resa"},"");}catch(e){}}return;}}if(m!==prev)track("v_"+m);if(m!==prev)repPopOrder=null;
+function setMode(m){const prev=mode,y0=NAV_Y!=null?NAV_Y:window.scrollY,ms0=NAV_MS;NAV_Y=null;NAV_MS=null;if(prev==="resa"&&m!=="resa"&&typeof resaGuard==="function"){const pop=navPop;if(resaGuard(()=>setMode(m))){if(pop){try{history.pushState({m:"resa"},"");}catch(e){}}return;}}if(m!==prev)track("v_"+m);if(m!==prev)repPopOrder=null;
   if(!navPop){jumpFrom=pendingJump&&pendingJump!==m?pendingJump:(!topNav&&prev!==m?prev:null);
-    if(prev!==m){try{history.replaceState({...(history.state||{}),m:prev,y:y0},"");history.pushState({m,from:jumpFrom,jump:!!jumpFrom},"");}catch(e){}}}
+    if(prev!==m){try{history.replaceState({...(history.state||{}),m:prev,y:y0,ms:ms0||null},"");history.pushState({m,from:jumpFrom,jump:!!jumpFrom},"");}catch(e){}}}
   pendingJump=null;if(m!==prev)clubStack=[];
   mode=m;store.set("fk-mode",m);window.__gmode=m;try{window.dispatchEvent(new CustomEvent("gmode",{detail:m}));}catch(e){}
   document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
@@ -2317,7 +2319,7 @@ function tblPos(l){if(!l)return null;if(XD.standings===undefined){loadXD("standi
 // matchrutan: de två lagens placering med länk till hela tabellen
 function matchTblHtml(m){if(tierOf(m)==="CUP"||!m.comp||!hasTable(m.comp)||!C[m.home]||!C[m.away])return"";const mp=tblPos(m.comp);if(!mp)return"";
   const a=mp[m.home],b=mp[m.away];if(!a||!b||a.g!==b.g)return"";
-  const row=(id,x)=>`<div class="mstr"><b class="num">${x.r}</b>${crest(id,C[id].n,20)}<span>${esc(C[id].n)}</span><small class="num">${$t("{0} p",[x.p])}</small></div>`;
+  const row=(id,x)=>`<div class="mstr"><b class="num">${x.r}</b>${crest(id,C[id].n,20)}<span class="mstn">${esc(C[id].n)}</span><small class="num">${$t("{0} p",[x.p])}</small></div>`;
   const rows=[[m.home,a],[m.away,b]].sort((x,y)=>x[1].r-y[1].r).map(x=>row(...x)).join("");
   return`<h3>${$t("Tabell")} · ${esc(lgT(m.comp))}</h3><div class="mstbl">${rows}</div><button class="link strong" data-tbl="${esc(m.comp)}" data-tblhl="${esc(m.home+","+m.away)}">${ic("table")} ${$t("Hela tabellen")}</button>`;}
 // historiska tabeller: räknas fram ur arkivets matcher (3 p för vinst). Lag med under hälften så många matcher som
@@ -2541,7 +2543,7 @@ function openMatchSheet(id){const m=matchById(id);if(!m)return;msId=id;factsLoad
 function closeMatchSheet(){const o=document.getElementById("msOv");if(o)o.remove();msId=null;}
 function refreshMatchSheet(){if(!msId)return;const o=document.getElementById("msOv");const m=matchById(msId);if(!o||!m)return;const sc=o.querySelector(".msbox").scrollTop;o.outerHTML=matchSheetHtml(m);const n=document.querySelector("#msOv .msbox");if(n)n.scrollTop=sc;}
 document.addEventListener("click",e=>{const ov=document.getElementById("msOv");
-  if(ov&&ov.contains(e.target)){if(e.target.closest("[data-tbl]")){closeMatchSheet();return;}const t=e.target.closest("#msClose,[data-msopen]");
+  if(ov&&ov.contains(e.target)){if(e.target.closest("[data-tbl]")){NAV_MS=msId;NAV_Y=window.scrollY;closeMatchSheet();return;}const t=e.target.closest("#msClose,[data-msopen]");
     if(t&&t.id==="msClose"){closeMatchSheet();return;}
     if(t&&t.dataset.msopen){const id=t.dataset.msopen;closeMatchSheet();const b=document.createElement("button");b.dataset.open=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove();return;}
     if(e.target===ov){closeMatchSheet();return;}
@@ -4549,7 +4551,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.dataset.ntview){ntView=t.dataset.ntview;openClub=null;renderNat();return;}
   if(t.dataset.ntconf){ntConf=t.dataset.ntconf;store.set("fk-ntconf",ntConf);openClub=null;renderNat();return;}
   if(t.dataset.teampick){pickTeam(t.dataset.teampick);return;}
-  if(t.dataset.teamview){pendingJump=mode;teamId=t.dataset.teamview;store.set("fk-team",teamId);matchView="team";store.set("fk-mview","team");setMode("matcher");const inp=document.getElementById("teamIn");if(inp)inp.value=C[teamId].n;window.scrollTo({top:0});return;}
+  if(t.dataset.teamview){pendingJump=mode;NAV_Y=window.scrollY;teamId=t.dataset.teamview;store.set("fk-team",teamId);matchView="team";store.set("fk-mview","team");setMode("matcher");const inp=document.getElementById("teamIn");if(inp)inp.value=C[teamId].n;window.scrollTo({top:0});return;}
   if(isArenaBtn(t)){arenaClick(t);return;}
   if(t.dataset.editatt){fillVenueList();editAtt=editAtt===t.dataset.editatt?null:t.dataset.editatt;myErr="";renderMine();
     // visa redigeringsrutan med rubriken överst på skärmen
@@ -4576,7 +4578,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.id==="newPost"||t.id==="cancelPost"||t.dataset.fkind||t.dataset.thread||t.dataset.delpost||t.dataset.hide){forumClick(t);return;}
   if(t.dataset.country){country=t.dataset.country;league="";openClub=null;renderClubs();return;}
   if(t.dataset.league!==undefined){league=t.dataset.league;openClub=null;renderClubs();return;}
-  if(t.dataset.tbl!==undefined){pendingJump=mode;tblLeague=t.dataset.tbl;tblHL=t.dataset.tblhl||null;tblHLJump=!!tblHL;store.set("fk-tbl",tblLeague);window.scrollTo({top:0});setMode("tabell");return;}
+  if(t.dataset.tbl!==undefined){pendingJump=mode;if(NAV_Y==null)NAV_Y=window.scrollY;tblLeague=t.dataset.tbl;tblHL=t.dataset.tblhl||null;tblHLJump=!!tblHL;store.set("fk-tbl",tblLeague);window.scrollTo({top:0});setMode("tabell");return;}
   if(t.dataset.tblc!==undefined){const ls=tblLeagues(true).filter(x=>x.c===t.dataset.tblc);if(ls.length){tblLeague=ls[0].l;tblHL=null;store.set("fk-tbl",tblLeague);}renderTable();return;}
   if(t.dataset.tbll!==undefined){tblLeague=t.dataset.tbll;tblHL=null;store.set("fk-tbl",tblLeague);renderTable();return;}
   if(t.id==="askAi"){askClaude();return;}
