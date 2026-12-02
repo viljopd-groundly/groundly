@@ -749,7 +749,10 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .pvbox{max-height:calc(100vh - 40px);overflow:auto;gap:8px}
 .msbox{max-width:480px}.mshead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .msteams{font-size:calc(18px*var(--fs));line-height:1.35;margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.msteams .vs{color:var(--muted);font-weight:500}
-.msteams .link{display:inline-flex;align-items:center;gap:6px;font-size:calc(18px*var(--fs))}.msmeta{font-size:calc(14px*var(--fs));color:var(--muted)}.msmeta b{color:var(--fg)}
+.msteams .link{display:inline-flex;align-items:center;gap:6px;font-size:calc(18px*var(--fs))}.msmeta{font-size:calc(14px*var(--fs));color:var(--muted)}
+.mstbl{flex:none;display:grid;gap:1px;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
+.mstr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface)}.mstr b.num{min-width:22px;text-align:right;color:var(--muted)}.mstr span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mstr small{color:var(--muted);font-weight:700}
+.mstr .crest.sm{top:0;margin:0}.msmeta b{color:var(--fg)}
 .msbox .detail{margin:4px 0}.msbox h3{margin:6px 0 0;font-size:calc(15px*var(--fs))}.mstk{font-size:calc(14px*var(--fs))}.mrow{cursor:pointer}.mini.mopen{font-weight:700}.mini .ic{width:13px;height:13px;vertical-align:-2px}
 @media (hover:hover){.mrow:hover{border-color:var(--muted)}.drow.mrow:hover,.hrow.mrow:hover,.next.mrow:hover{background:var(--line)}}.pvbox h3{margin:8px 0 0;font-size:calc(15px*var(--fs))}.pvbox p{margin:0;font-size:calc(14px*var(--fs))}
 .sechead .actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -2283,7 +2286,7 @@ function renderTeamRes(){const el=document.getElementById("teamRes");if(!el)retu
   if(dbState!=="ready"){el.innerHTML=`<div class="empty">${dbState==="loading"?$t("Hämtar matchschemat…"):$t("Matchschemat kan inte visas här.")}</div>`;return;}
   const c=C[teamId];const now=Date.now();const ms=MATCHES.filter(m=>m.home===teamId||m.away===teamId).sort(sortM);
   const home=ms.filter(m=>m.home===teamId).length;const up=ms.filter(m=>!(m.kickoff&&Date.parse(m.kickoff)<now-2*36e5));const played=ms.length-up.length;
-  let h=`<div class="teamhead">${crest(c.id,c.n,40)}<div><b>${esc(c.n)}</b><div class="meta">${$t("{0} {1} i schemat · {2} hemma · {3} borta",[ms.length,ms.length===1?$t("match"):$t("matcher"),home,ms.length-home])}${played?$t(" · {0} spelade",[played]):""}</div></div></div>`;
+  let h=`<div class="teamhead">${crest(c.id,c.n,40)}<div><b>${esc(c.n)}</b><div class="meta">${$t("{0} {1} i schemat · {2} hemma · {3} borta",[ms.length,ms.length===1?$t("match"):$t("matcher"),home,ms.length-home])}${played?$t(" · {0} spelade",[played]):""}</div></div>${!isNat(c)&&hasTable(c.l)?`<button class="btn small" style="margin-left:auto" data-tbl="${esc(c.l)}" data-tblhl="${esc(c.id)}">${ic("table")} ${$t("Tabell")}</button>`:""}</div>`;
   if(!ms.length){el.innerHTML=h+`<div class="empty"><b>${$t("Inga matcher i schemat för {0} än.",[esc(c.n)])}</b><div>${$t("Schemat täcker hela säsongen i Premier League, Championship, La Liga, Serie A, Bundesliga, 2. Bundesliga, 3. Liga, Ligue 1, Eredivisie och portugisiska ligan, plus Allsvenskan, Superettan, MLS och Champions League fram till början av november. Fler serier och cuper kommer med matchdata från API-Football.")}</div></div>`;return;}
   // spelade matcher döljs bakom en knapp, kommande visas 5 i taget
   const pastL=ms.filter(m=>!up.includes(m)),showPast=!!LIM["tp:"+teamId];
@@ -2301,6 +2304,22 @@ function matchRow(m,now,km){const past=m.kickoff&&Date.parse(m.kickoff)<now-2*36
   </div>`;}
 // ---------- serietabeller ----------
 let tblLeague=null,tblHL=null,tblHLJump=false,tblSeason="",TBLIDX=null;
+// tblHL kan vara ett eller flera lag-id (kommaseparerade), t.ex. båda lagen i en match
+const tblIsHL=id=>!!tblHL&&String(tblHL).split(",").includes(id);
+// lagens placering i en liga: officiell tabell (med liveresultat) om den finns, annars uträknad ur resultaten
+let TBLPOS={};
+function tblPos(l){if(!l)return null;if(XD.standings===undefined){loadXD("standings").then(()=>{TBLPOS={};try{refreshMatchSheet();}catch(e){}});return null;}
+  const key=(XD.standings&&XD.standings.updated||"")+"|"+MATCHES.length+"|"+MATCHES.filter(m=>m.live).length;if(TBLPOS[l]&&TBLPOS[l].k===key)return TBLPOS[l].m;
+  const mp={};const off=XD.standings&&XD.standings.leagues&&XD.standings.leagues[l];
+  if(off&&off.groups&&off.groups.some(g=>g.rows.length)){const LG=liveGroups(l,off);LG.groups.forEach((g,gi)=>g.rows.forEach(r=>{if(r[0])mp[r[0]]={r:r[2],p:r[9],s:r[3],g:gi};}));}
+  else if(dbState==="ready"){const T=leagueTable(l);if(T.played)T.list.forEach((r,i)=>{mp[r.id]={r:i+1,p:r.p,s:r.s,g:0};});}
+  TBLPOS[l]={k:key,m:mp};return mp;}
+// matchrutan: de två lagens placering med länk till hela tabellen
+function matchTblHtml(m){if(tierOf(m)==="CUP"||!m.comp||!hasTable(m.comp)||!C[m.home]||!C[m.away])return"";const mp=tblPos(m.comp);if(!mp)return"";
+  const a=mp[m.home],b=mp[m.away];if(!a||!b||a.g!==b.g)return"";
+  const row=(id,x)=>`<div class="mstr"><b class="num">${x.r}</b>${crest(id,C[id].n,20)}<span>${esc(C[id].n)}</span><small class="num">${$t("{0} p",[x.p])}</small></div>`;
+  const rows=[[m.home,a],[m.away,b]].sort((x,y)=>x[1].r-y[1].r).map(x=>row(...x)).join("");
+  return`<h3>${$t("Tabell")} · ${esc(lgT(m.comp))}</h3><div class="mstbl">${rows}</div><button class="link strong" data-tbl="${esc(m.comp)}" data-tblhl="${esc(m.home+","+m.away)}">${ic("table")} ${$t("Hela tabellen")}</button>`;}
 // historiska tabeller: räknas fram ur arkivets matcher (3 p för vinst). Lag med under hälften så många matcher som
 // de flesta (t.ex. kvallag som bara spelat två kvalmatcher) räknas inte in.
 function archiveTable(d){const n=d.t.length,st=d.t.map((t,i)=>({i,name:t[0],id:t[1]||null,s:0,v:0,o:0,f:0,gm:0,im:0,p:0,form:[]}));
@@ -2341,7 +2360,7 @@ function liveGroups(league,off){const up=Date.parse(XD.standings&&XD.standings.u
   return{groups,n,lv};}
 function officialRowsHtml(g,fav,lv){return g.rows.map(r=>{const[id,name,rank,s,v,o,f,gm,im,p,form,desc]=r;const c=id&&C[id];const gd=gm-im;
   const fm=String(form||"").slice(-5).split("").filter(x=>FORM_SV[x]).map(x=>{const y=FORM_SV[x];return`<i class="fm ${y==="V"?"w":y==="F"?"l":"d"}" title="${y==="V"?$t("Vinst"):y==="F"?$t("Förlust"):$t("Oavgjort")}">${y}</i>`;}).join("");
-  return`<tr class="${id&&id===tblHL?"hl":""}${id&&fav.has(id)?" fav":""}"${desc?` title="${esc(desc)}"`:""}><td class="n">${rank}</td><td class="tl">${c?`<button class="tteam" data-open="${esc(id)}">${crest(id,c.n,20)}<span>${esc(c.n)}</span>${lv&&lv.has(id)?`<i class="tlive" title="${$t("Spelar just nu")}"></i>`:""}</button>`:`<span class="tteam">${esc(name)}</span>`}</td><td class="n">${s}</td><td class="n">${v}</td><td class="n">${o}</td><td class="n">${f}</td><td class="n">${gd>0?"+":""}${gd}</td><td class="n"><b>${p}</b></td><td class="fcol">${fm}</td></tr>`;}).join("");}
+  return`<tr class="${id&&tblIsHL(id)?"hl":""}${id&&fav.has(id)?" fav":""}"${desc?` title="${esc(desc)}"`:""}><td class="n">${rank}</td><td class="tl">${c?`<button class="tteam" data-open="${esc(id)}">${crest(id,c.n,20)}<span>${esc(c.n)}</span>${lv&&lv.has(id)?`<i class="tlive" title="${$t("Spelar just nu")}"></i>`:""}</button>`:`<span class="tteam">${esc(name)}</span>`}</td><td class="n">${s}</td><td class="n">${v}</td><td class="n">${o}</td><td class="n">${f}</td><td class="n">${gd>0?"+":""}${gd}</td><td class="n"><b>${p}</b></td><td class="fcol">${fm}</td></tr>`;}).join("");}
 const TBL_HEAD=`<thead><tr><th>#</th><th class="tl">${$t("Lag")}</th><th title="${$t("Spelade")}">S</th><th title="${$t("Vinster")}">V</th><th title="${$t("Oavgjorda")}">O</th><th title="${$t("Förluster")}">F</th><th title="${$t("Målskillnad")}">+/−</th><th title="${$t("Poäng")}">P</th><th class="fcol">${$t("Form")}</th></tr></thead>`;
 // assist visas bara där serien registrerar assist ordentligt: minst 10 spelare på listan och
 // minst 0,45 assist per mål bland topplistorna (bra serier ligger på 0,5–0,75). Räknas om på varje natts data.
@@ -2402,7 +2421,7 @@ function renderTable(){const ls=tblLeagues(true);if(!ls.length)return;
   const note=!T.played?`<p class="hint">${$t("Inga resultat från {0} finns i appen än, så alla står på noll.{1}",[esc(lgT(tblLeague)),newSrc?$t(" Resultaten kommer när den nya matchkällan är igång."):""])}</p>`:"";
   const fdot=r=>r.form.slice(-5).map(x=>`<i class="fm ${x==="V"?"w":x==="F"?"l":"d"}" title="${x==="V"?$t("Vinst"):x==="F"?$t("Förlust"):$t("Oavgjort")}">${x}</i>`).join("");
   box.innerHTML=`<article class="tip tblcard">${head}${note}<div class="tblwrap"><table class="ltbl">${TBL_HEAD}<tbody>
-    ${T.list.map((r,i)=>{const c=C[r.id];const gd=r.gm-r.im;return`<tr class="${r.id===tblHL?"hl":""}${fav.has(r.id)?" fav":""}"><td class="n">${i+1}</td><td class="tl"><button class="tteam" data-open="${esc(r.id)}">${crest(r.id,c.n,20)}<span>${esc(c.n)}</span></button></td><td class="n">${r.s}</td><td class="n">${r.v}</td><td class="n">${r.o}</td><td class="n">${r.f}</td><td class="n">${gd>0?"+":""}${gd}</td><td class="n"><b>${r.p}</b></td><td class="fcol">${fdot(r)}</td></tr>`;}).join("")}</tbody></table></div></article>${statBoardHtml(tblLeague)}`;}
+    ${T.list.map((r,i)=>{const c=C[r.id];const gd=r.gm-r.im;return`<tr class="${tblIsHL(r.id)?"hl":""}${fav.has(r.id)?" fav":""}"><td class="n">${i+1}</td><td class="tl"><button class="tteam" data-open="${esc(r.id)}">${crest(r.id,c.n,20)}<span>${esc(c.n)}</span></button></td><td class="n">${r.s}</td><td class="n">${r.v}</td><td class="n">${r.o}</td><td class="n">${r.f}</td><td class="n">${gd>0?"+":""}${gd}</td><td class="n"><b>${r.p}</b></td><td class="fcol">${fdot(r)}</td></tr>`;}).join("")}</tbody></table></div></article>${statBoardHtml(tblLeague)}`;}
   // hoppa till det markerade laget bara en gång; tabellen ritas om när data kommer in och då ska man kunna skrolla fritt
   if(tblHL&&tblHLJump){const el=box.querySelector("tr.hl");if(el){el.scrollIntoView({block:"center"});tblHLJump=false;}}}
 // trupp och spelarstatistik per klubb
@@ -2503,12 +2522,13 @@ function matchSheetHtml(m){const H=C[m.home],A=C[m.away];const now=Date.now();co
   const tix=past||!H?"":`<div class="actions">${H.tix?`<a class="btn small primary" href="${esc(H.tix)}" target="_blank" rel="noopener">${ic("ticket")} ${$t("Köp biljetter hos {0}",[esc(H.n)])}</a>`:hu?`<a class="btn small primary" href="${esc(hu)}" target="_blank" rel="noopener">${ic("ticket")} ${$t("Biljetter på {0} hemsida",[esc(/[sxz]$/i.test(H.n)?H.n:H.n+"s")])}</a>`:""}<a class="${H.tix||hu?"link":"btn small primary"}" href="${esc(srch(H))}" target="_blank" rel="noopener">${$t("Sök biljettsidan")}</a></div><p class="meta">${$t("Köp via klubben, inte andrahandssajter.")}</p>${tp.tk?`<div class="mstk">${tp.tk}</div>`:""}`;
   const awayTix=!past&&A&&!isNat(A)&&!(H&&isNat(H))?`<p class="meta">${$t("Håller du på {0}? Bortabiljetter säljs ofta via bortaklubben:",[esc(A.n)])} <a class="link" href="${esc(A.tix||webUrl(A)||srch(A))}" target="_blank" rel="noopener">${A.tix?$t("köp hos"):$t("gå till")} ${esc(A.n)}</a>.</p>`:"";
   const det=H&&!past?`<dl class="detail">${tp.tr}${webRow(H)}</dl>`:"";
-  const cap=H&&H.s===m.venue&&H.cap&&!smallM(m)?$t(" · {0} platser",[fmtCap(H.cap)]):"";const facts=past?"":factsList(m);
+  const cap=H&&H.s===m.venue&&H.cap&&!smallM(m)?$t(" · {0} platser",[fmtCap(H.cap)]):"";const mtb=matchTblHtml(m);const facts=past?"":factsList(m,mtb?{noTbl:1}:null);
   return`<div id="msOv" class="phview on askov" role="dialog" aria-modal="true" aria-labelledby="msT"><div class="compose askbox pvbox msbox">
     <div class="mshead"><div class="mp">${comp}${m.live&&!m.live.done?`<span class="pill livepill">${$t("Live")} ${esc(liveMin(m.live))}</span>`:past?`<span class="pill">${$t("Spelad")}</span>`:""}</div><button class="btn small" id="msClose">${$t("Stäng")}</button></div>
     <h2 id="msT" class="msteams">${team(m.home,m.homeName)}<span class="vs">${m.score?`<b class="num">${esc(String(m.score).slice(0,9))}</b>`:"–"}</span>${team(m.away,m.awayName)}</h2>
     <p class="msmeta"><b>${when}</b><br>${esc(m.venue||$t("Arena ej angiven"))}${cap} · ${esc(m.city||"")}${m.country?", "+esc($t(m.country)):""}</p>
     ${past||m.live?goalsHtml(m):""}
+    ${mtb}
     ${facts?`<h3>${$t("Om matchen")}</h3>${facts}`:""}
     ${past?"":`<h3>${$t("Biljetter")}</h3>${tix||`<p class="meta">${$t("Vi har ingen biljettlänk för den här matchen.")}</p>`}${awayTix}`}
     ${det}
@@ -2521,7 +2541,7 @@ function openMatchSheet(id){const m=matchById(id);if(!m)return;msId=id;factsLoad
 function closeMatchSheet(){const o=document.getElementById("msOv");if(o)o.remove();msId=null;}
 function refreshMatchSheet(){if(!msId)return;const o=document.getElementById("msOv");const m=matchById(msId);if(!o||!m)return;const sc=o.querySelector(".msbox").scrollTop;o.outerHTML=matchSheetHtml(m);const n=document.querySelector("#msOv .msbox");if(n)n.scrollTop=sc;}
 document.addEventListener("click",e=>{const ov=document.getElementById("msOv");
-  if(ov&&ov.contains(e.target)){const t=e.target.closest("#msClose,[data-msopen]");
+  if(ov&&ov.contains(e.target)){if(e.target.closest("[data-tbl]")){closeMatchSheet();return;}const t=e.target.closest("#msClose,[data-msopen]");
     if(t&&t.id==="msClose"){closeMatchSheet();return;}
     if(t&&t.dataset.msopen){const id=t.dataset.msopen;closeMatchSheet();const b=document.createElement("button");b.dataset.open=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove();return;}
     if(e.target===ov){closeMatchSheet();return;}
@@ -4968,7 +4988,7 @@ function stRow(comp,id){const L=XD.standings&&XD.standings.leagues&&XD.standings
 function factsLoad(cb){const need=["standings","players"].filter(n=>!XD[n]);if(!need.length)return false;Promise.all(need.map(loadXD)).then(cb,()=>{});return true;}
 function matchFacts(m,opt){const out=[];const hn=tnm(m,"home"),an=tnm(m,"away");const H=stRow(m.comp,m.home),A=stRow(m.comp,m.away);
   if(H&&A&&H.r[3]>0){const hp=H.r[2],ap=A.r[2];
-    out.push((hp<=3&&ap<=3?$t("Toppmöte.")+" ":"")+$t("Tabellen: {0} på plats {1}, {2} på plats {3} av {4}.",[esc(hn),hp,esc(an),ap,H.n]));
+    if(opt&&opt.noTbl){if(hp<=3&&ap<=3)out.push($t("Toppmöte."));}else out.push((hp<=3&&ap<=3?$t("Toppmöte.")+" ":"")+$t("Tabellen: {0} på plats {1}, {2} på plats {3} av {4}.",[esc(hn),hp,esc(an),ap,H.n]));
     const w=f=>(String(f||"").slice(-5).match(/W/g)||[]).length;
     const wn=n=>$tn(n,"1 vinst","{n} vinster");if(H.r[10]&&A.r[10])out.push($t("Form senaste fem: {0} {1}, {2} {3}.",[esc(hn),wn(w(H.r[10])),esc(an),wn(w(A.r[10]))]));}
   if(FX_PAST&&m.home&&m.away){const ko=m.kickoff?m.kickoff.slice(0,10):"9999";let last=null;
@@ -4978,7 +4998,7 @@ function matchFacts(m,opt){const out=[];const hn=tnm(m,"home"),an=tnm(m,"away");
   if(g&&(g[1]===m.home||g[1]===m.away))out.push($t("Ligans bästa målskytt {0} ({1} mål) spelar för {2}.",[esc(g[0]),g[2],esc(g[1]===m.home?hn:an)]));
   if(smallM(m)&&!(opt&&opt.noTip))out.push($t("Biljetter går oftast att köpa på plats. De brukar vara billiga, och du kommer nära planen."));
   return out;}
-const factsList=m=>{const f=matchFacts(m);return f.length?`<ul class="mfacts">${f.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";};
+const factsList=(m,opt)=>{const f=matchFacts(m,opt);return f.length?`<ul class="mfacts">${f.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";};
 function heroWhy(m){const dby=derbyOf(m),fav=isFav(m.home)||isFav(m.away);
   return dby?`${esc($t(dby[1]))}. ${esc($t(String(dby[4]||"")).split(". ")[0])}.`:fav?$t("Ditt favoritlag spelar."):`${esc(m.comp||"")}${!smallM(m)&&C[m.home]&&C[m.home].cap?$t(" inför upp till {0} åskådare",[C[m.home].cap.toLocaleString(LOC)]):""}.`;}
 // Mer om matchen gäller alla matcher i karusellen: öppna en gång, bläddra och se fakta för varje
