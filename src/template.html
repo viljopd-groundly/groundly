@@ -3832,7 +3832,7 @@ function travelRows(c,parts){if(!c.s)return parts?{tr:"",tk:""}:"";const a=trave
   const tr=st||walk||trChips?`${st?`<div><b>${esc(st[0])}</b>${walk?$t(" · ca {0} min promenad",[walk]):""}</div>`:walk?`<div>${$t("ca {0} min promenad från närmaste station",[walk])}</div>`:""}${trChips?`<div class="accs">${trChips}</div>`:""}`:de?`<span class="meta">${de.trim()}</span>`:"";
   // medlemskap visas bara när det faktiskt krävs (de flesta klubbar säljer till alla)
   const mem=a.yn.member;const tkChips=mem&&mem.y>mem.n?ynChip(a,"member",$t("Medlemskap krävs")):"";
-  const tk=a.where.length||a.price.length||a.away.length||tkChips?`${a.where.length?`<div>${esc(a.where[0])}</div>`:""}${a.price.length?`<div class="meta">${$t("Rapporterade priser: {0}",[uniq(a.price).slice(0,3).map(esc).join(", ")])}</div>`:""}${a.away.length?`<div class="meta">${$t("Bortasektion: {0}",[esc(a.away[0])])}</div>`:""}${tkChips?`<div class="accs">${tkChips}</div>`:""}`:`<span class="meta">${$t("Ingen information än.")}</span>`;
+  const tk=a.where.length||a.price.length||a.away.length||tkChips?`${a.where.length?`<div>${esc(a.where[0])}</div>`:""}${a.price.length?`<div class="meta">${$t("Rapporterade priser: {0}",[uniq(a.price).slice(0,3).map(esc).join(", ")])}</div>`:""}${a.away.length?`<div class="meta">${$t("Bortasektion: {0}",[esc(a.away[0])])}</div>`:""}${tkChips?`<div class="accs">${tkChips}</div>`:""}`:"";
   const by=a.n?`<div class="meta">${$t("Från {0} {1}.",[a.n,a.n===1?$t("besökare"):$t("besökare|pl")])}</div>`:"";
   const tkHas=a.where.length||a.price.length||a.away.length||tkChips;
   // "Resa hit" visas bara när det finns något att visa
