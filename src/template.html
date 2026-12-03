@@ -668,7 +668,8 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .accdet>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-weight:600;font-size:calc(14px*var(--fs));padding:6px 0}.accdet>summary::-webkit-details-marker{display:none}
 .accdet>summary .meta{font-weight:500}.accdet>summary:after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 0 0 4px;flex:none}
 .accdet[open]>summary:after{transform:rotate(-135deg);margin-top:3px}.accdet>summary .ic{width:14px;height:14px;color:var(--accent)}
-.selrow{display:flex;gap:8px}.selrow[hidden]{display:none}.selw{position:relative;display:flex;flex:1 1 0;min-width:0;max-width:260px}.dsel{width:100%}.selw[hidden]{display:none}
+.selrow{display:flex;gap:8px}
+.tblqw{margin-bottom:10px}.tblqw .search{margin:0}#tblSug .rsugi b{display:flex;align-items:center;gap:8px}#tblSug .crest.sm{top:0;margin:0}.selrow[hidden]{display:none}.selw{position:relative;display:flex;flex:1 1 0;min-width:0;max-width:260px}.dsel{width:100%}.selw[hidden]{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dsel{appearance:none;-webkit-appearance:none;font:600 calc(14px*var(--fs)) var(--f-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 36px 9px 15px;max-width:100%;cursor:pointer;text-overflow:ellipsis}
 .selw:after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;color:var(--muted)}
@@ -1423,6 +1424,7 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
 
   <!-- Tabeller -->
   <section id="v-tabell" hidden style="display:contents">
+    <div class="rsugw tblqw"><label class="search" for="tblQ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tblQ" type="search" placeholder="Sök land, serie eller lag" autocomplete="off" enterkeyhint="search" aria-controls="tblSug" aria-expanded="false"></label><div id="tblSug" class="rsug" role="listbox" hidden></div></div>
     <div class="selrow"><label class="selw"><span class="vh">Land</span><select id="tblCSel" class="dsel"></select></label><label class="selw"><span class="vh">Serie</span><select id="tblLSel" class="dsel"></select></label></div>
     <div class="selrow" id="tblSRow" hidden><label class="selw"><span class="vh">Säsong</span><select id="tblSSel" class="dsel"></select></label></div>
     <div id="tblBox"></div>
@@ -2437,7 +2439,29 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.tblpick){tblLeague=t.dataset.tblpick;tblSeason="";renderTable();return;}
   if(myState!=="ready"){window.groundlyLogin?.("in");return;}const l=tblLeague;const on=(MY.favLeagues||[]).includes(l);
   mutate(d=>{d.favLeagues=(d.favLeagues||[]).filter(x=>x!==l);if(!on)d.favLeagues.push(l);});toast(on?$t("{0} borttagen från dina serier",[lgT(l)]):$t("{0} tillagd i dina serier",[lgT(l)]),"star");setTimeout(()=>{if(mode==="tabell")renderTable();},30);});
-function renderTable(){const ls=tblLeagues(true);if(!ls.length)return;
+// sök i Tabeller: land, serie eller lag
+function tblSuggest(v){const nq=norm(v||"");if(nq.length<2)return[];const ls=tblLeagues(true),lset=new Set(ls.map(x=>x.l)),out=[];
+  const sc=t=>{const n=norm(t);return n.startsWith(nq)?0:n.split(/[\s-]+/).some(w=>w.startsWith(nq))?1:n.includes(nq)?2:9;};
+  const cs=[...new Set(ls.map(x=>x.c))].map(c=>({c,s:sc($t(c))})).filter(x=>x.s<9).sort((a,b)=>a.s-b.s||$t(a.c).localeCompare($t(b.c))).slice(0,3);
+  cs.forEach(x=>out.push({kind:"c",k:x.c,label:$t(x.c),meta:$tn(ls.filter(y=>y.c===x.c).length,"1 serie","{n} serier"),g:$t("Länder")}));
+  ls.map(x=>({x,s:sc(x.l)})).filter(y=>y.s<9).sort((a,b)=>a.s-b.s||a.x.t-b.x.t).slice(0,5).forEach(({x})=>out.push({kind:"l",k:x.l,label:x.l,meta:$t(x.c),g:$t("Serier")}));
+  Object.values(C).filter(c=>c.l&&lset.has(c.l)&&!isNat(c)).map(c=>({c,s:sc(c.n)})).filter(y=>y.s<2).sort((a,b)=>a.s-b.s||(a.c.t||9)-(b.c.t||9)).slice(0,5).forEach(({c})=>out.push({kind:"t",k:c.id,label:c.n,meta:c.l,g:$t("Lag")}));
+  return out;}
+function showTblSug(){const inp=document.getElementById("tblQ"),box=document.getElementById("tblSug");if(!inp||!box)return;const L=tblSuggest(inp.value);
+  if(!L.length){box.hidden=!norm(inp.value).length||norm(inp.value).length<2;box.innerHTML=box.hidden?"":`<div class="rsugh">${$t("Inget hittades")}</div>`;inp.setAttribute("aria-expanded",String(!box.hidden));return;}
+  let g="";box.innerHTML=L.map(x=>{const h=x.g!==g?`<div class="rsugh">${esc(x.g)}</div>`:"";g=x.g;return h+`<button type="button" class="rsugi" role="option" data-tq="${x.kind}" data-tqk="${esc(x.k)}"><b>${x.kind==="t"&&C[x.k]?crest(x.k,C[x.k].n,18)+" ":""}${esc(x.label)}</b><span class="meta">${esc(x.meta)}</span></button>`;}).join("");
+  box.hidden=false;inp.setAttribute("aria-expanded","true");}
+function pickTbl(kind,k){const ls=tblLeagues(true);tblSeason="";tblHL=null;tblHLJump=false;
+  if(kind==="c"){const inC=ls.filter(x=>x.c===k).sort((a,b)=>(a.w-b.w)||a.t-b.t);if(!inC.length)return;tblLeague=inC[0].l;}
+  else if(kind==="l")tblLeague=k;
+  else if(kind==="t"&&C[k]){tblLeague=C[k].l;tblHL=k;tblHLJump=true;}
+  store.set("fk-tbl",tblLeague);const inp=document.getElementById("tblQ");if(inp){inp.value="";inp.blur();inp.setAttribute("aria-expanded","false");}const box=document.getElementById("tblSug");if(box)box.hidden=true;
+  renderTable();if(kind==="c"){const sl=document.getElementById("tblLSel");if(sl)sl.classList.add("on");}}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="tblQ")showTblSug();});
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="tblQ"&&e.key==="Enter"){e.preventDefault();const b=document.querySelector("#tblSug [data-tq]");if(b)pickTbl(b.dataset.tq,b.dataset.tqk);}else if(e.target&&e.target.id==="tblQ"&&e.key==="Escape"){document.getElementById("tblSug").hidden=true;}});
+document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="tblQ")setTimeout(()=>{const b=document.getElementById("tblSug");if(b&&!b.contains(document.activeElement))b.hidden=true;},180);});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tq]");if(b){e.preventDefault();pickTbl(b.dataset.tq,b.dataset.tqk);}});
+function renderTable(){const ls=tblLeagues(true);if(!ls.length)return;{const q=document.getElementById("tblQ");if(q)q.placeholder=$t("Sök land, serie eller lag");}
   // hämta tabeller och spelarstatistik en gång. (Förut kunde spelarfilen bli klar först och då ritades tabellen om i en
   // oändlig loop medan tabellfilen fortfarande laddades – sidan låste sig.)
   for(const nm of ["standings","players"])if(!xdP[nm])loadXD(nm).then(()=>{if(mode==="tabell")renderTable();});
