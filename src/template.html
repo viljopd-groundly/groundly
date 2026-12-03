@@ -1121,6 +1121,19 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-look="ticket"] .heroswipe .teams.big .crest{width:32px!important;height:32px!important}:root[data-look="ticket"] .tip.heroswipe>.lbl{font-size:calc(19px*var(--fs));font-weight:700;letter-spacing:0}:root[data-look="ticket"] .heroswipe .heroslide>.cd{font-size:calc(15px*var(--fs));margin-top:4px}.heroswipe .heroslide>.cd b{white-space:nowrap}:root[data-look="ticket"] .heroswipe .heroslide>.venue{margin-top:2px}:root[data-look="ticket"] .tip.hero.wkcard .teams.big{font-size:calc(20px*var(--fs))}
 
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
+/* Groundly ljus: samma typsnitt och rubriker som Biljetten mörk (smala versaler) */
+:root.ny:not([data-look="ticket"]){--f-display:"GL Shoulders","Arial Narrow",sans-serif;--f-body:"GL Public",system-ui,sans-serif}
+:root.ny:not([data-look="ticket"]) .name,:root.ny:not([data-look="ticket"]) .tip h2.name,:root.ny:not([data-look="ticket"]) .wordmark,:root.ny:not([data-look="ticket"]) .intro .tagline,:root.ny:not([data-look="ticket"]) .teams.big{text-transform:uppercase;font-weight:800;letter-spacing:.005em}
+:root.ny:not([data-look="ticket"]) .tip h2.name{font-size:calc(26px*var(--fs));line-height:1.1}
+:root.ny:not([data-look="ticket"]) .intro .tagline{font-size:calc(34px*var(--fs));line-height:1.08}
+:root.ny:not([data-look="ticket"]) .wordmark{font-size:calc(28px*var(--fs))}
+:root.ny:not([data-look="ticket"]) .tip.hero .teams.big{font-size:calc(19px*var(--fs))}
+:root.ny:not([data-look="ticket"]) .tip.heroswipe>.lbl{font-size:calc(19px*var(--fs));font-weight:700;letter-spacing:0}
+:root.ny:not([data-look="ticket"]) .heroswipe .heroslide>.cd{font-size:calc(15px*var(--fs));margin-top:4px}
+:root.ny:not([data-look="ticket"]) .tip.hero.wkcard .teams.big{font-size:calc(20px*var(--fs))}
+:root.ny:not([data-look="ticket"]) #homeBody>.tip>.lbl:first-child,:root.ny:not([data-look="ticket"]) #homeBody>.hmas>div>.tip>.lbl:first-child,:root.ny:not([data-look="ticket"]) #homeBody>.tip>.sechead:first-child>.lbl,:root.ny:not([data-look="ticket"]) #homeBody>.hmas>div>.tip>.sechead:first-child>.lbl{text-transform:uppercase;font-weight:800;letter-spacing:.005em;font-size:calc(26px*var(--fs));line-height:1.1}
+:root.ny:not([data-look="ticket"]) #homeBody>.tip.heroswipe>.lbl,:root.ny:not([data-look="ticket"]) #homeBody>.hmas>div>.tip.heroswipe>.lbl{font-size:calc(26px*var(--fs))!important;font-weight:800!important;letter-spacing:.005em!important;padding-left:0!important}
+:root.ny:not([data-look="ticket"]) .nexttrip .ntcity{text-transform:uppercase;font-weight:800}
 /* Groundly ljus: mörkgröna menyer överst och nederst, så att de skiljer sig från sidan */
 :root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar{background:#173d2b!important;border-bottom:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (max-width:760px){:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar{box-shadow:0 0 0 100vmax #173d2b!important;clip-path:inset(0 -100vmax)}}
