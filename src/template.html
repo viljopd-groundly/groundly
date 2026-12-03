@@ -1681,9 +1681,18 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
 // iPhone: efter att tangentbordet stängts kan Safari/hemskärmsappen lämna kvar en förskjutning, så att bottenmenyn
 // (och tillbakapilen) fastnar mitt på skärmen och inte går att trycka på. När inget fält har fokus nollställs förskjutningen.
 (function(){const isField=el=>el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);let tm=0;
-  function heal(){clearTimeout(tm);tm=setTimeout(()=>{if(isField(document.activeElement))return;const vv=window.visualViewport;
+  // kraftigare knuff: menyn tas ur flödet en bildruta och sätts tillbaka, och sidan skrollas en pixel fram och tillbaka
+  function nudge(){const n=document.querySelector(".bnav");if(!n)return;n.style.display="none";void n.offsetHeight;n.style.display="";
+    const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);
+    n.style.transform="translate3d(0,0,0.01px)";requestAnimationFrame(()=>{n.style.transform="";});}
+  // ligger menyn inte längst ner på skärmen? (det som syns som en mörk list mitt på skärmen)
+  function off(){const n=document.querySelector(".bnav");if(!n||!n.offsetParent&&getComputedStyle(n).position!=="fixed")return false;const r=n.getBoundingClientRect();if(!r.height)return false;
+    const vv=window.visualViewport,bottom=vv?vv.height+vv.offsetTop:innerHeight;return Math.abs(r.bottom-bottom)>6||Math.abs(r.bottom-innerHeight)>6&&!(vv&&vv.height<innerHeight-100);}
+  function heal(){clearTimeout(tm);const run=()=>{if(isField(document.activeElement))return;const vv=window.visualViewport;
     if(vv&&(vv.offsetTop>1||Math.abs(vv.height-innerHeight)>40&&vv.scale<=1.01)){window.scrollTo(window.scrollX,window.scrollY+(vv.offsetTop||0));}
-    const n=document.querySelector(".bnav");if(n){n.style.transform="translate3d(0,0,0.01px)";requestAnimationFrame(()=>{n.style.transform="";});}},120);}
+    nudge();};tm=setTimeout(()=>{run();setTimeout(()=>{if(off())run();},350);setTimeout(()=>{if(off())run();},900);},120);}
+  let sc=0;addEventListener("scroll",()=>{if(sc)return;sc=setTimeout(()=>{sc=0;if(!isField(document.activeElement)&&off())nudge();},250);},{passive:true});
+  addEventListener("touchend",()=>{setTimeout(()=>{if(!isField(document.activeElement)&&off())nudge();},60);},{passive:true});
   document.addEventListener("focusout",e=>{if(isField(e.target))heal();},true);
   if(window.visualViewport){visualViewport.addEventListener("resize",heal);visualViewport.addEventListener("scroll",()=>{if(!isField(document.activeElement)&&visualViewport.offsetTop>1)heal();});}
   addEventListener("pageshow",heal);document.addEventListener("visibilitychange",()=>{if(!document.hidden)heal();});})();
