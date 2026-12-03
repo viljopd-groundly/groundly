@@ -1123,6 +1123,7 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
 /* Groundly ljus: samma typsnitt och rubriker som Biljetten mörk (smala versaler) */
+:root.ny:not([data-look="ticket"]) .lbl{text-transform:none;letter-spacing:0;color:var(--accent);font-weight:700}
 :root.ny:not([data-look="ticket"]) .intro .kicker{text-transform:none;letter-spacing:0;font-family:var(--f-body)}
 :root.ny:not([data-look="ticket"]){--f-display:"GL Shoulders","Arial Narrow",sans-serif;--f-body:"GL Public",system-ui,sans-serif}
 :root.ny:not([data-look="ticket"]) .name,:root.ny:not([data-look="ticket"]) .tip h2.name,:root.ny:not([data-look="ticket"]) .wordmark,:root.ny:not([data-look="ticket"]) .intro .tagline,:root.ny:not([data-look="ticket"]) .teams.big{text-transform:uppercase;font-weight:800;letter-spacing:.005em}
@@ -1840,7 +1841,8 @@ try{if(window.Capacitor||/; wv\)/.test(navigator.userAgent))document.documentEle
   const go=()=>requestAnimationFrame(()=>requestAnimationFrame(hide));if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();setTimeout(hide,6000);})();
 try{const upd=()=>{const t=document.querySelector(".topbar");if(t)document.documentElement.style.setProperty("--tbh",(t.getBoundingClientRect().height-1)+"px");};window.addEventListener("load",upd);window.addEventListener("resize",upd);setTimeout(upd,300);if(window.ResizeObserver)addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".topbar");if(t)new ResizeObserver(upd).observe(t);});}catch(e){}
 // nya designen är standard sedan nov 2026; "fk-ny"="0" betyder att man själv valt den gamla
-let NY=true;try{const q=new URLSearchParams(location.search).get("ny");if(q==="1")store.set("fk-ny","1");if(q==="0")store.set("fk-ny","0");NY=store.get("fk-ny")!=="0";}catch(e){}
+// den gamla designen går inte längre att välja (valet "Ny design" togs bort dec 2026); sparat val nollställs
+let NY=true;try{store.del("fk-ny");}catch(e){}
 if(NY){document.documentElement.classList.add("ny");
   const mine=document.querySelector('.bnav [data-bn="mine"]');if(mine)mine.insertAdjacentHTML("beforebegin",`<button class="bn" data-bn="resa" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${$t("Resor")}</span></button>`);
   document.getElementById("bnMore")?.classList.add("nyhide");
@@ -6882,7 +6884,6 @@ function settingsHtml(){const sec=(t,b)=>`<section class="setsec"><h3>${t}</h3>$
    ${nb?grp("blk",`${ic("shield")} ${$t("Blockerade användare")}`,String(nb),blockedHtml()):""}
    ${NY?(()=>{const h=profSetHtml();if(!h)return"";const k=h.indexOf('<article class="tip"><div class="lbl">'+$t("Konto"));const a=k>0?h.slice(0,k):h,b=k>0?h.slice(k):"";
      return grp("comm",`${ic("chat")} ${$t("Community")}`,"",`<div class="nysetcomm">${a}</div>`)+(b?grp("acct",`${ic("user")} ${$t("Konto")}`,"",`<div class="nysetcomm">${b}</div>`):"");})():""}
-   <label class="setsw"><input type="checkbox" data-nytoggle="1"${NY?" checked":""}><span><b>${$t("Ny design")}</b><small>${$t("Stäng av för att använda den gamla designen")}</small></span></label>
    <div class="actions setlinks"><button class="btn small" data-homecust="1">${ic("pencil")} ${$t("Anpassa startsidan")}</button><button class="btn small" data-privacy="1">${ic("shield")} ${$t("Integritet och villkor")}</button><button class="btn small" data-feedback="1">${ic("chat")} ${$t("Tyck till")}</button></div>
    ${NY?"":`<p class="hint">${$t("Konto, inloggning och Radera mitt konto finns under knappen med din bokstav uppe till höger.")}</p>`}
    <p class="hint" style="text-align:center;opacity:.6">Groundly · ${esc(BUILD_ID)}</p>
