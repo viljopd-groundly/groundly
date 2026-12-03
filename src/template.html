@@ -1122,6 +1122,7 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
 /* Groundly ljus: samma typsnitt och rubriker som Biljetten mörk (smala versaler) */
+:root.ny:not([data-look="ticket"]) .intro .kicker{text-transform:none;letter-spacing:0;font-family:var(--f-body)}
 :root.ny:not([data-look="ticket"]){--f-display:"GL Shoulders","Arial Narrow",sans-serif;--f-body:"GL Public",system-ui,sans-serif}
 :root.ny:not([data-look="ticket"]) .name,:root.ny:not([data-look="ticket"]) .tip h2.name,:root.ny:not([data-look="ticket"]) .wordmark,:root.ny:not([data-look="ticket"]) .intro .tagline,:root.ny:not([data-look="ticket"]) .teams.big{text-transform:uppercase;font-weight:800;letter-spacing:.005em}
 :root.ny:not([data-look="ticket"]) .tip h2.name{font-size:calc(26px*var(--fs));line-height:1.1}
