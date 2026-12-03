@@ -877,6 +877,9 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 :root .search:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:58;font:600 calc(14px*var(--fs)) var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--fg);color:var(--bg);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .backpill[hidden]{display:none}
+/* när tillbakapilen syns: luft längst ner så att den inte lägger sig över knappar, och lite mindre pil på mobil */
+body:has(#backPill:not([hidden])) .wrap::after{content:"";display:block;height:64px}
+@media (max-width:899px){.backpill{font-size:calc(13px*var(--fs));padding:8px 14px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 @media (min-width:900px){.backpill{bottom:24px}}
 /* Hem: färgtoner per sektion och lagfärger på matchrader */
 .tip[data-tone]{background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 6%,var(--surface)) 0,var(--surface) 160px)}
