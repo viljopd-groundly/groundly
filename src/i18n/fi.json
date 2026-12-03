@@ -833,7 +833,6 @@
  "Ground": "Ground",
  "Groundhoppers att följa": "Seurattavia groundhoppereita",
  "Groundly": "Groundly",
- "Groundly har fått en ny logga. Under kugghjulet uppe till höger väljer du mellan tolv loggor, ljust eller mörkt utseende, notiser och hemort.": "Groundly on saanut uuden logon. Oikean yläkulman rattaasta valitset kahdestatoista logosta, vaalean tai tumman ulkoasun, ilmoitukset ja kotipaikan.",
  "Groundly har nolltolerans mot kränkande, hatiskt, hotfullt, sexuellt eller olagligt innehåll och mot trakasserier av andra användare. Sådant tas bort, och den som bryter mot reglerna kan få sitt konto raderat.": "Groundlylla on nollatoleranssi loukkaavaa, vihamielistä, uhkaavaa, seksuaalista tai laitonta sisältöä ja muiden käyttäjien häirintää kohtaan. Sellainen poistetaan, ja sääntöjä rikkovan tili voidaan poistaa.",
  "Groundly är i beta, och översättningen till {0} kan innehålla fel. Kan du tänka dig att föreslå förbättringar på ditt språk och rösta på andras förslag?": "Groundly on beetavaiheessa, ja käännöksessä ({0}) voi olla virheitä. Voisitko ehdottaa parannuksia omalla kielelläsi ja äänestää muiden ehdotuksia?",
  "Groundly, till startsidan": "Groundly, etusivulle",
@@ -3051,5 +3050,17 @@
  "Serier": "Sarjat",
  "Inget hittades": "Ei tuloksia",
  "1 serie": "1 sarja",
- "{n} serier": "{n} sarjaa"
+ "{n} serier": "{n} sarjaa",
+ "Groundly har fått en ny logga. Under kugghjulet uppe till höger väljer du logga, utseende, notiser och hemort.": "Groundly sai uuden logon. Oikean yläkulman rattaasta valitset logon, ulkoasun, ilmoitukset ja kotikaupungin.",
+ "Sök i tabeller": "Hae sarjataulukoista",
+ "Skriv ett land, en serie eller ett lag under Tabeller så hittar du rätt tabell direkt, med laget markerat.": "Kirjoita maa, sarja tai joukkue Sarjataulukoissa, niin löydät oikean taulukon heti joukkue korostettuna.",
+ "Tabellen på matchen": "Sarjataulukko ottelussa",
+ "Öppna en ligamatch så ser du lagens placering och poäng, med en länk till hela tabellen.": "Avaa sarjaottelu, niin näet joukkueiden sijoituksen ja pisteet sekä linkin koko taulukkoon.",
+ "Nytt utseende": "Uusi ulkoasu",
+ "Groundly ljus har fått mörkgröna menyer och samma rubriker som Biljetten. Under Utseende väljer du logga och mörk eller ljus menyrad.": "Groundly vaalea sai tummanvihreät valikot ja samat otsikot kuin Lippu. Ulkoasusta valitset logon ja tumman tai vaalean valikkopalkin.",
+ "Sök på land": "Hae maan mukaan",
+ "Skriv ett land under Klubbar eller Arenor så får du upp landets klubbar, serier och arenor.": "Kirjoita maa Seuroissa tai Stadioneissa, niin saat maan seurat, sarjat ja stadionit.",
+ "Se vilka städer andra planerar fotbollsresor till.": "Katso, mihin kaupunkeihin muut suunnittelevat jalkapallomatkoja.",
+ "Fler serier och cuper": "Lisää sarjoja ja cupeja",
+ "Nya serier i Österrike, Danmark, Norge, Skottland och Tyskland, fler cuper och liveresultat för landslag.": "Uusia sarjoja Itävallassa, Tanskassa, Norjassa, Skotlannissa ja Saksassa, lisää cupeja ja maajoukkueiden live-tuloksia."
 }

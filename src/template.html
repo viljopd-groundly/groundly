@@ -5957,7 +5957,13 @@ function pollHtml(){const wk=isoWeek(new Date());const[q,opts]=POLLS[(wk.y*53+wk
     <p class="hint">${$t("{0} {1}{2}. Ny fråga varje måndag.",[tot,tot===1?$t("röst"):$t("röster"),mine!==null?$t(" · du har röstat"):wait?$t(" · hämtar rösterna…"):can?"":$t(" · logga in för att rösta")])}</p></article>`;}
 // nytt i appen
 const NEWS=[// [datum, rubrik, text, flik]. Nyheter äldre än ett halvår visas inte längre (se newsList).
- ["2026-10-26",$t("Ny logga och inställningar"),$t("Groundly har fått en ny logga. Under kugghjulet uppe till höger väljer du mellan tolv loggor, ljust eller mörkt utseende, notiser och hemort."),"hem"],
+ ["2026-12-03",$t("Sök i tabeller"),$t("Skriv ett land, en serie eller ett lag under Tabeller så hittar du rätt tabell direkt, med laget markerat."),"tabell"],
+ ["2026-12-02",$t("Tabellen på matchen"),$t("Öppna en ligamatch så ser du lagens placering och poäng, med en länk till hela tabellen."),"matcher"],
+ ["2026-12-02",$t("Nytt utseende"),$t("Groundly ljus har fått mörkgröna menyer och samma rubriker som Biljetten. Under Utseende väljer du logga och mörk eller ljus menyrad."),"hem"],
+ ["2026-12-02",$t("Sök på land"),$t("Skriv ett land under Klubbar eller Arenor så får du upp landets klubbar, serier och arenor."),"klubbar"],
+ ["2026-12-01",$t("Populära resmål"),$t("Se vilka städer andra planerar fotbollsresor till."),"resa"],
+ ["2026-11-29",$t("Fler serier och cuper"),$t("Nya serier i Österrike, Danmark, Norge, Skottland och Tyskland, fler cuper och liveresultat för landslag."),"matcher"],
+ ["2026-10-26",$t("Ny logga och inställningar"),$t("Groundly har fått en ny logga. Under kugghjulet uppe till höger väljer du logga, utseende, notiser och hemort."),"hem"],
  ["2026-10-23",$t("Påminnelser och notiser"),$t("Appen frågar om du var på matcher du ville gå på, och du ser när någon kommenterar eller gillar dina matchberättelser."),"hem"],
  ["2026-10-23",$t("Historiska tabeller"),$t("Välj säsong under Tabeller och se slutställningen ända tillbaka till 2016, till exempel Allsvenskan, Superettan och Ettan."),"tabell"],
  ["2026-10-23",$t("Sök lag i arkivet och din statistik"),$t("Hitta alla gamla matcher med ett lag direkt, och se din vinstprocent, målrikaste match och längsta resa under Min fotboll."),"mine"],

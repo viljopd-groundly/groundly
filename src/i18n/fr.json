@@ -833,7 +833,6 @@
  "Ground": "Ground",
  "Groundhoppers att följa": "Groundhoppers à suivre",
  "Groundly": "Groundly",
- "Groundly har fått en ny logga. Under kugghjulet uppe till höger väljer du mellan tolv loggor, ljust eller mörkt utseende, notiser och hemort.": "Groundly a un nouveau logo. Sous la roue dentée en haut à droite, choisis parmi douze logos, l'apparence claire ou sombre, les notifications et ta ville.",
  "Groundly har nolltolerans mot kränkande, hatiskt, hotfullt, sexuellt eller olagligt innehåll och mot trakasserier av andra användare. Sådant tas bort, och den som bryter mot reglerna kan få sitt konto raderat.": "Groundly applique une tolérance zéro envers les contenus offensants, haineux, menaçants, sexuels ou illégaux et envers le harcèlement des autres utilisateurs. Ces contenus sont supprimés, et toute personne qui enfreint les règles peut voir son compte supprimé.",
  "Groundly är i beta, och översättningen till {0} kan innehålla fel. Kan du tänka dig att föreslå förbättringar på ditt språk och rösta på andras förslag?": "Groundly est en bêta et la traduction ({0}) peut contenir des erreurs. Accepterais-tu de proposer des améliorations dans ta langue et de voter pour les propositions des autres ?",
  "Groundly, till startsidan": "Groundly, vers l'accueil",
@@ -3051,5 +3050,17 @@
  "Serier": "Ligues",
  "Inget hittades": "Aucun résultat",
  "1 serie": "1 ligue",
- "{n} serier": "{n} ligues"
+ "{n} serier": "{n} ligues",
+ "Groundly har fått en ny logga. Under kugghjulet uppe till höger väljer du logga, utseende, notiser och hemort.": "Groundly a un nouveau logo. Sous la roue dentée en haut à droite, choisis le logo, l’apparence, les notifications et ta ville.",
+ "Sök i tabeller": "Recherche dans les classements",
+ "Skriv ett land, en serie eller ett lag under Tabeller så hittar du rätt tabell direkt, med laget markerat.": "Tape un pays, une ligue ou une équipe dans Classements pour trouver tout de suite le bon tableau, avec l’équipe mise en avant.",
+ "Tabellen på matchen": "Classement dans le match",
+ "Öppna en ligamatch så ser du lagens placering och poäng, med en länk till hela tabellen.": "Ouvre un match de championnat pour voir le classement et les points des équipes, avec un lien vers le classement complet.",
+ "Nytt utseende": "Nouvelle apparence",
+ "Groundly ljus har fått mörkgröna menyer och samma rubriker som Biljetten. Under Utseende väljer du logga och mörk eller ljus menyrad.": "Groundly clair a des menus vert foncé et les mêmes titres que Billet. Dans Apparence, choisis le logo et une barre de menu sombre ou claire.",
+ "Sök på land": "Recherche par pays",
+ "Skriv ett land under Klubbar eller Arenor så får du upp landets klubbar, serier och arenor.": "Tape un pays dans Clubs ou Stades pour afficher ses clubs, ligues et stades.",
+ "Se vilka städer andra planerar fotbollsresor till.": "Vois vers quelles villes les autres préparent leurs voyages foot.",
+ "Fler serier och cuper": "Plus de ligues et de coupes",
+ "Nya serier i Österrike, Danmark, Norge, Skottland och Tyskland, fler cuper och liveresultat för landslag.": "Nouvelles ligues en Autriche, au Danemark, en Norvège, en Écosse et en Allemagne, plus de coupes et des scores en direct pour les sélections."
 }
