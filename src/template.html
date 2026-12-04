@@ -1136,6 +1136,8 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-look="ticket"] .heroswipe .teams.big .crest{width:32px!important;height:32px!important}:root[data-look="ticket"] .tip.heroswipe>.lbl{font-size:calc(19px*var(--fs));font-weight:700;letter-spacing:0}:root[data-look="ticket"] .heroswipe .heroslide>.cd{font-size:calc(15px*var(--fs));margin-top:4px}.heroswipe .heroslide>.cd b{white-space:nowrap}:root[data-look="ticket"] .heroswipe .heroslide>.venue{margin-top:2px}:root[data-look="ticket"] .tip.hero.wkcard .teams.big{font-size:calc(20px*var(--fs))}
 
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
+/* dator: flikraden under toppraden (Matcher/Tabeller m.fl.) ser likadan ut när den fastnar som innan man skrollar – luften ovanför ligger inuti raden */
+@media (min-width:761px){.ny .mseg,.ny .seg,.ny .commtabs,.ny .resatabs,.ny .nymtabs{padding-top:19px!important;margin-top:-19px!important;background:var(--page)!important}}
 /* toppraden ska ligga still: ingen standardmarginal ovanför sidan, så att menyn inte glider 8 px när man börjar skrolla */
 body{margin-top:0}
 /* Groundly ljus: samma typsnitt och rubriker som Biljetten mörk (smala versaler) */
