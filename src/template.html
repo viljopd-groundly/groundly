@@ -733,6 +733,9 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .flev{justify-content:flex-start;align-items:flex-start}.flev .mmain{flex:1}.flev .link.strong{text-align:left}
 .flic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface);color:var(--accent);margin-top:1px}.flic .ic{width:16px;height:16px}
 #flodeList .flist{margin-top:10px}
+.mycols,.mymain,.myside{display:contents}
+@media (min-width:1024px){.mycols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:16px;align-items:start}
+ .mymain,.myside{display:flex;flex-direction:column;gap:12px;min-width:0}.mymain>*,.myside>*{margin:0!important}}
 .flcols,.flmain,.flside{display:contents}
 @media (min-width:1024px){#flodeList .flcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:16px;align-items:start}
  #flodeList .flmain,#flodeList .flside{display:flex;flex-direction:column;gap:12px;min-width:0}#flodeList .flside{position:sticky;top:calc(var(--tbh,60px) + 70px)}
@@ -3082,7 +3085,9 @@ function renderMine(){
   const visNT=[...vm.entries()].filter(([id])=>C[id]&&isNat(C[id])).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||""));
   const vis=[...vm.entries()].filter(([id])=>C[id]&&!isNat(C[id])).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||""));
   if(mySub==="home"){
-    h+=NY?nyLastHtml()+nyChalHtml()+favCards()+favAddRow()+natCard():favCards()+natCard()+favAddRow();const st=myStatsHtml()+(NY?"":pastTripsHtml());h+=st||(MY.attended.length?"":`<div class="empty">${$t("Inga matcher sparade än. Lägg till en match du varit på, sök ditt lag i arkivet, eller tryck")} <b>${$t("Jag var där")}</b> ${$t("på en spelad match under Matcher.")}</div><div class="actions"><button class="btn primary" data-mysub="been">${$t("+ Lägg till match")}</button></div>`);
+    // dator: senaste matchen och lagen till vänster, utmaning och statistik till höger (på mobil under varandra som förut)
+    const st=myStatsHtml()+(NY?"":pastTripsHtml());const stx=st||(MY.attended.length?"":`<div class="empty">${$t("Inga matcher sparade än. Lägg till en match du varit på, sök ditt lag i arkivet, eller tryck")} <b>${$t("Jag var där")}</b> ${$t("på en spelad match under Matcher.")}</div><div class="actions"><button class="btn primary" data-mysub="been">${$t("+ Lägg till match")}</button></div>`);
+    h+=NY?`<div class="mycols"><div class="mymain">${nyLastHtml()+favCards()+favAddRow()+natCard()}</div><div class="myside">${nyChalHtml()+stx}</div></div>`:favCards()+natCard()+favAddRow()+stx;
   }else if(mySub==="mod"){
     const r=fixReviewHtml()+clubSugReviewHtml()+tipSugReviewHtml()+feedbackReviewHtml();const cm=crestModHtml();
     h+=`<div class="sechead"><h3 class="sec">${ic("shield")} ${$t("Moderering")}</h3></div>`+(isMod?(r||`<div class="empty">${$t("Inga nya rättelser eller meddelanden.")}</div>`)+cm:`<div class="empty">${$t("Bara moderatorer ser det här.")}</div>`);
