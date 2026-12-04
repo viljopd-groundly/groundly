@@ -4317,7 +4317,9 @@ const sameCountry=(arr,c)=>{const s=arr.filter(o=>o.c===c.c);return s.length>=4&
 function makeQ(type,pool,cat){const q=makeQ0(type,pool,cat);if(!q)return null;if(quizLeak(q.q,q.a))return null;return q;}
 function makeQ0(type,pool,cat){
   if(type==="flag"){const nats=pool.filter(o=>o.l==="Landslag");const base=nats.length>=4?nats:Object.values(C).filter(o=>o.l==="Landslag");const c=pickN(base,1)[0];if(!c)return null;
-    const same=base.filter(o=>o.id!==c.id&&o.conf===c.conf),w=pickN(same.length>=3?same:base.filter(o=>o.id!==c.id),3);if(w.length<3)return null;
+    // felaktiga svar: alla landslag i samma världsdel (inte bara den valda svårighetens), och de som redan visats i omgången väljs sist
+    const allN=Object.values(C).filter(o=>o.l==="Landslag"&&o.id!==c.id),same=allN.filter(o=>o.conf===c.conf),cand=(same.length>=6?same:allN).map(o=>({o,k:(QOPT.get(o.id)||0)+qrand()}));
+    const w=cand.sort((x,y)=>x.k-y.k).slice(0,3).map(x=>x.o);if(w.length<3)return null;[c,...w].forEach(o=>QOPT.set(o.id,(QOPT.get(o.id)||0)+1));
     return{q:$t("Vilket landslag har den här flaggan?"),flag:c.id,a:c.n,opts:shuffle([c.n,...w.map(o=>o.n)]),ex:$t("Det är {0}s flagga.",[c.n]),club:c.id};}
   if(type==="bigarena"){const cand=uniqBy(pool.filter(o=>o.s&&o.cap>=1000),o=>o.s);const grp=sameCountry(cand,pickN(cand,1)[0]||{});const four=pickN(grp,4);if(four.length<4)return null;
     const s=four.slice().sort((a,b)=>b.cap-a.cap);if(s[0].cap<s[1].cap*1.12)return null;const lab=o=>`${o.s}, ${o.city}`;
@@ -4359,7 +4361,8 @@ function makeQ0(type,pool,cat){
   return null;}
 function uniqBy(arr,f){const m=new Map();arr.forEach(x=>{const k=f(x);if(!m.has(k))m.set(k,x);});return[...m.values()];}
 // bygger en omgång; med seed blir den likadan för alla
-function genQuiz(cat,lvl,n,seed){const prev=qrand;qrand=seed==null?Math.random:seededRand(seed);
+let QOPT=new Map();
+function genQuiz(cat,lvl,n,seed){const prev=qrand;QOPT=new Map();qrand=seed==null?Math.random:seededRand(seed);
   try{const pool=quizPool(cat,lvl);const isCup=/^(cup|vm|em)(_[da])?$/.test(cat);const types=isCup?CUP_TYPES[lvl]||CUP_TYPES.medel:QTYPES[cat]||QTYPES.mix;const qs=[],seen=new Set(),used=new Map();let g=0;
     while(qs.length<n&&g++<600){const ty=types[Math.floor(qrand()*types.length)];if(new Set(types).size>1&&(used.get(ty)||0)>=Math.max(3,Math.ceil(n/2)))continue;const q=isCup?cupQ(ty,lvl,cat):makeQ(ty,pool,cat);const qk=q&&q.q+"|"+q.a;
       // högst en fråga per turnering (annars kan t.ex. "Var spelades VM 1998?" och "Vem vann VM 1998?" båda ha svaret Frankrike).
