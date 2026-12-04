@@ -669,7 +669,15 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .accdet>summary .meta{font-weight:500}.accdet>summary:after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 0 0 4px;flex:none}
 .accdet[open]>summary:after{transform:rotate(-135deg);margin-top:3px}.accdet>summary .ic{width:14px;height:14px;color:var(--accent)}
 .selrow{display:flex;gap:8px}
-.tblqw{margin-bottom:0}.tblhead .tblsched{margin:6px 0 2px;align-self:flex-start}#tblMine:empty{display:none}.tblqw .search{margin:0}#tblSug .rsugi b{display:flex;align-items:center;gap:8px}#tblSug .crest.sm{top:0;margin:0}.selrow[hidden]{display:none}.selw{position:relative;display:flex;flex:1 1 0;min-width:0;max-width:260px}.dsel{width:100%}.selw[hidden]{display:none}
+.tblqw{margin-bottom:0}.tblhead .tblsched{margin:6px 0 2px;align-self:flex-start}
+.schedcard .sround{border-top:1px solid var(--line)}.schedcard .sround:first-of-type{border-top:0}
+.sround>summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;cursor:pointer;list-style:none}.sround>summary::-webkit-details-marker{display:none}
+.sround>summary b{font-weight:700}.sround[open]>summary b{color:var(--accent)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);align-items:center;gap:6px;padding:6px 0;font-size:calc(14px*var(--fs));border-top:1px dashed var(--line)}
+.srow .smid{display:flex;flex-direction:column;align-items:center;line-height:1.15}.srow .sdt{color:var(--muted);font-size:calc(11px*var(--fs));white-space:nowrap}.srow .ssc{text-align:center;font-weight:700}.srow .ssc.up{color:var(--muted);font-weight:500;font-size:calc(12.5px*var(--fs))}
+.sct{display:flex;align-items:center;gap:6px;min-width:0}.sct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sct.r{justify-content:flex-end;text-align:right}.sct.me span{font-weight:700;color:var(--accent)}
+.sct .crest.sm{top:0;margin:0;flex:none}
+#tblSchedCard>.link{margin-top:12px}.spast>summary{list-style:none;cursor:pointer;color:var(--accent);font-weight:700;padding:8px 0 10px;display:flex;align-items:center;gap:6px}.spast>summary::-webkit-details-marker{display:none}.spast>summary .ic{width:16px;height:16px;transition:transform .15s}.spast[open]>summary .ic{transform:rotate(90deg)}.tblseg{margin:8px 0 2px}.tblseg .ic{width:15px;height:15px}#tblMine:empty{display:none}.tblqw .search{margin:0}#tblSug .rsugi b{display:flex;align-items:center;gap:8px}#tblSug .crest.sm{top:0;margin:0}.selrow[hidden]{display:none}.selw{position:relative;display:flex;flex:1 1 0;min-width:0;max-width:260px}.dsel{width:100%}.selw[hidden]{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dsel{appearance:none;-webkit-appearance:none;font:600 calc(14px*var(--fs)) var(--f-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 36px 9px 15px;max-width:100%;cursor:pointer;text-overflow:ellipsis}
 .selw:after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;color:var(--muted)}
@@ -2442,7 +2450,31 @@ function myLeagues(ls){const have=new Set(ls.map(x=>x.l));const out=[];const add
 function tblMineRow(ls){let el=document.getElementById("tblMine");if(!el){const sr=document.querySelector("#v-tabell .selrow");if(!sr)return;sr.insertAdjacentHTML("beforebegin",`<div id="tblMine"></div>`);el=document.getElementById("tblMine");}
   const mine=myLeagues(ls);el.innerHTML=mine.length?`<div class="lbl">${$t("Dina serier")}</div><div class="chips">${mine.map(l=>`<button class="chip" data-tblpick="${esc(l)}" aria-pressed="${l===tblLeague}">${esc(lgT(l))}</button>`).join("")}</div>`:"";}
 // Spelschema för serien: Matcher filtrerat på serien
-function tblSched(){if(tblSeason||!MATCHES.some(m=>m.comp===tblLeague))return"";return`<button class="btn small tblsched" data-lgsched="${esc(tblLeague)}">${ic("calendar")} ${$t("Spelschema")}</button>`;}
+let TBLSCHED=false;
+function tblArcUrl(){if(!TBLIDX||!TBLIDX.length)return"";const code=(TBLIDX.find(x=>x[1]===tblLeague)||[])[0];if(!code)return"";const rows=TBLIDX.filter(x=>x[0]===code).sort((a,b)=>b[2].localeCompare(a[2]));const se=tblSeason||(rows[0]||[])[2];return se?`archive/${code}/${se}.json`:"";}
+function tblSched(){if(!tblArcUrl())return"";return`<div class="chips tblseg" role="tablist"><button class="chip" role="tab" data-tblsched="0" aria-pressed="${!TBLSCHED}">${ic("table")} ${$t("Tabell")}</button><button class="chip" role="tab" data-tblsched="1" aria-pressed="${TBLSCHED}">${ic("calendar")} ${$t("Spelschema")}</button></div>`;}
+// kompakt spelschema för hela säsongen, omgång för omgång (omgången räknas fram ur lagens matchordning)
+function schedRounds(d){const cup=String(d.tier)==="CUP";const ms=(d.m||[]).map((x,i)=>({x,i})).sort((a,b)=>(a.x[2]+(a.x[3]||"")).localeCompare(b.x[2]+(b.x[3]||"")));const R=new Map();
+  if(cup){ms.forEach(o=>{const k=o.x[7]||$t("Matcher");if(!R.has(k))R.set(k,[]);R.get(k).push(o.x);});return[...R.entries()].map(([k,v])=>({name:k,m:v}));}
+  // lag med under hälften så många matcher som de andra (t.ex. kvalmotståndare från serien under) hamnar i en egen grupp sist
+  const tot={};ms.forEach(o=>{tot[o.x[0]]=(tot[o.x[0]]||0)+1;tot[o.x[1]]=(tot[o.x[1]]||0)+1;});const M=Math.max(0,...Object.values(tot));const out=i=>tot[i]<M/2;const kv=ms.filter(o=>out(o.x[0])||out(o.x[1])).map(o=>o.x);
+  const cnt={};ms.filter(o=>!out(o.x[0])&&!out(o.x[1])).forEach(o=>{const [h,a]=o.x;const r=Math.max(cnt[h]||0,cnt[a]||0)+1;cnt[h]=(cnt[h]||0)+1;cnt[a]=(cnt[a]||0)+1;if(!R.has(r))R.set(r,[]);R.get(r).push(o.x);});
+  const L=[...R.keys()].sort((a,b)=>a-b).map(r=>({name:$t("Omgång {0}",[r]),m:R.get(r).sort((p,q)=>(p[2]+(p[3]||"")).localeCompare(q[2]+(q[3]||"")))}));if(kv.length)L.push({name:$t("Kval"),m:kv});return L;}
+function tblSchedPanel(){if(!TBLSCHED||mode!=="tabell")return;const box=document.getElementById("tblBox");const url=tblArcUrl();if(!box||!url)return;
+  const card=box.querySelector(".tblcard");if(!card)return;card.classList.add("schedcard");[...card.children].forEach(ch=>{if(!ch.classList.contains("tblhead"))ch.hidden=true;});
+  if(!ARC_CACHE[url]){card.insertAdjacentHTML("beforeend",`<p class="hint">${$t("Hämtar spelschemat…")}</p>`);arcLoad(url).then(()=>{if(mode==="tabell"&&TBLSCHED)renderTable();}).catch(()=>{});return;}
+  const d=ARC_CACHE[url],T=d.t||[],fav=new Set(favList()),hl=String(tblHL||"").split(",");const today=new Date().toISOString().slice(0,10);
+  const rounds=schedRounds(d);if(!rounds.length)return;let cur=rounds.findIndex(r=>r.m.some(x=>x[4]==null&&x[2]>=today));if(cur<0)cur=rounds.length-1;
+  const nm=i=>{const t=T[i]||["?",""];const id=t[1];return{id,n:C[id]?C[id].n:t[0]};};
+  const dShort=s2=>{const [y,m,dd]=s2.split("-").map(Number);return`${dd} ${L_MO3[m-1]}`;};
+  const row=x=>{const h=nm(x[0]),a=nm(x[1]);const played=x[4]!=null;const mark=id=>id&&(fav.has(id)||hl.includes(id))?" me":"";
+    const side=(t,r)=>`<span class="sct${r?" r":""}${mark(t.id)}">${r?"":t.id&&C[t.id]?crest(t.id,t.n,16):""}<span>${esc(t.n)}</span>${r&&t.id&&C[t.id]?crest(t.id,t.n,16):""}</span>`;
+    return`<div class="srow">${side(h,1)}<span class="smid"><b class="ssc num${played?"":" up"}">${played?`${x[4]}–${x[5]}`:(x[3]||"–")}</b><small class="sdt">${dShort(x[2])}</small></span>${side(a,0)}</div>`;};
+  const span=r=>{const ds=r.m.map(x=>x[2]).sort();return ds[0]===ds[ds.length-1]?dShort(ds[0]):`${dShort(ds[0])} – ${dShort(ds[ds.length-1])}`;};
+  card.insertAdjacentHTML("beforeend",`<div id="tblSchedCard"><p class="meta" style="margin:0 0 4px">${$t("{0} · {1} omgångar",[esc(d.s||""),rounds.length])}</p>
+    ${(()=>{const one=(r,i)=>`<details class="sround"${i===cur?" open":""}><summary><b>${esc(r.name)}</b><span class="meta">${span(r)}</span></summary>${r.m.map(row).join("")}</details>`;
+      return(cur>0?`<details class="spast"><summary>${ic("chev")} ${$t("Visa tidigare omgångar ({0})",[cur])}</summary>${rounds.slice(0,cur).map(one).join("")}</details>`:"")+rounds.slice(cur).map((r,j)=>one(r,cur+j)).join("");})()}
+    ${MATCHES.some(m=>m.comp===tblLeague)?`<button class="link strong" data-lgsched="${esc(tblLeague)}">${ic("calendar")} ${$t("Visa i Matcher")}</button>`:""}</div>`);}
 function tblStar(){if(myState!=="ready")return"";const on=(MY.favLeagues||[]).includes(tblLeague);const auto=favList().some(id=>C[id]&&C[id].l===tblLeague);
   return` <button class="tblstar${on||auto?" on":""}" data-tblstar="1" aria-pressed="${on}" title="${auto&&!on?$t("Ditt lags serie – syns alltid bland dina serier"):on?$t("Ta bort från dina serier"):$t("Lägg till i dina serier")}" aria-label="${on?$t("Ta bort från dina serier"):$t("Lägg till i dina serier")}">${ic("star")}</button>`;}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-tblpick],[data-tblstar]");if(!t)return;
@@ -2471,7 +2503,8 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="tblQ")showTblS
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="tblQ"&&e.key==="Enter"){e.preventDefault();const b=document.querySelector("#tblSug [data-tq]");if(b)pickTbl(b.dataset.tq,b.dataset.tqk);}else if(e.target&&e.target.id==="tblQ"&&e.key==="Escape"){document.getElementById("tblSug").hidden=true;}});
 document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="tblQ")setTimeout(()=>{const b=document.getElementById("tblSug");if(b&&!b.contains(document.activeElement))b.hidden=true;},180);});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tq]");if(b){e.preventDefault();pickTbl(b.dataset.tq,b.dataset.tqk);}});
-function renderTable(){const ls=tblLeagues(true);if(!ls.length)return;{const q=document.getElementById("tblQ");if(q)q.placeholder=$t("Sök land, serie eller lag");}
+function renderTable(){renderTable0();tblSchedPanel();}
+function renderTable0(){const ls=tblLeagues(true);if(!ls.length)return;{const q=document.getElementById("tblQ");if(q)q.placeholder=$t("Sök land, serie eller lag");}
   // hämta tabeller och spelarstatistik en gång. (Förut kunde spelarfilen bli klar först och då ritades tabellen om i en
   // oändlig loop medan tabellfilen fortfarande laddades – sidan låste sig.)
   for(const nm of ["standings","players"])if(!xdP[nm])loadXD(nm).then(()=>{if(mode==="tabell")renderTable();});
@@ -4676,6 +4709,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.dataset.league!==undefined){league=t.dataset.league;openClub=null;renderClubs();return;}
   if(t.dataset.aqctry!==undefined){aCountry=t.dataset.aqctry;aq="";const ae=document.getElementById("aq");ae.value="";document.getElementById("aqClear").hidden=true;aSave();aLimit=40;renderArenas();return;}
   if(t.dataset.qctry!==undefined){country=t.dataset.qctry;league="";openClub=null;q="";qEl.value="";document.getElementById("qClear").hidden=true;renderClubs();return;}
+  if(t.dataset.tblsched!==undefined){const v=t.dataset.tblsched==="1";if(v===TBLSCHED)return;TBLSCHED=v;renderTable();return;}
   if(t.dataset.lgsched!==undefined){const L=t.dataset.lgsched;pendingJump=mode;NAV_Y=window.scrollY;matchView="list";store.set("fk-mview","list");setMode("matcher");pickMQ("comp",L,lgT(L));window.scrollTo({top:0});return;}
   if(t.dataset.tbl!==undefined){pendingJump=mode;if(NAV_Y==null)NAV_Y=window.scrollY;tblLeague=t.dataset.tbl;tblHL=t.dataset.tblhl||null;tblHLJump=!!tblHL;store.set("fk-tbl",tblLeague);window.scrollTo({top:0});setMode("tabell");return;}
   if(t.dataset.tblc!==undefined){const ls=tblLeagues(true).filter(x=>x.c===t.dataset.tblc);if(ls.length){tblLeague=ls[0].l;tblHL=null;store.set("fk-tbl",tblLeague);}renderTable();return;}
