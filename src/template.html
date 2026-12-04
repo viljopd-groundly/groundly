@@ -795,6 +795,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .favtog{all:unset;box-sizing:border-box;flex:none;margin-left:auto;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:999px;cursor:pointer;color:var(--muted)}
 .favtog .ic{width:22px;height:22px}.favtog:hover{background:var(--accent-soft)}.favtog[aria-pressed="true"]{color:#e0a800}
 .favtog:focus-visible{outline:2px solid var(--accent)}
+.cside{margin-left:auto;display:flex;flex-direction:row-reverse;align-items:center;gap:2px;flex:none}.cside .favtog{margin:0}.crate{display:inline-flex;align-items:center;gap:3px;font-size:calc(12.5px*var(--fs));font-weight:700;color:var(--muted);white-space:nowrap}.crate .ic,.crate svg{width:13px;height:13px;color:#e0a800}
 .mstbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}.mstbar .mp{margin:0}.msmeta b{color:var(--fg)}
 .msbox .detail{margin:4px 0}.msbox h3{margin:6px 0 0;font-size:calc(15px*var(--fs))}.mstk{font-size:calc(14px*var(--fs))}.mrow{cursor:pointer}.mini.mopen{font-weight:700}.mini .ic{width:13px;height:13px;vertical-align:-2px}
 @media (hover:hover){.mrow:hover{border-color:var(--muted)}.drow.mrow:hover,.hrow.mrow:hover,.next.mrow:hover{background:var(--line)}}.pvbox h3{margin:8px 0 0;font-size:calc(15px*var(--fs))}.pvbox p{margin:0;font-size:calc(14px*var(--fs))}
@@ -1997,10 +1998,12 @@ function crest(id,name,size){size=size||40;const lg=LOGOS[id];const cls=`crest${
 function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.id);const base=pr&&isW(c)?C[pr]:c;
   if(pr&&isW(c)&&base!==c)c={...c,f:c.f||base.f,nick:c.nick||base.nick};// grundår och smeknamn delas med herrlaget
   const shownName=isNat(c)?$t(pr?base.n:c.n):(pr?base.n:c.n);
+  // stjärnan till höger visar favorit, och arenabetyget står under den (så att pillerraden inte blir två rader)
+  const tog=!(isAi||c.user);const rate=tog&&c.s&&ratingsState==="ready"?(a=>a.total!=null?`<span class="crate" title="${esc($t("Arenabetyg"))}">${STAR(1)} ${dec(a.total)}</span>`:"")(arenaAgg(c)):"";
   let h=`<div class="card${sel?" sel":""}" role="button" tabindex="0" aria-expanded="${sel}" data-club="${esc(c.id)}">
-   <div class="main crow">${crest(LOGOS[c.id]||!pr?c.id:base.id,shownName,42)}<div class="ctxt"><p class="name">${esc(shownName)}${favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}${NY&&c.f?` · ${$t("grundad")} ${c.f}`:""}</div></div>${isAi||c.user?"":favTog(c.id)}</div>
+   <div class="main crow">${crest(LOGOS[c.id]||!pr?c.id:base.id,shownName,42)}<div class="ctxt"><p class="name">${esc(shownName)}${tog?"":favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}${NY&&c.f?` · ${$t("grundad")} ${c.f}`:""}</div></div>${tog?`<div class="cside">${favTog(c.id)}${rate}</div>`:""}</div>
    ${NY?"":`<div class="yr">${c.f?`<b>${c.f}</b><small>${$t("grundad")}</small>`:c.l==="U21-landslag"?"":`<small>${$t("grundår saknas")}</small>`}</div>`}
-   <div class="pills">${c.l==="Landslag"&&!NY?`<span class="pill ec">${$t("Landslag")}</span>`:c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:""}${c.l?tierPill(c.t,c.l):""}${isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:""}${c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:!isAi&&!c.v?`<span class="pill">${$t("Senast kända serie")}</span>`:""}${isAi?"":clubMyPills(c)+ratingPill(c)}${pr&&!sel?`<span class="pill">${$t("Herr • Dam")}</span>`:""}</div>
+   <div class="pills">${c.l==="Landslag"&&!NY?`<span class="pill ec">${$t("Landslag")}</span>`:c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:""}${c.l?tierPill(c.t,c.l):""}${isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:""}${c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:!isAi&&!c.v?`<span class="pill">${$t("Senast kända serie")}</span>`:""}${isAi?"":clubMyPills(c,tog)+(tog?"":ratingPill(c))}${pr&&!sel?`<span class="pill">${$t("Herr • Dam")}</span>`:""}</div>
    ${pr&&sel?`<div class="cteams" role="group" aria-label="${$t("Lag")}"><button type="button" data-cteam="${esc(isW(c)?pr:c.id)}" aria-pressed="${!isW(c)}">${$t("Herr")}</button><button type="button" data-cteam="${esc(isW(c)?c.id:pr)}" aria-pressed="${isW(c)}">${$t("Dam")}</button></div>`:""}`;
   if(sel){const up=isAi?[]:upcomingFor(c.id);
    h+=`<dl class="detail">
@@ -3070,7 +3073,7 @@ function favBtn(c){if(myState!=="ready"||!C[c.id])return"";return`<button class=
 function wishBtn(c){if(myState!=="ready"||!C[c.id])return"";return`<button class="btn small" data-wishc="${esc(c.id)}" aria-pressed="${isWishC(c.id)}">${isWishC(c.id)?$t("I Vill gå {0}",[OK]):$t("Vill besöka")}</button>`;}
 function clubMyBtns(c){return logBtn(c)+wishBtn(c)+favBtn(c);}
 let cardMore=null;
-function clubMyPills(c){if(myState!=="ready"||!C[c.id])return"";return(isFav(c.id)?`<span class="pill ec">${STAR(1)} ${$t("Favoritlag")}</span>`:"")+(isFavNat(c.id)?`<span class="pill ec">${STAR(1)} ${$t("Mitt landslag")}</span>`:"")+(isVisited(c.id)?`<span class="pill t1">${$t("Besökt")}</span>`:"")+(isWishC(c.id)?`<span class="pill ec">${$t("Vill besöka")}</span>`:"");}
+function clubMyPills(c,noFav){if(myState!=="ready"||!C[c.id])return"";return(!noFav&&isFav(c.id)?`<span class="pill ec">${STAR(1)} ${$t("Favoritlag")}</span>`:"")+(!noFav&&isFavNat(c.id)?`<span class="pill ec">${STAR(1)} ${$t("Mitt landslag")}</span>`:"")+(isVisited(c.id)?`<span class="pill t1">${$t("Besökt")}</span>`:"")+(isWishC(c.id)?`<span class="pill ec">${$t("Vill besöka")}</span>`:"");}
 function delBtn(kind,id,label){const k=kind+":"+id;return`<button class="link" data-mydel="${esc(k)}">${myConfirm[k]?$t("Tryck igen för att ta bort"):label||$t("Ta bort")}</button>`;}
 // alltid "17 okt 2026": tre bokstäver för månaden, utan punkt
 const MON3=L_MO3;
