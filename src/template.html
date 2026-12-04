@@ -538,6 +538,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .topform .chips{flex-wrap:wrap;overflow:visible}.topform .chips.topper{flex-wrap:nowrap;gap:6px}.topper .chip{flex:1 1 auto;min-width:0;padding-left:8px;padding-right:8px;justify-content:center;text-align:center;white-space:nowrap}.topform p{margin:0}.topcity{display:flex;align-items:baseline;gap:8px;min-width:0}.topcity .meta{flex:1;min-width:0}.topline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px;line-height:1.5}.toplbl{color:var(--muted);font-weight:600}.topline .link{font-size:15px;padding:0}.topline .dotsep{color:var(--muted)}.topgo .ic{width:16px;height:16px;vertical-align:-3px}
 .toplist:not(.more) .topx{display:none}.toplist{list-style:none;margin:4px 0 0;padding:0;display:grid}
 .tripcols,.tripcolm{display:contents}
+/* Min fotboll på dator: matcher och listor i två spalter */
+@media (min-width:1024px){#mineBody[data-sub="been"],#mineBody[data-sub="wish"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:start}
+ #mineBody[data-sub="been"]>*,#mineBody[data-sub="wish"]>*{grid-column:1/-1}#mineBody[data-sub="been"]>.mrow,#mineBody[data-sub="wish"]>.mrow{grid-column:auto;margin:0}
+ #mineBody[data-sub="teams"] .clist,#mineBody[data-sub="arenas"] .clist,#mineBody[data-sub="wish"] .clist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;align-items:start}}
 @media (min-width:1024px){.tripcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.tripcolm{display:block;min-width:0}.tripcolm>.sec:first-child{margin-top:0}
  .toplist{display:block;columns:2;column-gap:28px}.toplist li{break-inside:avoid}.toplist li .toprow{border-top:1px solid var(--line)}.toplist li:first-child .toprow,.toplist li:nth-child(6) .toprow{border-top:0}.toplist.more li:nth-child(6) .toprow{border-top:1px solid var(--line)}}.toplist li+li .toprow{border-top:1px solid var(--line)}.toprow{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 0;color:inherit;cursor:pointer}.topmorebtn{margin-top:6px}
 .topn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--accent)}.toplist li:nth-child(-n+3) .topn{background:var(--accent);color:var(--chalk,#fff)}
@@ -3178,7 +3182,7 @@ function renderMine(){
     h+=addClubRow("wishClubAdd",$t("Lägg till i Vill gå"));
   }else{h+=renderChallenges();}
   // samma innehåll som redan visas: rör inte sidan (annars laddas klubbmärken och kartor om och blinkar till)
-  if(el.__h===h&&el.isConnected&&el.innerHTML)return;const tx0=el.querySelector(".nymtabs");if(tx0)NY_TABS_X=tx0.scrollLeft;const oi=keepImgs(el);el.innerHTML=h;el.__h=h;reuseImgs(el,oi);
+  if(el.__h===h&&el.isConnected&&el.innerHTML)return;const tx0=el.querySelector(".nymtabs");if(tx0)NY_TABS_X=tx0.scrollLeft;const oi=keepImgs(el);el.dataset.sub=mySub;el.innerHTML=h;el.__h=h;reuseImgs(el,oi);
   {const tx=el.querySelector(".nymtabs");if(tx){tx.scrollLeft=NY_TABS_X;const on=tx.querySelector('[aria-pressed="true"]');if(on){const a=on.offsetLeft,b=a+on.offsetWidth;if(a<tx.scrollLeft||b>tx.scrollLeft+tx.clientWidth)tx.scrollLeft=Math.max(0,a-(tx.clientWidth-on.offsetWidth)/2);}tx.addEventListener("scroll",()=>{NY_TABS_X=tx.scrollLeft;},{passive:true});}}
   afterMine();}
 var NY_TABS_X=0;
