@@ -844,7 +844,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .phx{z-index:1;position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:calc(13px*var(--fs));cursor:pointer}
 .phadd{align-self:flex-start;margin-top:4px;color:var(--fg)}
 img.rph.gone{visibility:hidden}
-.rcover:has(img.gone)::after,.phbtn:has(img.gone)::after,.phtile:has(img.gone)::after{content:"Bilden kan inte visas";position:absolute;inset:0;display:grid;place-items:center;font-size:calc(12px*var(--fs));color:var(--muted);text-align:center;padding:6px;pointer-events:none}
+.rcover:has(img.gone)::after,.phbtn:has(img.gone)::after,.phtile:has(img.gone)::after{content:var(--imgerr,"Bilden kan inte visas");position:absolute;inset:0;display:grid;place-items:center;font-size:calc(12px*var(--fs));color:var(--muted);text-align:center;padding:6px;pointer-events:none}
 .phbtn{position:relative}
 .phview{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:none;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:10px}
 .phview.on{display:flex}
@@ -1944,6 +1944,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-plus],#plu
   if(k==="trip"){goTop("resa");window.scrollTo({top:0});return;}
   if(k==="rep"){goTop("reportage");window.scrollTo({top:0});setTimeout(()=>{try{startRepDraft();}catch(x){}},0);return;}
   if(k==="ask"){goTop("forum");window.scrollTo({top:0});composing=true;forumMsg="";renderForum();setTimeout(()=>document.getElementById("fTitle")?.focus({preventScroll:true}),0);}},true);
+try{document.documentElement.style.setProperty("--imgerr",JSON.stringify($t("Bilden kan inte visas")));}catch(e){}
 {const sbw=()=>document.documentElement.style.setProperty("--sbw",(innerWidth-document.documentElement.clientWidth)+"px");sbw();addEventListener("resize",sbw);addEventListener("load",sbw);}
 function ddPos(sh,btn){const r=btn.getBoundingClientRect();const w=Math.min(440,innerWidth-32);const x=btn.id==="dPlus"?r.right-w:r.left;sh.style.setProperty("--ddx",Math.max(16,Math.min(x,innerWidth-w-16))+"px");sh.style.setProperty("--ddy",(r.bottom+8)+"px");}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dd]");if(!b)return;e.stopPropagation();const plus=b.dataset.dd==="plus";const sh=document.getElementById(plus?"plusSheet":"moreSheet");const open=sh.hidden;closeMore();if(open){ddPos(sh,b);sh.hidden=false;b.setAttribute("aria-expanded","true");}},true);
@@ -2428,7 +2429,7 @@ function renderTeamRes(){const el=document.getElementById("teamRes");if(!el)retu
   el.innerHTML=h;}
 function matchRow(m,now,km){const past=m.kickoff&&Date.parse(m.kickoff)<now-2*36e5;
   return`<div class="match mrow"${m._id?` data-mrow="${esc(m._id)}"`:""}>
-   ${m.live&&!m.live.done?liveKo(m.live):m.kickoff?`<div class="ko${past?" past":""}">${timeOf(m.kickoff)}<small>${past?"spelad":noLive(m)?$t("ingen live"):"avspark"}</small></div>`:`<div class="ko tbd">${esc(rangeTxt(m))}<small>${m.dateFrom&&m.dateFrom===m.dateTo?"tid ej klar":"dag ej klar"}</small></div>`}
+   ${m.live&&!m.live.done?liveKo(m.live):m.kickoff?`<div class="ko${past?" past":""}">${timeOf(m.kickoff)}<small>${past?$t("spelad"):noLive(m)?$t("ingen live"):$t("avspark")}</small></div>`:`<div class="ko tbd">${esc(rangeTxt(m))}<small>${m.dateFrom&&m.dateFrom===m.dateTo?$t("tid ej klar"):$t("dag ej klar")}</small></div>`}
    ${scoredTeams(m)||`<div class="teams"><button data-open="${esc(m.home)}">${crest(m.home,m.homeName,24)}${esc(tnm(m,"home"))}${favStar(m.home)}</button><span class="vs">${m.score?`<b class="num">${esc(String(m.score).slice(0,9))}</b>`:"–"}</span><button data-open="${esc(m.away)}">${crest(m.away,m.awayName,24)}${esc(tnm(m,"away"))}${favStar(m.away)}</button></div>`}
    <div class="venue">${esc(m.venue||$t("Arena ej angiven"))} · ${esc($t(m.city))}, ${esc($t(m.country))}${localTimeTxt(m)?` · <b>${localTimeTxt(m)}</b>`:""}</div>${commLine(m)}
    <div class="mp">${isW(C[m.home])?`<span class="pill dam">${$t("Dam")}</span>`:""}${tierOf(m)==="CUP"?`<span class="pill ec">${esc(m.comp||$t("Cup"))}</span>`:tierPill(m.tier,m.comp)}${km>=0?`<span class="pill km">${km<5?$t("I orten"):$t("{0} bort",[milTxt(km)])}</span>`:""}${NY&&MYBTN_CTX!=="resa"?nyRowBtn(m):`${m._id?`<button class="mini mopen" data-mopen="${esc(m._id)}">${past||m.live||(m.kickoff&&Date.parse(m.kickoff)<Date.now())?$t("Matchinfo"):$t("{0} Biljetter och info",[ic("ticket")])}</button>`:""}${myBtns(m)}${hotelLink(m)}${tripLink(m)}${calLink(m)}`}</div>
@@ -4359,7 +4360,7 @@ async function drawPass(){if(!document.getElementById("img-pass"))return;await f
 
 // ---------- fotbollsquiz ----------
 let QUIZ=null,quizMode="mix",quizLevel="medel",QSCORES={},quizState="loading",quizNs=null,QNAMES={},quizSaved="",qBoardTab="week",qCodeErr="";
-const QCATS=[["mix",$t("Blandat")],["klubb",$t("Klubblag")],["landslag",$t("Landslag")],["flagga",$t("Flaggor")],["geo",$t("Geografi")],["arena",$t("Arenor")],["sverige",$t("Svensk fotboll")],["cup",$t("VM & EM")],["vm",$t("VM")],["em",$t("EM")],["vm_d","VM dam"],["em_d","EM dam"],["cup_d","VM & EM dam"],["vm_a","VM herr och dam"],["em_a","EM herr och dam"],["cup_a","VM & EM herr och dam"]];
+const QCATS=[["mix",$t("Blandat")],["klubb",$t("Klubblag")],["landslag",$t("Landslag")],["flagga",$t("Flaggor")],["geo",$t("Geografi")],["arena",$t("Arenor")],["sverige",$t("Svensk fotboll")],["cup",$t("VM & EM")],["vm",$t("VM")],["em",$t("EM")],["vm_d",$t("VM dam")],["em_d",$t("EM dam")],["cup_d",$t("VM & EM dam")],["vm_a",$t("VM herr och dam")],["em_a",$t("EM herr och dam")],["cup_a",$t("VM & EM herr och dam")]];
 const QLEVELS=[["latt",$t("Lätt")],["medel",$t("Medel")],["svar",$t("Svår")]];
 try{const qm=store.get("fk-qcat");if(QCATS.some(([k])=>k===qm))quizMode=qm;const ql=store.get("fk-qlevel");if(QLEVELS.some(([k])=>k===ql))quizLevel=ql;}catch(e){}
 // slump som kan seedas, så att dagens quiz och utmaningskoder ger samma frågor för alla
@@ -5380,7 +5381,7 @@ function latestHtml(){const dayN=Math.floor(Date.now()/864e5);const cards=[],use
    const r=pop?pop.r:newest(reps)[0];
    if(r){used.add(r.key);const c=r.club&&C[r.club];cards.push(card(`data-homerep="${esc(r.key)}"`,pop?`${ic("flame")} ${$t("Veckans matchberättelse")}`:`${ic("pencil")} ${$t("Matchberättelse")}`,esc(dashSp(r.title)),esc([who(r.uid),c?c.n:r.city].filter(Boolean).join(" · "))+(pop?` · ${ic("heart")} ${pop.n}`:""),r.photos.length?phImg(r.photos[0],"hthumb"):c?crestT(c.id):""));}
    else{const D=(TIPS.derbies||[]).filter(d=>d[2].every(id=>C[id]));if(D.length){const d=D[dayN%D.length];const m=nextMeeting(d[2]);
-     cards.push(card(`data-tipgo="${esc(d[1])}" data-tiptab="derby"`,`${ic("flame")} ${$t("Dagens derby")}`,esc(d[1]),esc(m?`${C[d[2][0]].n} – ${C[d[2][1]].n} · ${fmtDate(dayKey(new Date(m.kickoff||m.dateFrom)))}`:d[3]),crestT(d[2][0])));}}}
+     cards.push(card(`data-tipgo="${esc(d[1])}" data-tiptab="derby"`,`${ic("flame")} ${$t("Dagens derby")}`,esc($t(d[1])),esc(m?`${C[d[2][0]].n} – ${C[d[2][1]].n} · ${fmtDate(dayKey(new Date(m.kickoff||m.dateFrom)))}`:$t(d[3])),crestT(d[2][0])));}}}
   // 2) om dina lag → lagets nästa match → obesvarad fråga → dagens arena
   {const favs=favList();const fs=new Set(favs);const about=newest([...reps.filter(r=>fs.has(r.club)).map(r=>({k:"r",x:r,at:r.at})),...threads.filter(t=>fs.has(t.club)).map(t=>({k:"t",x:t,at:t.at}))])[0];
    const unans=newest(threads.filter(t=>!posts.some(p=>p.parent===t.key)))[0];
@@ -5388,7 +5389,7 @@ function latestHtml(){const dayN=Math.floor(Date.now()/864e5);const cards=[],use
    if(about){const x=about.x,c=C[x.club];used.add(x.key);cards.push(card(about.k==="r"?`data-homerep="${esc(x.key)}"`:`data-homethread="${esc(x.key)}"`,`${ic(about.k==="r"?"pencil":"chat")} ${$t("Om {0}",[esc(c.n)])}`,esc(about.k==="r"?dashSp(x.title):x.title),esc(`${who(x.uid)} · ${ago(x.at)}`),crestT(c.id)));}
    else if(nx){const m=nx.m;cards.push(card(`data-mopen="${esc(m._id)}"`,`${ic("calendar")} ${$t("{0} spelar härnäst",[esc(C[nx.id].n)])}`,esc(`${tnm(m,"home")} – ${tnm(m,"away")}`),esc([m.kickoff?dayLabel(dayKey(new Date(m.kickoff)))+" "+timeOf(m.kickoff):"",m.venue].filter(Boolean).join(" · "))+`<br>${$t("Ska du dit? Tipsa andra om arenan")}`,crestT(nx.id)));}
    else if(unans){used.add(unans.key);const c=unans.club&&C[unans.club];cards.push(card(`data-homethread="${esc(unans.key)}"`,`${ic("chat")} ${$t("Kan du svara?")}`,esc(unans.title),esc([KIND_L[unans.kind],ago(unans.at)].filter(Boolean).join(" · ")),c?crestT(c.id):""));}
-   else{const A=(TIPS.arenas||[]).filter(a=>C[a[0]]&&C[a[0]].s);if(A.length){const a=A[(dayN+3)%A.length],c=C[a[0]];cards.push(card(`data-open="${esc(c.id)}"`,`${ic("stadium")} ${$t("Dagens arena")}`,esc(c.s),esc(String(a[1]).slice(0,90))+(String(a[1]).length>90?"…":""),crestT(c.id)));}}}
+   else{const A=(TIPS.arenas||[]).filter(a=>C[a[0]]&&C[a[0]].s);if(A.length){const a=A[(dayN+3)%A.length],c=C[a[0]];cards.push(card(`data-open="${esc(c.id)}"`,`${ic("stadium")} ${$t("Dagens arena")}`,esc(c.s),esc($t(a[1]).slice(0,90))+($t(a[1]).length>90?"…":""),crestT(c.id)));}}}
   // 3) från vänner → senast från någon i communityn → dagens kultklubb
   {let ev=[];try{ev=flodeEvents().filter(e=>e.uid!==myId&&!used.has((e.r||e.th||e.p||{}).key));}catch(e){}const fr=new Set(follows());const e=ev.find(x=>fr.has(x.uid))||ev[0];
    if(e){const fromFr=fr.has(e.uid);const u=esc(who(e.uid)),when=esc(e.t==="mat"?fmtDate(e.m.d):ago(e.at));let attr="",txt="",th="";
@@ -5409,7 +5410,7 @@ function topArenaHtml(){if(ratingsState!=="ready")return"";const ym=new Date().t
 // testversionen: du själv i communityn – vänner och det du skrivit (öppnar profilsidan)
 function nyCommMeHtml(){if(!dbNs||!myId)return"";const n=follows().length,fw=followersOf(myId).length;
   const nr=repState==="ready"?allReps().filter(r=>r.uid===myId&&!r.draft).length:0,nt=forumState==="ready"?allPosts().filter(p=>p.uid===myId&&!p.parent&&p.title).length:0;
-  return`<article class="tip nycme"><div class="nycmer">${avatar(myId,36)}<div style="flex:1;min-width:0"><h2 class="name">${$t("Du i communityn")}</h2><div class="meta">${$t("Följer {0} · {1} följer dig",[n,fw])} · ${nr?`<button class="link strong" data-myreps="1">${$tn(nr,"{n} matchberättelse","{n} matchberättelser")}</button>`:$tn(nr,"{n} matchberättelse","{n} matchberättelser")} · ${$tn(nt,"{n} tråd","{n} trådar")}</div></div><button class="btn small" data-nyprof="1">${$t("Visa")}</button></div></article>`;}
+  return`<article class="tip nycme"><div class="nycmer">${avatar(myId,36)}<div style="flex:1;min-width:0"><h2 class="name">${$t("Du i communityn")}</h2><div class="meta">${$t("Följer {0} · {1} följer dig",[n,fw])} · ${nr?`<button class="link strong" data-myreps="1">${$tn(nr,"{n} matchberättelse","{n} matchberättelser|pl")}</button>`:$tn(nr,"{n} matchberättelse","{n} matchberättelser|pl")} · ${$tn(nt,"{n} tråd","{n} trådar")}</div></div><button class="btn small" data-nyprof="1">${$t("Visa")}</button></div></article>`;}
 function nyQuizHtml(){const td=today(),wk=isoWeek(new Date()).key;const mine=myId&&quizState==="ready"&&QSCORES[myId];const played=mine&&mine.daily&&mine.daily.d===td;
   const lead=quizState==="ready"?Object.entries(QSCORES).filter(([,d])=>d&&d.week&&d.week.w===wk).sort((a,b)=>(+b[1].week.best)-(+a[1].week.best))[0]:null;
   const status=played?$t("Du fick {0} av 5 på dagens quiz.",[+mine.daily.s]):lead?$t("Veckans ledare: {0} med {1}/10",[esc(qName(lead[0])),+lead[1].week.best]):$t("Ingen har spelat den här veckan än – bli först!");
