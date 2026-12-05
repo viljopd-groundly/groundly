@@ -2395,7 +2395,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 
 // och scrollar så att den hamnar exakt där den gamla var. Avbryts om man själv scrollar eller byter sida.
 {let A=null;// "Visa fler" ska fälla ut under knappen, inte följa med knappen nedåt
- const SKIP=/^(bn|mode|open|teamview|tbl|near|mview|mysub|tips|editatt|mymore|limmore|homemore|amore|cmore|arcmore|hopall|mlmore|pubadd|favmore)$/;
+ const SKIP=/^(bn|mode|open|teamview|tbl|near|mview|mysub|tips|editatt|mymore|limmore|homemore|amore|cmore|arcmore|hopall|mlmore|pubadd|favmore|rep|thread)$/;
  const selFor=el=>{if(el.id)return"#"+CSS.escape(el.id);for(const at of el.attributes){if(at.name.startsWith("data-")&&at.value!==""){const k=at.name.slice(5).replace(/-./g,x=>x[1].toUpperCase());if(SKIP.test(k))return null;return`[${at.name}="${CSS.escape(at.value)}"]`;}}return null;};
  const fix=()=>{if(!A)return;if(mode!==A.mode||Date.now()>A.until){A=null;return;}if(A.el.isConnected)return;
    const n=document.querySelector(A.sel);if(!n){return;}const top=n.getBoundingClientRect().top;const d=top-A.top;if(Math.abs(d)>1)window.scrollTo({top:window.scrollY+d,behavior:"instant"});A.el=n;A.top=n.getBoundingClientRect().top;};
@@ -5075,7 +5075,10 @@ async function repClick(t){
   if(t.dataset.repfrom){draftFromAtt(t.dataset.repfrom);return;}
   if(t.dataset.rep){const k=t.dataset.rep;repOpen=repOpen===k?null:k;renderReports(true);
     // ett öppnat kort hamnar alltid överst, precis under menyn och flikarna, så att man ser början av berättelsen
-    if(repOpen){const b=document.querySelector(`[data-rep="${CSS.escape(k)}"]`),a=b&&b.closest("article");if(a){const off=stickyOff(document.querySelector(".topbar"));const top=a.getBoundingClientRect().top;if(Math.abs(top-off)>4)window.scrollTo({top:Math.max(0,top+scrollY-off),behavior:"smooth"});}}return;}
+    if(repOpen){try{window.__keepCancel&&window.__keepCancel();}catch(e){}const b=document.querySelector(`[data-rep="${CSS.escape(k)}"]`),a=b&&b.closest("article");if(a){const off=stickyOff(document.querySelector(".topbar"));
+      // korten ovanför ritas först när de syns (content-visibility) och kan ändra höjd – justera tills kortet ligger still överst
+      let n=0,stop=false;const halt=()=>{stop=true;};["wheel","touchstart","keydown"].forEach(ev=>addEventListener(ev,halt,{once:true,passive:true}));
+      const go=()=>{if(stop||!a.isConnected)return;const d=a.getBoundingClientRect().top-off;if(Math.abs(d)>2)window.scrollTo({top:Math.max(0,scrollY+d),behavior:"instant"});if(++n<12)requestAnimationFrame(go);};go();}}return;}
   if(t.dataset.phdel!==undefined&&repDraft){const i=+t.dataset.phdel;const id=repDraft.photos[i];repDraft.photos.splice(i,1);
     if(repDraft.added.includes(id)){repDraft.added=repDraft.added.filter(x=>x!==id);dropAssets([id]);}renderRepPhotos();return;}
   if(t.dataset.phview){openPhoto(t.dataset.phview);return;}
@@ -5611,7 +5614,7 @@ function goToItem(kind,key){
   else{openThread=key;fKind="alla";fSort="akt";accClub=null;forumQ="";const q=document.getElementById("forumQ");if(q){q.value="";document.getElementById("forumQClear").hidden=true;}setMode("forum");}
   const sel=kind==="r"?`[data-rep="${CSS.escape(key)}"]`:`[data-thread="${CSS.escape(key)}"]`;
   const go=n=>{const b=document.querySelector(sel);const a=b&&(b.closest("article")||b);const tb=document.querySelector(".topbar");
-    if(a)window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+scrollY-stickyOff(tb))});else if(n>0)setTimeout(()=>go(n-1),150);else window.scrollTo({top:0});};
+    if(a){let k=0;const fx=()=>{if(!a.isConnected)return;const d=a.getBoundingClientRect().top-stickyOff(tb);if(Math.abs(d)>2)window.scrollTo({top:Math.max(0,scrollY+d),behavior:"instant"});if(++k<12)requestAnimationFrame(fx);};fx();}else if(n>0)setTimeout(()=>go(n-1),150);else window.scrollTo({top:0});};
   requestAnimationFrame(()=>go(10));}
 async function homeClick(t){
   if(t.dataset.gomyrep){repSort="mina";repPopOrder=null;repClub=null;repOpen=null;setMode("reportage");window.scrollTo({top:0});repSeen("rep");return;}
