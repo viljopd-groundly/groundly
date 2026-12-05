@@ -93,15 +93,24 @@ async function boot() {
     if (!F.increment || !/^(wishcnt|tripcity)$/.test(coll)) return;
     // resmål: ett dokument per månad och stad (tripcities/{år-mån}_{stad}), eftersom databasreglerna inte kan läsa ut
     // vilket fält som ändrats i ett gemensamt dokument
-    if (coll === "tripcity") { const c = String(field).slice(0, 60); await F.setDoc(F.doc(fs, "tripcities", id + "_" + c.replace(/\//g, "-")), { m: id, c, n: F.increment(1) }, { merge: true }); return; }
-    await F.setDoc(F.doc(fs, coll, id), { [field]: F.increment(delta) }, { merge: true });
+    if (coll === "tripcity") { const c = String(field).slice(0, 60); await F.setDoc(F.doc(fs, "tripcities", id + "_" + c.replace(/\//g, "-")), { m: id, c, n: F.increment(1), ...(F.serverTimestamp ? { _u: F.serverTimestamp() } : {}) }, { merge: true }); return; }
+    await F.setDoc(F.doc(fs, coll, id), { [field]: F.increment(delta), ...(F.serverTimestamp ? { _u: F.serverTimestamp() } : {}) }, { merge: true });
   };
+  // räknarna (Vill gå per match, resmål per månad) finns i meta/cache (byggs varannan timme); sedan läses bara de som ändrats
+  const cntBase = async () => { try { const idx = await cacheIndex(); const c = idx && idx.cnt; return c && c.at && Date.now() - Date.parse(c.at) < 8 * 36e5 ? c : null; } catch (e) { return null; } };
+  const cntDelta = async (coll, at) => (await F.getDocs(F.query(F.collection(fs, coll), F.where("_u", ">", F.Timestamp.fromMillis(Date.parse(at)))))).docs;
   window.groundlyWishTop = async n => {
+    try { const c = await cntBase(); if (c && c.w) { const o = { ...c.w }; (await cntDelta("wishcnt", c.at)).forEach(d => { const v = d.data().n; if (v > 0) o[d.id] = v; else delete o[d.id]; }); return o; } } catch (e) {}
     const q = F.query(F.collection(fs, "wishcnt"), F.orderBy("n", "desc"), F.limit(n || 150));
     const o = {}; (await F.getDocs(q)).docs.forEach(d => { const v = d.data().n; if (v > 0) o[d.id] = v; }); return o;
   };
   window.groundlyTripCities = async months => {
     const o = {};
+    try { const c = await cntBase(); if (c && c.t && months.every(m => c.t[m])) {
+      const cur = {}; for (const m of months) cur[m] = { ...c.t[m] };
+      (await cntDelta("tripcities", c.at)).forEach(d => { const x = d.data(); if (x && cur[x.m] && typeof x.c === "string" && Number.isFinite(x.n)) cur[x.m][x.c] = x.n; });
+      for (const m of months) for (const src of [cur[m], (c.tl && c.tl[m]) || {}]) for (const [k, v] of Object.entries(src)) if (v > 0) o[k] = (o[k] || 0) + v;
+      return o; } } catch (e) {}
     for (const m of months) { try { const s = await F.getDoc(F.doc(fs, "tripcity", m)); if (s.exists()) for (const [k, v] of Object.entries(s.data())) if (Number.isFinite(v) && v > 0) o[k] = (o[k] || 0) + v; } catch (e) {} }
     try { (await F.getDocs(F.query(F.collection(fs, "tripcities"), F.where("m", "in", months.slice(0, 10))))).docs.forEach(d => { const x = d.data(); if (x && typeof x.c === "string" && Number.isFinite(x.n) && x.n > 0) o[x.c] = (o[x.c] || 0) + x.n; }); } catch (e) {}
     return o;
