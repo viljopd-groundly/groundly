@@ -2504,7 +2504,11 @@ function tblMineRow(ls){let el=document.getElementById("tblMine");if(!el){const 
   const mine=myLeagues(ls);el.innerHTML=mine.length?`<div class="lbl">${$t("Dina serier")}</div><div class="chips">${mine.map(l=>`<button class="chip" data-tblpick="${esc(l)}" aria-pressed="${l===tblLeague}">${esc(lgT(l))}</button>`).join("")}</div>`:"";}
 // Spelschema för serien: Matcher filtrerat på serien
 let TBLSCHED=false;
-function tblArcUrl(){if(!TBLIDX||!TBLIDX.length)return"";const code=(TBLIDX.find(x=>x[1]===tblLeague)||[])[0];if(!code)return"";const rows=TBLIDX.filter(x=>x[0]===code).sort((a,b)=>b[2].localeCompare(a[2]));const se=tblSeason||(rows[0]||[])[2];return se?`archive/${code}/${se}.json`:"";}
+// serier som spelas i grupper (t.ex. 2. Lig Röda gruppen) ligger som en enda fil i arkivet under seriens namn
+function tblArcCode(){if(!TBLIDX||!TBLIDX.length||!tblLeague)return"";const ex=TBLIDX.find(x=>x[1]===tblLeague);if(ex)return ex[0];
+  const pre=[...new Set(Object.values(C).filter(c=>c.l===tblLeague).map(c=>String(c.id).split("-")[0].replace(/\d+$/,"")))];
+  const cand=TBLIDX.filter(x=>tblLeague.startsWith(x[1]+" ")&&(!pre.length||pre.includes(String(x[0]).split(".")[0])));return cand.length?cand.sort((a,b)=>b[1].length-a[1].length)[0][0]:"";}
+function tblArcUrl(){if(!TBLIDX||!TBLIDX.length)return"";const code=tblArcCode();if(!code)return"";const rows=TBLIDX.filter(x=>x[0]===code).sort((a,b)=>b[2].localeCompare(a[2]));const se=tblSeason||(rows[0]||[])[2];return se?`archive/${code}/${se}.json`:"";}
 function tblSched(){if(!tblArcUrl())return"";return`<div class="chips tblseg" role="tablist"><button class="chip" role="tab" data-tblsched="0" aria-pressed="${!TBLSCHED}">${ic("table")} ${$t("Tabell")}</button><button class="chip" role="tab" data-tblsched="1" aria-pressed="${TBLSCHED}">${ic("calendar")} ${$t("Spelschema")}</button></div>`;}
 // kompakt spelschema för hela säsongen, omgång för omgång (omgången räknas fram ur lagens matchordning)
 function schedRounds(d){const cup=String(d.tier)==="CUP";const ms=(d.m||[]).map((x,i)=>({x,i})).sort((a,b)=>(a.x[2]+(a.x[3]||"")).localeCompare(b.x[2]+(b.x[3]||"")));const R=new Map();
@@ -2513,10 +2517,14 @@ function schedRounds(d){const cup=String(d.tier)==="CUP";const ms=(d.m||[]).map(
   const tot={};ms.forEach(o=>{tot[o.x[0]]=(tot[o.x[0]]||0)+1;tot[o.x[1]]=(tot[o.x[1]]||0)+1;});const M=Math.max(0,...Object.values(tot));const out=i=>tot[i]<M/2;const kv=ms.filter(o=>out(o.x[0])||out(o.x[1])).map(o=>o.x);
   const cnt={};ms.filter(o=>!out(o.x[0])&&!out(o.x[1])).forEach(o=>{const [h,a]=o.x;const r=Math.max(cnt[h]||0,cnt[a]||0)+1;cnt[h]=(cnt[h]||0)+1;cnt[a]=(cnt[a]||0)+1;if(!R.has(r))R.set(r,[]);R.get(r).push(o.x);});
   const L=[...R.keys()].sort((a,b)=>a-b).map(r=>({name:$t("Omgång {0}",[r]),m:R.get(r).sort((p,q)=>(p[2]+(p[3]||"")).localeCompare(q[2]+(q[3]||"")))}));if(kv.length)L.push({name:$t("Kval"),m:kv});return L;}
+// bara matcherna i den valda gruppen: grupperna möts aldrig, så gruppen är den del av matchnätet där seriens lag finns
+function schedGroup(d,lg){const T=d.t||[],ids=new Set(Object.values(C).filter(c=>c.l===lg).map(c=>c.id));const par=T.map((_,i)=>i);const f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  (d.m||[]).forEach(x=>{const a=f(x[0]),b=f(x[1]);if(a!==b)par[a]=b;});const sc={};T.forEach((t,i)=>{if(ids.has(t[1])){const r=f(i);sc[r]=(sc[r]||0)+1;}});
+  const best=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];if(!best)return d;const r=+best[0];return{...d,m:(d.m||[]).filter(x=>f(x[0])===r)};}
 function tblSchedPanel(){if(!TBLSCHED||mode!=="tabell")return;const box=document.getElementById("tblBox");const url=tblArcUrl();if(!box||!url)return;
   const card=box.querySelector(".tblcard");if(!card)return;card.classList.add("schedcard");[...card.children].forEach(ch=>{if(!ch.classList.contains("tblhead"))ch.hidden=true;});
   if(!ARC_CACHE[url]){card.insertAdjacentHTML("beforeend",`<p class="hint">${$t("Hämtar spelschemat…")}</p>`);arcLoad(url).then(()=>{if(mode==="tabell"&&TBLSCHED)renderTable();}).catch(()=>{});return;}
-  const d=ARC_CACHE[url],T=d.t||[],fav=new Set(favList()),hl=String(tblHL||"").split(",");const today=new Date().toISOString().slice(0,10);
+  let d=ARC_CACHE[url];if(!TBLIDX.some(x=>x[1]===tblLeague))d=schedGroup(d,tblLeague);const T=d.t||[],fav=new Set(favList()),hl=String(tblHL||"").split(",");const today=new Date().toISOString().slice(0,10);
   const rounds=schedRounds(d);if(!rounds.length)return;let cur=rounds.findIndex(r=>r.m.some(x=>x[4]==null&&x[2]>=today));if(cur<0)cur=rounds.length-1;
   const nm=i=>{const t=T[i]||["?",""];const id=t[1];return{id,n:C[id]?C[id].n:t[0]};};
   const dShort=s2=>{const [y,m,dd]=s2.split("-").map(Number);return`${dd} ${L_MO3[m-1]}`;};
@@ -4890,7 +4898,7 @@ function commRow(c){const l=commLinks(c.id);
   const rp=repState==="ready"?allReps().filter(r=>!r.draft&&r.club===c.id).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,2):[];
   const items=[...rp.map(r=>`<li>${ic("pencil")} <button class="link strong" data-homerep="${esc(r.key)}">${esc(dashSp(r.title))}</button> <small class="meta">${esc(ago(r.at))}</small></li>`),...th.map(t=>`<li>${ic("chat")} <button class="link strong" data-homethread="${esc(t.key)}">${esc(t.title)}</button> <small class="meta">${esc(ago(t.at))}</small></li>`)].join("");
   const ask=myId&&canPost!==false?` <button class="link" data-forumask="${esc(c.id)}">${$t("Ställ en fråga om {0}",[esc(c.n)])}</button>`:"";
-  return`<dt>${$t("Community")}</dt><dd>${items?`<ul class="commitems">${items}</ul>`:""}${l?`<div class="meta">${l}</div>`:`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`}<div>${canWriteRep()?`<button class="link" data-repnewclub="${esc(c.id)}">${l?$t("Skriv matchberättelse"):$t("Skriv den första matchberättelsen")}</button>`:""}${ask}</div></dd>`;}
+  return`<dt>${$t("Community")}</dt><dd>${items?`<ul class="commitems">${items}</ul>`:""}${l?`<div class="meta">${l}</div>`:`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`}<div class="commacts">${[canWriteRep()?`<button class="link" data-repnewclub="${esc(c.id)}">${l?$t("Skriv matchberättelse"):$t("Skriv den första matchberättelsen")}</button>`:"",ask.trim()].filter(Boolean).join(`<span class="meta" aria-hidden="true"> · </span>`)}</div></dd>`;}
 function commLine(m){const id=m.home&&C[m.home]?m.home:null;const l=id&&commLinks(id);return l?`<div class="commline">${ic("chat")} ${l}</div>`:"";}
 function repsFor(id){return repState==="ready"?allReps().filter(r=>r.club===id).length:0;}
 const canWriteRep=()=>!!(dbNs&&myId&&canRep!==false);
