@@ -506,6 +506,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:calc(14px*var(--fs))}
 .hrow .num{font-size:calc(12px*var(--fs));color:var(--muted)}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+@media (min-width:1024px){.hcomm{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible!important}.hcomm>.hcard{width:auto!important;min-width:0!important}.hcomm+.wkdots{display:none}}
+.hcard .hcrest{width:36px;height:36px;flex:none;top:0;margin:0}.hcard .lbl .ic{width:13px;height:13px;vertical-align:-2px}
 .hcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
 .hcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hcard .htxt{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -4777,6 +4779,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.id==="askAi"){askClaude();return;}
   if(t.dataset.city){e.stopPropagation();MQ=null;cityEl.value=t.dataset.city;cityQ=t.dataset.city;document.getElementById("cityClear").hidden=false;dFrom=today();dTo=addDays(today(),6);radius=0;setMode("matcher");window.scrollTo({top:0});return;}
   if(t.id==="locate"){locateWithClaude();return;}
+  if(t.dataset.tipgo!==undefined){tipsTab=t.dataset.tiptab||"derby";tipsQ=t.dataset.tipgo;pendingJump=mode;setMode("tips");{const qi=document.getElementById("tipsQ");if(qi)qi.value=tipsQ;}rerenderQuizHost();window.scrollTo({top:0});return;}
   if(t.dataset.tips){tipsQ="";{const qi=document.getElementById("tipsQ");if(qi)qi.value="";const sb=document.getElementById("tipsSug");if(sb)sb.hidden=true;}tipsTab=t.dataset.tips;store.set("fk-tips",tipsTab);rerenderQuizHost();return;}
   if(t.dataset.near){MQ=null;cityEl.value=t.dataset.near;cityQ=t.dataset.near;document.getElementById("cityClear").hidden=false;dFrom=today();dTo=addDays(today(),29);radius=+t.dataset.nr||5;store.set("fk-radius",String(radius));
     // nollställ andra filter så att alla matcher i närheten syns (lagvy, Herr/Dam, serie och "bara mina lag" kunde ligga kvar)
@@ -5337,26 +5340,39 @@ function flodeKeep(fn){const el=document.getElementById("flodeList");if(el&&!el.
 window.addEventListener("scroll",()=>{if(mode==="flode"){const el=document.getElementById("flodeList");if(el&&el.style.minHeight)flodeFit();}},{passive:true});
 window.addEventListener("gmode",e=>{if(e.detail!=="flode"){const el=document.getElementById("flodeList");if(el)el.style.minHeight="";}});
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-flkind]");if(!t)return;flodeKeep(()=>{flodeKind=t.dataset.flkind;delete LIM.flo;renderFlode();});});
-function latestHtml(){const parts=[];let nRep=0;
-  if(repState==="ready"){const reps=allReps().filter(r=>!r.draft);const last=reps.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
-    const ym=new Date().toISOString().slice(0,7);const pop=reps.filter(r=>String(r.at).startsWith(ym)).map(r=>({r,n:likeCount(r.key)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n)[0];
-    const card=(r,lbl,extra)=>`<button class="hcard" data-homerep="${esc(r.key)}">${r.photos.length?phImg(r.photos[0],"hthumb"):""}<span class="htxt"><span class="lbl">${lbl}</span><b>${esc(dashSp(r.title))}</b><span class="meta">${esc(who(r.uid))} · ${esc(ago(r.at))}${extra||""}</span></span></button>`;
-    if(last)parts.push(card(last,$t("Senaste matchberättelsen")));if(pop&&(!last||pop.r.key!==last.key))parts.push(card(pop.r,$t("Månadens populäraste"),` · ${ic("heart")} ${pop.n}`));
-    if(!reps.length)parts.push(`<button class="hcard" data-gorep="1"><span class="htxt"><span class="lbl">${$t("Matchberättelser")}</span><b>${$t("Inga matchberättelser än")}</b><span class="meta">${$t("Bli först att berätta om en resa")}</span></span></button>`);}
-  nRep=parts.length;
-  if(forumState==="ready"){const ps=allPosts();const th=ps.filter(p=>!p.parent&&p.title);const lastAt=t=>ps.filter(p=>p.parent===t.key).reduce((m,p)=>p.at>m?p.at:m,t.at);
-    const last=th.slice().sort((a,b)=>lastAt(b).localeCompare(lastAt(a)))[0];
-    const ym=new Date().toISOString().slice(0,7);const hot=th.map(t=>({t,n:ps.filter(p=>p.parent===t.key&&String(p.at).startsWith(ym)).length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n)[0];
-    const card=(t,lbl,extra)=>`<button class="hcard" data-homethread="${esc(t.key)}"><span class="htxt"><span class="lbl">${lbl}</span><b>${esc(t.title)}</b><span class="meta">${esc(KIND_L[t.kind]||$t("Inlägg"))} · ${esc(who(t.uid))} · ${esc(ago(lastAt(t)))}${extra||""}</span></span></button>`;
-    if(last)parts.push(card(last,$t("Senast i forumet")));if(hot&&(!last||hot.t.key!==last.key))parts.push(card(hot.t,$t("Hetast i forumet denna månad"),$t(" · {0} svar",[hot.n])));}
-  // Hett just nu först, sedan senaste berättelserna och trådarna – ett kort i taget, bläddra i sidled
-  let hot="";try{hot=hotHtml("pepp");}catch(e){}
-  // dator: matchberättelser och forum sida vid sida i ett kort
-  const wideC=innerWidth>=1024&&parts.length>1&&nRep>0&&nRep<parts.length;
-  const cards=wideC?[hot,`<div class="wkcard hsplit"><div class="hcol"><span class="lbl">${ic("pencil")} ${$t("Matchberättelser")}</span>${parts.slice(0,nRep).join("")}</div><div class="hcol"><span class="lbl">${ic("chat")} ${$t("Forum")}</span>${parts.slice(nRep).join("")}</div></div>`].filter(Boolean)
-    :[hot,...parts.map(x=>x.replace('class="hcard"','class="hcard wkcard"'))].filter(Boolean);
-  return`<article class="tip community"><div class="sechead"><h2 class="name">${$t("Community")}</h2><button class="link strong" data-bn="community">${$t("Visa alla")}</button></div>${NY?"":`<p class="meta">${$t("Här hjälper groundhoppers varandra: ställ frågor om arenor och resor, tipsa om pubar och derbyn och läs andras matchberättelser.")}</p>`}${cards.length?`<div class="wkrow hrow">${cards.join("")}</div>${cards.length>1?`<div class="wkdots" aria-hidden="true">${cards.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`:""}`:""}
-    
+// Community på startsidan: tre personliga kort som aldrig är tomma (faller tillbaka på derbyn, matcher och arenor när aktiviteten är låg)
+function latestHtml(){const dayN=Math.floor(Date.now()/864e5);const cards=[],used=new Set();
+  const card=(attr,lbl,title,meta,thumb)=>`<button class="hcard wkcard" ${attr}>${thumb||""}<span class="htxt"><span class="lbl">${lbl}</span><b>${title}</b>${meta?`<span class="meta">${meta}</span>`:""}</span></button>`;
+  const crestT=id=>C[id]?crest(id,C[id].n,36).replace('class="crest','class="hthumb hcrest crest'):"";
+  let reps=[],posts=[],threads=[];try{reps=repState==="ready"?allReps().filter(r=>!r.draft&&!blk(r.uid)):[];}catch(e){}
+  try{posts=forumState==="ready"?allPosts().filter(p=>!blk(p.uid)):[];threads=posts.filter(p=>!p.parent&&p.title);}catch(e){}
+  const newest=a=>a.slice().sort((x,y)=>String(y.at).localeCompare(String(x.at)));
+  // 1) veckans matchberättelse → senaste berättelsen → dagens derby
+  {const wk=new Date(Date.now()-7*864e5).toISOString();const pop=reps.filter(r=>String(r.at)>=wk).map(r=>({r,n:likeCount(r.key)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n)[0];
+   const r=pop?pop.r:newest(reps)[0];
+   if(r){used.add(r.key);const c=r.club&&C[r.club];cards.push(card(`data-homerep="${esc(r.key)}"`,pop?`${ic("flame")} ${$t("Veckans matchberättelse")}`:`${ic("pencil")} ${$t("Matchberättelse")}`,esc(dashSp(r.title)),esc([who(r.uid),c?c.n:r.city].filter(Boolean).join(" · "))+(pop?` · ${ic("heart")} ${pop.n}`:""),r.photos.length?phImg(r.photos[0],"hthumb"):c?crestT(c.id):""));}
+   else{const D=(TIPS.derbies||[]).filter(d=>d[2].every(id=>C[id]));if(D.length){const d=D[dayN%D.length];const m=nextMeeting(d[2]);
+     cards.push(card(`data-tipgo="${esc(d[1])}" data-tiptab="derby"`,`${ic("flame")} ${$t("Dagens derby")}`,esc(d[1]),esc(m?`${C[d[2][0]].n} – ${C[d[2][1]].n} · ${fmtDate(dayKey(new Date(m.kickoff||m.dateFrom)))}`:d[3]),crestT(d[2][0])));}}}
+  // 2) om dina lag → lagets nästa match → obesvarad fråga → dagens arena
+  {const favs=favList();const fs=new Set(favs);const about=newest([...reps.filter(r=>fs.has(r.club)).map(r=>({k:"r",x:r,at:r.at})),...threads.filter(t=>fs.has(t.club)).map(t=>({k:"t",x:t,at:t.at}))])[0];
+   const unans=newest(threads.filter(t=>!posts.some(p=>p.parent===t.key)))[0];
+   const nx=favs.map(id=>({id,m:dbState==="ready"?upcomingFor(id)[0]:null})).filter(x=>x.m).sort((a,b)=>sortM(a.m,b.m))[0];
+   if(about){const x=about.x,c=C[x.club];used.add(x.key);cards.push(card(about.k==="r"?`data-homerep="${esc(x.key)}"`:`data-homethread="${esc(x.key)}"`,`${ic(about.k==="r"?"pencil":"chat")} ${$t("Om {0}",[esc(c.n)])}`,esc(about.k==="r"?dashSp(x.title):x.title),esc(`${who(x.uid)} · ${ago(x.at)}`),crestT(c.id)));}
+   else if(nx){const m=nx.m;cards.push(card(`data-mopen="${esc(m._id)}"`,`${ic("calendar")} ${$t("{0} spelar härnäst",[esc(C[nx.id].n)])}`,esc(`${tnm(m,"home")} – ${tnm(m,"away")}`),esc([m.kickoff?dayLabel(dayKey(new Date(m.kickoff)))+" "+timeOf(m.kickoff):"",m.venue].filter(Boolean).join(" · "))+`<br>${$t("Ska du dit? Tipsa andra om arenan")}`,crestT(nx.id)));}
+   else if(unans){used.add(unans.key);const c=unans.club&&C[unans.club];cards.push(card(`data-homethread="${esc(unans.key)}"`,`${ic("chat")} ${$t("Kan du svara?")}`,esc(unans.title),esc([KIND_L[unans.kind],ago(unans.at)].filter(Boolean).join(" · ")),c?crestT(c.id):""));}
+   else{const A=(TIPS.arenas||[]).filter(a=>C[a[0]]&&C[a[0]].s);if(A.length){const a=A[(dayN+3)%A.length],c=C[a[0]];cards.push(card(`data-open="${esc(c.id)}"`,`${ic("stadium")} ${$t("Dagens arena")}`,esc(c.s),esc(String(a[1]).slice(0,90))+(String(a[1]).length>90?"…":""),crestT(c.id)));}}}
+  // 3) från vänner → senast från någon i communityn → dagens kultklubb
+  {let ev=[];try{ev=flodeEvents().filter(e=>e.uid!==myId&&!used.has((e.r||e.th||e.p||{}).key));}catch(e){}const fr=new Set(follows());const e=ev.find(x=>fr.has(x.uid))||ev[0];
+   if(e){const fromFr=fr.has(e.uid);const u=esc(who(e.uid)),when=esc(e.t==="mat"?fmtDate(e.m.d):ago(e.at));let attr="",txt="",th="";
+     if(e.t==="rep"){attr=`data-homerep="${esc(e.r.key)}"`;txt=$t("{0} skrev {1}",[u,`”${esc(dashSp(e.r.title))}”`]);th=e.r.club&&C[e.r.club]?crestT(e.r.club):"";}
+     else if(e.t==="com"){attr=`data-homerep="${esc(e.r.key)}"`;txt=$t("{0} kommenterade {1}",[u,`”${esc(dashSp(e.r.title))}”`]);}
+     else if(e.t==="thr"){attr=`data-homethread="${esc(e.p.key)}"`;txt=$t("{0} frågade: {1}",[u,esc(e.p.title)]);th=e.p.club&&C[e.p.club]?crestT(e.p.club):"";}
+     else if(e.t==="rpl"){attr=`data-homethread="${esc(e.th.key)}"`;txt=$t("{0} svarade i {1}",[u,`”${esc(e.th.title)}”`]);}
+     else if(e.t==="rat"){attr=`data-open="${esc(e.c.id)}"`;txt=$t("{0} betygsatte {1}",[u,esc(e.c.s)])+(e.sc?` · ${e.sc.toFixed(1).replace(".",",")}`:"");th=crestT(e.c.id);}
+     else if(e.t==="mat"){const r=e.m;attr=`data-bn="flode"`;txt=$t("{0} var på {1}",[u,esc(`${r.hi&&C[r.hi]?C[r.hi].n:r.h} – ${r.ai&&C[r.ai]?C[r.ai].n:r.a}`)]);th=r.hi&&C[r.hi]?crestT(r.hi):"";}
+     if(attr)cards.push(card(attr,`${ic("user")} ${fromFr?$t("Från vänner"):$t("Senast i communityn")}`,txt,when,th));}
+   else{const K=(TIPS.cult||[]).filter(k=>C[k[0]]);if(K.length){const k=K[(dayN+7)%K.length],c=C[k[0]];cards.push(card(`data-open="${esc(c.id)}"`,`${ic("star")} ${$t("Dagens kultklubb")}`,esc(c.n),esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", ")),crestT(c.id)));}}}
+  return`<article class="tip community"><div class="sechead"><h2 class="name">${$t("Community")}</h2><button class="link strong" data-bn="community">${$t("Till Community")}</button></div>${cards.length?`<div class="wkrow hrow hcomm">${cards.join("")}</div>${cards.length>1?`<div class="wkdots" aria-hidden="true">${cards.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`:""}`:""}
     ${writersStrip()}</article>`;}
 function topArenaHtml(){if(ratingsState!=="ready")return"";const ym=new Date().toISOString().slice(0,7);const cnt={};
   Object.values(RATINGS).forEach(d=>{Object.entries((d&&d.r)||{}).forEach(([k,r])=>{if(r&&String(r.at||"").startsWith(ym))cnt[k]=(cnt[k]||0)+1;});});
