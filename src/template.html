@@ -5069,8 +5069,8 @@ async function repClick(t){
   if(t.dataset.repclub){repClub=t.dataset.repclub;repSort="nya";repOpen=null;setMode("reportage");window.scrollTo({top:0});return;}
   if(t.dataset.repfrom){draftFromAtt(t.dataset.repfrom);return;}
   if(t.dataset.rep){const k=t.dataset.rep;repOpen=repOpen===k?null:k;renderReports(true);
-    // på dator flyttar ett öppnat kort till en egen rad i rutnätet – visa det där det hamnar
-    if(repOpen){const b=document.querySelector(`[data-rep="${CSS.escape(k)}"]`),a=b&&b.closest("article");if(a){const tb=document.querySelector(".topbar");const top=a.getBoundingClientRect().top;if(top<stickyOff(tb)||top>innerHeight*0.6)window.scrollTo({top:Math.max(0,top+scrollY-stickyOff(tb)),behavior:"smooth"});}}return;}
+    // ett öppnat kort hamnar alltid överst, precis under menyn och flikarna, så att man ser början av berättelsen
+    if(repOpen){const b=document.querySelector(`[data-rep="${CSS.escape(k)}"]`),a=b&&b.closest("article");if(a){const off=stickyOff(document.querySelector(".topbar"));const top=a.getBoundingClientRect().top;if(Math.abs(top-off)>4)window.scrollTo({top:Math.max(0,top+scrollY-off),behavior:"smooth"});}}return;}
   if(t.dataset.phdel!==undefined&&repDraft){const i=+t.dataset.phdel;const id=repDraft.photos[i];repDraft.photos.splice(i,1);
     if(repDraft.added.includes(id)){repDraft.added=repDraft.added.filter(x=>x!==id);dropAssets([id]);}renderRepPhotos();return;}
   if(t.dataset.phview){openPhoto(t.dataset.phview);return;}
@@ -5606,12 +5606,12 @@ function goToItem(kind,key){
   else{openThread=key;fKind="alla";fSort="akt";accClub=null;forumQ="";const q=document.getElementById("forumQ");if(q){q.value="";document.getElementById("forumQClear").hidden=true;}setMode("forum");}
   const sel=kind==="r"?`[data-rep="${CSS.escape(key)}"]`:`[data-thread="${CSS.escape(key)}"]`;
   const go=n=>{const b=document.querySelector(sel);const a=b&&(b.closest("article")||b);const tb=document.querySelector(".topbar");
-    if(a)window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+scrollY-(tb?tb.offsetHeight:0)-12)});else if(n>0)setTimeout(()=>go(n-1),150);else window.scrollTo({top:0});};
+    if(a)window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+scrollY-stickyOff(tb))});else if(n>0)setTimeout(()=>go(n-1),150);else window.scrollTo({top:0});};
   requestAnimationFrame(()=>go(10));}
 async function homeClick(t){
   if(t.dataset.gomyrep){repSort="mina";repPopOrder=null;repClub=null;repOpen=null;setMode("reportage");window.scrollTo({top:0});repSeen("rep");return;}
   if(t.dataset.actseen){repSeen();renderHome();return;}
-  if(t.dataset.gothread){const k=t.dataset.gothread;fKind="alla";accClub=null;openThread=k;setMode("forum");repSeen("forum");requestAnimationFrame(()=>{const b=document.querySelector(`[data-thread="${CSS.escape(k)}"]`);const tb=document.querySelector(".topbar");if(b)window.scrollTo({top:Math.max(0,b.getBoundingClientRect().top+scrollY-(tb?tb.offsetHeight:0)-12)});});return;}
+  if(t.dataset.gothread){const k=t.dataset.gothread;fKind="alla";accClub=null;openThread=k;setMode("forum");repSeen("forum");requestAnimationFrame(()=>{const b=document.querySelector(`[data-thread="${CSS.escape(k)}"]`);const tb=document.querySelector(".topbar");if(b)window.scrollTo({top:Math.max(0,b.getBoundingClientRect().top+scrollY-stickyOff(tb))});});return;}
   if(t.dataset.wmno){const id=t.dataset.wmno;let gone=[];mutate(d=>{gone=d.wishMatches.filter(w=>w.id===id);d.wishMatches=d.wishMatches.filter(w=>w.id!==id);d.missed=[...(Array.isArray(d.missed)?d.missed:[]).filter(x=>x!==id),id].slice(-300);});
     if(gone.length)undoToast($t("Borttagen från Vill gå"),async()=>{mutate(d=>{d.wishMatches=putBack(d.wishMatches,gone);});});return;}
   if(t.dataset.gomode){setMode(t.dataset.gomode);window.scrollTo({top:0});return;}
@@ -6882,7 +6882,7 @@ function openProfile(uid){const o=document.getElementById("profOv");if(o)o.remov
 function goItem(kind,key){document.getElementById("profOv")?.remove();
   goToItem(kind==="r"?"r":"t",key);
   deepJump={sel:kind==="r"?`[data-rep="${CSS.escape(key)}"]`:`[data-thread="${CSS.escape(key)}"]`,kind,until:Date.now()+8000};
-  const tick=()=>{if(!deepJump)return;const el=document.querySelector(deepJump.sel);if(el){const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-(tb?tb.offsetHeight:0)-12)});deepJump=null;return;}if(Date.now()<deepJump.until)setTimeout(tick,200);else deepJump=null;};requestAnimationFrame(tick);}
+  const tick=()=>{if(!deepJump)return;const el=document.querySelector(deepJump.sel);if(el){const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-stickyOff(tb))});deepJump=null;return;}if(Date.now()<deepJump.until)setTimeout(tick,200);else deepJump=null;};requestAnimationFrame(tick);}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-user],[data-myname],[data-uprep],[data-upthread],#prClose,#profOv,#nmCancel,#nameOv");if(!t)return;
   if(t.dataset.user){e.preventDefault();e.stopPropagation();openProfile(t.dataset.user);return;}
   if(t.dataset.myname){e.preventDefault();e.stopPropagation();if(!userNs||!myId){toast($t("Logga in för att välja namn."));return;}document.getElementById("profOv")?.remove();openNameDlg();return;}
@@ -6965,7 +6965,7 @@ let deepJump=null;
     if(r){repOpen=r;repSort="nya";repClub=null;setTimeout(()=>setMode("reportage"),0);}else{openThread=th;fKind="alla";accClub=null;setTimeout(()=>setMode("forum"),0);}
     sp.delete("r");sp.delete("t");try{history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:""));}catch(e){}
     const tick=()=>{if(!deepJump)return;const el=document.querySelector(deepJump.sel);
-      if(el){const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-(tb?tb.offsetHeight:0)-12)});deepJump=null;return;}
+      if(el){const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-stickyOff(tb))});deepJump=null;return;}
       const ready=deepJump.kind==="r"?repState==="ready":forumState==="ready";
       if(Date.now()>deepJump.until||(ready&&Date.now()>deepJump.until-14000)){toast(deepJump.kind==="r"?$t("Matchberättelsen finns inte längre."):$t("Tråden finns inte längre."));deepJump=null;return;}
       setTimeout(tick,300);};
