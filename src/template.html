@@ -541,10 +541,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 /* Klubbar, Landslag, Arenor och Tips på dator: korten i två spalter (rubriker, knappar och tomma lägen över hela bredden) */
 @media (min-width:1024px){#clubList,#ntList,#arenaList,#tipsList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:start}
  #clubList>*,#ntList>*,#arenaList>*,#tipsList>*{grid-column:1/-1;margin:0}
- #clubList>.card,#ntList>.card,#arenaList>.tip.arena,#tipsList>.tip.tipx{grid-column:auto}
+ #clubList>.card,#ntList>.card,#arenaList>.tip.arena,#tipsList>article.tip{grid-column:auto}
  #clubList,#ntList{grid-auto-flow:row dense}#clubList>.card.sel,#ntList>.card.sel{grid-column:1/-1}
  /* korten bredvid varandra lika höga; knapparna längst ner hamnar i botten */
- #arenaList,#tipsList{align-items:stretch}#tipsList>.tip.tipx,#arenaList>.tip.arena{display:flex;flex-direction:column}#tipsList>.tip.tipx>:last-child,#arenaList>.tip.arena>:last-child{margin-top:auto}}
+ #arenaList,#tipsList{align-items:stretch}#tipsList>article.tip,#arenaList>.tip.arena{display:flex;flex-direction:column}#tipsList>article.tip>:last-child,#arenaList>.tip.arena>:last-child{margin-top:auto}}
 /* Forum: sorteringsval, märke vid rubriken, sidospalt på dator */
 .chipsep{flex-basis:100%;height:0}
 .ttitle .crest.sm{top:2px;margin-right:2px}
