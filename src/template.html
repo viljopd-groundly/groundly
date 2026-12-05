@@ -6918,7 +6918,7 @@ let deepJump=null;
 // ---------- tema ----------
 const STYLES=[["soft",$t("Mjuka kort")],["frame",$t("Med ramar")]];
 // två utseenden (nov 2026): Groundly är alltid ljust, Biljetten alltid mörkt. Övriga (Modern, Atlasen, Kvällsmatch) är borttagna.
-const LOOKS=[["std",$t("Groundly ljus")],["ticket",$t("Biljetten mörk")]];let look="ticket";try{const t=store.get("fk-look");if(LOOKS.some(x=>x[0]===t))look=t;}catch(e){}
+const LOOKS=[["std",$t("Groundly ljus")],["ticket",$t("Biljetten mörk")]];let look="std";try{const t=store.get("fk-look");if(LOOKS.some(x=>x[0]===t))look=t;}catch(e){}
 // textfärg: grön eller gul. Tidigare val (standard, orange m.fl.) blir grön.
 const ACCS=[["green",$t("Grön"),"#2E9A57"],["gold",$t("Gul"),"#F2C14E"]];let acc="green";try{let t=store.get("fk-acc");if(ACCS.some(x=>x[0]===t))acc=t;}catch(e){}
 const FSIZES=[["m",$t("Normal")],["l",$t("Större")],["xl",$t("Störst")]];let fsize="m";try{const t=store.get("fk-fs");if(FSIZES.some(x=>x[0]===t))fsize=t;}catch(e){}
