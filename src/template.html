@@ -542,8 +542,26 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 @media (min-width:1024px){#clubList,#ntList,#arenaList,#tipsList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:start}
  #clubList>*,#ntList>*,#arenaList>*,#tipsList>*{grid-column:1/-1;margin:0}
  #clubList>.card,#ntList>.card,#arenaList>.tip.arena,#tipsList>.tip.tipx{grid-column:auto}
+ #clubList,#ntList{grid-auto-flow:row dense}#clubList>.card.sel,#ntList>.card.sel{grid-column:1/-1}
  /* korten bredvid varandra lika höga; knapparna längst ner hamnar i botten */
  #arenaList,#tipsList{align-items:stretch}#tipsList>.tip.tipx,#arenaList>.tip.arena{display:flex;flex-direction:column}#tipsList>.tip.tipx>:last-child,#arenaList>.tip.arena>:last-child{margin-top:auto}}
+/* Forum: sorteringsval, märke vid rubriken, sidospalt på dator */
+.chipsep{flex-basis:100%;height:0}
+.ttitle .crest.sm{top:2px;margin-right:2px}
+.fcols,.fmain{display:contents}.fsidecol{display:none}
+.fside{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.fside li{display:flex;flex-direction:column;gap:1px}.fside .link{text-align:left;font-weight:600;line-height:1.3}.fside .crest.sm{top:2px}.fside small{color:var(--muted);font-size:calc(12px*var(--fs))}
+@media (min-width:1024px){#forumList .fcols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}#forumList .fmain{display:flex;flex-direction:column;gap:8px;min-width:0}
+ #forumList .fsidecol{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(var(--tbh,60px) + 70px)}#forumList .fsidecol>*{margin:0}
+ #forumList .thead{padding:10px 14px}}
+/* Klubbkortet: senaste trådar och matchberättelser */
+.commitems{list-style:none;margin:0 0 6px;padding:0!important;display:flex;flex-direction:column;gap:4px}.commitems li{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.commitems .ic{width:14px;height:14px;flex:none;align-self:center;color:var(--muted)}.commitems .link{text-align:left}
+/* Matchberättelser: kort i spalter, veckans berättelse stort först, klubbmärke när bild saknas */
+.rcrest{display:grid!important;place-items:center;aspect-ratio:16/7!important;background:linear-gradient(135deg,var(--accent-soft),var(--bg))}.rcrest .crest{top:0;margin:0}
+.featlbl{position:absolute;z-index:2;left:10px;top:10px;display:inline-flex;align-items:center;gap:5px;background:var(--accent);color:#fff;font-size:calc(12px*var(--fs));font-weight:700;padding:4px 10px;border-radius:999px}.featlbl .ic{width:13px;height:13px}
+.rep{position:relative}
+@media (min-width:1024px){#repList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}#repList>*{grid-column:1/-1}#repList>.rep{grid-column:auto;margin:0}
+ #repList>.rep.open,#repList>.rep.feat,#repList>.rep.repediting{grid-column:1/-1}#repList>.rep .rhead{height:100%}
+ #repList>.rep.feat:not(.open) .rhead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}#repList>.rep.feat .rcover{height:100%;aspect-ratio:auto;min-height:220px}#repList>.rep.feat .rtitle{font-size:calc(24px*var(--fs))}}
 /* Min fotboll på dator: matcher och listor i två spalter */
 @media (min-width:1024px){#mineBody[data-sub="been"],#mineBody[data-sub="wish"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:start}
  #mineBody[data-sub="been"]>*,#mineBody[data-sub="wish"]>*{grid-column:1/-1}#mineBody[data-sub="been"]>.mrow,#mineBody[data-sub="wish"]>.mrow{grid-column:auto;margin:0;align-self:stretch}
@@ -2804,7 +2822,7 @@ const KIND_L=Object.fromEntries(KINDS);
 // blockerade användare (sparas i ens egen logg): deras inlägg, reportage, kommentarer och tips döljs bara för en själv
 const blk=u=>!!u&&u!==myId&&typeof MY!=="undefined"&&Array.isArray(MY.blocked)&&MY.blocked.includes(u);
 let FORUM={},HIDDEN=[],forumState="loading",myId=null,canPost=null,isMod=false,userNs=null,dbNs=null;
-let composeKind="fraga",composeClub="",topSig="",fKind="alla",openThread=null,composing=false,writeBusy=false,forumMsg="",replyDraft={};
+let composeKind="fraga",composeClub="",topSig="",fKind="alla",fSort="akt",openThread=null,composing=false,writeBusy=false,forumMsg="",replyDraft={};
 const NAMES={};
 function allPosts(){const out=[];Object.entries(FORUM).forEach(([uid,d])=>{(d&&Array.isArray(d.posts)?d.posts:[]).forEach(p=>{if(p&&p.id&&p.body)out.push({...p,uid,key:uid+":"+p.id});});});
   return out.filter(p=>!HIDDEN.includes(p.key)&&!blk(p.uid));}
@@ -2824,9 +2842,9 @@ function postHtml(p,isReply){const mine=p.uid===myId;const c=p.club&&C[p.club];
 let forumQ="";
 {const qEl=document.getElementById("forumQ");let t;if(qEl){qEl.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{forumQ=qEl.value.trim();document.getElementById("forumQClear").hidden=!forumQ;renderForum(true);},150);});
   document.getElementById("forumQClear").addEventListener("click",e=>{e.preventDefault();qEl.value="";forumQ="";e.currentTarget.hidden=true;renderForum(true);qEl.focus();});}}
-function renderForum(namesOnly){try{renderWriters();}catch(e){}
+function renderForum(namesOnly){try{renderWriters();}catch(e){}{const q=document.getElementById("forumQ");if(q)q.placeholder=$t("Sök i forumet – klubb, arena eller stad");}
   const el=document.getElementById("forumList");const top=document.getElementById("forumTop");
-  document.getElementById("forumChips").innerHTML=[["alla",$t("Alla")],...KINDS].map(([k,l])=>`<button class="chip" data-fkind="${k}" aria-pressed="${fKind===k}">${l}</button>`).join("")+(accClub&&C[accClub]?`<button class="chip" data-accclear="1" aria-pressed="true" aria-label="${$t("Sluta filtrera på {0}",[esc(C[accClub].n)])}">${esc(C[accClub].n)} ${NO}</button>`:"");
+  document.getElementById("forumChips").innerHTML=[["alla",$t("Alla")],...KINDS].map(([k,l])=>`<button class="chip" data-fkind="${k}" aria-pressed="${fKind===k}">${l}</button>`).join("")+`<span class="chipsep" aria-hidden="true"></span>`+[["akt",$t("Senaste aktivitet")],["ny",$t("Nya trådar")],["obes",$t("Obesvarade")]].map(([k,l])=>`<button class="chip" data-fsort="${k}" aria-pressed="${fSort===k}">${l}</button>`).join("")+(accClub&&C[accClub]?`<button class="chip" data-accclear="1" aria-pressed="true" aria-label="${$t("Sluta filtrera på {0}",[esc(C[accClub].n)])}">${esc(C[accClub].n)} ${NO}</button>`:"");
   if(forumState==="none"){top.innerHTML="";el.innerHTML=`<div class="empty"><b>${$t("Forumet kan inte visas här.")}</b><div>${$t("Öppna sidan inloggad på claude.ai för att läsa och skriva.")}</div></div>`;return;}
   if(forumState==="loading"){top.innerHTML="";el.innerHTML=`<div class="empty">${$t("Hämtar forumet…")}</div>`;return;}
   // skrivruta – byggs bara om när dess läge ändras, så att text man skriver inte försvinner
@@ -2851,20 +2869,28 @@ function renderForum(namesOnly){try{renderWriters();}catch(e){}
   if(forumQ){const words=norm(forumQ).split(/\s+/).filter(Boolean);threads=threads.filter(t=>{const c=t.club&&C[t.club];const hay=norm([t.title,t.body,who(t.uid),c&&c.n,c&&c.city,KIND_L[t.kind],...(replies[t.key]||[]).flatMap(r=>[r.body,who(r.uid)])].filter(Boolean).join(" "));return words.every(w=>hay.includes(w));});
     if(!threads.length){el.innerHTML=`<div class="empty"><b>${$t("Inga inlägg matchar ”{0}”.",[esc(forumQ)])}</b><div>${$t("Prova ett annat ord, till exempel en stad, en klubb eller en arena.")}</div></div>`;return;}}
   const last=t=>[t,...(replies[t.key]||[])].reduce((m,p)=>p.at>m?p.at:m,t.at);
-  threads.sort((a,b)=>last(b).localeCompare(last(a)));
+  const allTh=threads.slice();
+  if(fSort==="obes")threads=threads.filter(t=>!(replies[t.key]||[]).length);
+  if(fSort==="ny")threads.sort((a,b)=>String(b.at).localeCompare(String(a.at)));else threads.sort((a,b)=>last(b).localeCompare(last(a)));
+  // sidospalt (dator): populärt den senaste veckan och obesvarade frågor
+  const wk=new Date(Date.now()-7*864e5).toISOString();const sideItem=(t,n)=>`<li><button class="link" data-homethread="${esc(t.key)}">${t.club&&C[t.club]?crest(t.club,C[t.club].n,16)+" ":""}${esc(t.title)}</button><small>${n}</small></li>`;
+  const pop=allTh.map(t=>({t,n:(replies[t.key]||[]).filter(r=>r.at>=wk).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,5);
+  const unans=allTh.filter(t=>!(replies[t.key]||[]).length).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,5);
+  const side=forumQ?"":(pop.length?`<article class="tip fsidebox"><div class="lbl">${ic("flame")} ${$t("Populärt den här veckan")}</div><ol class="fside">${pop.map(x=>sideItem(x.t,$tn(x.n,"1 nytt svar","{n} nya svar"))).join("")}</ol></article>`:"")+(unans.length&&fSort!=="obes"?`<article class="tip fsidebox"><div class="lbl">${ic("chat")} ${$t("Obesvarade frågor")}</div><ol class="fside">${unans.map(t=>sideItem(t,esc(ago(t.at)))).join("")}</ol></article>`:"");
   const ids=[...new Set(posts.map(p=>p.uid))];if(!namesOnly)resolveNames(ids);
+  if(!threads.length&&fSort==="obes"&&allTh.length){el.innerHTML=`<div class="empty"><b>${$t("Alla frågor har fått svar.")}</b></div>`;return;}
   if(!threads.length){el.innerHTML=`<div class="empty"><b>${posts.length?$t("Inga inlägg i den här kategorin än."):$t("Forumet är tomt än så länge.")}</b><div>${$t("Ställ en fråga om en arena, tipsa om ett derby värt resan eller en klubb med speciell stämning.")}</div></div>`;return;}
-  el.innerHTML=threads.filter((t,i)=>i<lim("fo",10)||t.key===openThread).map(t=>{const rs=(replies[t.key]||[]).sort((a,b)=>a.at.localeCompare(b.at));const open=openThread===t.key;
+  el.innerHTML=`<div class="fcols"><div class="fmain">`+threads.filter((t,i)=>i<lim("fo",15)||t.key===openThread).map(t=>{const rs=(replies[t.key]||[]).sort((a,b)=>a.at.localeCompare(b.at));const open=openThread===t.key;
     return`<article class="thread${open?" open":""}">
       <button class="thead" data-thread="${esc(t.key)}" aria-expanded="${open}">
         <span class="pill ${t.kind==="fraga"?"t2":t.kind==="derby"?"ec":t.kind==="tillg"?"t3":"t1"}">${esc(KIND_L[t.kind]||$t("Inlägg"))}</span>
-        <span class="ttitle">${esc(t.title)}</span>
+        <span class="ttitle">${t.club&&C[t.club]?crest(t.club,C[t.club].n,18)+" ":""}${esc(t.title)}</span>
         <span class="tmeta">${ccFlag(t.uid)}${esc(who(t.uid))} · ${esc(ago(t.at))} · ${rs.length} ${rs.length===1?$t("svar"):$t("svar|pl")}</span>
       </button>
       ${open?`<div class="tbody">${postHtml(t,false)}${rs.map(r=>postHtml(r,true)).join("")}
         ${myId&&canPost!==false?`<form class="replyForm" data-replyto="${esc(t.key)}"><label class="fld" for="r-${esc(t.key)}">${$t("Svara")}<textarea id="r-${esc(t.key)}" maxlength="2000" rows="2" required>${esc(replyDraft[t.key]||"")}</textarea></label><div class="actions"><button class="btn small primary" type="submit"${writeBusy?" disabled":""}>${$t("Skicka svar")}</button></div></form>`:""}
       </div>`:""}
-    </article>`;}).join("")+limBtns("fo",threads.length,10);}
+    </article>`;}).join("")+limBtns("fo",threads.length,15)+`</div>${side?`<aside class="fsidecol">${side}</aside>`:""}</div>`;}
 
 // skrivningar: en i taget till det egna dokumentet
 async function writeMine(fn){if(!dbNs||!myId||writeBusy)return false;writeBusy=true;forumMsg="";
@@ -2896,7 +2922,7 @@ const confirmDel={};
 async function forumClick(t){
   if(t.id==="newPost"){composing=true;forumMsg="";renderForum();setTimeout(()=>document.getElementById("fTitle")?.focus({preventScroll:true}),0);return true;}
   if(t.id==="cancelPost"){composeKind="fraga";composeClub="";composing=false;forumMsg="";renderForum();return true;}
-  if(t.dataset.fkind){fKind=t.dataset.fkind;accClub=null;renderForum();return true;}
+  if(t.dataset.fsort){fSort=t.dataset.fsort;renderForum();return;}if(t.dataset.forumask){const c=C[t.dataset.forumask];if(c){fKind="alla";fSort="akt";accClub=c.id;composing=true;composeKind="fraga";composeClub=c.n;forumMsg="";topSig="";setMode("forum");window.scrollTo({top:0});setTimeout(()=>document.getElementById("fTitle")?.focus({preventScroll:true}),60);}return;}if(t.dataset.fkind){fKind=t.dataset.fkind;accClub=null;renderForum();return true;}
   if(t.dataset.thread){openThread=openThread===t.dataset.thread?null:t.dataset.thread;if(openThread&&openThread.startsWith(myId+":"))repSeen("forum");renderForum();return true;}
   if(t.dataset.delpost){const id=t.dataset.delpost;if(!confirmDel[id]){confirmDel[id]=1;t.textContent=$t("Tryck igen för att ta bort");setTimeout(()=>{delete confirmDel[id];},4000);return true;}
     delete confirmDel[id];let gone=[];await writeMine(ps=>{gone=ps.filter(p=>p.id===id||p.parent===myId+":"+id);return ps.filter(p=>p.id!==id&&p.parent!==myId+":"+id);});renderForum();
@@ -4850,7 +4876,12 @@ function commCount(id){if(!id)return null;if(_cc.rep!==REP||_cc.fo!==FORUM||!_cc
 function commLinks(id){const n=commCount(id);if(!n)return"";
   return[n.r?`<button class="link strong" data-repclub="${esc(id)}">${$tn(n.r,"{n} matchberättelse","{n} matchberättelser|pl")}</button>`:"",n.f?`<button class="link strong" data-forumclub="${esc(id)}">${$tn(n.f,"{n} forumtråd","{n} forumtrådar")}</button>`:""].filter(Boolean).join(" · ");}
 function commRow(c){const l=commLinks(c.id);
-  return`<dt>${$t("Community")}</dt><dd>${l?`${ic("chat")} ${l}`:`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`}${canWriteRep()?` <button class="link" data-repnewclub="${esc(c.id)}">${l?$t("Skriv matchberättelse"):$t("Skriv den första matchberättelsen")}</button>`:""}</dd>`;}
+  // de senaste trådarna och matchberättelserna om klubben, direkt i kortet
+  const th=forumState==="ready"?allPosts().filter(p=>!p.parent&&p.title&&p.club===c.id).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,3):[];
+  const rp=repState==="ready"?allReps().filter(r=>!r.draft&&r.club===c.id).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,2):[];
+  const items=[...rp.map(r=>`<li>${ic("pencil")} <button class="link strong" data-homerep="${esc(r.key)}">${esc(dashSp(r.title))}</button> <small class="meta">${esc(ago(r.at))}</small></li>`),...th.map(t=>`<li>${ic("chat")} <button class="link strong" data-homethread="${esc(t.key)}">${esc(t.title)}</button> <small class="meta">${esc(ago(t.at))}</small></li>`)].join("");
+  const ask=myId&&canPost!==false?` <button class="link" data-forumask="${esc(c.id)}">${$t("Ställ en fråga om {0}",[esc(c.n)])}</button>`:"";
+  return`<dt>${$t("Community")}</dt><dd>${items?`<ul class="commitems">${items}</ul>`:""}${l?`<div class="meta">${l}</div>`:`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`}<div>${canWriteRep()?`<button class="link" data-repnewclub="${esc(c.id)}">${l?$t("Skriv matchberättelse"):$t("Skriv den första matchberättelsen")}</button>`:""}${ask}</div></dd>`;}
 function commLine(m){const id=m.home&&C[m.home]?m.home:null;const l=id&&commLinks(id);return l?`<div class="commline">${ic("chat")} ${l}</div>`:"";}
 function repsFor(id){return repState==="ready"?allReps().filter(r=>r.club===id).length:0;}
 const canWriteRep=()=>!!(dbNs&&myId&&canRep!==false);
@@ -4903,7 +4934,7 @@ function renderReports(namesOnly){try{renderWriters();}catch(e){}
   const ae=document.activeElement,cf=ae&&ae.closest&&ae.closest("[data-rcform]"),keep=cf?{k:cf.dataset.rcform,s:ae.selectionStart}:null;
   const keepAll=[...document.querySelectorAll("[data-rcform] textarea")].map(t=>[t.closest("[data-rcform]").dataset.rcform,t.value]).filter(x=>x[1]);
   const el=document.getElementById("repList"),top=document.getElementById("repTop");
-  document.getElementById("repChips").innerHTML=[["nya",$t("Senaste")],["pop",$t("Populärast")],["mina",$t("Mina matchberättelser")]].map(([k,l])=>`<button class="chip" data-repsort="${k}" aria-pressed="${repSort===k}">${l}</button>`).join("")
+  document.getElementById("repChips").innerHTML=[["nya",$t("Senaste")],["pop",$t("Populärast")],["fr",$t("Från vänner")],["mina",$t("Mina matchberättelser")]].map(([k,l])=>`<button class="chip" data-repsort="${k}" aria-pressed="${repSort===k}">${l}</button>`).join("")
     +(repClub&&C[repClub]?`<button class="chip" data-repclubclear="1" aria-pressed="true" aria-label="${$t("Sluta filtrera på {0}",[esc(C[repClub].n)])}">${esc(C[repClub].n)} ${NO}</button>`:"");
   if(repState==="none"){top.innerHTML="";el.innerHTML=`<div class="empty"><b>${$t("Matchberättelserna kan inte visas här.")}</b><div>${$t("Öppna sidan inloggad på claude.ai för att läsa och skriva.")}</div></div>`;return;}
   if(repState==="loading"){top.innerHTML="";el.innerHTML=`<div class="empty">${$t("Hämtar matchberättelser…")}</div>`;return;}
@@ -4920,6 +4951,7 @@ function renderReports(namesOnly){try{renderWriters();}catch(e){}
   if(repDraft&&repDraft.editing){const f=document.getElementById("repForm");if(f&&f.dataset.edit===repDraft.editing&&el.contains(f))return;}
   let reps=allReps();const ids=[...new Set([...reps.map(r=>r.uid),...Object.keys(COMM)])];if(!namesOnly)resolveRepNames(ids);
   if(repSort==="mina")reps=reps.filter(r=>r.uid===myId);
+  if(repSort==="fr"){const fs=new Set(follows());reps=reps.filter(r=>fs.has(r.uid));if(!reps.length){el.innerHTML=`<div class="empty"><b>${fs.size?$t("Inga matchberättelser från dem du följer än."):$t("Du följer ingen än")}</b><div>${$t("Tryck på ett namn i forumet eller bland matchberättelserna och välj Följ.")}</div></div>`;return;}}
   if(repClub)reps=reps.filter(r=>r.club===repClub);
   if(repQ){const words=norm(repQ).split(/\s+/).filter(Boolean);reps=reps.filter(r=>{const c=r.club&&C[r.club];const hay=norm([r.title,r.body,r.tip,r.city,r.match,c&&c.n,c&&c.city,c&&c.s,who(r.uid)].filter(Boolean).join(" "));return words.every(w=>hay.includes(w));});}
   // "Populärast": ordningen låses när fliken väljs, så att ett kort inte flyger iväg när man gillar det
@@ -4928,11 +4960,13 @@ function renderReports(namesOnly){try{renderWriters();}catch(e){}
   else reps.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   if(!reps.length&&repQ){el.innerHTML=`<div class="empty"><b>${$t("Inga matchberättelser matchar ”{0}”.",[esc(repQ)])}</b><div>${$t("Prova ett annat ord, till exempel en stad, en klubb eller en arena.")}</div></div>`;return;}
   if(!reps.length){el.innerHTML=`<div class="empty"><b>${repSort==="mina"?$t("Du har inte skrivit någon matchberättelse än."):repClub?$t("Inga matchberättelser om den här klubben än."):$t("Inga matchberättelser än.")}</b><div>${(PH()?$t("Berätta om en fotbollsresa: hur ni tog er dit, stämningen på arenan, puben före matchen och vad som var värt pengarna. Lägg gärna till bilder."):$t("Berätta om en fotbollsresa: hur ni tog er dit, stämningen på arenan, puben före matchen och vad som var värt pengarna."))}</div></div>`;return;}
-  el.innerHTML=reps.filter((r,i)=>i<lim("rp",5)||r.key===repOpen).map(r=>{if(repDraft&&repDraft.editing&&r.uid===myId&&r.id===repDraft.editing)return`<article class="rep open repediting" data-repedit-art="${esc(r.key)}">${composeHtml()}</article>`;const c=r.club&&C[r.club];const open=repOpen===r.key;const n=likeCount(r.key);const mine=r.uid===myId;
+  // utvald: veckans mest gillade berättelse står först och stort (bara i Senaste utan sökning)
+  let featKey=null;if(repSort==="nya"&&!repQ&&!repClub){const wk=new Date(Date.now()-7*864e5).toISOString();const f=reps.filter(r=>!r.draft&&String(r.at)>=wk).sort((a,b)=>likeCount(b.key)-likeCount(a.key))[0];if(f&&likeCount(f.key)>0){featKey=f.key;reps=[f,...reps.filter(r=>r!==f)];}}
+  el.innerHTML=reps.filter((r,i)=>i<lim("rp",evN(5))||r.key===repOpen).map(r=>{if(repDraft&&repDraft.editing&&r.uid===myId&&r.id===repDraft.editing)return`<article class="rep open repediting" data-repedit-art="${esc(r.key)}">${composeHtml()}</article>`;const c=r.club&&C[r.club];const open=repOpen===r.key;const n=likeCount(r.key);const mine=r.uid===myId;
     const meta=[r.visit&&c?(c.s||c.n):r.match&&r.result?`${String(r.match).slice(0,100)} ${String(r.result).slice(0,12)}`:c?c.n:"",r.city,repDateTxt(r.date)].filter(Boolean).join(" · ");
-    return`<article class="rep${open?" open":""}">${cornerFlag(r.uid)}
+    return`<article class="rep${open?" open":""}${r.key===featKey?" feat":""}">${cornerFlag(r.uid)}${r.key===featKey&&!open?`<span class="featlbl">${ic("flame")} ${$t("Veckans matchberättelse")}</span>`:""}
       <button class="rhead" data-rep="${esc(r.key)}" aria-expanded="${open}">
-        ${r.photos.length&&!open?`<span class="rcover">${phImg(r.photos[0])}${r.photos.length>1?`<span class="rcount">${$t("{0} bilder",[r.photos.length])}</span>`:""}</span>`:""}
+        ${r.photos.length&&!open?`<span class="rcover">${phImg(r.photos[0])}${r.photos.length>1?`<span class="rcount">${$t("{0} bilder",[r.photos.length])}</span>`:""}</span>`:!open&&c?`<span class="rcover rcrest">${crest(c.id,c.n,56)}</span>`:""}
         <span class="rtxt">${r.draft?`<span class="pill ec draftpill">${$t("Utkast · syns bara för dig")}</span>`:""}${r.visit?`<span class="pill t3 draftpill">${$t("Arenabesök")}</span>`:""}<span class="rtitle">${esc(dashSp(r.title))}</span>
         ${meta?`<span class="rmeta">${c?crest(c.id,c.n,20):""}${esc(meta)}</span>`:""}
         <span class="rmeta">${esc(who(r.uid))} · ${esc(ago(r.at))}<span class="lkn" data-lk="${esc(r.key)}">${n?`\u00a0·\u00a0${ic("heart")} ${n}`:""}</span>${(()=>{const k=commentsFor(r.key).length;return k?`\u00a0·\u00a0${k} ${k===1?$t("kommentar"):$t("kommentarer")}`:"";})()}</span>
@@ -5522,7 +5556,7 @@ const isHomeBtn=t=>t.dataset.wmno||t.dataset.gomyrep||t.dataset.gothread||t.data
 // öppna en matchberättelse eller forumtråd och scrolla fram till den (sökning och filter nollställs så att den syns)
 function goToItem(kind,key){
   if(kind==="r"){repOpen=key;repSort="nya";repClub=null;repQ="";const q=document.getElementById("repQ");if(q){q.value="";document.getElementById("repQClear").hidden=true;}try{LIM.rp=Math.max(lim("rp",5),5);}catch(e){}setMode("reportage");}
-  else{openThread=key;fKind="alla";accClub=null;forumQ="";const q=document.getElementById("forumQ");if(q){q.value="";document.getElementById("forumQClear").hidden=true;}setMode("forum");}
+  else{openThread=key;fKind="alla";fSort="akt";accClub=null;forumQ="";const q=document.getElementById("forumQ");if(q){q.value="";document.getElementById("forumQClear").hidden=true;}setMode("forum");}
   const sel=kind==="r"?`[data-rep="${CSS.escape(key)}"]`:`[data-thread="${CSS.escape(key)}"]`;
   const go=n=>{const b=document.querySelector(sel);const a=b&&(b.closest("article")||b);const tb=document.querySelector(".topbar");
     if(a)window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+scrollY-(tb?tb.offsetHeight:0)-12)});else if(n>0)setTimeout(()=>go(n-1),150);else window.scrollTo({top:0});};
