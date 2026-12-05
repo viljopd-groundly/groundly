@@ -917,12 +917,12 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 :root[data-style="soft"] .topbar{border-bottom-color:transparent;box-shadow:0 1px 0 var(--soft2)}
 @media (min-width:761px){:root[data-style="soft"] .topbar{border-color:transparent;box-shadow:var(--shadow)}}/* Stil: platt *//* Platt: rutor som ändå har egen bakgrund (helgtips, Veckans match, Så funkar) behåller luft och rundade hörn *//* alla rutor på startsidan: samma luft som de andra stilarna */
 /* sökfält för klubb och ort ser ut som sökrutorna */
-#favIn,#natIn,.addclub input,#obFavIn,#amHome,#amAway,#obHomeIn,#homeIn{border:1.5px solid color-mix(in srgb,var(--accent) 60%,var(--line))!important;background-color:color-mix(in srgb,var(--accent) 6%,var(--surface))!important;background-repeat:no-repeat;background-position:11px 50%;background-size:19px;padding:10px 12px 10px 38px!important;border-radius:12px!important;font-size:calc(16px*var(--fs))!important}
-#favIn:focus,#natIn:focus,.addclub input:focus,#obFavIn:focus,#amHome:focus,#amAway:focus,#obHomeIn:focus,#homeIn:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);outline:none!important}
+#favIn,#natIn,.addclub input,#obFavIn,#amHome,#amAway,#obHomeIn,#homeIn,#resaForm #rCity,#tCity{border:1.5px solid color-mix(in srgb,var(--accent) 60%,var(--line))!important;background-color:color-mix(in srgb,var(--accent) 6%,var(--surface))!important;background-repeat:no-repeat;background-position:11px 50%;background-size:19px;padding:10px 12px 10px 38px!important;border-radius:12px!important;font-size:calc(16px*var(--fs))!important}
+#favIn:focus,#natIn:focus,.addclub input:focus,#obFavIn:focus,#amHome:focus,#amAway:focus,#obHomeIn:focus,#homeIn:focus,#resaForm #rCity:focus,#tCity:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);outline:none!important}
 #favIn,#natIn,.addclub input,#obFavIn,#amHome,#amAway{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231d6b3b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
-#obHomeIn,#homeIn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231d6b3b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
+#obHomeIn,#homeIn,#resaForm #rCity,#tCity{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231d6b3b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
 [data-theme="dark"] #favIn,[data-theme="dark"] #natIn,[data-theme="dark"] .addclub input,[data-theme="dark"] #obFavIn,[data-theme="dark"] #amHome,[data-theme="dark"] #amAway{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
-[data-theme="dark"] #obHomeIn,[data-theme="dark"] #homeIn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
+[data-theme="dark"] #obHomeIn,[data-theme="dark"] #homeIn,[data-theme="dark"] #resaForm #rCity,[data-theme="dark"] #tCity{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235fcf8a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
 /* tydligare sökrutor */
 :root .search{border:1.5px solid color-mix(in srgb,var(--accent) 60%,var(--line))!important;background:color-mix(in srgb,var(--accent) 6%,var(--surface))!important;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 :root .search svg{color:var(--accent);width:20px;height:20px}
@@ -1920,6 +1920,8 @@ if(NY){document.documentElement.classList.add("ny");
   {const sm=document.querySelector('#plusSheet [data-plus="log"] small');if(sm)sm.textContent=$t("På plats eller på tv – med resultat");}
   const seg=(...a)=>{const on=a.pop();return`<div class="mseg nyseg" role="group" aria-label="${$t("Visa")}">${a.map(([m,l])=>`<button data-nyseg="${m}" aria-pressed="${m===on}">${l}</button>`).join("")}</div>`;};
   const KL=[["klubbar",$t("Klubbar")],["landslag",$t("Landslag")],["arenor",$t("Arenor")]],MT=[["matcher",$t("Matcher")],["tabell",$t("Tabeller")]];
+  // Tips har egna flikar (derbyn, kultklubbar, arenor) plus Quiz som egen vy – samma flikrad som Klubbar och Matcher
+  for(const v of["v-tips","v-quiz"])document.getElementById(v)?.insertAdjacentHTML("afterbegin",`<div class="mseg nyseg tipseg" role="group" aria-label="${$t("Visa")}">${[["derby",$t("Derbyn")],["cult",$t("Kultklubbar")],["arenas",$t("Arenor")],["quiz",$t("Quiz")]].map(([k,l])=>`<button data-tipseg="${k}" aria-pressed="${v==="v-quiz"?k==="quiz":k==="derby"}">${l}</button>`).join("")}</div>`);
   for(const[v,p,on]of[["v-klubbar",KL,"klubbar"],["v-landslag",KL,"landslag"],["v-arenor",KL,"arenor"],["v-matcher",MT,"matcher"],["v-tabell",MT,"tabell"]])document.getElementById(v)?.insertAdjacentHTML("afterbegin",seg(...p,on));
   {const g=document.querySelector("#moreSheet .msgrid");if(g)g.insertAdjacentHTML("beforeend",`<button class="msi" data-nyset="1"><b>${(document.querySelector("#themeBtn svg")||{}).outerHTML||""}</b><span>${$t("Inställningar")}</span></button>`);}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-nyseg]");if(t)goTop(t.dataset.nyseg);const z=e.target.closest&&e.target.closest("[data-nyset]");if(z){const sh=document.getElementById("moreSheet");if(sh)sh.hidden=true;document.getElementById("nyMenu")?.setAttribute("aria-expanded","false");document.getElementById("themeBtn")?.click();}});
@@ -1927,7 +1929,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 // Community i menyraden = forum och reportage; knappen öppnar den av dem man senast var i
 const isComm=m=>m==="flode"||m==="forum"||m==="reportage";
 const commLast=()=>{try{const v=store.get("fk-comm");return isComm(v)?v:"flode";}catch(e){return"flode";}};
-function syncNav(){if(isComm(mode))try{store.set("fk-comm",mode);}catch(e){}document.querySelectorAll("[data-bn]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.bn===mode||(b.dataset.bn==="community"&&isComm(mode))||(NY&&((mode==="tabell"&&b.dataset.bn==="matcher")||((mode==="landslag"||mode==="arenor")&&b.dataset.bn==="klubbar"))&&!!b.closest(".bnav,.dnav")))));
+function syncNav(){if(isComm(mode))try{store.set("fk-comm",mode);}catch(e){}document.querySelectorAll("[data-bn]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.bn===mode||(b.dataset.bn==="community"&&isComm(mode))||(NY&&((mode==="tabell"&&b.dataset.bn==="matcher")||((mode==="landslag"||mode==="arenor")&&b.dataset.bn==="klubbar")||(mode==="quiz"&&b.dataset.bn==="tips"))&&!!b.closest(".bnav,.dnav")))));
   const more=document.getElementById("bnMore");if(more)more.setAttribute("aria-current",String(MORE_MODES.includes(mode)));const dm=document.getElementById("dMore");if(dm)dm.setAttribute("aria-current",String(["tabell","klubbar","landslag","arenor","tips","quiz"].includes(mode)));}
 function closePlus(){const sh=document.getElementById("plusSheet");if(sh)sh.hidden=true;document.getElementById("dPlus")?.setAttribute("aria-expanded","false");document.getElementById("bnLog")?.setAttribute("aria-expanded","false");}
 // plusmenyn: logga match, skriv reportage eller fråga i forumet
@@ -2795,8 +2797,12 @@ function tipsSearchHtml(q){const toks=norm(q).split(" ").filter(Boolean);
   return`<p class="hint">${$tn(n,"Ett tips matchar","{n} tips matchar")}</p>`+grp($t("Heta derbyn"),D,tipDerbyCard,"tsd")+grp($t("Kultklubbar"),K,tipCultCard,"tsk")+grp($t("Speciella arenor"),A,tipArenaCard,"tsa");}
 function renderTips0(){
   const q=tipsQ.trim();
-  document.getElementById("tipsChips").innerHTML=[["derby",`${$t("Heta derbyn")}<small>${TIPS.derbies.length}</small>`],["cult",`${$t("Kultklubbar")}<small>${TIPS.cult.length}</small>`],["arenas",`${$t("Speciella arenor")}<small>${(TIPS.arenas||[]).length}</small>`],["top",$t("Bäst betyg")]]
-    .map(([k,l])=>`<button class="chip" data-tips="${k}" aria-pressed="${!q&&tipsTab===k}">${l}</button>`).join("");
+  const segOn=tipsTab==="top"?"arenas":tipsTab;document.querySelectorAll("#v-tips [data-tipseg]").forEach(b=>b.setAttribute("aria-pressed",String(!q&&b.dataset.tipseg===segOn)));
+  const chipEl=document.getElementById("tipsChips");
+  // med flikraden visas knapparna bara under Arenor (alla speciella arenor / bäst betyg)
+  const chipL=NY?(!q&&segOn==="arenas"?[["arenas",`${$t("Speciella arenor")}<small>${(TIPS.arenas||[]).length}</small>`],["top",$t("Bäst betyg")]]:[])
+    :[["derby",`${$t("Heta derbyn")}<small>${TIPS.derbies.length}</small>`],["cult",`${$t("Kultklubbar")}<small>${TIPS.cult.length}</small>`],["arenas",`${$t("Speciella arenor")}<small>${(TIPS.arenas||[]).length}</small>`],["top",$t("Bäst betyg")]];
+  chipEl.hidden=!chipL.length;chipEl.innerHTML=chipL.map(([k,l])=>`<button class="chip" data-tips="${k}" aria-pressed="${!q&&tipsTab===k}">${l}</button>`).join("");
   const el=document.getElementById("tipsList");
   const sugBtn=k=>`<div class="tipsug"><p class="meta">${$t("Saknar du något? Tipsa andra fotbollsresenärer.")}</p><button class="btn small" type="button" data-tipsug="${k}">${ic("plus")} ${$t("Föreslå ett tips")}</button></div>`;
   if(q){el.innerHTML=tipsSearchHtml(q)+sugBtn("derby");return;}
@@ -4794,6 +4800,8 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.dataset.city){e.stopPropagation();MQ=null;cityEl.value=t.dataset.city;cityQ=t.dataset.city;document.getElementById("cityClear").hidden=false;dFrom=today();dTo=addDays(today(),6);radius=0;setMode("matcher");window.scrollTo({top:0});return;}
   if(t.id==="locate"){locateWithClaude();return;}
   if(t.dataset.tipgo!==undefined){tipsTab=t.dataset.tiptab||"derby";tipsQ=t.dataset.tipgo;pendingJump=mode;setMode("tips");{const qi=document.getElementById("tipsQ");if(qi)qi.value=tipsQ;}rerenderQuizHost();window.scrollTo({top:0});return;}
+  if(t.dataset.tipseg){const k=t.dataset.tipseg;if(k==="quiz"){goTop("quiz");return;}tipsQ="";{const qi=document.getElementById("tipsQ");if(qi)qi.value="";const sb=document.getElementById("tipsSug");if(sb)sb.hidden=true;}
+    tipsTab=k==="arenas"&&tipsTab==="top"?"top":k;store.set("fk-tips",tipsTab);if(mode!=="tips")goTop("tips");else rerenderQuizHost();return;}
   if(t.dataset.tips){tipsQ="";{const qi=document.getElementById("tipsQ");if(qi)qi.value="";const sb=document.getElementById("tipsSug");if(sb)sb.hidden=true;}tipsTab=t.dataset.tips;store.set("fk-tips",tipsTab);rerenderQuizHost();return;}
   if(t.dataset.near){MQ=null;cityEl.value=t.dataset.near;cityQ=t.dataset.near;document.getElementById("cityClear").hidden=false;dFrom=today();dTo=addDays(today(),29);radius=+t.dataset.nr||5;store.set("fk-radius",String(radius));
     // nollställ andra filter så att alla matcher i närheten syns (lagvy, Herr/Dam, serie och "bara mina lag" kunde ligga kvar)
@@ -4946,7 +4954,7 @@ function matchBox(r){if(r.visit)return"";const m=String(r.match||"").slice(0,100
 let repQ="";
 {const qEl=document.getElementById("repQ");let t;if(qEl){qEl.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{repQ=qEl.value.trim();document.getElementById("repQClear").hidden=!repQ;renderReports(true);},150);});
   document.getElementById("repQClear").addEventListener("click",e=>{e.preventDefault();qEl.value="";repQ="";e.currentTarget.hidden=true;renderReports(true);qEl.focus();});}}
-function renderReports(namesOnly){try{renderWriters();}catch(e){}
+function renderReports(namesOnly){try{renderWriters();}catch(e){}{const q=document.getElementById("repQ");if(q)q.placeholder=$t("Sök i matchberättelser – klubb, arena eller stad");}
   // behåll påbörjade kommentarer om listan ritas om (t.ex. när någon annan kommenterar)
   const ae=document.activeElement,cf=ae&&ae.closest&&ae.closest("[data-rcform]"),keep=cf?{k:cf.dataset.rcform,s:ae.selectionStart}:null;
   const keepAll=[...document.querySelectorAll("[data-rcform] textarea")].map(t=>[t.closest("[data-rcform]").dataset.rcform,t.value]).filter(x=>x[1]);
@@ -5795,7 +5803,7 @@ function topLine(){if(dbState!=="ready")return"";let R;try{R=topCities({p:"helg"
 function topHtml(){if(dbState!=="ready")return`<p class="meta">${$t("Hämtar matchschemat…")}</p>`;const R=topCities();const hl=homeLL();
   const chip=(k,v,l)=>`<button type="button" class="chip" data-topq="${k}:${v}" aria-pressed="${(k==="p"?TOPQ.p:TOPQ.s)===v}">${l}</button>`;
   let h=`<article class="tip topform"><p class="meta">${$t("Städerna med mest fotboll under perioden. Derbyn, högsta serien och arenor du inte besökt väger tyngre.")}</p>
-    <div class="chips topper" role="group" aria-label="${$t("Period")}">${chip("p","helg",$t("I helgen"))}${chip("p","30",$t("30 dagar"))}${chip("p","egen",$t("Eget"))}</div>
+    <div class="chips" role="group" aria-label="${$t("Period")}">${chip("p","helg",$t("I helgen"))}${chip("p","30",$t("30 dagar"))}${chip("p","egen",$t("Eget"))}</div>
     ${TOPQ.p==="egen"?`<div class="rdates"><label class="fld">${$t("Från")}<input id="tFrom" type="date" value="${R.f}" min="${today()}"></label><label class="fld">${$t("Till")}<input id="tTo" type="date" value="${R.t}" min="${R.f}"></label></div>`:""}
     <div class="chips" role="group" aria-label="${$t("Område")}">${chip("s","world",$t("Hela världen"))}${chip("s","ctry",$t("Land"))}${chip("s","near",$t("Stad"))}</div>
     ${TOPQ.s==="ctry"?`<div class="toparea"><span class="selw"><select class="dsel" id="tCtry" aria-label="${$t("Land")}">${(()=>{const L=topCountries();if(!L.includes(R.c))L.unshift(R.c);return L.map(c=>`<option value="${esc(c)}"${c===R.c?" selected":""}>${esc($t(c))}</option>`).join("");})()}</select></span></div>`:""}
