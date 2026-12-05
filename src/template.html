@@ -634,6 +634,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 @media (max-width:760px){html:has(input:focus:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea:focus,select:focus) .bnav{display:none}}
 /* mobil: flikraderna ska ligga direkt under toppraden redan från start, så att de inte hoppar upp 14 px när de fastnar vid scroll */
 @media (max-width:760px){.ny .nymtabs,.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs{margin-top:-14px!important}}
+/* mobil: luftigare flikrad (bara app/mobil – datorn är oförändrad) */@media (max-width:760px){.ny .nyseg:not(.nywhere)>button,.ny .commtabs>button,.ny .resatabs>button,.ny .nymtabs>button.chip{padding-top:15px!important;padding-bottom:14px!important}.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs,.ny .nymtabs{margin-bottom:18px!important}}
 /* samma textstorlek på alla flikrader (Resor var förebilden) */
 .ny .nymtabs .chip,.ny .nyseg:not(.nywhere) button,.ny .commtabs button,.ny .resatabs button{font-size:15px!important}
 .ny .nymtabs .chip small{font-size:13px}.ny .nymtabs .chip,.ny .nyseg:not(.nywhere) button,.ny .commtabs button,.ny .resatabs button{line-height:1.45!important}.nyplanrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;max-width:none!important;align-items:center;gap:10px;width:100%;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);font-weight:700}
@@ -733,6 +734,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .askbox{max-width:420px;width:100%;box-sizing:border-box;background:var(--surface);align-self:center}
 .mdate,.seenrow .num,.nw{white-space:nowrap}
 .mrow{grid-template-columns:96px minmax(0,1fr)}
+/* mobil: smalare tidsruta (även live) så att lagnamnen får mer plats */@media (max-width:760px){.mrow{grid-template-columns:76px minmax(0,1fr)}.mrow .ko small{letter-spacing:.03em}}
 .seenrow{grid-template-columns:96px minmax(0,1fr)}
 .tipfb{border-top:1px dashed var(--line);padding-top:6px;display:flex;flex-direction:column;gap:8px}
 .tnlist{display:flex;flex-direction:column;gap:8px}
