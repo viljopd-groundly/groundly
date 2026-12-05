@@ -3167,6 +3167,8 @@ function renderMine(){
   }else if(mySub==="been"){
     if(noFav&&!addingMatch)h+=`<p class="hint favnudge">${ic("heart")} ${$t("Välj favoritlag så får de egna kort med statistik här.")} <button class="link strong" data-mysub="home">${$t("Välj favoritlag")}</button></p>`;
     if(pendingLogg())h+=`<p class="notice">${ic("offline")} ${$t("Du har ändringar som väntar på nät. De skickas automatiskt när kontakten är tillbaka.")} <button class="link strong" data-retrysave="1">${$t("Försök nu")}</button></p>`;
+    // Ditt fotbollsår först, sedan knapparna för att lägga till matcher direkt ovanför listan
+    if(NY)h+=nyYearHtml();
     h+=addingMatch?`${recentPicksHtml()}<form class="compose" id="addMatchForm">
       <h2>${NY?$t("Logga en match du sett"):$t("Lägg till en match du varit på")}</h2>${NY?`<div class="mseg nyseg nywhere" role="group">${[[0,$t("På plats")],[1,$t("På tv/stream")]].map(([v,l])=>`<button type="button" data-logtv="${v}" aria-pressed="${!!v===LOG_TV}">${l}</button>`).join("")}</div>${LOG_TV?`<p class="hint">${$t("Tv-matcher räknas i Matcher sett och ditt lags facit, men aldrig som arenabesök, på kartan eller i topplistorna.")}</p>`:""}`:""}
       <p class="hint">${$t("Vill du hellre leta upp matchen? Sök på ditt lag i matcharkivet och välj den där.")} <button class="link strong" type="button" id="arcOpen">${$t("Sök i matcharkivet")}</button></p>
@@ -3193,7 +3195,7 @@ function renderMine(){
     if(myYear!=="all"&&myYear!=="old"&&!yCount[myYear])myYear="all";if(myYear==="old"&&!oldN)myYear="all";
     const att=myYear==="all"?attAll:myYear==="old"?attAll.filter(a=>!yTop.includes((a.date||"").slice(0,4))):attAll.filter(a=>(a.date||"").startsWith(myYear));
     const yearChips=attAll.length?`<div class="chips" role="group" aria-label="${$t("Visa år")}">${[["all",$t("Alla"),attAll.length],...yTop.map(y=>[y,y,yCount[y]]),...(oldN?[["old",$t("Tidigare"),oldN]]:[])].map(([k,l,n])=>`<button class="chip" data-myyear="${k}" aria-pressed="${myYear===k}">${l}<small>${n}</small></button>`).join("")}</div>`:"";
-    h+=NY?`${nyYearHtml()}<div class="sechead"><h3 class="sec">${$t("Matcher jag sett")}</h3></div><div class="chips" role="group" aria-label="${$t("Visa")}">${[["all",$t("Alla")],["site",$t("På plats")],["tv",$t("På tv")]].map(([k,l])=>`<button class="chip" data-mywhere="${k}" aria-pressed="${MYWHERE===k}">${l}</button>`).join("")}</div>`+yearChips:`<div class="sechead"><h3 class="sec">${$t("Matcher jag varit på")}</h3></div>`+yearChips;
+    h+=NY?`<div class="sechead"><h3 class="sec">${$t("Matcher jag sett")}</h3></div><div class="chips" role="group" aria-label="${$t("Visa")}">${[["all",$t("Alla")],["site",$t("På plats")],["tv",$t("På tv")]].map(([k,l])=>`<button class="chip" data-mywhere="${k}" aria-pressed="${MYWHERE===k}">${l}</button>`).join("")}</div>`+yearChips:`<div class="sechead"><h3 class="sec">${$t("Matcher jag varit på")}</h3></div>`+yearChips;
     const attShow=att.filter((a,i)=>i<evN(MYMORE.att)||a.id===editAtt||a.id===shareMatchId);
     h+=att.length?attShow.map(a=>a._tv?nyTvRow(a):`<div class="mrow">
       <div class="mdate">${esc(fmtDate(a.date))}</div>
