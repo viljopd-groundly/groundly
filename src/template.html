@@ -251,7 +251,7 @@ dd{overflow-wrap:anywhere}
 .clist{display:flex;flex-direction:column;gap:8px}
 .citem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .cname{all:unset;cursor:pointer;font-weight:700;font-size:calc(15px*var(--fs));border-bottom:1px dotted var(--muted)}
-.cname{padding-bottom:3px}.cname:has(.crest){border-bottom:0;padding-bottom:0}.cname .cnt{border-bottom:1px dotted var(--muted);padding-bottom:3px}
+.cname{padding-bottom:3px}.thname,.thcrest{all:unset;cursor:pointer}.thcrest{display:flex}.thname b{border-bottom:1px dotted var(--muted);padding-bottom:1px}.thname:hover b{border-bottom-color:var(--accent);color:var(--accent)}.thname:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.cname:has(.crest){border-bottom:0;padding-bottom:0}.cname .cnt{border-bottom:1px dotted var(--muted);padding-bottom:3px}
 .cname:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media (max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr)}.stats b{font-size:calc(20px*var(--fs))}}
@@ -2417,7 +2417,7 @@ function renderTeamRes(){const el=document.getElementById("teamRes");if(!el)retu
   if(dbState!=="ready"){el.innerHTML=`<div class="empty">${dbState==="loading"?$t("Hämtar matchschemat…"):$t("Matchschemat kan inte visas här.")}</div>`;return;}
   const c=C[teamId];const now=Date.now();const ms=MATCHES.filter(m=>m.home===teamId||m.away===teamId).sort(sortM);
   const home=ms.filter(m=>m.home===teamId).length;const up=ms.filter(m=>!(m.kickoff&&Date.parse(m.kickoff)<now-2*36e5));const played=ms.length-up.length;
-  let h=`<div class="teamhead">${crest(c.id,c.n,40)}<div><b>${esc(c.n)}</b><div class="meta">${$t("{0} {1} i schemat · {2} hemma · {3} borta",[ms.length,ms.length===1?$t("match"):$t("matcher"),home,ms.length-home])}${played?$t(" · {0} spelade",[played]):""}</div></div><span style="margin-left:auto;display:flex;gap:8px;align-items:center">${favTog(c.id)}${!isNat(c)&&hasTable(c.l)?`<button class="btn small" data-tbl="${esc(c.l)}" data-tblhl="${esc(c.id)}">${ic("table")} ${$t("Tabell")}</button>`:""}</span></div>`;
+  let h=`<div class="teamhead"><button class="thcrest" data-open="${esc(c.id)}" aria-hidden="true" tabindex="-1">${crest(c.id,c.n,40)}</button><div><button class="thname" data-open="${esc(c.id)}"><b>${esc(c.n)}</b></button><div class="meta">${$t("{0} {1} i schemat · {2} hemma · {3} borta",[ms.length,ms.length===1?$t("match"):$t("matcher"),home,ms.length-home])}${played?$t(" · {0} spelade",[played]):""}</div></div><span style="margin-left:auto;display:flex;gap:8px;align-items:center">${favTog(c.id)}${!isNat(c)&&hasTable(c.l)?`<button class="btn small" data-tbl="${esc(c.l)}" data-tblhl="${esc(c.id)}">${ic("table")} ${$t("Tabell")}</button>`:""}</span></div>`;
   if(!ms.length){el.innerHTML=h+`<div class="empty"><b>${$t("Inga matcher i schemat för {0} än.",[esc(c.n)])}</b><div>${$t("Schemat täcker hela säsongen i Premier League, Championship, La Liga, Serie A, Bundesliga, 2. Bundesliga, 3. Liga, Ligue 1, Eredivisie och portugisiska ligan, plus Allsvenskan, Superettan, MLS och Champions League fram till början av november. Fler serier och cuper kommer med matchdata från API-Football.")}</div></div>`;return;}
   // spelade matcher döljs bakom en knapp, kommande visas 5 i taget
   const pastL=ms.filter(m=>!up.includes(m)),showPast=!!LIM["tp:"+teamId];
