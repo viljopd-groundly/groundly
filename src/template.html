@@ -733,6 +733,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .ustbars{display:flex;align-items:flex-end;gap:2px;height:70px;margin:6px 0 4px}.ustbars i{flex:1;min-height:2px;background:var(--accent);border-radius:2px 2px 0 0}
 .askbox{max-width:420px;width:100%;box-sizing:border-box;background:var(--surface);align-self:center}
 .mdate,.seenrow .num,.nw{white-space:nowrap}
+.mdate.dblock{padding-top:0;font-family:inherit}.dcal{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--soft);border-radius:12px;padding:8px 4px 7px;line-height:1.05;color:var(--fg)}.dcal b{font-family:var(--f-display,inherit);font-size:calc(26px*var(--fs));font-weight:700;font-variant-numeric:tabular-nums}.dcal span{font-size:calc(13px*var(--fs));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-top:2px}.dcal small{font-size:calc(11.5px*var(--fs));color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px}.nytvrow{position:relative}.nytvtag.tvcorner{position:absolute;top:12px;right:14px;margin:0;z-index:1}
 .mrow{grid-template-columns:96px minmax(0,1fr)}
 /* mobil: smalare tidsruta (även live) så att lagnamnen får mer plats */@media (max-width:760px){.mrow{grid-template-columns:76px minmax(0,1fr)}.mrow .ko small{letter-spacing:.03em}}
 .seenrow{grid-template-columns:96px minmax(0,1fr)}
@@ -3198,7 +3199,7 @@ function renderMine(){
     h+=NY?`<div class="sechead"><h3 class="sec">${$t("Matcher jag sett")}</h3></div><div class="chips" role="group" aria-label="${$t("Visa")}">${[["all",$t("Alla")],["site",$t("På plats")],["tv",$t("På tv")]].map(([k,l])=>`<button class="chip" data-mywhere="${k}" aria-pressed="${MYWHERE===k}">${l}</button>`).join("")}</div>`+yearChips:`<div class="sechead"><h3 class="sec">${$t("Matcher jag varit på")}</h3></div>`+yearChips;
     const attShow=att.filter((a,i)=>i<evN(MYMORE.att)||a.id===editAtt||a.id===shareMatchId);
     h+=att.length?attShow.map(a=>a._tv?nyTvRow(a):`<div class="mrow">
-      <div class="mdate">${esc(fmtDate(a.date))}</div>
+      ${dateBlock(a.date)}
       <div class="mmain">${attTeams(a)}
       <div class="venue">${esc([a.venue,$t(a.city)].filter(Boolean).join(" · ")||$t("Arena ej angiven"))}${a.comp?" · "+esc(a.comp):""}</div>${derbyOfAtt(a)?`<div><span class="pill ec">${ic("flame")} ${esc($t(derbyOfAtt(a)[1]))}</span></div>`:""}
       ${a.with?`<div class="venue">${$t("Sällskap: {0}",[esc(a.with)])}</div>`:""}${a.note?`<div class="mnote">${esc(a.note)}</div>`:""}
@@ -6617,7 +6618,11 @@ function nyChalHtml(){let best=null;try{for(const d of trophyDefs(visitedStadium
   return`<article class="tip nychal"><h2 class="name">${$t("Nästa utmaning")}</h2><div class="nylr"><div style="flex:1;min-width:0"><b>${esc(best.nx===1&&best.d.first?best.d.first:best.d.nm(best.nx))}</b><div class="meta">${$t("{0} kvar · du har {1}",[left,best.d.v])}</div><div class="nymbar"><i style="width:${Math.round(best.r*100)}%"></i></div></div><button class="link strong" data-mysub="challenges">${$t("Alla")}</button></div></article>`;}
 // "Lag A–Lag B" visas som "Lag A – Lag B" (inte siffror som 2–1)
 function dashSp(t){return String(t||"").replace(/([^\d\s])–(?=[^\d\s])/g,"$1 – ");}
-function nyTvRow(a){return`<div class="mrow nytvrow"><div class="mdate">${esc(fmtDate(a.date))}<div class="nytvtag">${ic("tv")} ${$t("På tv")}</div></div><div class="mmain">${attTeams(a)}${a.comp?`<div class="venue">${esc(a.comp)}</div>`:""}<div class="pactions"><button class="link" data-tvdel="${esc(a.id)}">${$t("Ta bort")}</button></div></div></div>`;}
+// datum för sedda matcher som ett litet kalenderblad: dag stort, månad och år under
+function dateBlock(iso,extra=""){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||""));if(!m)return`<div class="mdate">${esc(fmtDate(iso))}${extra}</div>`;
+  let mon="";try{mon=new Date(Date.UTC(+m[1],+m[2]-1,15)).toLocaleDateString(LANG==="sv"?"sv-SE":LANG==="nb"?"nb-NO":LANG,{month:"short",timeZone:"UTC"}).replace(/\.$/,"");}catch(e){mon=m[2];}
+  return`<div class="mdate dblock"><div class="dcal"><b>${+m[3]}</b><span>${esc(mon)}</span><small>${m[1]}</small></div>${extra}</div>`;}
+function nyTvRow(a){return`<div class="mrow nytvrow"><span class="nytvtag tvcorner">${ic("tv")} ${$t("På tv")}</span>${dateBlock(a.date)}<div class="mmain">${attTeams(a)}${a.comp?`<div class="venue">${esc(a.comp)}</div>`:""}<div class="pactions"><button class="link" data-tvdel="${esc(a.id)}">${$t("Ta bort")}</button></div></div></div>`;}
 function nyYearHtml(){const y=String(new Date().getFullYear());const pl=MY.attended.filter(a=>String(a.date||"").startsWith(y)).length,tv=tvYear(y).length;if(!pl&&!tv&&!(MY.tv||[]).length)return"";
   return`<article class="tip nyyear"><h2 class="name">${$t("Ditt fotbollsår {0}",[y])}</h2><div class="nyyr"><div><b>${pl+tv}</b><span>${$t("matcher")}</span></div><div><b>${pl}</b><span>${$t("på plats")}</span></div><div><b>${tv}</b><span>${$t("på tv")}</span></div></div>
 <p class="hint" style="margin:10px 0 0">${$t("Logga tv-matcher med På tv på matchraden eller via Logga. De räknas aldrig som arenabesök.")}</p></article>`;}
