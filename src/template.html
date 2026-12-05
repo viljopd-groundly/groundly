@@ -771,7 +771,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .flev{justify-content:flex-start;align-items:flex-start}.flev .mmain{flex:1}.flev .link.strong{text-align:left}
 .flic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface);color:var(--accent);margin-top:1px}.flic .ic{width:16px;height:16px}
 #flodeList .flist{margin-top:10px}
-.mycols,.mymain,.myside{display:contents}@media (min-width:1024px){.mycols.mycols2{margin-top:16px}}
+.mycols,.mymain,.myside{display:contents}
 @media (min-width:1024px){.mycols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:16px;align-items:start}
  .mymain,.myside{display:flex;flex-direction:column;gap:12px;min-width:0}.mymain>*,.myside>*{margin:0!important}}
 .flcols,.flmain,.flside{display:contents}
@@ -3161,7 +3161,7 @@ function renderMine(){
   if(mySub==="home"){
     // dator: senaste matchen och lagen till vänster, utmaning och statistik till höger (på mobil under varandra som förut)
     const st=myStatsHtml()+(NY?"":pastTripsHtml());const stx=st||(MY.attended.length?"":`<div class="empty">${$t("Inga matcher sparade än. Lägg till en match du varit på, sök ditt lag i arkivet, eller tryck")} <b>${$t("Jag var där")}</b> ${$t("på en spelad match under Matcher.")}</div><div class="actions"><button class="btn primary" data-mysub="been">${$t("+ Lägg till match")}</button></div>`);
-    h+=NY?`<div class="mycols"><div class="mymain">${nyLastHtml()}</div><div class="myside">${nyChalHtml()+stx}</div></div><div class="mycols mycols2"><div class="mymain">${favCards()+favAddRow()}</div><div class="myside">${natCard()}</div></div>`:favCards()+natCard()+favAddRow()+stx;
+    h+=NY?`<div class="mycols"><div class="mymain">${nyLastHtml()+favCards()+favAddRow()}</div><div class="myside">${nyChalHtml()+stx}<div class="natalign">${natCard()}</div></div></div>`:favCards()+natCard()+favAddRow()+stx;
   }else if(mySub==="mod"){
     const r=fixReviewHtml()+clubSugReviewHtml()+tipSugReviewHtml()+feedbackReviewHtml();const cm=crestModHtml();
     h+=`<div class="sechead"><h3 class="sec">${ic("shield")} ${$t("Moderering")}</h3></div>`+(isMod?(r||`<div class="empty">${$t("Inga nya rättelser eller meddelanden.")}</div>`)+cm:`<div class="empty">${$t("Bara moderatorer ser det här.")}</div>`);
@@ -3251,7 +3251,7 @@ function renderMine(){
     h+=addClubRow("wishClubAdd",$t("Lägg till i Vill gå"));
   }else{h+=renderChallenges();}
   // samma innehåll som redan visas: rör inte sidan (annars laddas klubbmärken och kartor om och blinkar till)
-  if(el.__h===h&&el.isConnected&&el.innerHTML)return;const tx0=el.querySelector(".nymtabs");if(tx0)NY_TABS_X=tx0.scrollLeft;const oi=keepImgs(el);el.dataset.sub=mySub;el.innerHTML=h;el.__h=h;reuseImgs(el,oi);
+  if(el.__h===h&&el.isConnected&&el.innerHTML)return;const tx0=el.querySelector(".nymtabs");if(tx0)NY_TABS_X=tx0.scrollLeft;const oi=keepImgs(el);el.dataset.sub=mySub;el.innerHTML=h;el.__h=h;reuseImgs(el,oi);try{natAlign();}catch(e){}
   {const tx=el.querySelector(".nymtabs");if(tx){tx.scrollLeft=NY_TABS_X;const on=tx.querySelector('[aria-pressed="true"]');if(on){const a=on.offsetLeft,b=a+on.offsetWidth;if(a<tx.scrollLeft||b>tx.scrollLeft+tx.clientWidth)tx.scrollLeft=Math.max(0,a-(tx.clientWidth-on.offsetWidth)/2);}tx.addEventListener("scroll",()=>{NY_TABS_X=tx.scrollLeft;},{passive:true});}}
   afterMine();}
 var NY_TABS_X=0;
@@ -6626,6 +6626,10 @@ function dateBlock(iso,extra=""){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(
   let mon="";try{mon=new Date(Date.UTC(+m[1],+m[2]-1,15)).toLocaleDateString(LANG==="sv"?"sv-SE":LANG==="nb"?"nb-NO":LANG,{month:"short",timeZone:"UTC"}).replace(/\.$/,"");}catch(e){mon=m[2];}
   return`<div class="mdate dblock"><div class="dcal"><b>${+m[3]}</b><span>${esc(mon)}</span><small>${m[1]}</small></div>${extra}</div>`;}
 function nyTvRow(a){return`<div class="mrow nytvrow"><span class="nytvtag tvcorner" title="${$t("På tv")}" aria-label="${$t("På tv")}">${ic("tv")}</span>${dateBlock(a.date)}<div class="mmain">${attTeams(a)}${a.comp?`<div class="venue">${esc(a.comp)}</div>`:""}<div class="pactions"><button class="link" data-tvdel="${esc(a.id)}">${$t("Ta bort")}</button></div></div></div>`;}
+// Översikt på dator: Mitt landslag börjar i höjd med första favoritlaget, men skjuts bara nedåt (aldrig vänster kolumn) när Min statistik fälls ut
+{let ro=null;window.natAlign=()=>{const box=document.querySelector(".mycols .natalign");if(!box){return;}const fix=()=>{const fav=document.querySelector(".mycols .mymain [data-favcard]");
+  if(innerWidth<1024||!fav||!box.isConnected){box.style.paddingTop="";return;}box.style.paddingTop="0px";const d=fav.getBoundingClientRect().top-box.getBoundingClientRect().top;box.style.paddingTop=d>0?d+"px":"";};
+  fix();try{if(ro)ro.disconnect();ro=new ResizeObserver(()=>requestAnimationFrame(fix));const side=box.closest(".myside"),main=document.querySelector(".mycols .mymain");[...side.children].filter(x=>x!==box).forEach(x=>ro.observe(x));if(main)[...main.children].slice(0,2).forEach(x=>ro.observe(x));}catch(e){}};}
 function nyYearHtml(){const y=String(new Date().getFullYear());const pl=MY.attended.filter(a=>String(a.date||"").startsWith(y)).length,tv=tvYear(y).length;if(!pl&&!tv&&!(MY.tv||[]).length)return"";
   return`<article class="tip nyyear"><h2 class="name">${$t("Ditt fotbollsår {0}",[y])}</h2><div class="nyyr"><div><b>${pl+tv}</b><span>${$t("matcher")}</span></div><div><b>${pl}</b><span>${$t("på plats")}</span></div><div><b>${tv}</b><span>${$t("på tv")}</span></div></div>
 <p class="hint" style="margin:10px 0 0">${$t("Logga tv-matcher med På tv på matchraden eller via Logga. De räknas aldrig som arenabesök.")}</p></article>`;}
