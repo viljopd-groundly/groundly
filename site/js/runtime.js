@@ -422,8 +422,6 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
     dlg.innerHTML = `<div class="gdlg-card"><button class="btn small x" data-gx>${$t("Stäng")}</button>
       <h2>${$t("Ditt konto")}</h2><p>${$t("Inloggad som {0}.", [esc(u.email || $t("Google- eller Apple-konto"))])}</p>
       ${mod ? `<div class="role">${SHIELD} ${$t("Moderator – du kan dölja inlägg och matchberättelser, sköta rättelser och läsa feedback")}</div>` : ""}
-      <form data-gname><label for="gNm">${$t("Visningsnamn (syns i forum och topplistor)")}</label><input id="gNm" maxlength="40" value="${esc(name)}" required>
-      <div class="row"><button class="btn" type="submit">${$t("Spara namn")}</button></div></form>
        ${mod ? `<div class="row"><button class="btn" data-gmod>${SHIELD} ${$t("Rättelser och feedback")}</button></div>` : ""}
       <div class="msg" aria-live="polite"></div>
       <div class="row"><button class="btn" data-gout>${$t("Logga ut")}</button></div>
@@ -433,7 +431,8 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
     const gm = dlg.querySelector("[data-gmod]"); if (gm) gm.onclick = () => { close(); if (window.groundlyOpenMod) window.groundlyOpenMod(); };
     dlg.querySelector("[data-gout]").onclick = () => A.signOut(auth);
     dlg.querySelector("[data-gdel]").onclick = () => confirmDelete(u);
-    dlg.querySelector("[data-gname]").onsubmit = async ev => {
+    // namnet ändras under Inställningar (Ändra namn och initialer), inte här
+    if (dlg.querySelector("[data-gname]")) dlg.querySelector("[data-gname]").onsubmit = async ev => {
       ev.preventDefault(); const v = dlg.querySelector("#gNm").value.trim(); if (!v) return;
       await ensureProfile(u, v); say($t("Namnet är sparat. Det syns efter omladdning.")); setTimeout(() => location.reload(), 900);
     };
