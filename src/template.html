@@ -1342,6 +1342,11 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
 #homeBody>.hmas>div{display:flex;flex-direction:column;gap:14px;min-width:0}#homeBody>.hmas>div>*{margin:0!important}}
 /* rubriken direkt i en ruta ska inte växa (rutan kan vara en flex-kolumn); bara i .sechead tar den resten av raden */
 #homeBody>.tip>.lbl:first-child,#homeBody>.hmas>div>.tip>.lbl:first-child{flex:none}
+#homeBody .tip>.lbl.kick:first-child{font-family:inherit!important;font-size:calc(13px*var(--fs))!important;font-weight:700!important;line-height:1.3!important;letter-spacing:0!important;text-transform:none!important;color:var(--accent)!important;margin:0 0 -4px!important;flex:none}
+#homeBody .tip>.lbl.kick+h2.name{margin-top:0}
+#homeBody>.hmas>div>.tip.pollbox:last-child{flex:none}
+.frecent{display:grid;gap:8px}@media (min-width:1024px){#homeBody .tip.friends .frecent{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hscroll.hsn>.hcard{background:var(--surface);border:1px solid var(--line)}
 .wkarr{display:none}
 @media (hover:hover) and (pointer:fine){
   .wkdots{align-items:center}
@@ -5538,7 +5543,7 @@ const HOME_BLOCKS=[["nexttrip","Din nästa resa",true],["weekend","Tips för hel
 function isNewbie(){let r;if(myState==="loading"){try{const v=localStorage.getItem("gl-newbie");return v===null?false:v==="1";}catch(e){return false;}}
   if(myState!=="ready")r=true;else if((MY.attended||[]).length>=3)r=false;else{const s=MY.since||today();r=(Date.parse(today())-Date.parse(s))/864e5<14;}
   try{localStorage.setItem("gl-newbie",r?"1":"0");}catch(e){}return r;}
-const HOME_FN={myteams:()=>NY?myTeamsHtml():"",nexttrip:()=>nextTripHtml(),intro:()=>isNewbie()?introHtml():"",hero:()=>heroHtml(),mine:()=>mineSnap(),weekend:()=>weekendHtml(),latest:()=>latestHtml(),news:()=>newsHtml(),friends:()=>NY&&!follows().length?"":friendsHtml(),derby:()=>derbyHtml(),poll:()=>pollHtml(),board:()=>boardHtml(),hopper:()=>hopperHtml(),writers:()=>writersHtml(),toparena:()=>topArenaHtml(),quiz:()=>quizLeadHtml(),invite:()=>inviteHomeHtml()};
+const HOME_FN={myteams:()=>NY?myTeamsHtml():"",nexttrip:()=>nextTripHtml(),intro:()=>isNewbie()?introHtml():"",hero:()=>heroHtml(),mine:()=>mineSnap(),weekend:()=>weekendHtml(),latest:()=>latestHtml(),news:()=>newsHtml(),friends:()=>friendsHtml(),derby:()=>derbyHtml(),poll:()=>pollHtml(),board:()=>boardHtml(),hopper:()=>hopperHtml(),writers:()=>writersHtml(),toparena:()=>topArenaHtml(),quiz:()=>quizLeadHtml(),invite:()=>inviteHomeHtml()};
 function normHomeCfg(c){const keys=HOME_BLOCKS.map(x=>x[0]);if(!c||typeof c!=="object")return null;const order=Array.isArray(c.order)?c.order.filter((k,i,a)=>keys.includes(k)&&a.indexOf(k)===i):[];
   const on={};if(c.on&&typeof c.on==="object")keys.forEach(k=>{if(typeof c.on[k]==="boolean")on[k]=c.on[k];});
   // Nytt i appen flyttades sist (nov 2026): äldre sparade ordningar släpper den så att den hamnar längst ner
@@ -6095,7 +6100,7 @@ function pollHtml(){const wk=isoWeek(new Date());const[q,opts]=POLLS[(wk.y*53+wk
   const cnt=opts.map((_,i)=>votes.filter(([,d])=>d.c===i).length);const mine=VOTES[myId]&&VOTES[myId].w===wk.key?VOTES[myId].c:null;const can=!!(dbNs&&myId);
   // när man röstat är frågan låst; innan rösterna hunnit laddas går det inte att rösta (annars kunde en gammal röst skrivas över)
   const showRes=mine!==null||!can;const wait=can&&!votesLoaded;
-  return`<article class="tip"><div class="lbl">${$t("Veckans fråga · vecka {0}",[wk.w])}</div><h2 class="name">${esc(q)}</h2><div class="poll">${opts.map((o,i)=>{const pct=tot?Math.round(cnt[i]/tot*100):0;
+  return`<article class="tip pollbox"><div class="lbl kick">${$t("Veckans fråga · vecka {0}",[wk.w])}</div><h2 class="name">${esc(q)}</h2><div class="poll">${opts.map((o,i)=>{const pct=tot?Math.round(cnt[i]/tot*100):0;
     return showRes?`<button class="popt res${mine===i?" mine":""}" disabled aria-disabled="true" style="--p:${pct}%"><span>${esc(o)}${mine===i?" "+OK:""}</span><b>${pct} %</b></button>`
       :`<button class="popt" data-vote="${i}"${voteBusy||wait?" disabled":""}><span>${esc(o)}</span></button>`;}).join("")}</div>
     <p class="hint">${$t("{0} {1}{2}. Ny fråga varje måndag.",[tot,tot===1?$t("röst"):$t("röster"),mine!==null?$t(" · du har röstat"):wait?$t(" · hämtar rösterna…"):can?"":$t(" · logga in för att rösta")])}</p></article>`;}
@@ -6129,7 +6134,7 @@ const MON=L_MO3;
 const newsDate=d=>{const[y,m,dd]=d.split("-").map(Number);return`${dd} ${MON[m-1]}${y!==new Date().getFullYear()?" "+y:""}`;};
 // bara nyheter från det senaste halvåret, högst 10 under "Fler nyheter"
 const newsList=()=>NEWS.filter(n=>Date.now()-Date.parse(n[0])<183*864e5).slice(0,10);
-function newsHtml(){const all=newsList();if(!all.length)return"";const list=all;return`<article class="tip"><div class="lbl">${$t("Nytt i appen")}</div><div class="hscroll hsn">${list.map(([d,t,x,go])=>`<button class="hcard news" data-gomode="${go}"><span class="htxt"><b>${esc(t)}</b><span class="meta">${esc(x)}</span></span><span class="meta nd">${esc(newsDate(d))}</span></button>`).join("")}</div></article>`;}
+function newsHtml(){const all=newsList();if(!all.length)return"";const list=all;return`<article class="tip wide newsbox"><div class="lbl">${$t("Nytt i appen")}</div><div class="hscroll hsn">${list.map(([d,t,x,go])=>`<button class="hcard news" data-gomode="${go}"><span class="htxt"><b>${esc(t)}</b><span class="meta">${esc(x)}</span></span><span class="meta nd">${esc(newsDate(d))}</span></button>`).join("")}</div></article>`;}
 
 // ---------- matcharkiv (äldre säsonger från openfootball, hämtas vid behov) ----------
 const ARC_ORDER=["se.1","se.2","se.3s","en.1","en.2","en.3","en.4","en.5","de.1","de.2","de.3","es.1","es.2","it.1","it.2","fr.1","fr.2","nl.1","pt.1","sco.1","no.1","no.2","dk.1","dk.2","fi.1","uefa.cl","en.fa","en.lc","de.cup","no.cup","dk.cup"];
@@ -6600,11 +6605,13 @@ function friendsHtml(){if(myState!=="ready"||!dbNs||!myId)return"";
   const feedH=feed.length?`<div class="hscroll">${feed.map(r=>{const k=r.uid+":"+r.id,n=cheerCount(k),mine=myCheers().includes(k);
       return`<div class="fitem"><div class="mmain"><div><b>${esc(who(r.uid))}</b> ${$t("var på")} <b>${esc(r.h)}${r.sc?` ${esc(r.sc)} `:" – "}${esc(r.a)}</b></div><div class="venue">${esc([r.v,$t(r.c)].filter(Boolean).join(", "))}${r.v||r.c?" · ":""}${esc(fmtDate(r.d))}</div></div>
         <button class="btn small${mine?" on":""}" data-cheer="${esc(k)}" aria-pressed="${mine}"${cheerBusy?" disabled":""}>${ic("heart",mine?"on":"")} ${mine?"Snyggt!":$t("Snyggt")}${n?` · ${n}`:""}</button></div>`;}).join("")}</div>`
-    :fl.length?`<p class="meta">${$t("De du följer har inte loggat några matcher än.")}</p>`:`<p class="meta">${$t("Följ andra groundhoppers så ser du deras matcher här.")}</p>`;
+    :(()=>{let ev=[];try{ev=flodeEvents().filter(e=>e.uid!==myId).slice(0,4);}catch(e){}
+      const top=`<p class="meta">${fl.length?$t("De du följer har inte loggat några matcher än."):$t("Följ andra groundhoppers så ser du deras matcher här.")}</p>`;
+      return ev.length?`${top}<h3 class="sec">${$t("Senast i communityn")}</h3><div class="frecent">${ev.map(flodeItem).join("")}</div>`:`${top}<p><button class="link strong" data-bn="community">${$t("Till Community")} ›</button></p>`;})();
   const show=hopAll?others:others.slice(0,6);
   const hops=others.length?`<h3 class="sec">${$t("Groundhoppers att följa")}</h3><div class="hscroll hops">${others.slice(0,12).map(([u,d])=>`<div class="fitem"><div class="mmain"><b>${esc(who(u))}</b><div class="venue">${$t("{0} {1} · {2} arenor",[+d.n,+d.n===1?$t("match"):$t("matcher"),+d.ar||0])}${d.fav&&C[d.fav]?$t(" · håller på {0}",[esc(C[d.fav].n)]):""}</div></div>
       <button class="btn small${isFollow(u)?"":" primary"}" data-follow="${esc(u)}" aria-pressed="${isFollow(u)}">${isFollow(u)?$t("{0} Följer",[ic("check")]):$t("Följ")}</button></div>`).join("")}</div>`
-    :`<p class="meta">${$t("Ingen annan delar sina matcher än.")}</p>`;
+    :"";
   return`<article class="tip friends"><div class="lbl">${$t("Vad har vännerna sett?")}</div>${feedH}${hops}${share}</article>`;}
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-share],[data-follow],[data-cheer],[data-hopall]");if(!t||myState!=="ready")return;
   if(t.dataset.share!==undefined){const on=t.dataset.share==="1";mutate(d=>{d.share=on;});setTimeout(syncPublic,50);toast(on?$t("Dina matcher syns nu för andra."):$t("Dina matcher syns inte längre för andra."));return;}
@@ -6989,7 +6996,7 @@ const INV_CH=[["fb","Facebook"],["wa","WhatsApp"],["mail","E-post"],["x","X"],["
 const isPhone=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 function inviteBody(){return`<p class="hint" style="margin-top:0">${$t("Dela Groundly med någon du åker på fotboll med.")}</p><div class="actions invbtns">${navigator.share?`<button class="btn small primary" data-invite="native">${ic("share")} ${$t("Dela")}</button>`:""}${INV_CH.filter(([k])=>navigator.share?(k==="copy"||(k==="sms"&&isPhone())):(k!=="sms"||isPhone())).map(([k,l])=>`<button class="btn small" data-invite="${k}">${esc(l)}</button>`).join("")}</div>`;}
 function inviteHomeHtml(){if(store.get("fk-inv-hide")==="1")return"";if(myState!=="ready"||!MY.attended||MY.attended.length<1)return"";
-  return`<article class="tip"><div class="lbl">${$t("Tipsa en kompis")}</div><h2 class="name">${$t("Åk inte ensam på nästa match")}</h2>${inviteBody()}<p class="hint"><button class="link" data-invhide="1">${$t("Dölj det här")}</button> ${$t("· finns också under Inställningar")}</p></article>`;}
+  return`<article class="tip"><div class="lbl kick">${$t("Tipsa en kompis")}</div><h2 class="name">${$t("Åk inte ensam på nästa match")}</h2>${inviteBody()}<p class="hint"><button class="link" data-invhide="1">${$t("Dölj det här")}</button> ${$t("· finns också under Inställningar")}</p></article>`;}
 async function doInvite(ch){const txt=invText(),u=invUrl(ch==="native"?"dela":ch),e=encodeURIComponent;
   const open=href=>window.open(href,"_blank","noopener");
   if(ch==="native"){try{await navigator.share({title:"Groundly",text:txt,url:u});}catch(err){}return;}
