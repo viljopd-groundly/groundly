@@ -1182,6 +1182,7 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 /* dator: flikraden under toppraden (Matcher/Tabeller m.fl.) ser likadan ut när den fastnar som innan man skrollar – luften ovanför ligger inuti raden */
 @media (min-width:761px){.ny .mseg,.ny .seg,.ny .commtabs,.ny .resatabs,.ny .nymtabs{padding-top:19px!important;margin-top:-19px!important;background:var(--page)!important}}
 @media (min-width:761px){.ny #resaList>.resatabs:first-child{margin-top:-19px!important}}
+/* Min fotbolls flikar fördelas över hela bredden på dator, som övriga flikrader */@media (min-width:1024px){.ny .nymtabs{display:flex!important;overflow:visible!important}.ny .nymtabs .chip{flex:1 1 0!important;justify-content:center!important;text-align:center}}
 /* toppraden ska ligga still: ingen standardmarginal ovanför sidan, så att menyn inte glider 8 px när man börjar skrolla */
 body{margin-top:0}
 /* Groundly ljus: samma typsnitt och rubriker som Biljetten mörk (smala versaler) */
