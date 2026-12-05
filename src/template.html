@@ -3161,7 +3161,7 @@ function renderMine(){
   if(mySub==="home"){
     // dator: senaste matchen och lagen till vänster, utmaning och statistik till höger (på mobil under varandra som förut)
     const st=myStatsHtml()+(NY?"":pastTripsHtml());const stx=st||(MY.attended.length?"":`<div class="empty">${$t("Inga matcher sparade än. Lägg till en match du varit på, sök ditt lag i arkivet, eller tryck")} <b>${$t("Jag var där")}</b> ${$t("på en spelad match under Matcher.")}</div><div class="actions"><button class="btn primary" data-mysub="been">${$t("+ Lägg till match")}</button></div>`);
-    h+=NY?`<div class="mycols"><div class="mymain">${nyLastHtml()+favCards()+favAddRow()+natCard()}</div><div class="myside">${nyChalHtml()+stx}</div></div>`:favCards()+natCard()+favAddRow()+stx;
+    h+=NY?`<div class="mycols"><div class="mymain">${nyLastHtml()+favCards()+favAddRow()}</div><div class="myside">${nyChalHtml()+stx+natCard()}</div></div>`:favCards()+natCard()+favAddRow()+stx;
   }else if(mySub==="mod"){
     const r=fixReviewHtml()+clubSugReviewHtml()+tipSugReviewHtml()+feedbackReviewHtml();const cm=crestModHtml();
     h+=`<div class="sechead"><h3 class="sec">${ic("shield")} ${$t("Moderering")}</h3></div>`+(isMod?(r||`<div class="empty">${$t("Inga nya rättelser eller meddelanden.")}</div>`)+cm:`<div class="empty">${$t("Bara moderatorer ser det här.")}</div>`);
