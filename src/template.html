@@ -682,7 +682,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .remind .rmrow{display:flex;flex-direction:column;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}.remind .rmrow:first-of-type{border-top:0;padding-top:2px}.remind .lbl .ic{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .actdot{position:absolute;top:2px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#d64545;color:#fff;font:700 10px/17px var(--f-body);text-align:center;box-sizing:border-box;pointer-events:none}
 #bnMore,#m-community,.msi[data-bn="reportage"],#m-reportage,#m-forum,.bnav [data-bn="community"]{position:relative}.msi .actdot{right:8px;top:6px}#bnMore .actdot{right:14px;top:2px}#m-reportage .actdot,#m-forum .actdot{right:-6px;top:-6px}
-.commtabs button{position:relative}.commtabs .actdot{top:-6px;right:6px}
+.commtabs button{position:relative}.commtabs .ts{display:none}@media (max-width:760px){.commtabs .tl{display:none}.commtabs .ts{display:inline}}.commtabs .actdot{top:-6px;right:6px}
 .actcard .actrow.linkrow{cursor:pointer;display:block;width:100%;text-align:left;background:none;border-top:0;border-right:0;border-bottom:0;font-family:inherit;margin:0}@media (hover:hover){.actrow.linkrow:hover i{text-decoration:underline}}
 .actcard .actrow{font-size:calc(14px*var(--fs));color:var(--muted);border-left:3px solid var(--accent-soft);padding-left:9px}.actcard .actrow b{color:var(--fg)}.actcard .lbl .ic{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .morerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
@@ -1023,7 +1023,7 @@ html:root:not([data-look]) .tip.hero{isolation:isolate}
 .calopt span{display:flex;flex-direction:column}
 .calopt small{font-weight:400;color:var(--muted);font-size:calc(12px*var(--fs))}
 /* Community: växla mellan Forum och Reportage */
-.commtabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.commtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
 .commtabs button{all:unset;position:relative;box-sizing:border-box;cursor:pointer;text-align:center;font:600 calc(15px*var(--fs)) var(--f-body);color:var(--muted);padding:9px 10px;border-radius:9px}
 .commtabs button[aria-current="true"]{background:var(--accent);color:var(--chalk)}
 .commtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -1180,6 +1180,7 @@ html:root[data-look="ticket"] body::before{content:"";position:fixed;inset:0;z-i
 :root[data-look="ticket"] .bnav{background:var(--fg);border-top:0;box-shadow:none}
 /* dator: flikraden under toppraden (Matcher/Tabeller m.fl.) ser likadan ut när den fastnar som innan man skrollar – luften ovanför ligger inuti raden */
 @media (min-width:761px){.ny .mseg,.ny .seg,.ny .commtabs,.ny .resatabs,.ny .nymtabs{padding-top:19px!important;margin-top:-19px!important;background:var(--page)!important}}
+@media (min-width:761px){.ny #resaList>.resatabs:first-child{margin-top:-19px!important}}
 /* toppraden ska ligga still: ingen standardmarginal ovanför sidan, så att menyn inte glider 8 px när man börjar skrolla */
 body{margin-top:0}
 /* Groundly ljus: samma typsnitt och rubriker som Biljetten mörk (smala versaler) */
@@ -1501,6 +1502,7 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
     <div class="list" id="resaList"></div>
   </section>
   <section id="v-quiz" hidden style="display:contents">
+    <div class="commtabs" role="group" aria-label="Community"><button data-bn="flode">Aktivitet</button><button data-bn="forum">Forum</button><button data-bn="reportage">Matchberättelser</button><button data-bn="quiz">Quiz</button></div>
     <div class="list" id="quizList"></div>
   </section>
 
@@ -1515,13 +1517,13 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
 
   <!-- Aktivitet: det senaste som händer i communityn -->
   <section id="v-flode" hidden style="display:contents">
-    <div class="commtabs" role="group" aria-label="Community"><button data-bn="flode">Aktivitet</button><button data-bn="forum">Forum</button><button data-bn="reportage">Matchberättelser</button></div>
+    <div class="commtabs" role="group" aria-label="Community"><button data-bn="flode">Aktivitet</button><button data-bn="forum">Forum</button><button data-bn="reportage">Matchberättelser</button><button data-bn="quiz">Quiz</button></div>
     <div class="list" id="flodeList"></div>
   </section>
 
   <!-- Reportage -->
   <section id="v-reportage" hidden style="display:contents">
-    <div class="commtabs" role="group" aria-label="Community"><button data-bn="flode">Aktivitet</button><button data-bn="forum">Forum</button><button data-bn="reportage">Matchberättelser</button></div>
+    <div class="commtabs" role="group" aria-label="Community"><button data-bn="flode">Aktivitet</button><button data-bn="forum">Forum</button><button data-bn="reportage">Matchberättelser</button><button data-bn="quiz">Quiz</button></div>
     <div class="reprow"><div id="repTop" class="ftop"></div>
     <label class="search" for="repQ" id="repSearch">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1535,7 +1537,7 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
 
   <!-- Forum -->
   <section id="v-forum" hidden style="display:contents">
-    <div class="commtabs" role="group" aria-label="Community"><button data-bn="flode">Aktivitet</button><button data-bn="forum">Forum</button><button data-bn="reportage">Matchberättelser</button></div>
+    <div class="commtabs" role="group" aria-label="Community"><button data-bn="flode">Aktivitet</button><button data-bn="forum">Forum</button><button data-bn="reportage">Matchberättelser</button><button data-bn="quiz">Quiz</button></div>
     <div class="reprow"><div id="forumTop" class="ftop"></div>
     <label class="search" for="forumQ" id="forumSearch">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1920,16 +1922,18 @@ if(NY){document.documentElement.classList.add("ny");
   {const sm=document.querySelector('#plusSheet [data-plus="log"] small');if(sm)sm.textContent=$t("På plats eller på tv – med resultat");}
   const seg=(...a)=>{const on=a.pop();return`<div class="mseg nyseg" role="group" aria-label="${$t("Visa")}">${a.map(([m,l])=>`<button data-nyseg="${m}" aria-pressed="${m===on}">${l}</button>`).join("")}</div>`;};
   const KL=[["klubbar",$t("Klubbar")],["landslag",$t("Landslag")],["arenor",$t("Arenor")]],MT=[["matcher",$t("Matcher")],["tabell",$t("Tabeller")]];
-  // Tips har egna flikar (derbyn, kultklubbar, arenor) plus Quiz som egen vy – samma flikrad som Klubbar och Matcher
-  for(const v of["v-tips","v-quiz"])document.getElementById(v)?.insertAdjacentHTML("afterbegin",`<div class="mseg nyseg tipseg" role="group" aria-label="${$t("Visa")}">${[["derby",$t("Derbyn")],["cult",$t("Kultklubbar")],["arenas",$t("Arenor")],["quiz",$t("Quiz")]].map(([k,l])=>`<button data-tipseg="${k}" aria-pressed="${v==="v-quiz"?k==="quiz":k==="derby"}">${l}</button>`).join("")}</div>`);
+  // Tips har egna flikar (derbyn, kultklubbar, arenor) – samma flikrad som Klubbar och Matcher
+  // fyra flikar i Community: på mobilen heter Matchberättelser bara Berättelser så att raden får plats
+  document.querySelectorAll('.commtabs [data-bn="reportage"]').forEach(b=>{b.innerHTML=`<span class="tl">${$t("Matchberättelser")}</span><span class="ts">${$t("Berättelser")}</span>`;});
+  document.getElementById("v-tips")?.insertAdjacentHTML("afterbegin",`<div class="mseg nyseg tipseg" role="group" aria-label="${$t("Visa")}">${[["derby",$t("Derbyn")],["cult",$t("Kultklubbar")],["arenas",$t("Arenor")]].map(([k,l])=>`<button data-tipseg="${k}" aria-pressed="${k==="derby"}">${l}</button>`).join("")}</div>`);
   for(const[v,p,on]of[["v-klubbar",KL,"klubbar"],["v-landslag",KL,"landslag"],["v-arenor",KL,"arenor"],["v-matcher",MT,"matcher"],["v-tabell",MT,"tabell"]])document.getElementById(v)?.insertAdjacentHTML("afterbegin",seg(...p,on));
   {const g=document.querySelector("#moreSheet .msgrid");if(g)g.insertAdjacentHTML("beforeend",`<button class="msi" data-nyset="1"><b>${(document.querySelector("#themeBtn svg")||{}).outerHTML||""}</b><span>${$t("Inställningar")}</span></button>`);}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-nyseg]");if(t)goTop(t.dataset.nyseg);const z=e.target.closest&&e.target.closest("[data-nyset]");if(z){const sh=document.getElementById("moreSheet");if(sh)sh.hidden=true;document.getElementById("nyMenu")?.setAttribute("aria-expanded","false");document.getElementById("themeBtn")?.click();}});
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-nyprof]");if(!t)return;if(!myId){window.groundlyLogin?.("in");return;}setMode("profil");window.scrollTo({top:0});});
 // Community i menyraden = forum och reportage; knappen öppnar den av dem man senast var i
-const isComm=m=>m==="flode"||m==="forum"||m==="reportage";
+const isComm=m=>m==="flode"||m==="forum"||m==="reportage"||m==="quiz";
 const commLast=()=>{try{const v=store.get("fk-comm");return isComm(v)?v:"flode";}catch(e){return"flode";}};
-function syncNav(){if(isComm(mode))try{store.set("fk-comm",mode);}catch(e){}document.querySelectorAll("[data-bn]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.bn===mode||(b.dataset.bn==="community"&&isComm(mode))||(NY&&((mode==="tabell"&&b.dataset.bn==="matcher")||((mode==="landslag"||mode==="arenor")&&b.dataset.bn==="klubbar")||(mode==="quiz"&&b.dataset.bn==="tips"))&&!!b.closest(".bnav,.dnav")))));
+function syncNav(){if(isComm(mode))try{store.set("fk-comm",mode);}catch(e){}document.querySelectorAll("[data-bn]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.bn===mode||(b.dataset.bn==="community"&&isComm(mode))||(NY&&((mode==="tabell"&&b.dataset.bn==="matcher")||((mode==="landslag"||mode==="arenor")&&b.dataset.bn==="klubbar"))&&!!b.closest(".bnav,.dnav")))));
   const more=document.getElementById("bnMore");if(more)more.setAttribute("aria-current",String(MORE_MODES.includes(mode)));const dm=document.getElementById("dMore");if(dm)dm.setAttribute("aria-current",String(["tabell","klubbar","landslag","arenor","tips","quiz"].includes(mode)));}
 function closePlus(){const sh=document.getElementById("plusSheet");if(sh)sh.hidden=true;document.getElementById("dPlus")?.setAttribute("aria-expanded","false");document.getElementById("bnLog")?.setAttribute("aria-expanded","false");}
 // plusmenyn: logga match, skriv reportage eller fråga i forumet
