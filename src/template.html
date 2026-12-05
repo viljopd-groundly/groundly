@@ -459,7 +459,7 @@ body:has(#trOv) #tlBar{display:none}#tlBar{position:fixed;left:50%;transform:tra
 button{touch-action:manipulation}
 /* ingen zoom i appen (dubbeltryck och nyp blev lätt fel i menyerna); textstorleken ändras under Inställningar */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* dator: plats för rullningslisten alltid reserverad, så att menyn inte hoppar i sidled på korta sidor */@media (hover:hover) and (pointer:fine){html{scrollbar-gutter:stable}}
+/* dator: plats för rullningslisten alltid reserverad, så att menyn inte hoppar i sidled på korta sidor */@media (hover:hover) and (pointer:fine){html{overflow-y:scroll}}
 .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px}
 .sugg[hidden]{display:none}
 .sugg .sgl{flex-basis:100%;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.65;margin:4px 0 -2px}
