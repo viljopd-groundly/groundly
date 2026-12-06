@@ -1789,7 +1789,7 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
 // Tillbaka: hoppar man från en vy till en annan (t.ex. arena → landslag) sparas varifrån man kom,
 // så att mobilens bakåt-gest och knappen "Tillbaka till …" leder rätt.
 const VIEW_SV={hem:$t("Hem"),klubbar:$t("Klubbar"),landslag:$t("Landslag"),arenor:$t("Arenor"),matcher:$t("Matcher"),tabell:$t("Tabeller"),tips:$t("Tips"),quiz:$t("Quiz"),resa:$t("Planera resa"),reportage:$t("Matchberättelser"),flode:$t("Aktivitet"),forum:$t("Forum"),mine:$t("Min fotboll"),profil:$t("Mitt konto")};
-let navPop=false,pendingJump=null,jumpFrom=null,topNav=false,RESA_BACK=null,NAV_Y=null,NAV_MS=null;
+let navPop=false,pendingJump=null,jumpFrom=null,jumpMs=null,topNav=false,RESA_BACK=null,NAV_Y=null,NAV_MS=null;
 // menyknappar (bottenmenyn och vyflikarna) är toppnivå och ger ingen tillbakapil; alla andra vybyten gör det
 function goTop(m){if(typeof TRIP_FROMHOME!=="undefined")TRIP_FROMHOME=null;if(m==="mine"&&typeof mySub!=="undefined"){mySub="home";mySubAuto=true;arView="list";}if(m==="resa"&&typeof RESA_TAB!=="undefined")RESA_TAB="plan";topNav=true;try{setMode(m);}finally{topNav=false;}}
 // mobil: lägg flikraden direkt under toppraden. Avståndet mäts i stället för att gissas, eftersom det skiljer mellan enheter (t.ex. tomma rader som ändå får mellanrum).
@@ -1800,11 +1800,11 @@ let _tgRaf=0;function fixTabGap(){if(_tgRaf)return;_tgRaf=requestAnimationFrame(
 addEventListener("scroll",()=>{if(scrollY<=2)fixTabGap();},{passive:true});addEventListener("resize",fixTabGap);
 try{new MutationObserver(fixTabGap).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 function syncBack(){let b=document.getElementById("backPill");
-  if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="backPill" class="backpill" hidden></button>`);b=document.getElementById("backPill");b.onclick=()=>{if(b.dataset.backny!==undefined){const f=NY_PLAN_BACK;NY_PLAN_BACK=null;if(f)f.fn();return;}if(b.dataset.backtop!==undefined||b.dataset.backhome!==undefined)return;/* sköts av resans klickhanterare */if(clubStack.length){if(history.state&&history.state.cjump)history.back();else clubBack();return;}if(history.state&&history.state.jump)history.back();else if(jumpFrom)setMode(jumpFrom);};}
+  if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="backPill" class="backpill" hidden></button>`);b=document.getElementById("backPill");b.onclick=()=>{if(b.dataset.backny!==undefined){const f=NY_PLAN_BACK;NY_PLAN_BACK=null;if(f)f.fn();return;}if(b.dataset.backtop!==undefined||b.dataset.backhome!==undefined)return;/* sköts av resans klickhanterare */if(clubStack.length){if(history.state&&history.state.cjump)history.back();else clubBack();return;}if(history.state&&history.state.jump)history.back();else if(jumpFrom){const ms=jumpMs;setMode(jumpFrom);if(ms)setTimeout(()=>openMatchSheet(ms),0);}};}
   const rb=mode==="resa"&&RESA_BACK;delete b.dataset.backtop;delete b.dataset.backhome;delete b.dataset.backny;
   if(rb){b.dataset[rb.a]="";b.hidden=false;b.innerHTML=`<span aria-hidden="true">←</span> ${esc(rb.l)}`;return;}
   const top=clubStack.length?clubStack[clubStack.length-1]:null;const on=!!top||!!(jumpFrom&&jumpFrom!==mode);b.hidden=!on;
-  if(on)b.innerHTML=`<span aria-hidden="true">←</span> ${$t("Tillbaka till {0}",[esc(top?(C[top.openClub]?C[top.openClub].n:$t("förra klubben")):(VIEW_SV[jumpFrom]||$t("förra sidan")))])}`;}
+  if(on)b.innerHTML=`<span aria-hidden="true">←</span> ${$t("Tillbaka till {0}",[esc(top?(C[top.openClub]?C[top.openClub].n:$t("förra klubben")):jumpMs?$t("matchen"):(VIEW_SV[jumpFrom]||$t("förra sidan")))])}`;}
 // klubb → annan klubb i samma vy (t.ex. Liknande klubbar): spara var man var, så att pilen och bakåt-gesten leder tillbaka
 let clubStack=[];
 function clubJump(){if(!openClub||(mode!=="klubbar"&&mode!=="landslag"))return false;const st={mode,openClub,q,country,league,ntQ:typeof ntQ!=="undefined"?ntQ:"",y:window.scrollY};
@@ -1812,7 +1812,7 @@ function clubJump(){if(!openClub||(mode!=="klubbar"&&mode!=="landslag"))return f
 function clubBack(){const st=clubStack.pop();if(!st)return;openClub=st.openClub;q=st.q;country=st.country;league=st.league;
   if(st.mode==="landslag"){ntQ=st.ntQ;const el=document.getElementById("ntq");if(el)el.value=ntQ;}else{qEl.value=q;document.getElementById("qClear").hidden=!q;}
   render();syncBack();window.scrollTo(0,st.y||0);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-(st.y||0))>2)window.scrollTo(0,st.y||0);});}
-window.addEventListener("popstate",e=>{if(clubStack.length&&clubStack[clubStack.length-1].mode===mode){clubBack();return;}const st=e.state;if(!st||!st.m||!VIEW_SV[st.m])return;navPop=true;jumpFrom=st.from||null;try{setMode(st.m);}finally{navPop=false;}
+window.addEventListener("popstate",e=>{if(clubStack.length&&clubStack[clubStack.length-1].mode===mode){clubBack();return;}const st=e.state;if(!st||!st.m||!VIEW_SV[st.m])return;navPop=true;jumpFrom=st.from||null;jumpMs=null;try{setMode(st.m);}finally{navPop=false;}
   const y=st.y||0;window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);});
   // kom man från en öppen matchruta (t.ex. Hela tabellen) öppnas den igen
   if(st.ms&&typeof openMatchSheet==="function"){const ms=st.ms;try{history.replaceState({...st,ms:null},"");}catch(e){}setTimeout(()=>openMatchSheet(ms),0);}});
@@ -1881,7 +1881,7 @@ function usageStart(){try{usageRef();}catch(e){}track("s");try{track("v_"+mode);
   try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)track("s_pwa");}catch(e){}
   try{track("look_"+(typeof look!=="undefined"&&look?look:"std"));try{if(look==="std")track("bar_"+(bars==="light"?"light":"dark"));track("logo_"+String(logoPick).replace("g-farten-",""));}catch(e){}track("lang_"+LANG);if(document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches))track("dark");}catch(e){}}
 function setMode(m){const prev=mode,y0=NAV_Y!=null?NAV_Y:window.scrollY,ms0=NAV_MS;NAV_Y=null;NAV_MS=null;if(prev==="resa"&&m!=="resa"&&typeof resaGuard==="function"){const pop=navPop;if(resaGuard(()=>setMode(m))){if(pop){try{history.pushState({m:"resa"},"");}catch(e){}}return;}}if(m!==prev)track("v_"+m);if(m!==prev)repPopOrder=null;
-  if(!navPop){jumpFrom=pendingJump&&pendingJump!==m?pendingJump:(!topNav&&prev!==m?prev:null);
+  if(!navPop){jumpFrom=pendingJump&&pendingJump!==m?pendingJump:(!topNav&&prev!==m?prev:null);jumpMs=jumpFrom&&prev!==m?ms0||null:null;
     if(prev!==m){try{history.replaceState({...(history.state||{}),m:prev,y:y0,ms:ms0||null},"");history.pushState({m,from:jumpFrom,jump:!!jumpFrom},"");}catch(e){}}}
   pendingJump=null;if(m!==prev)clubStack=[];
   mode=m;store.set("fk-mode",m);window.__gmode=m;try{window.dispatchEvent(new CustomEvent("gmode",{detail:m}));}catch(e){}
@@ -2739,7 +2739,7 @@ function refreshMatchSheet(){if(!msId)return;const o=document.getElementById("ms
 document.addEventListener("click",e=>{const ov=document.getElementById("msOv");
   if(ov&&ov.contains(e.target)){if(e.target.closest("[data-tbl]")){NAV_MS=msId;NAV_Y=window.scrollY;closeMatchSheet();return;}const t=e.target.closest("#msClose,[data-msopen]");
     if(t&&t.id==="msClose"){closeMatchSheet();return;}
-    if(t&&t.dataset.msopen){const id=t.dataset.msopen;closeMatchSheet();const b=document.createElement("button");b.dataset.open=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove();return;}
+    if(t&&t.dataset.msopen){const id=t.dataset.msopen;NAV_MS=msId;NAV_Y=window.scrollY;closeMatchSheet();const b=document.createElement("button");b.dataset.open=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove();return;}
     if(e.target===ov){closeMatchSheet();return;}
     if(e.target.closest("[data-wishm],[data-attend]"))setTimeout(refreshMatchSheet,60);return;}
   const bt=e.target.closest("[data-mopen]");if(bt){openMatchSheet(bt.dataset.mopen);return;}
