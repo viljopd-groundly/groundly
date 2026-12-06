@@ -5698,8 +5698,9 @@ function cityLL(name){if(!name)return null;const nq=norm(name);const al=CITY_ALI
 function resaMatches(q){const c=cityLL(q.city);if(!c||dbState!=="ready")return null;const nowW=Date.now()-2*36e5;
   return MATCHES.filter(m=>m.kickoff&&mTs(m)>nowW&&koDay(m.kickoff)>=q.from&&koDay(m.kickoff)<=q.to).map(m=>{const ll=GEO[m.city];return{m,km:ll?roadKm(c.ll,ll):null};})
     .filter(x=>x.km!==null&&x.km<=q.r).sort((a,b)=>sortM(a.m,b.m));}
-const resaRange=(f,t)=>{const a=new Date(f+"T12:00:00"),b=new Date(t+"T12:00:00");const mo=d=>d.toLocaleDateString(LOC,{month:"short"}).replace(".","");
-  return f===t?`${a.getDate()} ${mo(a)}`:a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${mo(b)}`:`${a.getDate()} ${mo(a)} – ${b.getDate()} ${mo(b)}`;};
+const resaRange=(f,t,yr)=>{const a=new Date(f+"T12:00:00"),b=new Date(t+"T12:00:00");const mo=d=>d.toLocaleDateString(LOC,{month:"short"}).replace(".","");
+  if(yr&&a.getFullYear()!==b.getFullYear())return`${a.getDate()} ${mo(a)} ${a.getFullYear()} – ${b.getDate()} ${mo(b)} ${b.getFullYear()}`;
+  return (f===t?`${a.getDate()} ${mo(a)}`:a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${mo(b)}`:`${a.getDate()} ${mo(a)} – ${b.getDate()} ${mo(b)}`)+(yr?` ${b.getFullYear()}`:"");};
 const myTrips=()=>myState==="ready"&&Array.isArray(MY.trips)?MY.trips:[];
 // matcher man markerat Vill gå (eller loggat) som hör till resan
 function tripPicked(t,list){return(list||resaMatches(t)||[]).filter(x=>isWishM(x.m._id)||isAtt(x.m._id)||isMissed(x.m._id)||moveOfM(x.m._id));}
@@ -5937,7 +5938,7 @@ function nyMyTripsHtml(){const tr=myTrips();const up=tr.filter(t=>!tripIsDone(t)
 function tripCardHtml(t){const c=cityLL(t.city);const past=tripIsDone(t);const L=tripML(t,past);const pk=L?tripPicked(t,L):[];const legs=tripLegs(t);const on=resaOpen===t.id;const exp=TRIP_X.has(t.id)||on||TRIP_DEL===t.id||pk.some(x=>WISH_DEL===x.m._id);
     let sum;if(past){const R=myState==="ready"?tripRecap(t):null;sum=R&&R.seen.length?$tn(R.seen.length,"1 match","{n} matcher")+" · "+$tn(R.ar,"1 arena","{n} arenor"):R&&R.toLog.length?$t("Resan är slut – logga matcherna"):$t("Avslutad");}
     else if(!L)sum=$t("Hämtar matchschemat…");else if(!pk.length)sum=$t("Inga matcher valda än");else{const I=tripItems(t,pk);sum=$tn(pk.length,"1 match","{n} matcher")+" · "+$t("Att boka: {0} av {1} klart",[I.done,I.total]);}
-    const head=`<button class="triphead" data-tripx="${esc(t.id)}" aria-expanded="${exp}"><span class="thmain"><span class="name">${tripFlags(t,pk)}${esc(tripName(t))}</span> <span class="meta thdate">${esc(resaRange(tripSpan(t,pk).from,tripSpan(t,pk).to))}</span>${past?`<span class="tyear">${esc(String(t.from||"").slice(0,4))}</span>`:""}<span class="thsum">${esc(sum)}</span></span><svg class="ic thchev" aria-hidden="true"><use href="#i-chev"/></svg></button>`;
+    const head=`<button class="triphead" data-tripx="${esc(t.id)}" aria-expanded="${exp}"><span class="thmain"><span class="name">${tripFlags(t,pk)}${esc(tripName(t))}</span> <span class="meta thdate">${esc(resaRange(tripSpan(t,pk).from,tripSpan(t,pk).to,true))}</span><span class="thsum">${esc(sum)}</span></span><svg class="ic thchev" aria-hidden="true"><use href="#i-chev"/></svg></button>`;
     if(!exp)return`<article class="tip trip closed${past?" past":""}">${head}</article>`;
     return`<article class="tip trip${on?" on":""}${past?" past":""}">${head}
       ${legs.length>1?`<div class="triplegs">${legs.map((l,i)=>`<span class="leg">${past?`<b>${esc(legName(l))}</b> ${esc(resaRange(l.from,l.to))}`:`<button class="legopen" data-legopen="${esc(t.id)}:${i}"><b>${esc(legName(l))}</b> ${esc(resaRange(l.from,l.to))}</button>`}${past?"":`<button class="legdel" data-legdel="${esc(t.id)}:${i}" aria-label="${$t("Ta bort {0} från resan",[esc(legName(l))])}">×</button>`}</span>`).join("")}</div>`:""}
