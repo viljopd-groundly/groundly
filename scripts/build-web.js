@@ -187,7 +187,7 @@ const head = `<!doctype html>
 (function(){var c=null;try{c=localStorage.getItem("gl-bg")}catch(e){}if(!c)c="rgb(239, 243, 238)";var m=c.match(/[0-9]+/g)||[0,0,0],l=(+m[0]*299+ +m[1]*587+ +m[2]*114)/1000;var r=document.documentElement;r.style.setProperty("--gbg",c);r.style.setProperty("--gfg",l>150?"#0f1f14":"#fff");r.style.background=c;
 try{var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c)}catch(e){}try{if(localStorage.getItem("fk-bars")==="light")r.setAttribute("data-bars","light")}catch(e){}})();
 </script>
-<style>#splash{position:fixed;inset:0;z-index:99999;background:var(--gbg,#0b1224);transition:opacity .3s}#splash .sp{position:absolute;left:0;right:0;top:calc(50% - 88px);text-align:center}#splash img{display:block;margin:0 auto;width:120px;height:120px;border-radius:27px}#splash b{display:block;margin-top:16px;line-height:30px;height:30px;color:var(--gfg,#fff);font:800 30px/30px -apple-system,system-ui,Helvetica,sans-serif;white-space:nowrap}#splash.ios{transition:opacity .45s ease}#splash.ios .sp{animation:glsplin .5s ease-out both}@keyframes glsplin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}#splash.out{opacity:0;pointer-events:none}</style>
+<style>#splash{position:fixed;inset:0;z-index:99999;background:var(--gbg,#0b1224);transition:opacity .3s}#splash .sp{position:absolute;left:0;right:0;top:calc(50% - 88px);text-align:center}#splash img{display:block;margin:0 auto;width:120px;height:120px;border-radius:27px}#splash b{display:block;margin-top:16px;line-height:30px;height:30px;color:var(--gfg,#fff);font:800 30px/30px -apple-system,system-ui,Helvetica,sans-serif;white-space:nowrap}#splash.ios{transition:opacity .45s ease}#splash.ios .sp{animation:glsplin .2s ease-out both}@keyframes glsplin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}#splash.out{opacity:0;pointer-events:none}</style>
 <script>
 // språk: ?lang=xx, sparat val (fk-lang) eller telefonens språk; okänt språk ger engelska. Översättningen laddas före appen.
 (function(){var ok={sv:1,en:1,nb:1,da:1,de:1,es:1,fr:1,it:1,nl:1,pl:1,pt:1,fi:1,is:1},L=null; // språk som är färdigöversatta
@@ -212,6 +212,17 @@ fs.mkdirSync(path.join(SITE, "i18n"), { recursive: true });
 for (const f of fs.readdirSync(path.join(SRC, "i18n")).filter(f => /^[a-z]{2}\.json$/.test(f))) {
   const d = JSON.parse(fs.readFileSync(path.join(SRC, "i18n", f), "utf8"));
   fs.writeFileSync(path.join(SITE, "i18n", f.replace(/json$/, "js")), "window.I18N=" + JSON.stringify(d) + ";\n");
+}
+// startskärmen (loggan) flyttas upp direkt efter sin stil, före all annan css och kod, så den syns så fort sidan börjar läsas;
+// loggan bäddas in i sidan så att den inte behöver hämtas separat
+{ const m = html.match(/<div id="splash"[\s\S]*?<\/div><\/div>\n<script>\/\* hemskärmsappen[\s\S]*?<\/script>\n/);
+  const i = html.indexOf("</style>", html.indexOf("<style>#splash"));
+  if (m && i > 0 && m.index > i) {
+    let blk = m[0];
+    try { blk = blk.replace('src="apple-touch-icon.png"', 'src="data:image/png;base64,' + fs.readFileSync(path.join(SITE, "apple-touch-icon.png")).toString("base64") + '"'); } catch (e) {}
+    html = html.slice(0, m.index) + html.slice(m.index + m[0].length);
+    html = html.slice(0, i + 8) + "\n" + blk + html.slice(i + 8);
+  } else console.warn("startskärmen kunde inte flyttas upp");
 }
 fs.writeFileSync(path.join(SITE, "index.html"), html);
 fs.writeFileSync(path.join(SITE, "data", "flags.json"), JSON.stringify(R("flags.js")));
