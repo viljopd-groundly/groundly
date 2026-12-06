@@ -2877,7 +2877,7 @@ let forumQ="";
 function renderForum(namesOnly){try{renderWriters();}catch(e){}{const q=document.getElementById("forumQ");if(q)q.placeholder=$t("Sök i forumet – klubb, arena eller stad");}
   const el=document.getElementById("forumList");const top=document.getElementById("forumTop");
   document.getElementById("forumChips").innerHTML=[["alla",$t("Alla")],...KINDS].map(([k,l])=>`<button class="chip" data-fkind="${k}" aria-pressed="${fKind===k}">${l}</button>`).join("")+`<span class="chipsep" aria-hidden="true"></span>`+[["akt",$t("Senaste aktivitet")],["ny",$t("Nya trådar")],["obes",$t("Obesvarade")]].map(([k,l])=>`<button class="chip" data-fsort="${k}" aria-pressed="${fSort===k}">${l}</button>`).join("")+(accClub&&C[accClub]?`<button class="chip" data-accclear="1" aria-pressed="true" aria-label="${$t("Sluta filtrera på {0}",[esc(C[accClub].n)])}">${esc(C[accClub].n)} ${NO}</button>`:"");
-  if(forumState==="none"){top.innerHTML="";el.innerHTML=`<div class="empty"><b>${$t("Forumet kan inte visas här.")}</b><div>${$t("Öppna sidan inloggad på claude.ai för att läsa och skriva.")}</div></div>`;return;}
+  if(forumState==="none"){top.innerHTML="";el.innerHTML=`<div class="empty"><b>${$t("Forumet kan inte visas här.")}</b><div>${$t("Öppna sidan inloggad på claude.ai för att läsa och skriva.")}</div><p style="margin-top:10px"><button class="btn small" data-forumretry="1">${$t("Försök igen")}</button></p></div>`;return;}
   if(forumState==="loading"){top.innerHTML="";el.innerHTML=`<div class="empty">${$t("Hämtar forumet…")}</div>`;return;}
   // skrivruta – byggs bara om när dess läge ändras, så att text man skriver inte försvinner
   const sig=[forumState,canPost,myId,composing,writeBusy,forumMsg].join("|");
@@ -2967,7 +2967,9 @@ async function forumClick(t){
   if(userNs){try{myId=await userNs.id();isMod=await userNs.canEdit();}catch(e){}}
   let db=null;try{db=await window.claude?.use?.("db")??null;}catch(e){db=null}dbNs=db;startMine(db,myId);startRatings(db);startPubs(db);startQuiz(db);startReports(db);startHome(db);startTipNotes(db);startFixes(db);startTl(db);startSocial(db);startFeedback(db);startClubSug(db);startTipSug(db);startCrests(db);loadMyName();
   if(!db){forumState="none";if(mode==="forum")renderForum();return;}
-  db.collection("forum").onSnapshot(s=>{queueFlode();const f={};s.docs.forEach(d=>{f[d.id]=d.data();});FORUM=f;forumState="ready";try{actBadge();}catch(e){}if(mode==="forum")renderForum();else if(mode==="hem")renderHome();else if(mode==="profil")renderProfil();},()=>{forumState="none";if(mode==="forum")renderForum();});
+  // forumet läses utan inloggning; misslyckas hämtningen (t.ex. tillfälligt nätfel) görs tre nya försök innan felrutan visas
+  let fOff=null;const subForum=n=>{try{fOff&&fOff();}catch(e){}fOff=db.collection("forum").onSnapshot(s=>{queueFlode();const f={};s.docs.forEach(d=>{f[d.id]=d.data();});FORUM=f;forumState="ready";try{actBadge();}catch(e){}if(mode==="forum")renderForum();else if(mode==="hem")renderHome();else if(mode==="profil")renderProfil();},()=>{if(n<3){setTimeout(()=>subForum(n+1),[2000,5000,10000][n]);return;}forumState="none";if(mode==="forum")renderForum();});};
+  window.__forumRetry=()=>{forumState="loading";if(mode==="forum")renderForum();subForum(0);};subForum(0);
   db.doc("mod/hidden").onSnapshot(s=>{HIDDEN=s.exists&&Array.isArray(s.data().keys)?s.data().keys:[];if(mode==="forum")renderForum();},()=>{});
 })();
 
@@ -4795,6 +4797,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(isSmartBtn(t)){smartClick(t);return;}
   if(t.dataset.accforum){openAccForum(t.dataset.accforum);return;}
   if(t.dataset.accclear){accClub=null;renderForum();return;}
+  if(t.dataset.forumretry){try{window.__forumRetry&&window.__forumRetry();}catch(e){}return;}
   if(isPubBtn(t)){pubClick(t);return;}
   if(isFeatBtn(t)){featClick(t);return;}
   if(isMyBtn(t)){myClick(t);return;}
