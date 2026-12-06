@@ -5679,7 +5679,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-homemore]"
   if(!homeMore[k]&&idx>=0){const c=document.getElementById("homeBody")?.children[idx];if(c){const top=c.getBoundingClientRect().top;const tb=document.querySelector(".topbar,header");const off=(tb?tb.offsetHeight:0)+8;if(top<off)window.scrollBy(0,top-off);}}});
 function derbyHtml(){const all=derbyNext();const list=all;if(!list.length)return dbState==="ready"?`<article class="tip"><div class="lbl">${$t("Nästa derby")}</div><p class="meta">${$t("Inga derbyn i det inlagda schemat just nu. Se alla heta derbyn under Tips.")}</p></article>`:"";
   // samma upplägg som Veckans match: stora klubbmärken, nedräkning och arena – ett derby i taget, bläddra i sidled
-  const slide=({m,d,land})=>`<div class="heroslide"><div class="dhead"><b>${esc($t(d[1]))}</b><span class="meta">${esc($t(land))}</span></div>
+  const slide=({m,d,land})=>`<div class="heroslide"${m._id?mrowAttr(m):""}><div class="dhead"><b>${esc($t(d[1]))}</b><span class="meta">${esc($t(land))}</span></div>
     <div class="teams big"><button data-open="${esc(m.home)}">${crest(m.home,m.homeName,40)}${esc(tnm(m,"home"))}${favStar(m.home)}</button><span class="vs">–</span><button data-open="${esc(m.away)}">${crest(m.away,m.awayName,40)}${esc(tnm(m,"away"))}${favStar(m.away)}</button></div>
     <div class="cd">${m.kickoff?`${$t("{0} kl {1} ·",[esc(dayLabel(dayKey(new Date(m.kickoff)))),timeOf(m.kickoff)])} <b>${countdown(m.kickoff)}</b>`:esc($t("spelas {0}",[rangeTxt(m)]))}</div>
     <div class="venue">${esc([m.venue,$t(m.city)].filter(Boolean).join(" · "))}</div>
