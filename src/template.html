@@ -555,7 +555,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .fcols,.fmain{display:contents}.fsidecol{display:none}
 .fside{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.fside li{display:flex;flex-direction:column;gap:1px}.fside .link{text-align:left;font-weight:600;line-height:1.3}.fside .crest.sm{top:2px}.fside small{color:var(--muted);font-size:calc(12px*var(--fs))}
 @media (min-width:1024px){#forumList .fcols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}#forumList .fmain{display:flex;flex-direction:column;gap:8px;min-width:0}
- #forumList .fsidecol{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(var(--tbh,60px) + 70px)}#forumList .fsidecol>*{margin:0}
+ #forumList .fsidecol{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(var(--tbh,60px) + 70px)}#forumList .fsidecol>*{margin:0}#forumList .fcols:not(:has(.fsidecol)){grid-template-columns:minmax(0,1fr)}
  #forumList .thead{padding:10px 14px}}
 /* Klubbkortet: senaste trådar och matchberättelser */
 .commitems{list-style:none;margin:0 0 6px;padding:0!important;display:flex;flex-direction:column;gap:4px}.commitems li{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.commitems .ic{width:14px;height:14px;flex:none;align-self:center;color:var(--muted)}.commitems .link{text-align:left}
