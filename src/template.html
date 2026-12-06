@@ -4798,7 +4798,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(isPubBtn(t)){pubClick(t);return;}
   if(isFeatBtn(t)){featClick(t);return;}
   if(isMyBtn(t)){myClick(t);return;}
-  if(t.id==="newPost"||t.id==="cancelPost"||t.dataset.fkind||t.dataset.thread||t.dataset.delpost||t.dataset.hide){forumClick(t);return;}
+  if(t.id==="newPost"||t.id==="cancelPost"||t.dataset.fkind||t.dataset.fsort||t.dataset.forumask||t.dataset.myreps||t.dataset.thread||t.dataset.delpost||t.dataset.hide){forumClick(t);return;}
   if(t.dataset.country){country=t.dataset.country;league="";openClub=null;renderClubs();return;}
   if(t.dataset.league!==undefined){league=t.dataset.league;openClub=null;renderClubs();return;}
   if(t.dataset.aqctry!==undefined){aCountry=t.dataset.aqctry;aq="";const ae=document.getElementById("aq");ae.value="";document.getElementById("aqClear").hidden=true;aSave();aLimit=40;renderArenas();return;}
@@ -5558,8 +5558,8 @@ function tripFlags(t,pk){const f=flagImgs(tripCtrys(t,pk));return f?`<span class
 let TRIP_FROMHOME=null;
 document.addEventListener("click",e=>{const bh=e.target.closest&&e.target.closest("[data-backhome]");if(bh){const hy=TRIP_FROMHOME?TRIP_FROMHOME.hy:0;TRIP_FROMHOME=null;goTop("hem");requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:hy})));return;}
   const b=e.target.closest&&e.target.closest("[data-nexttrip]");if(!b)return;const id=b.dataset.nexttrip;const hy=scrollY;
-  RESA_TAB="plan";RESA_ADDTO=null;TRIP_X.add(id);goTop("resa");TRIP_FROMHOME={hy};renderResa();
-  const go=()=>{const el=document.querySelector(`[data-tripx="${CSS.escape(id)}"]`);if(!el)return;const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-(tb?tb.getBoundingClientRect().height:0)-10)});};
+  RESA_TAB="plan";RESA_ADDTO=null;if(NY){NY_RT_SET=true;NY_RT_MINE=true;}TRIP_X.add(id);goTop("resa");TRIP_FROMHOME={hy};renderResa();
+  const go=()=>{const el=document.querySelector(`[data-tripx="${CSS.escape(id)}"]`);if(!el)return;const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-stickyOff(tb))});};
   requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,350);});
 // tre saker man gör i appen: planera och boka, logga, och communityn
 function introHtml(fresh){const tile=(attr,icon,t,sub)=>`<button class="itile" ${attr}>${ic(icon)}<b>${t}</b><small>${sub}</small></button>`;
