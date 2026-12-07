@@ -8,7 +8,7 @@ const UA = { "User-Agent": "GroundlyBot/1.0 (https://github.com/viljopd-groundly
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function sparql(q) {
   for (let i = 0; i < 4; i++) {
-    try { const r = await fetch("https://query.wikidata.org/sparql", { method: "POST", headers: { ...UA, "Content-Type": "application/x-www-form-urlencoded" }, body: "query=" + encodeURIComponent(q) }); if (r.ok) return r.json(); console.log("sparql", r.status); } catch (e) { console.log("sparql fel", e.message); }
+    try { const r = await fetch("https://query.wikidata.org/sparql", { method: "POST", headers: { ...UA, "Content-Type": "application/x-www-form-urlencoded" }, body: "query=" + encodeURIComponent(q) }); if (r.ok) { const t = await r.text(); try { return JSON.parse(t); } catch (e) { console.log("trasigt svar, försöker igen"); } } else console.log("sparql", r.status); } catch (e) { console.log("sparql fel", e.message); }
     await sleep(4000 * (i + 1));
   }
   return null;
