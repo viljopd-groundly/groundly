@@ -227,6 +227,7 @@ module.exports=[
 ["lb-almabarrah", "Al Mabarrah", "al mabarrah", "Libanon", "Beirut", 1980, "Lebanese Premier League", 1, "Al Mabarrah Stadium", 5000, "", [], 1],
 ["lb-riyadiabbasi", "Riyadi Abbasiyeh", "riyadi abbasiyeh reyady abaseya", "Libanon", "Abbasiyeh", null, "Lebanese Premier League", 1, "Abbas Naser Stadium", 3000, "", [], 1],
 ["lb-jwaya", "Jwaya", "jwaya jwaaya fc", "Libanon", "Jwaya", null, "Lebanese Premier League", 1, null, null, "", [], 1],
+["lb-shababghazi", "Shabab Al Ghazieh", "shabab al ghazieh ghaziyeh ghazieh", "Libanon", "Ghazieh", null, "Lebanese Premier League", 1, null, null, "", [], 1],
 // ---- Malaysia, Malaysia Super League
 ["my-negerisembil", "Negeri Sembilan", "negeri sembilan", "Malaysia", "Seremban", 1923, "Malaysia Super League", 1, "Stadium Tuanku Abdul Rahman", 45000, "", [], 1],
 ["my-penang", "Penang", "penang", "Malaysia", "George Town", 1921, "Malaysia Super League", 1, "Stadium Bandar Raya Pulau Pinang", 20000, "", [], 1],
