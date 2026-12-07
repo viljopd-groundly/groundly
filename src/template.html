@@ -2561,7 +2561,7 @@ function tblSchedPanel(){if(!TBLSCHED||mode!=="tabell")return;const box=document
   const nm=i=>{const t=T[i]||["?",""];const id=t[1];return{id,n:C[id]?C[id].n:t[0]};};
   const dShort=s2=>{const [y,m,dd]=s2.split("-").map(Number);return`${dd} ${L_MO3[m-1]}`;};
   const row=x=>{const h=nm(x[0]),a=nm(x[1]);const played=x[4]!=null;const mark=id=>id&&(fav.has(id)||hl.includes(id))?" me":"";
-    const side=t=>`<span class="sct${mark(t.id)}">${t.id&&C[t.id]?crest(t.id,t.n,20):`<i class="scnone"></i>`}<span>${esc(t.n)}</span></span>`;
+    const side=t=>`<span class="sct${mark(t.id)}">${crest(t.id&&C[t.id]?t.id:"",t.n,20)}<span>${esc(t.n)}</span></span>`;
     const fm=h.id&&a.id?MATCHES.find(m=>m.home===h.id&&m.away===a.id&&(m.kickoff?dayKey(new Date(m.kickoff)):m.dateFrom)===x[2]):null;return`<div class="srow"${fm?` data-mrow="${esc(fm._id)}"`:""}><b class="ssc num${played?"":" up"}">${played?`${x[4]}–${x[5]}`:(x[3]||"–")}</b><span class="steams">${side(h)}${side(a)}</span></div>`;};
   const dLong=k=>{try{return _dlF.format(new Date(k+"T12:00:00"));}catch(e){return k;}};
   const rowsByDay=ms=>{let last="",h="";ms.forEach(x=>{if(x[2]!==last){last=x[2];h+=`<div class="sday">${esc(dLong(x[2]))}</div>`;}h+=row(x);});return h;};
