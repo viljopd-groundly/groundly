@@ -709,9 +709,11 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .schedcard .sround{border-top:1px solid var(--line)}.schedcard .sround:first-of-type{border-top:0}
 .sround>summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;cursor:pointer;list-style:none}.sround>summary::-webkit-details-marker{display:none}
 .sround>summary b{font-weight:700}.sround[open]>summary b{color:var(--accent)}
-.srow{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);align-items:center;gap:6px;padding:6px 0;font-size:calc(14px*var(--fs));border-top:1px dashed var(--line)}
-.srow .smid{display:flex;flex-direction:column;align-items:center;line-height:1.15}.srow .sdt{color:var(--muted);font-size:calc(11px*var(--fs));white-space:nowrap}.srow .ssc{text-align:center;font-weight:700}.srow .ssc.up{color:var(--muted);font-weight:500;font-size:calc(12.5px*var(--fs))}
-.sct{display:flex;align-items:center;gap:6px;min-width:0}.sct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sct.r{justify-content:flex-end;text-align:right}.sct.me span{font-weight:700;color:var(--accent)}
+.sday{font:700 calc(12px*var(--fs)) var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:12px 0 6px;border-bottom:1px solid var(--line)}.sday::first-letter{text-transform:uppercase}
+.sround .srow{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:14px;padding:10px 0;font-size:calc(15px*var(--fs));border-bottom:1px solid var(--line)}.sround .srow:last-child{border-bottom:0}
+.sround .steams{display:flex;flex-direction:column;gap:6px;min-width:0}.scnone{display:inline-block;width:20px;flex:none}
+.sround .ssc{text-align:center;font:700 calc(15px*var(--fs)) var(--f-mono);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:8px;padding:8px 0;white-space:nowrap}.sround .ssc.up{font-weight:600;color:var(--fg)}
+.sct{display:flex;align-items:center;gap:10px;min-width:0}.sct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sct.me span{font-weight:700;color:var(--accent)}
 .sct .crest.sm{top:0;margin:0;flex:none}
 #tblSchedCard>.link{margin-top:12px}.spast>summary{list-style:none;cursor:pointer;color:var(--accent);font-weight:700;padding:8px 0 10px;display:flex;align-items:center;gap:6px}.spast>summary::-webkit-details-marker{display:none}.spast>summary .ic{width:16px;height:16px;transition:transform .15s}.spast[open]>summary .ic{transform:rotate(90deg)}.tblseg{margin:8px 0 2px}.tblseg .ic{width:15px;height:15px}#tblMine:empty{display:none}.tblqw .search{margin:0}#tblSug .rsugi b{display:flex;align-items:center;gap:8px}#tblSug .crest.sm{top:0;margin:0}.selrow[hidden]{display:none}.selw{position:relative;display:flex;flex:1 1 0;min-width:0;max-width:260px}.dsel{width:100%}.selw[hidden]{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -2553,11 +2555,13 @@ function tblSchedPanel(){if(!TBLSCHED||mode!=="tabell")return;const box=document
   const nm=i=>{const t=T[i]||["?",""];const id=t[1];return{id,n:C[id]?C[id].n:t[0]};};
   const dShort=s2=>{const [y,m,dd]=s2.split("-").map(Number);return`${dd} ${L_MO3[m-1]}`;};
   const row=x=>{const h=nm(x[0]),a=nm(x[1]);const played=x[4]!=null;const mark=id=>id&&(fav.has(id)||hl.includes(id))?" me":"";
-    const side=(t,r)=>`<span class="sct${r?" r":""}${mark(t.id)}">${r?"":t.id&&C[t.id]?crest(t.id,t.n,16):""}<span>${esc(t.n)}</span>${r&&t.id&&C[t.id]?crest(t.id,t.n,16):""}</span>`;
-    return`<div class="srow">${side(h,1)}<span class="smid"><b class="ssc num${played?"":" up"}">${played?`${x[4]}–${x[5]}`:(x[3]||"–")}</b><small class="sdt">${dShort(x[2])}</small></span>${side(a,0)}</div>`;};
+    const side=t=>`<span class="sct${mark(t.id)}">${t.id&&C[t.id]?crest(t.id,t.n,20):`<i class="scnone"></i>`}<span>${esc(t.n)}</span></span>`;
+    return`<div class="srow"><b class="ssc num${played?"":" up"}">${played?`${x[4]}–${x[5]}`:(x[3]||"–")}</b><span class="steams">${side(h)}${side(a)}</span></div>`;};
+  const dLong=k=>{try{return _dlF.format(new Date(k+"T12:00:00"));}catch(e){return k;}};
+  const rowsByDay=ms=>{let last="",h="";ms.forEach(x=>{if(x[2]!==last){last=x[2];h+=`<div class="sday">${esc(dLong(x[2]))}</div>`;}h+=row(x);});return h;};
   const span=r=>{const ds=r.m.map(x=>x[2]).sort();return ds[0]===ds[ds.length-1]?dShort(ds[0]):`${dShort(ds[0])} – ${dShort(ds[ds.length-1])}`;};
   card.insertAdjacentHTML("beforeend",`<div id="tblSchedCard"><p class="meta" style="margin:0 0 4px">${$t("{0} · {1} omgångar",[esc(d.s||""),rounds.length])}</p>
-    ${(()=>{const one=(r,i)=>`<details class="sround"${i===cur?" open":""}><summary><b>${esc(r.name)}</b><span class="meta">${span(r)}</span></summary>${r.m.map(row).join("")}</details>`;
+    ${(()=>{const one=(r,i)=>`<details class="sround"${i===cur?" open":""}><summary><b>${esc(r.name)}</b><span class="meta">${span(r)}</span></summary>${rowsByDay(r.m)}</details>`;
       return(cur>0?`<details class="spast"><summary>${ic("chev")} ${$t("Visa tidigare omgångar ({0})",[cur])}</summary>${rounds.slice(0,cur).map(one).join("")}</details>`:"")+rounds.slice(cur).map((r,j)=>one(r,cur+j)).join("");})()}
     ${MATCHES.some(m=>m.comp===tblLeague)?`<button class="link strong" data-lgsched="${esc(tblLeague)}">${ic("calendar")} ${$t("Visa i Matcher")}</button>`:""}</div>`);}
 function tblStar(){if(myState!=="ready")return"";const on=(MY.favLeagues||[]).includes(tblLeague);const auto=favList().some(id=>C[id]&&C[id].l===tblLeague);
