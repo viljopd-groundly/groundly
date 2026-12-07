@@ -63,7 +63,7 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check("resa: lägg till stad", await p.evaluate(() => (myTrips()[0].legs || []).length === 2));
       await p.evaluate(() => document.querySelector("[data-tripask]").click()); await p.waitForTimeout(400);
       check("resa: Fråga i forumet + tillbaka", await p.evaluate(() => mode === "forum" && !!document.getElementById("fTitle").value && !document.getElementById("backPill").hidden));
-      await p.click("#backPill"); await p.waitForTimeout(300);
+      await p.click(await p.isVisible("#tbBack") ? "#tbBack" : "#backPill"); await p.waitForTimeout(300);
       await p.evaluate(() => { const b = document.querySelector("[data-wdel]"); b && b.click(); }); await p.waitForTimeout(150);
       await p.evaluate(() => { const b = document.querySelector("[data-wdelok]"); b && b.click(); }); await p.waitForTimeout(300);
       check("resa: ta bort match med bekräftelse", await p.evaluate(() => mode === "resa" && MY.wishMatches.length === 0));

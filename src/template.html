@@ -932,6 +932,10 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 :root .search svg{color:var(--accent);width:20px;height:20px}
 :root .search input::placeholder{color:color-mix(in srgb,var(--fg) 55%,transparent)}
 :root .search:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tbback{all:unset;display:none;align-items:center;gap:12px;cursor:pointer;min-width:0;max-width:62vw;padding:6px 4px;color:var(--fg);font:700 calc(22px*var(--fs)) var(--f-display);letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
+.tbback svg{width:28px;height:28px;flex:none}.tbback .tbbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .tbback{color:#fff}.topbar .tbback,.topbar .tbback:hover,.topbar .tbback:focus{background:none!important;box-shadow:none!important;border:0!important;outline:0}.topbar .tbback:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
+@media (max-width:899px){:root.hasback .topbar .brand{display:none}:root.hasback .topbar .tbback{display:flex}:root.hasback .backpill{display:none!important}}
 .backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:58;font:600 calc(14px*var(--fs)) var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--fg);color:var(--bg);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .backpill[hidden]{display:none}
 /* när tillbakapilen syns: luft längst ner så att den inte lägger sig över knappar, och lite mindre pil på mobil */
@@ -1212,7 +1216,7 @@ body{margin-top:0}
 :root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .dnav button,:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .dnav a{background:transparent!important;border-color:transparent!important;color:#cfe3d6!important}
 :root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .dnav [aria-current="true"]{background:rgba(255,255,255,.16)!important;color:#fff!important}
 :root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .dnav .dplus{background:#6fcf8f!important;color:#0f2a1c!important;border-color:#6fcf8f!important}
-:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar button:not(.brand):not(.dnav *){background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
+:root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar button:not(.brand):not(.tbback):not(.dnav *){background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
 :root.ny:not([data-look="ticket"]):not([data-bars="light"]) .bnav{background:#173d2b!important;border-top:0!important;box-shadow:none!important}
 :root.ny:not([data-look="ticket"]):not([data-bars="light"]) .bnav .bn{color:#a9c7b5!important}
 :root.ny:not([data-look="ticket"]):not([data-bars="light"]) .bnav .bn[aria-current="true"]{color:#fff!important}
@@ -1388,7 +1392,7 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
   </div>
 
   <header class="topbar">
-    <button class="brand" data-bn="hem" aria-label="Groundly, till startsidan"><img class="logo blogo" id="brandLogo" src="logos/dynamisk.png" width="34" height="34" alt="" decoding="async"><span class="wordmark"><span>Ground</span>ly</span><span class="betadot" title="Betaversion">beta</span></button><script>try{var gl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(gl))document.getElementById("brandLogo").src="logos/"+gl+".png";}catch(e){}</script>
+    <button class="brand" data-bn="hem" aria-label="Groundly, till startsidan"><img class="logo blogo" id="brandLogo" src="logos/dynamisk.png" width="34" height="34" alt="" decoding="async"><span class="wordmark"><span>Ground</span>ly</span><span class="betadot" title="Betaversion">beta</span></button><button class="tbback" id="tbBack" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tbbl"></span></button><script>try{var gl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(gl))document.getElementById("brandLogo").src="logos/"+gl+".png";}catch(e){}</script>
     <nav class="dnav" aria-label="Huvudmeny">
       <button class="dn" data-bn="hem">Hem</button>
       <button class="dn" data-bn="matcher">Matcher</button>
@@ -1800,11 +1804,13 @@ let _tgRaf=0;function fixTabGap(){if(_tgRaf)return;_tgRaf=requestAnimationFrame(
 addEventListener("scroll",()=>{if(scrollY<=2)fixTabGap();},{passive:true});addEventListener("resize",fixTabGap);
 try{new MutationObserver(fixTabGap).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 function syncBack(){let b=document.getElementById("backPill");
-  if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="backPill" class="backpill" hidden></button>`);b=document.getElementById("backPill");b.onclick=()=>{if(b.dataset.backny!==undefined){const f=NY_PLAN_BACK;NY_PLAN_BACK=null;if(f)f.fn();return;}if(b.dataset.backtop!==undefined||b.dataset.backhome!==undefined)return;/* sköts av resans klickhanterare */if(clubStack.length){if(history.state&&history.state.cjump)history.back();else clubBack();return;}if(history.state&&history.state.jump)history.back();else if(jumpFrom){const ms=jumpMs;setMode(jumpFrom);if(ms)setTimeout(()=>openMatchSheet(ms),0);}};}
+  if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="backPill" class="backpill" hidden></button>`);b=document.getElementById("backPill");const tbb=document.getElementById("tbBack");if(tbb)tbb.onclick=()=>b.click();b.onclick=()=>{if(b.dataset.backny!==undefined){const f=NY_PLAN_BACK;NY_PLAN_BACK=null;if(f)f.fn();return;}if(b.dataset.backtop!==undefined||b.dataset.backhome!==undefined)return;/* sköts av resans klickhanterare */if(clubStack.length){if(history.state&&history.state.cjump)history.back();else clubBack();return;}if(history.state&&history.state.jump)history.back();else if(jumpFrom){const ms=jumpMs;setMode(jumpFrom);if(ms)setTimeout(()=>openMatchSheet(ms),0);}};}
   const rb=mode==="resa"&&RESA_BACK;delete b.dataset.backtop;delete b.dataset.backhome;delete b.dataset.backny;
-  if(rb){b.dataset[rb.a]="";b.hidden=false;b.innerHTML=`<span aria-hidden="true">←</span> ${esc(rb.l)}`;return;}
+  const tb=(on,lbl,dest)=>{document.documentElement.classList.toggle("hasback",on);const x=document.getElementById("tbBack");if(!x)return;x.hidden=!on;if(on){x.querySelector(".tbbl").textContent=dest;x.setAttribute("aria-label",lbl);}};
+  if(rb){b.dataset[rb.a]="";b.hidden=false;b.innerHTML=`<span aria-hidden="true">←</span> ${esc(rb.l)}`;tb(true,rb.l,rb.l);return;}
   const top=clubStack.length?clubStack[clubStack.length-1]:null;const on=!!top||!!(jumpFrom&&jumpFrom!==mode);b.hidden=!on;
-  if(on)b.innerHTML=`<span aria-hidden="true">←</span> ${$t("Tillbaka till {0}",[esc(top?(C[top.openClub]?C[top.openClub].n:$t("förra klubben")):jumpMs?$t("matchen"):(VIEW_SV[jumpFrom]||$t("förra sidan")))])}`;}
+  const dest=on?(top?(C[top.openClub]?C[top.openClub].n:$t("förra klubben")):jumpMs?$t("matchen"):(VIEW_SV[jumpFrom]||$t("förra sidan"))):"";const lbl=on?$t("Tillbaka till {0}",[dest]):"";
+  if(on)b.innerHTML=`<span aria-hidden="true">←</span> ${esc(lbl)}`;const d1=dest?dest.charAt(0).toLocaleUpperCase()+dest.slice(1):"";tb(on,lbl,d1);}
 // klubb → annan klubb i samma vy (t.ex. Liknande klubbar): spara var man var, så att pilen och bakåt-gesten leder tillbaka
 let clubStack=[];
 function clubJump(){if(!openClub||(mode!=="klubbar"&&mode!=="landslag"))return false;const st={mode,openClub,q,country,league,ntQ:typeof ntQ!=="undefined"?ntQ:"",y:window.scrollY};
