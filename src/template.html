@@ -942,6 +942,7 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
  html body .topbar button.tbback{width:40px;height:40px;padding:0;gap:0;margin-right:8px;justify-content:center;border-radius:50%!important;background:color-mix(in srgb,var(--fg) 8%,transparent)!important;border:1px solid var(--line)!important}
  html body .topbar button.tbback svg{width:22px;height:22px}.topbar .tbback .tbbl{display:none}
  :root.ny:not([data-look="ticket"]):not([data-bars="light"]) body .topbar button.tbback{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.28)!important}}
+.flclub{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:14px;margin:6px 0 16px}.flclub>.crest{width:44px!important;height:44px!important;margin-top:2px}.flclub>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.flclub b{display:block;font-family:var(--f-display);font-size:calc(24px*var(--fs));line-height:1.1}.flclub .link{margin-top:4px}.commall{display:block;margin-top:4px;text-align:left}
 .commacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}dd>.commacts:first-child{margin-top:0}.commacts .btn .ic{width:15px;height:15px}
 .backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:58;font:600 calc(14px*var(--fs)) var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--fg);color:var(--bg);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .backpill[hidden]{display:none}
@@ -1896,7 +1897,7 @@ function usageStart(){try{usageRef();}catch(e){}track("s");try{track("v_"+mode);
 function setMode(m){const prev=mode,y0=NAV_Y!=null?NAV_Y:window.scrollY,ms0=NAV_MS;NAV_Y=null;NAV_MS=null;if(prev==="resa"&&m!=="resa"&&typeof resaGuard==="function"){const pop=navPop;if(resaGuard(()=>setMode(m))){if(pop){try{history.pushState({m:"resa"},"");}catch(e){}}return;}}if(m!==prev)track("v_"+m);if(m!==prev)repPopOrder=null;
   if(!navPop){jumpFrom=pendingJump&&pendingJump!==m?pendingJump:(!topNav&&prev!==m?prev:null);jumpMs=jumpFrom&&prev!==m?ms0||null:null;
     if(prev!==m){try{history.replaceState({...(history.state||{}),m:prev,y:y0,ms:ms0||null},"");history.pushState({m,from:jumpFrom,jump:!!jumpFrom},"");}catch(e){}}}
-  pendingJump=null;if(m!==prev)clubStack=[];
+  pendingJump=null;if(m!==prev)clubStack=[];if(m!=="flode"&&typeof flodeClub!=="undefined")flodeClub=null;
   mode=m;store.set("fk-mode",m);window.__gmode=m;try{window.dispatchEvent(new CustomEvent("gmode",{detail:m}));}catch(e){}
   document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
   ["hem","klubbar","landslag","arenor","matcher","tabell","tips","quiz","resa","flode","reportage","forum","mine","profil"].forEach(v=>{const s=document.getElementById("v-"+v);s.hidden=m!==v;s.style.display=m===v?"contents":"none";});
@@ -4818,6 +4819,8 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(isSmartBtn(t)){smartClick(t);return;}
   if(t.dataset.accforum){openAccForum(t.dataset.accforum);return;}
   if(t.dataset.accclear){accClub=null;renderForum();return;}
+  if(t.dataset.commclub){flodeClub=t.dataset.commclub;flodeKind="alla";pendingJump=mode;NAV_Y=window.scrollY;setMode("flode");window.scrollTo({top:0});return;}
+  if(t.dataset.flclubclear){flodeClub=null;renderFlode();return;}
   if(t.dataset.forumretry){try{window.__forumRetry&&window.__forumRetry();}catch(e){}return;}
   if(isPubBtn(t)){pubClick(t);return;}
   if(isFeatBtn(t)){featClick(t);return;}
@@ -4943,7 +4946,7 @@ function commRow(c){const l=commLinks(c.id);
   const items=[...rp.map(r=>`<li>${ic("pencil")}<span><button class="link strong" data-homerep="${esc(r.key)}">${esc(dashSp(r.title))}</button><small class="meta">${$t("Matchberättelse")} · ${esc(ago(r.at))}</small></span></li>`),...th.map(t=>`<li>${ic("chat")}<span><button class="link strong" data-homethread="${esc(t.key)}">${esc(t.title)}</button><small class="meta">${$t("Forum")} · ${esc(ago(t.at))}</small></span></li>`)].join("");
   const ask=myId&&canPost!==false?`<button class="btn small" data-forumask="${esc(c.id)}">${ic("chat")} ${$t("Ställ en fråga")}</button>`:"";
   return`<dt>${$t("Community")}</dt><dd>${items?`<ul class="commitems">${items}</ul>`:""}${(()=>{const acts=[canWriteRep()?`<button class="btn small" data-repnewclub="${esc(c.id)}">${ic("pencil")} ${l?$t("Skriv matchberättelse"):$t("Skriv den första matchberättelsen")}</button>`:"",ask.trim()].filter(Boolean).join("");
-    return(l?`<div class="meta">${l}</div>`:items||acts?"":`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`)+(acts?`<div class="commacts">${acts}</div>`:"");})()}</dd>`;}
+    return(l?`<button class="link strong commall" data-commclub="${esc(c.id)}">${$t("Visa allt om {0}",[esc(c.n)])} ›</button>`:items||acts?"":`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`)+(acts?`<div class="commacts">${acts}</div>`:"");})()}</dd>`;}
 function commLine(m){const id=m.home&&C[m.home]?m.home:null;const l=id&&commLinks(id);return l?`<div class="commline">${ic("chat")} ${l}</div>`:"";}
 function repsFor(id){return repState==="ready"?allReps().filter(r=>r.club===id).length:0;}
 const canWriteRep=()=>!!(dbNs&&myId&&canRep!==false);
@@ -5316,10 +5319,10 @@ function writersHtml(){const ws=writersRank();const mon=new Date().toLocaleDateS
 function renderWriters(){document.querySelectorAll(".commwriters").forEach(el=>{const h=writersStrip();if(el.innerHTML!==h)el.innerHTML=h;});}
 // ---------- aktivitet: det senaste från alla i communityn, nyast först ----------
 // Bygger bara på det som redan är offentligt: matchberättelser, kommentarer, forum, arenabetyg och matcher från dem som delar.
-let flodeT=0,flodeKind="alla";
+let flodeT=0,flodeKind="alla",flodeClub=null;
 function queueFlode(){clearTimeout(flodeT);flodeT=setTimeout(()=>{if(mode==="flode")renderFlode();},60);}
 const FL_DAYS=60;
-function flodeEvents(){const ev=[],cut=new Date(Date.now()-FL_DAYS*864e5).toISOString();
+function flodeEvents(){const ev=[],FC=flodeClub&&C[flodeClub]?flodeClub:null,cut=FC?"0":new Date(Date.now()-FL_DAYS*864e5).toISOString();
   const ok=uid=>uid&&!blk(uid);
   let reps=[];try{reps=repState==="ready"?allReps().filter(r=>!r.draft):[];}catch(e){}
   const repBy=Object.fromEntries(reps.map(r=>[r.key,r]));
@@ -5331,6 +5334,9 @@ function flodeEvents(){const ev=[],cut=new Date(Date.now()-FL_DAYS*864e5).toISOS
   Object.entries(RATINGS||{}).forEach(([uid,d])=>{if(!ok(uid)||!d||!d.r)return;Object.entries(d.r).forEach(([k,e])=>{if(!e||!arena[k]||!(String(e.at)>cut))return;const v=RCATS.map(([x])=>+e[x]).filter(x=>x>0);ev.push({t:"rat",at:String(e.at),uid,c:arena[k],sc:v.length?v.reduce((a,b)=>a+b,0)/v.length:null});});});
   const today=new Date().toISOString().slice(0,10),dcut=cut.slice(0,10);
   Object.keys(PUBLIC||{}).forEach(uid=>{if(!ok(uid))return;pubRows(uid).forEach(r=>{if(r.d>=dcut&&r.d<=today)ev.push({t:"mat",at:r.d+"T23:59:00",uid,m:r});});});
+  // Allt om en klubb: bara det som hör till klubben, oavsett hur gammalt
+  if(FC){const cn=C[FC].n,ak=arenaKey(C[FC].s);const keep=e=>e.t==="rep"||e.t==="com"?e.r.club===FC:e.t==="thr"?e.p.club===FC:e.t==="rpl"?e.th.club===FC:e.t==="rat"?(e.c.id===FC||(ak&&arenaKey(e.c.s)===ak)):e.t==="mat"?(e.m.h===cn||e.m.a===cn):false;
+    return ev.filter(keep).sort((a,b)=>b.at.localeCompare(a.at));}
   return ev.sort((a,b)=>b.at.localeCompare(a.at));}
 const FL_KINDS=[["alla",$t("Allt")],["mat",$t("Matcher")],["rep",$t("Matchberättelser")],["thr",$t("Forum")],["rat",$t("Arenabetyg")]];
 const flKindOf=t=>t==="com"?"rep":t==="rpl"?"thr":t;
@@ -5386,7 +5392,8 @@ function renderFlode(){const el=document.getElementById("flodeList");if(!el)retu
   const empty=`<div class="empty"><b>${flodeKind==="alla"?$t("Det är lugnt just nu"):$t("Inget här de senaste {0} dagarna",[FL_DAYS])}</b><div>${$t("Skriv en matchberättelse, betygsätt en arena du varit på eller starta en tråd i forumet, så syns det här.")}</div><div class="actions"><button class="btn small primary" data-gomode="reportage">${$t("Skriv matchberättelse")}</button><button class="btn small" data-gomode="forum">${$t("Till forumet")}</button></div></div>`;
   const sx=document.getElementById("flChips")?.scrollLeft||0;
   // dator: flödet till vänster, Hett just nu och quiz i en spalt till höger (på mobil under varandra som förut)
-  el.innerHTML=`<div class="flcols"><div class="flmain">`+(NY?nyCommMeHtml():hotHtml())+chips+(loading?`<div class="empty">${$t("Hämtar…")}</div>`:list.length?`<div class="flist">${list.slice(0,lim("flo",7)).map(flodeItem).join("")}</div>${limBtns("flo",list.length,7)}`:(fset?`<div class="empty"><b>${fset.size?$t("Inget nytt från dem du följer"):$t("Du följer ingen än")}</b><div>${$t("Tryck på ett namn i forumet eller bland matchberättelserna och välj Följ.")}</div></div>`:empty))+sharing+`</div><div class="flside">`+(NY?hotHtml()+nyQuizHtml():"")+`</div></div>`;
+  const FCl=flodeClub&&C[flodeClub]?C[flodeClub]:null;const fchead=FCl?`<div class="flclub">${crest(FCl.id,FCl.n,32)}<div><b>${$t("Allt om {0}",[esc(FCl.n)])}</b><small class="meta">${$t("Matchberättelser, forumtrådar, arenabetyg och matcher")}</small><button class="link strong" data-flclubclear="1">${$t("Visa allt i Aktivitet")}</button></div></div>`:"";
+  el.innerHTML=`<div class="flcols"><div class="flmain">`+(FCl?fchead:(NY?nyCommMeHtml():hotHtml()))+chips+(loading?`<div class="empty">${$t("Hämtar…")}</div>`:list.length?`<div class="flist">${list.slice(0,lim("flo",7)).map(flodeItem).join("")}</div>${limBtns("flo",list.length,7)}`:(fset?`<div class="empty"><b>${fset.size?$t("Inget nytt från dem du följer"):$t("Du följer ingen än")}</b><div>${$t("Tryck på ett namn i forumet eller bland matchberättelserna och välj Följ.")}</div></div>`:empty))+(FCl?"":sharing)+`</div><div class="flside">`+(NY&&!FCl?hotHtml()+nyQuizHtml():"")+`</div></div>`;
   // filterraden står still när man väljer ett filter (scrollas inte tillbaka till vänster)
   {const fc=document.getElementById("flChips");if(fc&&sx)fc.scrollLeft=sx;}}
 // filter och flikar byts utan att sidan hoppar: listan behåller sin höjd tills man lämnar vyn
