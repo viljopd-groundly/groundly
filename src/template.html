@@ -935,7 +935,11 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
 .tbback{all:unset;display:none;align-items:center;gap:12px;cursor:pointer;min-width:0;max-width:62vw;padding:6px 4px;color:var(--fg);font:700 calc(22px*var(--fs)) var(--f-display);letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
 .tbback svg{width:28px;height:28px;flex:none}.tbback .tbbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root.ny:not([data-look="ticket"]):not([data-bars="light"]) .topbar .tbback{color:#fff}.topbar .tbback,.topbar .tbback:hover,.topbar .tbback:focus{background:none!important;box-shadow:none!important;border:0!important;outline:0}.topbar .tbback:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
-@media (max-width:899px){:root.hasback .topbar .brand{display:none}:root.hasback .topbar .tbback{display:flex}:root.hasback .backpill{display:none!important}}
+@media (max-width:899px){:root.hasback .topbar{grid-template-columns:auto auto minmax(0,1fr) auto}:root.hasback .topbar .tbback{display:flex;order:-1}:root.hasback .backpill{display:none!important}
+ :root.hasback .topbar .brand .betadot{display:none}:root.hasback .topbar .brand .wordmark{font-size:calc(22px*var(--fs))!important}:root.hasback .topbar .brand img{width:28px;height:28px}
+ html body .topbar button.tbback{width:40px;height:40px;padding:0;gap:0;margin-right:8px;justify-content:center;border-radius:50%!important;background:color-mix(in srgb,var(--fg) 8%,transparent)!important;border:1px solid var(--line)!important}
+ html body .topbar button.tbback svg{width:22px;height:22px}.topbar .tbback .tbbl{display:none}
+ :root.ny:not([data-look="ticket"]):not([data-bars="light"]) body .topbar button.tbback{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.28)!important}}
 .backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:58;font:600 calc(14px*var(--fs)) var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--fg);color:var(--bg);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .backpill[hidden]{display:none}
 /* när tillbakapilen syns: luft längst ner så att den inte lägger sig över knappar, och lite mindre pil på mobil */
