@@ -942,7 +942,7 @@ footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direc
  html body .topbar button.tbback{width:40px;height:40px;padding:0;gap:0;margin-right:8px;justify-content:center;border-radius:50%!important;background:color-mix(in srgb,var(--fg) 8%,transparent)!important;border:1px solid var(--line)!important}
  html body .topbar button.tbback svg{width:22px;height:22px}.topbar .tbback .tbbl{display:none}
  :root.ny:not([data-look="ticket"]):not([data-bars="light"]) body .topbar button.tbback{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.28)!important}}
-.commacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.commacts .btn .ic{width:15px;height:15px}
+.commacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}dd>.commacts:first-child{margin-top:0}.commacts .btn .ic{width:15px;height:15px}
 .backpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:58;font:600 calc(14px*var(--fs)) var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--fg);color:var(--bg);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 .backpill[hidden]{display:none}
 /* när tillbakapilen syns: luft längst ner så att den inte lägger sig över knappar, och lite mindre pil på mobil */
@@ -4942,7 +4942,8 @@ function commRow(c){const l=commLinks(c.id);
   const rp=repState==="ready"?allReps().filter(r=>!r.draft&&r.club===c.id).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,2):[];
   const items=[...rp.map(r=>`<li>${ic("pencil")}<span><button class="link strong" data-homerep="${esc(r.key)}">${esc(dashSp(r.title))}</button><small class="meta">${$t("Matchberättelse")} · ${esc(ago(r.at))}</small></span></li>`),...th.map(t=>`<li>${ic("chat")}<span><button class="link strong" data-homethread="${esc(t.key)}">${esc(t.title)}</button><small class="meta">${$t("Forum")} · ${esc(ago(t.at))}</small></span></li>`)].join("");
   const ask=myId&&canPost!==false?`<button class="btn small" data-forumask="${esc(c.id)}">${ic("chat")} ${$t("Ställ en fråga")}</button>`:"";
-  return`<dt>${$t("Community")}</dt><dd>${items?`<ul class="commitems">${items}</ul>`:""}${l?`<div class="meta">${l}</div>`:`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`}<div class="commacts">${[canWriteRep()?`<button class="btn small" data-repnewclub="${esc(c.id)}">${ic("pencil")} ${l?$t("Skriv matchberättelse"):$t("Skriv den första matchberättelsen")}</button>`:"",ask.trim()].filter(Boolean).join("")}</div></dd>`;}
+  return`<dt>${$t("Community")}</dt><dd>${items?`<ul class="commitems">${items}</ul>`:""}${(()=>{const acts=[canWriteRep()?`<button class="btn small" data-repnewclub="${esc(c.id)}">${ic("pencil")} ${l?$t("Skriv matchberättelse"):$t("Skriv den första matchberättelsen")}</button>`:"",ask.trim()].filter(Boolean).join("");
+    return(l?`<div class="meta">${l}</div>`:items||acts?"":`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`)+(acts?`<div class="commacts">${acts}</div>`:"");})()}</dd>`;}
 function commLine(m){const id=m.home&&C[m.home]?m.home:null;const l=id&&commLinks(id);return l?`<div class="commline">${ic("chat")} ${l}</div>`:"";}
 function repsFor(id){return repState==="ready"?allReps().filter(r=>r.club===id).length:0;}
 const canWriteRep=()=>!!(dbNs&&myId&&canRep!==false);
