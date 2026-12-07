@@ -710,7 +710,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .sround>summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;cursor:pointer;list-style:none}.sround>summary::-webkit-details-marker{display:none}
 .sround>summary b{font-weight:700}.sround[open]>summary b{color:var(--accent)}
 .sday{font:700 calc(12px*var(--fs)) var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:12px 0 6px;border-bottom:1px solid var(--line)}.sday::first-letter{text-transform:uppercase}
-.sround .srow{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:14px;padding:10px 0;font-size:calc(15px*var(--fs));border-bottom:1px solid var(--line)}.sround .srow:last-child{border-bottom:0}
+.sround .srow{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:14px;padding:10px 0;font-size:calc(15px*var(--fs));border-bottom:1px solid var(--line)}.sround .srow:last-child{border-bottom:0}.sround .srow[data-mrow]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sround .steams{display:flex;flex-direction:column;gap:6px;min-width:0}.scnone{display:inline-block;width:20px;flex:none}
 .sround .ssc{text-align:center;font:700 calc(15px*var(--fs)) var(--f-mono);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:8px;padding:8px 0;white-space:nowrap}.sround .ssc.up{font-weight:600;color:var(--fg)}
 .sct{display:flex;align-items:center;gap:10px;min-width:0}.sct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sct.me span{font-weight:700;color:var(--accent)}
@@ -2556,7 +2556,7 @@ function tblSchedPanel(){if(!TBLSCHED||mode!=="tabell")return;const box=document
   const dShort=s2=>{const [y,m,dd]=s2.split("-").map(Number);return`${dd} ${L_MO3[m-1]}`;};
   const row=x=>{const h=nm(x[0]),a=nm(x[1]);const played=x[4]!=null;const mark=id=>id&&(fav.has(id)||hl.includes(id))?" me":"";
     const side=t=>`<span class="sct${mark(t.id)}">${t.id&&C[t.id]?crest(t.id,t.n,20):`<i class="scnone"></i>`}<span>${esc(t.n)}</span></span>`;
-    return`<div class="srow"><b class="ssc num${played?"":" up"}">${played?`${x[4]}–${x[5]}`:(x[3]||"–")}</b><span class="steams">${side(h)}${side(a)}</span></div>`;};
+    const fm=h.id&&a.id?MATCHES.find(m=>m.home===h.id&&m.away===a.id&&(m.kickoff?dayKey(new Date(m.kickoff)):m.dateFrom)===x[2]):null;return`<div class="srow"${fm?` data-mrow="${esc(fm._id)}"`:""}><b class="ssc num${played?"":" up"}">${played?`${x[4]}–${x[5]}`:(x[3]||"–")}</b><span class="steams">${side(h)}${side(a)}</span></div>`;};
   const dLong=k=>{try{return _dlF.format(new Date(k+"T12:00:00"));}catch(e){return k;}};
   const rowsByDay=ms=>{let last="",h="";ms.forEach(x=>{if(x[2]!==last){last=x[2];h+=`<div class="sday">${esc(dLong(x[2]))}</div>`;}h+=row(x);});return h;};
   const span=r=>{const ds=r.m.map(x=>x[2]).sort();return ds[0]===ds[ds.length-1]?dShort(ds[0]):`${dShort(ds[0])} – ${dShort(ds[ds.length-1])}`;};
@@ -2747,19 +2747,24 @@ function matchSheetHtml(m){const H=C[m.home],A=C[m.away];const now=Date.now();co
     ${btnsMerged?"":btns}
     ${past?"":`<p class="hint">${$t("Tider kan flyttas, till exempel för tv. Kolla hos klubben innan du bokar resa.")}</p>`}
   </div></div>`;}
+// i svepbara karuseller (Veckans match, helgtipsen, derbyn) tolkar iPhone ett tryck med minsta rörelse som ett svep och skickar inget klick, så trycket fångas här
+{let d0=null;document.addEventListener("pointerdown",e=>{const r=e.pointerType!=="mouse"&&e.target.closest&&e.target.closest(".wkrow [data-mrow]");d0=r&&!e.target.closest("button,a,input,select,label,summary")?{r,x:e.clientX,y:e.clientY,t:Date.now(),sl:r.closest(".wkrow").scrollLeft}:null;},{passive:true});
+ const up=e=>{const d=d0;d0=null;if(!d)return;const dx=Math.abs(e.clientX-d.x),dy=Math.abs(e.clientY-d.y);if(dx>14||dy>14||Date.now()-d.t>700||Math.abs(d.r.closest(".wkrow").scrollLeft-d.sl)>14)return;
+  /* vänta in ett eventuellt vanligt klick först; kom inget öppnas kortet här */setTimeout(()=>{if(document.getElementById("msOv"))return;window.__mrowTap=Date.now();openMatchSheet(d.r.dataset.mrow);},80);};
+ document.addEventListener("pointerup",up,{passive:true});}
 let msId=null;
-function openMatchSheet(id){const m=matchById(id);if(!m)return;msId=id;factsLoad(refreshMatchSheet);if(!XD.events&&m.score)loadXD("events").then(refreshMatchSheet);const o=document.getElementById("msOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",matchSheetHtml(m));const b=document.getElementById("msClose");if(b)b.focus({preventScroll:true});}
+function openMatchSheet(id){const m=matchById(id);if(!m)return;msId=id;window.__msAt=Date.now();factsLoad(refreshMatchSheet);if(!XD.events&&m.score)loadXD("events").then(refreshMatchSheet);const o=document.getElementById("msOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",matchSheetHtml(m));const b=document.getElementById("msClose");if(b)b.focus({preventScroll:true});}
 function closeMatchSheet(){const o=document.getElementById("msOv");if(o)o.remove();msId=null;}
 function refreshMatchSheet(){if(!msId)return;const o=document.getElementById("msOv");const m=matchById(msId);if(!o||!m)return;const sc=o.querySelector(".msbox").scrollTop;o.outerHTML=matchSheetHtml(m);const n=document.querySelector("#msOv .msbox");if(n)n.scrollTop=sc;}
 document.addEventListener("click",e=>{const ov=document.getElementById("msOv");
   if(ov&&ov.contains(e.target)){if(e.target.closest("[data-tbl]")){NAV_MS=msId;NAV_Y=window.scrollY;closeMatchSheet();return;}const t=e.target.closest("#msClose,[data-msopen]");
     if(t&&t.id==="msClose"){closeMatchSheet();return;}
     if(t&&t.dataset.msopen){const id=t.dataset.msopen;NAV_MS=msId;NAV_Y=window.scrollY;closeMatchSheet();const b=document.createElement("button");b.dataset.open=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove();return;}
-    if(e.target===ov){closeMatchSheet();return;}
+    if(e.target===ov){if(Date.now()-(window.__msAt||0)>450)closeMatchSheet();return;}
     if(e.target.closest("[data-wishm],[data-attend]"))setTimeout(refreshMatchSheet,60);return;}
   const bt=e.target.closest("[data-mopen]");if(bt){openMatchSheet(bt.dataset.mopen);return;}
   const tb=e.target.closest("[data-mstrip]");if(tb){openMatchSheet(tb.dataset.mstrip);requestAnimationFrame(()=>document.getElementById("msResa")?.scrollIntoView({block:"start"}));return;}
-  const row=e.target.closest("[data-mrow]");if(!row||e.target.closest("button,a,input,select,label,summary"))return;
+  const row=e.target.closest("[data-mrow]");if(!row||e.target.closest("button,a,input,select,label,summary"))return;if(Date.now()-(window.__mrowTap||0)<600||document.getElementById("msOv"))return;
   if(window.getSelection&&String(window.getSelection()).length)return;openMatchSheet(row.dataset.mrow);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("msOv"))closeMatchSheet();});
 
