@@ -2922,7 +2922,6 @@
  "Från vänner": "Ystäviltä",
  "Inga matchberättelser från dem du följer än.": "Seuraamiltasi ei ole vielä ottelukertomuksia.",
  "Veckans matchberättelse": "Viikon ottelukertomus",
- "Sök i forumet – klubb, arena eller stad": "Hae foorumista – seura, stadion tai kaupunki",
  "Matchberättelse": "Ottelukertomus",
  "Dagens derby": "Päivän derby",
  "Om {0}": "{0}",
@@ -2940,7 +2939,6 @@
  "Dagens kultklubb": "Päivän kulttiseura",
  "Till Community": "Yhteisöön",
  "Alla heta derbyn": "Kaikki kuumat derbyt",
- "Sök i matchberättelser – klubb, arena eller stad": "Hae ottelukertomuksista – seura, stadion tai kaupunki",
  "Berättelser": "Kertomukset",
  "{0} kvar till trofén ”{1}”": "{0} jäljellä palkintoon ”{1}”",
  "Aba och Enugu, Nigeria": "Aba ja Enugu, Nigeria",
@@ -3337,5 +3335,7 @@
  "Montréal": "Montreal",
  "Kinshasa": "Kinshasa",
  "Bangkok": "Bangkok",
- "Sanaa": "Sanaa"
+ "Sanaa": "Sanaa",
+ "Sök klubb, arena eller stad": "Hae seuraa, stadionia, kaupunkia",
+ "Alla dagens matcher är spelade.": "Kaikki tämän päivän ottelut on pelattu."
 }

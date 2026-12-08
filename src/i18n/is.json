@@ -2922,7 +2922,6 @@
  "Från vänner": "Frá vinum",
  "Inga matchberättelser från dem du följer än.": "Engar ferðasögur frá þeim sem þú fylgir enn.",
  "Veckans matchberättelse": "Ferðasaga vikunnar",
- "Sök i forumet – klubb, arena eller stad": "Leita á spjallinu – félag, völlur eða borg",
  "Matchberättelse": "Ferðasaga",
  "Dagens derby": "Grannaslagur dagsins",
  "Om {0}": "Um {0}",
@@ -2940,7 +2939,6 @@
  "Dagens kultklubb": "Költfélag dagsins",
  "Till Community": "Í samfélagið",
  "Alla heta derbyn": "Allir heitir grannaslagir",
- "Sök i matchberättelser – klubb, arena eller stad": "Leita í leikjasögum – félag, völlur eða borg",
  "Berättelser": "Sögur",
  "{0} kvar till trofén ”{1}”": "{0} eftir að bikarnum „{1}“",
  "Aba och Enugu, Nigeria": "Aba og Enugu, Nígeríu",
@@ -3337,5 +3335,7 @@
  "Montréal": "Montreal",
  "Kinshasa": "Kinsasa",
  "Bangkok": "Bangkok",
- "Sanaa": "Sanaa"
+ "Sanaa": "Sanaa",
+ "Sök klubb, arena eller stad": "Leita að félagi, velli eða bæ",
+ "Alla dagens matcher är spelade.": "Allir leikir dagsins hafa verið spilaðir."
 }
