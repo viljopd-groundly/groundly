@@ -29,25 +29,50 @@ const TYPES = "wd:Q476028 wd:Q103229495 wd:Q15944511 wd:Q2140665 wd:Q17156793 wd
   for (const r of clubs) (byCountry[r[3]] = byCountry[r[3]] || []).push(r);
   console.log("saknar webbplats:", clubs.length, "länder:", Object.keys(byCountry).length);
   const found = {}, amb = {};
+  const tok = s => norm(s).split(" ").filter(Boolean);
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  // hämtar ett lands klubbar; delas upp per klubbtyp om Wikidata inte orkar svara på allt på en gång
+  async function fetchCountry(cfilter) {
+    const q = ty => `SELECT ?t ?site ?l ?city WHERE { VALUES ?ty { ${ty} } ?t wdt:P31 ?ty . ${cfilter} ?t wdt:P856 ?site .
+      { ?t rdfs:label ?l } UNION { ?t skos:altLabel ?l } FILTER(LANG(?l) IN ("en","sv","mul","de","es","fr","pt","it","nl","no","da","pl","tr"))
+      OPTIONAL { ?t wdt:P131|wdt:P159 ?loc . ?loc rdfs:label ?city . FILTER(LANG(?city) IN ("en","sv","mul")) } }`;
+    let res = await sparql(q(TYPES)); if (res) return res.results.bindings;
+    const rows = []; for (const ty of TYPES.split(" ")) { const r = await sparql(q(ty)); if (r) rows.push(...r.results.bindings); await sleep(800); }
+    return rows;
+  }
   for (const [country, list] of Object.entries(byCountry)) {
     const cfilter = QOVR[country] ? `?t wdt:P17 wd:${QOVR[country]} .` : `?t wdt:P17 ?c . ?c rdfs:label "${country.replace(/"/g, "")}"@sv .`;
-    const q = `SELECT ?t ?site ?l WHERE { VALUES ?ty { ${TYPES} } ?t wdt:P31 ?ty . ${cfilter} ?t wdt:P856 ?site .
-      { ?t rdfs:label ?l } UNION { ?t skos:altLabel ?l } FILTER(LANG(?l) IN ("en","sv","mul","de","es","fr","pt","it","nl")) }`;
-    const res = await sparql(q);
-    const rows = (res && res.results.bindings) || [];
-    const idx = {}; // normaliserat namn -> {qid: site}
+    const rows = await fetchCountry(cfilter);
+    const Q = {}; // qid -> {site, names:[tokens], cities:Set}
     for (const b of rows) {
-      const n = norm(b.l.value); if (!n) continue;
-      const qid = b.t.value.split("/").pop();
-      (idx[n] = idx[n] || {})[qid] = idx[n][qid] || host(b.site.value);
+      const qid = b.t.value.split("/").pop(); const e = Q[qid] = Q[qid] || { site: host(b.site.value), names: [], cities: new Set() };
+      const t = tok(b.l.value); if (t.length && !e.names.some(n => same(n, t))) e.names.push(t);
+      if (b.city) e.cities.add(norm(b.city.value));
     }
     let hits = 0;
     for (const r of list) {
-      const n = norm(r[1]); if (!n) continue;
-      const m = idx[n]; if (!m) continue;
-      const sites = [...new Set(Object.values(m).filter(s => !SOCIAL.test(s)))];
-      if (sites.length === 1) { found[r[0]] = { site: sites[0], qid: Object.keys(m).join(","), name: r[1], country, league: r[6] }; hits++; }
-      else if (sites.length > 1) amb[r[0]] = { name: r[1], country, sites };
+      const mine = tok(r[1]); if (!mine.length) continue;
+      const city = tok(r[4] || ""), noCity = mine.filter(x => !city.includes(x));
+      // poäng: 3 exakt (oavsett ordning), 2 samma utan ortnamn, 1 ett extra ord i den ena
+      const cands = [];
+      for (const [qid, e] of Object.entries(Q)) {
+        if (SOCIAL.test(e.site)) continue;
+        let sc = 0;
+        for (const n of e.names) {
+          const nNo = n.filter(x => !city.includes(x));
+          if (same(n, mine)) sc = Math.max(sc, 3);
+          else if (noCity.length && same(nNo, noCity)) sc = Math.max(sc, 2);
+          else if (mine.length >= 1 && Math.abs(n.length - mine.length) === 1) { const [sh, lo] = n.length < mine.length ? [n, mine] : [mine, n]; if (sh.length && sh.join(" ").length >= 5 && sh.every(x => lo.includes(x))) sc = Math.max(sc, 1); }
+        }
+        if (sc) cands.push({ qid, site: e.site, sc, cityOk: city.length > 0 && [...e.cities].some(c => city.every(x => c.includes(x))) });
+      }
+      if (!cands.length) continue;
+      const top = Math.max(...cands.map(c => c.sc));
+      let best = cands.filter(c => c.sc === top);
+      if (new Set(best.map(c => c.site)).size > 1 && best.some(c => c.cityOk)) best = best.filter(c => c.cityOk);
+      const sites = [...new Set(best.map(c => c.site))];
+      if (sites.length === 1 && (top >= 2 || best[0].cityOk)) { found[r[0]] = { site: sites[0], qid: best.map(c => c.qid).join(","), score: top, cityOk: best[0].cityOk, name: r[1], country, league: r[6] }; hits++; }
+      else if (sites.length > 1 || top === 1) amb[r[0]] = { name: r[1], country, sites, score: top };
     }
     console.log(country, list.length, "rader", rows.length, "träffar", hits);
     await sleep(1200);
@@ -67,6 +92,6 @@ const TYPES = "wd:Q476028 wd:Q103229495 wd:Q15944511 wd:Q2140665 wd:Q17156793 wd
       found[id].ok = ok; if (!ok) dead++;
     }));
   }
-  fs.writeFileSync(path.join(ROOT, "tools", "web_found2.json"), JSON.stringify({ found, amb }, null, 1));
+  fs.writeFileSync(path.join(ROOT, "tools", (process.env.OUT || "web_found2.json")), JSON.stringify({ found, amb }, null, 1));
   console.log("hittade:", ids.length, "svarar inte:", dead, "tvetydiga:", Object.keys(amb).length);
 })();
