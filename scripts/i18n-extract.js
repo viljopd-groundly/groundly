@@ -20,7 +20,7 @@ for (const src of [html, runtime]) for (const re of [/\$t\(\s*/g, /\$tn\([^,]+,\
   }
 }
 // fast HTML (utan skript och stil)
-const body = html.replace(/<head[\s\S]*?<\/head>/, "").replace(/<title[\s\S]*?<\/title>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+const body = html.replace(/<head[\s\S]*?<\/head>/, "").replace(/<title[\s\S]*?<\/title>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<div class="tagline"[^>]*>[\s\S]*?<\/div>/, "");
 const ent = s => s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
 for (const m of body.matchAll(/>([^<>]+)</g)) { const k = ent(m[1]).trim(); if (/[A-Za-zÅÄÖåäö]{2,}/.test(k)) keys.add(k); }
 for (const m of body.matchAll(/\s(?:placeholder|aria-label|title|alt)="([^"]*)"/g)) { const k = ent(m[1]).trim(); if (/[A-Za-zÅÄÖåäö]{2,}/.test(k)) keys.add(k); }
