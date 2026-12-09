@@ -35,20 +35,30 @@ function clubsWithTitles() {
   if (added.length) console.log("Ligamästare tillagda i meriterna: " + added.join("; "));
   return out;
 }
+// appens data (klubbar, orter, tips, kartor m.m.) läggs i en egen fil js/data.<hash>.js som telefonen sparar,
+// i stället för att bäddas in i index.html (som hämtas från nätet vid varje start)
+const BUILD = new Date().toISOString().slice(0, 16).replace("T", " ");
+const GD = {
+  clubs: clubsWithTitles(), geo: R("geo.js"), tips: R("tips.js"),
+  maps: Object.fromEntries(Object.entries(maps).map(([k, v]) => [k, { lon0: v.lon0, lon1: v.lon1, lat0: v.lat0, lat1: v.lat1, w: v.w, h: v.h, pts: v.pts }])),
+  pubseed: R("pubseed.js"), colors: R("colors.js"), cups: R("cups.js"), seasons: R("seasons.js"), web: webAll(),
+  wleagues: R("clubs_women.js").leagues.concat(R("clubs_x26.js").wleagues || []),
+  logoids: (() => { try { return fs.readdirSync(path.join(SITE, "logos", "c")).filter(f => f.endsWith(".png")).map(f => f.slice(0, -4)).sort(); } catch (e) { return []; } })()
+};
 let html = fs.readFileSync(path.join(SRC, "template.html"), "utf8")
-  .replace("/*CLUBS*/[]", JSON.stringify(clubsWithTitles()))
-  .replace("/*GEO*/{}", JSON.stringify(R("geo.js")))
-  .replace("/*TIPS*/{derbies:[],cult:[]}", JSON.stringify(R("tips.js")))
-  .replace("/*MAPS*/{}", JSON.stringify(Object.fromEntries(Object.entries(maps).map(([k, v]) => [k, { lon0: v.lon0, lon1: v.lon1, lat0: v.lat0, lat1: v.lat1, w: v.w, h: v.h, pts: v.pts }]))))
-  .replace("/*PUBSEED*/[]", JSON.stringify(R("pubseed.js")))
-  .replace("/*COLORS*/{}", JSON.stringify(R("colors.js")))
-  .replace("/*CUPS*/[]", JSON.stringify(R("cups.js")))
-  .replace('/*BUILDID*/"dev"', JSON.stringify(new Date().toISOString().slice(0, 16).replace("T", " ")))
-  .replace("/*SEASONS*/{}", JSON.stringify(R("seasons.js")))
-  .replace("/*WEB*/{}", JSON.stringify(webAll()))
-  .replace("/*WLEAGUES*/[]", JSON.stringify(R("clubs_women.js").leagues.concat(R("clubs_x26.js").wleagues||[])))
+  .replace("/*CLUBS*/[]", "GD.clubs")
+  .replace("/*GEO*/{}", "GD.geo")
+  .replace("/*TIPS*/{derbies:[],cult:[]}", "GD.tips")
+  .replace("/*MAPS*/{}", "GD.maps")
+  .replace("/*PUBSEED*/[]", "GD.pubseed")
+  .replace("/*COLORS*/{}", "GD.colors")
+  .replace("/*CUPS*/[]", "GD.cups")
+  .replace('/*BUILDID*/"dev"', '(window.GBUILD||"dev")')
+  .replace("/*SEASONS*/{}", "GD.seasons")
+  .replace("/*WEB*/{}", "GD.web")
+  .replace("/*WLEAGUES*/[]", "GD.wleagues")
   .replace('/*LIVEURL*/""', JSON.stringify((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")).live || ""; } catch (e) { return ""; } })()))
-  .replace("/*LOGOIDS*/[]", JSON.stringify((() => { try { return fs.readdirSync(path.join(SITE, "logos", "c")).filter(f => f.endsWith(".png")).map(f => f.slice(0, -4)).sort(); } catch (e) { return []; } })()));
+  .replace("/*LOGOIDS*/[]", "GD.logoids");
 
 // ---- AI på/av: på bara om firebase-config.js har en aiEndpoint ----
 const cfg = fs.readFileSync(path.join(SITE, "js", "firebase-config.js"), "utf8");
@@ -224,14 +234,27 @@ for (const f of fs.readdirSync(path.join(SRC, "i18n")).filter(f => /^[a-z]{2}\.j
     html = html.slice(0, i + 8) + "\n" + blk + html.slice(i + 8);
   } else console.warn("startskärmen kunde inte flyttas upp");
 }
+// appens stora skript och datan blir egna, versionerade filer (js/app.<hash>.js, js/data.<hash>.js): sparas av telefonen och
+// hämtas bara när de ändrats. index.html blir liten och är snabb att hämta vid varje start.
+let APPJS = "";
+{ const re = /<script>([\s\S]*?)<\/script>/g; let m, big = null; while ((m = re.exec(html))) if (!big || m[1].length > big[1].length) big = m;
+  APPJS = big[1];
+  const h = x => require("crypto").createHash("md5").update(x).digest("hex").slice(0, 10);
+  const dataJs = "window.GD=" + JSON.stringify(GD) + ";\n";
+  const dn = "data." + h(dataJs) + ".js", an = "app." + h(APPJS) + ".js", JS = path.join(SITE, "js");
+  for (const f of fs.readdirSync(JS)) if (/^(app|data)\.[0-9a-f]{10}\.js$/.test(f) && f !== dn && f !== an) fs.unlinkSync(path.join(JS, f));
+  fs.writeFileSync(path.join(JS, dn), dataJs); fs.writeFileSync(path.join(JS, an), APPJS);
+  const tags = `<script>window.GBUILD=${JSON.stringify(BUILD)};</script>\n<script src="js/${dn}"></script>\n<script src="js/${an}"></script>`;
+  html = html.slice(0, big.index) + tags + html.slice(big.index + big[0].length);
+  console.log(`js/${dn} ${dataJs.length} byte, js/${an} ${APPJS.length} byte`);
+}
 fs.writeFileSync(path.join(SITE, "index.html"), html);
 fs.writeFileSync(path.join(SITE, "data", "flags.json"), JSON.stringify(R("flags.js")));
 fs.writeFileSync(path.join(SITE, "data", "maps.json"), JSON.stringify(Object.fromEntries(Object.entries(maps).map(([k, v]) => [k, { path: v.path, path2: v.path2 || null }]))));
 fs.writeFileSync(path.join(SITE, ".nojekyll"), "");
 
 // syntaxkontroll av appens skript
-const js = html.split("<script>").slice(1).map(x => x.split("</script>")[0]).sort((a, b) => b.length - a.length)[0]; // appens stora skript
-new Function(js);
+new Function(APPJS); // appens stora skript
 // statiska sidor per klubb, arena, serie och land + sitemap.xml (site/klubb/… m.fl.)
 try { require("child_process").execFileSync(process.execPath, [path.join(__dirname, "build-pages.js")], { stdio: "inherit" }); } catch (e) { console.warn("klubb- och arenasidorna kunde inte byggas"); if (process.env.CI) throw e; }
 // API-lag-id -> vårt lag-id, för liveresultaten (site/data/apiteams.json)

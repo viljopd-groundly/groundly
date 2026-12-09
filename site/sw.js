@@ -6,11 +6,24 @@
 //  - allt annat (inloggning, databasen, API:er): går direkt till nätet, sparas aldrig
 const V = "groundly-v5";
 const SHELL = ["./", "index.html", "js/runtime.js", "js/firebase-config.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "logos/dynamisk.png", "logos/g-farten-mork.png", "logos/g-farten-vit.png", "logos/g-farten-gul.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => caches.match("index.html")).then(r => r && r.text()).then(t => t && warm(t)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 
 const put = (req, res) => { if (res && res.ok && (res.type === "basic" || res.type === "cors")) { const c = res.clone(); caches.open(V).then(x => x.put(req, c)); } return res; };
 const fromCache = req => caches.match(req);
+// appens kod och data ligger i versionerade filer (js/app.<hash>.js, js/data.<hash>.js) som aldrig ändras.
+// När en ny index.html sparas hämtas filerna den pekar på direkt (så att appen startar även utan täckning),
+// och gamla versioner tas bort ur den sparade kopian.
+const HASHED = /js\/(app|data)\.[0-9a-f]{10}\.js$/;
+async function warm(html) {
+  try {
+    const want = [...new Set((html.match(/js\/(?:app|data)\.[0-9a-f]{10}\.js/g) || []))];
+    if (!want.length) return;
+    const c = await caches.open(V);
+    for (const f of want) if (!(await c.match(f))) { const r = await fetch(f); if (r.ok) await c.put(f, r); }
+    for (const k of await c.keys()) { const u = new URL(k.url); if (HASHED.test(u.pathname) && !want.some(f => u.pathname.endsWith(f))) await c.delete(k); }
+  } catch (x) {}
+}
 
 self.addEventListener("fetch", e => {
   const req = e.request; if (req.method !== "GET") return;
@@ -25,7 +38,7 @@ self.addEventListener("fetch", e => {
   // Svarar nätet inte inom 3 s (dålig täckning) eller alls (flygplansläge) används den sparade kopian.
   if (req.mode === "navigate") {
     e.respondWith((async () => {
-      const net = fetch(req, { cache: "no-cache" }).then(r => { if (r && r.ok) put(new Request("index.html"), r.clone()); return r; });
+      const net = fetch(req, { cache: "no-cache" }).then(r => { if (r && r.ok) { put(new Request("index.html"), r.clone()); e.waitUntil(r.clone().text().then(warm)); } return r; });
       const hit = await fromCache("index.html");
       if (!hit) return net;
       const timeout = new Promise(res => setTimeout(() => res(null), 3000));
@@ -46,7 +59,7 @@ self.addEventListener("fetch", e => {
         const txt = await net.clone().text();
         const old = await fromCache("index.html"); const oldTxt = old ? await old.text() : null;
         const changed = oldTxt !== null && oldTxt !== txt;
-        if (oldTxt !== txt) { const c = await caches.open(V); await c.put("index.html", net); }
+        if (oldTxt !== txt) { const c = await caches.open(V); await c.put("index.html", net); await warm(txt); }
         return new Response(JSON.stringify({ changed }), { headers: { "content-type": "application/json" } });
       } catch (x) { return new Response('{"changed":false}', { headers: { "content-type": "application/json" } }); }
     })());
@@ -62,6 +75,8 @@ self.addEventListener("fetch", e => {
     e.respondWith(fetch(req).then(x => put(req, x)).catch(() => fromCache(req)));
     return;
   }
+  // versionerade filer: sparad kopia, hämtas bara en gång
+  if (same && HASHED.test(url.pathname)) { e.respondWith(fromCache(req).then(r => r || fetch(req).then(x => put(req, x)))); return; }
   // egna filer och data: sparad kopia direkt + uppdatera i bakgrunden
   if (same && /\.(js|json|png|webmanifest|svg)$/.test(url.pathname) && !url.pathname.endsWith("/sw.js")) {
     e.respondWith(fromCache(req).then(hit => {

@@ -1651,7 +1651,8 @@ const LOGOS={};
 const LIVE_URL=/*LIVEURL*/"";const LOGO_IDS=/*LOGOIDS*/[];let CREST={on:true,off:[]};
 function applyCrests(){for(const k of Object.keys(LOGOS))delete LOGOS[k];if(!CREST.on)return;const off=new Set(CREST.off||[]);for(const id of LOGO_IDS)if(!off.has(id))LOGOS[id]="logos/c/"+encodeURIComponent(id)+".png";}
 applyCrests();
-const FLAGS={};
+// flaggorna (data/flags.json, 340 kB) hämtas först när något på skärmen behöver en flagga
+let FLAGS_ON=false;const FLAGS0={};const FLAGS=new Proxy(FLAGS0,{get(t,k){if(!FLAGS_ON&&typeof k==="string")loadFlags();return t[k];}});
 const CUPS=/*CUPS*/[];
 const SEASONS=/*SEASONS*/{};
 const WEB=/*WEB*/{};
@@ -1749,7 +1750,7 @@ let MATCHES=[],dbState="loading",META=null;
 let FIXTURES=[],FX_UPDATED=null,DBM=null,dbFailed=false;
 // säsongsdatan ligger i en egen fil som uppdateras varje natt
 function remergeMatches(){setTimeout(()=>{try{(window.requestIdleCallback||(f=>f()))(()=>{try{upIndex();}catch(e){}try{MATCHES.forEach(m=>{mTs(m);if(m.kickoff)koDay(m.kickoff);});}catch(e){}});}catch(e){}},50);if(DBM===null&&!dbFailed&&!FIXTURES.length)return;MATCHES=mergeFixtures(DBM||[]);if(MATCHES.length)setTimeout(()=>{try{if(Date.now()-LIVE_LAST>90e3)livePoll();}catch(e){}},0);dbState=MATCHES.length?"ready":(dbFailed?"none":"empty");render();}
-(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>fetch("data/flags.json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;Object.assign(FLAGS,j);Object.keys(j).forEach(k=>{if(k.startsWith("nt-")){FLAGS["u21-"+k.slice(3)]=j[k];FLAGS["w"+k]=j[k];}});try{render();}catch(e){}}).catch(()=>{}));
+let flagsP=null;function loadFlags(){FLAGS_ON=true;return flagsP||(flagsP=fetch("data/flags.json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;Object.assign(FLAGS0,j);Object.keys(j).forEach(k=>{if(k.startsWith("nt-")){FLAGS0["u21-"+k.slice(3)]=j[k];FLAGS0["w"+k]=j[k];}});setTimeout(()=>{try{render();}catch(e){}},0);}).catch(()=>{}));}
 let mapsP=null;function loadMaps(){return mapsP||(mapsP=fetch("data/maps.json").then(r=>r.json()).then(j=>{for(const k in j)if(MAPS[k]){MAPS[k].path=j[k].path;if(j[k].path2)MAPS[k].path2=j[k].path2;}}).catch(()=>{mapsP=null;}));}
 // kommande matcher först (mindre fil), äldre resultat när appen är igång. Faller tillbaka på hela fixtures.json.
 let FX_NEXT=null,FX_PAST=null;
@@ -3626,7 +3627,7 @@ const SK={BG:"#163423",PAPER:"#F2EEE3",INK:"#17291F",INKM:"#68705F",PERF:"#CFC8B
 const F_T='"GL Shoulders","Arial Narrow",sans-serif';
 let _shF=null;function shouldersReady(){if(_shF)return _shF;try{const f=new FontFace("GL Shoulders","url(fonts/BigShoulders.woff)",{weight:"100 900"});document.fonts.add(f);_shF=f.load().catch(()=>null);}catch(e){_shF=Promise.resolve(null);}return _shF;}
 const imgOf=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
-let flagsP=null;function flagsReady(){if(Object.keys(FLAGS).some(k=>k.startsWith("nt-")))return Promise.resolve();return flagsP||(flagsP=fetch("data/flags.json").then(r=>r.ok?r.json():{}).then(j=>{Object.assign(FLAGS,j||{});}).catch(()=>{}));}
+function flagsReady(){return loadFlags();}
 // landslagets id per land (byggs en gång; förut letades alla klubbar igenom vid varje anrop)
 let NTIDX=null;const ntIdOf=land=>{if(!NTIDX){NTIDX=new Map();for(const c of Object.values(C))if(c.l==="Landslag"&&!NTIDX.has(c.c))NTIDX.set(c.c,c.id);}return NTIDX.get(land)||null;};
 const goalsOf=s=>{const m=String(s||"").match(/(\d+)\s*[–-]\s*(\d+)/);return m?[+m[1],+m[2]]:null;};

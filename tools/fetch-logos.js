@@ -7,7 +7,7 @@ const ids = JSON.parse(fs.readFileSync(path.join(__dirname, "logo_ids.json"), "u
 const BADF = path.join(__dirname, "logo_bad.json"); let bad = {}; try { bad = JSON.parse(fs.readFileSync(BADF, "utf8")); } catch (e) {}
 const MAX = +(process.env.LOGO_MAX || 4000), now = Date.now();
 fs.mkdirSync(DIR, { recursive: true });
-let got = 0, fail = 0, tried = 0;
+let got = 0, fail = 0, tried = 0; const fresh = [];
 for (const [id, aid] of Object.entries(ids)) {
   if (!/^[\p{L}\p{N}_-]+$/u.test(id)) continue;
   const f = path.join(DIR, id + ".png");
@@ -18,14 +18,18 @@ for (const [id, aid] of Object.entries(ids)) {
   const dl = () => execFileSync("curl", ["-sSfL", "-m", "30", `https://media.api-sports.io/football/teams/${aid}.png`], { maxBuffer: 8 << 20 });
   try {
     let buf = null; for (let k = 0; k < 3 && !buf; k++) { try { buf = dl(); } catch (e) { if (k === 2) throw e; execFileSync("sleep", [String(2 + 3 * k)]); } }
-    if (buf.length > 200 && buf[0] === 0x89 && buf[1] === 0x50) { fs.writeFileSync(f, buf); got++; delete bad[id]; }
+    if (buf.length > 200 && buf[0] === 0x89 && buf[1] === 0x50) { fs.writeFileSync(f, buf); fresh.push(f); got++; delete bad[id]; }
     else { bad[id] = now; fail++; }
   } catch (e) { bad[id] = now; fail++; }
   execFileSync("sleep", ["0.25"]);
 }
+(async () => {
+// nya märken görs små direkt (samma behandling som resten av mappen, så att platshållarna nedan fortfarande blir lika)
+const opt = require("./crest-opt.js"); const small = opt.available() && fresh.length ? await opt.optimizeFiles(fresh) : null;
 // platshållare ("image not available", "official logo soon", tom sköld): samma bild hos många olika klubbar tas bort
 const crypto = require("crypto"), byHash = {};
 for (const f of fs.readdirSync(DIR)) { if (!f.endsWith(".png")) continue; const h = crypto.createHash("md5").update(fs.readFileSync(path.join(DIR, f))).digest("hex"); (byHash[h] = byHash[h] || []).push(f); }
 let ph = 0; for (const fl of Object.values(byHash)) if (fl.length >= 5) for (const f of fl) { fs.unlinkSync(path.join(DIR, f)); bad[f.slice(0, -4)] = now; ph++; }
 fs.writeFileSync(BADF, JSON.stringify(bad));
-console.log(JSON.stringify({ klubbmärken: { hämtade: got, misslyckade: fail, platshållare: ph, totalt: fs.readdirSync(DIR).length } }));
+console.log(JSON.stringify({ klubbmärken: { hämtade: got, misslyckade: fail, platshållare: ph, totalt: fs.readdirSync(DIR).length, komprimerade: small } }));
+})();

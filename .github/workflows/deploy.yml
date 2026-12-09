@@ -73,7 +73,9 @@ jobs:
         if: (github.event_name == 'schedule' && steps.done.outputs.run == '1') || (github.event_name == 'workflow_dispatch' && (inputs.nightly || inputs.logos))
         continue-on-error: true
         run: |
-          [ -f tools/logo_ids.json ] && node tools/fetch-logos.js | tee -a "$GITHUB_STEP_SUMMARY" || echo "inga klubbmärken att hämta"
+          # sharp gör nya märken små (palett-PNG); saknas det sparas märkena som de är
+          npm i --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/sharp" sharp@0.33.5 >/dev/null 2>&1 || echo "sharp kunde inte installeras"
+          [ -f tools/logo_ids.json ] && NODE_PATH="$RUNNER_TEMP/sharp/node_modules" node tools/fetch-logos.js | tee -a "$GITHUB_STEP_SUMMARY" || echo "inga klubbmärken att hämta"
 
       - name: Spara nya data i repot
         if: github.event_name != 'push'
