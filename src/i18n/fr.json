@@ -2598,7 +2598,7 @@
  "Resan och dess matcher försvinner från ditt konto. Matcher du har biljett till ligger kvar i Min fotboll.": "Le voyage et ses matchs seront supprimés de ton compte. Les matchs avec billet restent dans Mon football.",
  "Asien och Oceanien": "Asie et Océanie",
  "Gruppera matcherna": "Grouper les matchs",
- "Mina serier": "Mes ligues",
+ "Mina serier": "Mes championnats",
  "Norden": "Pays nordiques",
  "Nära mig": "Près de moi",
  "Snabbval": "Filtres rapides",
@@ -3351,5 +3351,9 @@
  "lokal tid": "heure locale",
  "+ 1 serie utan matcher": "+ 1 championnat sans match",
  "+ {0} serier utan matcher": "+ {0} championnats sans match",
- "Dölj serier utan matcher": "Masquer les championnats sans match"
+ "Dölj serier utan matcher": "Masquer les championnats sans match",
+ "Fler serier": "Autres championnats",
+ "Visa färre serier": "Afficher moins de championnats",
+ "Visa {0} serier till": "Afficher {0} championnats de plus",
+ "{0} med flera": "{0} et d'autres"
 }

@@ -136,7 +136,14 @@ img.crest.logo{object-fit:contain;background:none;box-shadow:none;border-radius:
 :root[data-look="ticket"] .mseg button[aria-pressed="true"]{background:var(--fg);color:#fff}
 :root[data-look="ticket"][data-theme="dark"] .mseg button[aria-pressed="true"]{background:var(--accent);color:#18213D}
 .mseg button:focus-visible{outline:2px solid var(--accent)}
-.mgroups{display:flex;flex-direction:column;gap:8px}.mgall{display:flex;justify-content:flex-end;margin:-2px 4px -2px}.mgemptyb{padding:10px 16px 12px}.mgemptyb .link{font-size:14px;font-weight:600;color:var(--muted)}.mgall .link{font-size:14px;font-weight:600}.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}.mgh{display:flex;align-items:center}.mghb{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:16px;min-width:0}.mghb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mgroups{display:flex;flex-direction:column;gap:8px}.mgall{display:flex;justify-content:flex-end;margin:-2px 4px -2px}.mgallslot{margin-left:auto;display:flex;align-items:center;padding:0 4px}.mgallslot:empty{display:none}.mgallslot .link{font-size:14px;font-weight:600}
+.mghb .mgtx{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;gap:2px;line-height:1.2}
+.mgmeta{font-size:calc(13px*var(--fs));font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mghb .mgtx+.mgchev{margin-left:auto}
+.mgmore{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;margin:10px 0 4px;padding:13px 16px;border-radius:14px;border:1px dashed var(--line);text-align:center;font-weight:700;color:var(--accent)}
+.mgmore small{display:block;margin-top:3px;font-weight:400;font-size:calc(13px*var(--fs));color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgmore:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mgmoreb{display:flex;justify-content:center;padding:8px 0 2px}.mgemptyb{padding:10px 16px 12px}.mgemptyb .link{font-size:14px;font-weight:600;color:var(--muted)}.mgall .link{font-size:14px;font-weight:600}.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}.mgh{display:flex;align-items:center}.mghb{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:16px;min-width:0}.mghb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .mgflag{width:28px;height:20px;border-radius:3px;object-fit:cover;flex:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent)}.mgglobe{box-shadow:none;font-size:18px;text-align:center;line-height:20px}.mgname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mgn{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}.mgchev{width:16px;height:16px;color:var(--muted);transform:rotate(90deg);transition:transform .15s;flex:none}.mghb[aria-expanded="true"] .mgchev{transform:rotate(-90deg)}
 .mgstar{all:unset;cursor:pointer;padding:10px 14px 10px 4px;font-size:19px;color:var(--muted)}.mgstar[aria-pressed="true"]{color:#f2c94c}.mgstar:focus-visible{outline:2px solid var(--accent)}.mgsub .mgstar{padding:2px 6px;font-size:17px}
 .mgbody{border-top:1px solid var(--line);padding:4px 10px 10px}.mgsub{display:flex;align-items:center;gap:4px;margin:12px 4px 4px;font-weight:700;font-size:14px;color:var(--accent)}.mgsub .mgn{font-size:13px}.mgls{padding:2px 0 4px}.mgls .mgsub{margin:0;border-bottom:1px solid var(--line)}.mgls .mgsub:last-of-type{border-bottom:0}.mgsubb{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;gap:8px;padding:12px 6px 12px 14px;min-width:0;font-weight:700;font-size:15px;color:var(--text)!important}.mgsubb[aria-expanded="true"]{color:var(--accent)!important}.mgsubb[aria-expanded="true"] .mgchev{transform:rotate(-90deg)}.mgsubb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.mglist{padding:0 10px 10px;border-bottom:1px solid var(--line)}.mgempty .mgsubb{cursor:default;color:var(--muted)!important;font-weight:600}.mgday{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 4px 2px}.mglbl{margin:10px 2px 0}
@@ -1730,7 +1737,7 @@ let MQ=null;
 // Matcher: gruppering (tid/land/serie), snabbval och stjärnmärkta serier
 // MGROUP = användarens eget val (tom = inget valt). Utan eget val grupperas stora urval per serie och små per tid (MGEFF).
 // öppna/stängda grupper: MOPEN utan sökning, MOPENA under en sökning (nollställs när sökningen byts), MGSET = den som gäller nu
-let MGEMPTY=new Set(),MGKEYS=[],MGSET=null,MOPENA=new Set(),MOPENAsig="";let MGROUP=(()=>{try{const g=store.get("fk-mgroup");return["tid","land","serie"].includes(g)?g:"";}catch(e){return"";}})(),MGEFF=MGROUP||"tid";const MGAUTO=40;let MQK="";const MOPEN=new Set();
+let MGALLH="",MGMORE="",MGEMPTY=new Set(),MGKEYS=[],MGSET=null,MOPENA=new Set(),MOPENAsig="";let MGROUP=(()=>{try{const g=store.get("fk-mgroup");return["tid","land","serie"].includes(g)?g:"";}catch(e){return"";}})(),MGEFF=MGROUP||"tid";const MGAUTO=40;let MQK="";const MOPEN=new Set();
 const CONT={eu:"al ad am at az by be ba bg hr cy cz dk en ee fo fi fr ge de gi gr hu is il it kz xk lv li lt lu mt md me nl mk nir no pl pt ie ro ru sm sco rs sk si es se ch tr ua wal",
   nord:"se no dk fi is fo",sam:"ar bo br cl co ec py pe uy ve",nam:"ai ag aw bs bb bz bm vg ca ky cr cu cw dm do sv gd gt gy ht hn jm mx ms ni pa pr kn lc vc sr tt tc us vi",
   afr:"dz ao bj bw bf bi cm cv cf td km cg cd dj eg gq er sz et ga gm gh gn gw ci ke ls lr ly mg mw ml mr mu ma mz na ne ng rw st sn sc sl so za ss sd tz tg tn ug zm zw",
@@ -2235,11 +2242,14 @@ function mCalHtml(place){const t=today();if(!CALW)CALW=monOf(dFrom);
     const cnt=mDayCounts(start,end,place);let g="";for(let k=start;k<=end;k=addDays(k,1))g+=cell(k,cnt[k],k.slice(0,7)!==first.slice(0,7));
     const title=new Date(first+"T12:00:00").toLocaleDateString(LANG,{month:"long"}),yr=first.slice(0,4);
     return`<div class="calh"><span class="calt">${esc(title)}<small>${yr}</small></span><div class="calnav"><button type="button" data-calnav="-1" aria-label="${$t("Föregående")}">‹</button><button type="button" class="ct" data-caltoday="1">${$t("I dag")}</button><button type="button" data-calnav="1" aria-label="${$t("Nästa")}">›</button></div></div>
-      <div class="calg">${wd.map((x,i)=>`<i${i>4?' class="we"':""}>${esc(x)}</i>`).join("")}${g}</div><button type="button" class="calmode" data-calm="0" aria-expanded="true">${ic("chev","up")} ${$t("Visa en vecka")}</button><p class="calhint">${RANGE_PICK?$t("Välj sista dagen i perioden."):$t("Tryck på en dag – eller på två för att välja en period, t.ex. en helg.")}</p>`;}
+      <div class="calg">${wd.map((x,i)=>`<i${i>4?' class="we"':""}>${esc(x)}</i>`).join("")}${g}</div><button type="button" class="calmode" data-calm="0" aria-expanded="true">${ic("chev","up")} ${$t("Visa en vecka")}</button>${RANGE_PICK?`<p class="calhint">${$t("Välj sista dagen i perioden.")}</p>`:calHintOn()?`<p class="calhint">${$t("Tryck på en dag – eller på två för att välja en period, t.ex. en helg.")}</p>`:""}`;}
   const end=addDays(CALW,6),cnt=mDayCounts(CALW,end,place);let g="";for(let k=CALW;k<=end;k=addDays(k,1))g+=cell(k,cnt[k],false);
   const title=new Date(addDays(CALW,3)+"T12:00:00").toLocaleDateString(LANG,{month:"long"});
   return`<div class="calh"><span class="calt">${esc(title)}<small>${$t("v.")} ${calWeek(CALW)}</small></span><div class="calnav"><button type="button" data-calnav="-1" aria-label="${$t("Föregående vecka")}">‹</button><button type="button" class="ct" data-caltoday="1">${$t("I dag")}</button><button type="button" data-calnav="1" aria-label="${$t("Nästa vecka")}">›</button></div></div>
-    <div class="calg">${wd.map((x,i)=>`<i${i>4?' class="we"':""}>${esc(x)}</i>`).join("")}${g}</div><button type="button" class="calmode" data-calm="1" aria-expanded="false">${ic("chev","down")} ${$t("Visa hela månaden")}</button><p class="calhint">${$t("Dra över flera dagar för att välja en period.")}</p>`;}
+    <div class="calg">${wd.map((x,i)=>`<i${i>4?' class="we"':""}>${esc(x)}</i>`).join("")}${g}</div><button type="button" class="calmode" data-calm="1" aria-expanded="false">${ic("chev","down")} ${$t("Visa hela månaden")}</button>${calHintOn()?`<p class="calhint">${$t("Dra över flera dagar för att välja en period.")}</p>`:""}`;}
+// tipset om att välja flera dagar: bara de tre första gångerna man öppnar Matcher, och aldrig mer när man väl har valt en period
+let CALHINT=null;function calHintOn(){if(dFrom!==dTo){if(CALHINT!==false)try{store.set("fk-calhint","99");}catch(e){}CALHINT=false;}
+  if(CALHINT===null){let n=0;try{n=+(store.get("fk-calhint")||0)||0;if(n<99)store.set("fk-calhint",String(++n));}catch(e){}CALHINT=n<=3;}return CALHINT;}
 const nf0=n=>n>=1000?(Math.round(n/100)/10).toLocaleString(LANG)+"k":String(n);
 // flera dagar: dra över dagarna (mus eller finger), eller skift-klicka på datorn
 let CAL_DRAG=null,CAL_NOCLICK=0;
@@ -2281,9 +2291,10 @@ function mActiveSync(){const el=document.getElementById("mActive");if(!el)return
   if(matchView==="team")ch.push(["view",$t("Lag")]);if(matchView==="double")ch.push(["view",$t("Dubbelmatcher")]);if(matchView==="plan")ch.push(["view",$t("Planera med Claude")]);
   if(mKind&&mKind!=="alla")ch.push(["kind",{herr:$t("Herr"),dam:$t("Dam"),landslag:$t("Landslag")}[mKind]||mKind]);
   if(MQ)ch.push(["q",MQ.l]);TIERS.forEach(([k,l])=>{if(tiers.has(k))ch.push(["tier:"+k,l]);});if(favOnly&&favList().length)ch.push(["fav","★ "+$t("Mina lag")]);if(MQK&&!(mqkGeo(MQK)&&mSearching()))ch.push(["mqk",MQK_L()[MQK]||MQK]);
-  if(!pre&&matchView!=="team"&&matchView!=="plan")ch.push(["dates",dFrom===dTo?dayLabel(dFrom):`${dayLabel(dFrom)} – ${dayLabel(dTo)}`]);
-  el.hidden=!ch.length;el.innerHTML=ch.map(([k,l])=>`<button class="mchip" data-mrm="${esc(k)}">${esc(l)} <span aria-hidden="true">×</span><span class="sr">${$t("Ta bort")}</span></button>`).join("");
-  const n=ch.length;const b=document.getElementById("mFiltN");if(b){b.hidden=!n;b.textContent=n;}
+  // datumet syns redan i kalendern ovanför, så det får ingen egen knapp här och räknas inte i Filter-siffran
+  if(!pre&&matchView!=="team"&&matchView!=="plan")ch.push(["dates",dFrom===dTo?dayLabel(dFrom):`${dayLabel(dFrom)} – ${dayLabel(dTo)}`,!LIVE_ONLY]);
+  const vis=ch.filter(x=>!x[2]);el.hidden=!vis.length;el.innerHTML=vis.map(([k,l])=>`<button class="mchip" data-mrm="${esc(k)}">${esc(l)} <span aria-hidden="true">×</span><span class="sr">${$t("Ta bort")}</span></button>`).join("");
+  const n=vis.length;const b=document.getElementById("mFiltN");if(b){b.hidden=!n;b.textContent=n;}
   const btn=document.getElementById("mFiltBtn");if(btn)btn.querySelector("span").textContent=$t("Filter");
   const sh=document.getElementById("mSheetT");if(sh)sh.textContent=$t("Filter");}
 function mSheetHome(){const s=document.getElementById("mSheet"),tb=document.getElementById("matchTb");if(s&&tb&&s.parentElement===document.body&&innerWidth>=1024){s.hidden=true;document.documentElement.classList.remove("msopen");tb.parentElement.insertBefore(s,tb);}}addEventListener("resize",mSheetHome);
@@ -2368,7 +2379,8 @@ function renderMatchList(){
   if(!LIVE_ONLY&&!MEARLY.on&&dFrom===dTo&&dFrom===tdk&&byDay.size===1&&!tbd.length){const g=byDay.get(tdk);if(g&&g.every(x=>mPast(x[0])&&!(x[0].live&&!x[0].live.done))){const nd=nextDay(tdk);if(nd)items.push(`<div class="mlnext"><p>${$t("Alla dagens matcher är spelade.")}</p>${nextBtn(nd)}</div>`);}}
   if(tbd.length){items.push(`<div class="day">${$t("Datum ej spikat")}<span>${tbd.length} ${tbd.length===1?$t("match"):$t("matcher")}</span></div>`);tbd.forEach(x=>items.push(x));}
   MGEFF=MGROUP||(sel.length>=MGAUTO?"serie":"tid");document.querySelectorAll("#mGroupSeg [data-mgroup]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mgroup===MGEFF)));
-  if(MGEFF!=="tid"&&matchView!=="double"&&!LIVE_ONLY){el.innerHTML=groupedHtml(sel,now,showKm);MLQ=null;return;}
+  {const sl=document.getElementById("mgAllSlot");if(sl)sl.innerHTML="";}
+  if(MGEFF!=="tid"&&matchView!=="double"&&!LIVE_ONLY){MGALLH="";el.innerHTML=groupedHtml(sel,now,showKm);MLQ=null;const sl=document.getElementById("mgAllSlot");if(sl)sl.innerHTML=MGALLH;return;}
   // ritas listan om (nytt liveresultat, knapptryck): rita lika många rader som nyss och ge raderna sina gamla höjder,
   // annars räknas rader ovanför skärmen med en uppskattad höjd och sidan hoppar (Safari)
   const rh=new Map();{const rs=el.querySelectorAll(":scope>.mrow[data-mrow]");if(rs.length){const cs=getComputedStyle(rs[0]),pad=["paddingTop","paddingBottom","borderTopWidth","borderBottomWidth"].reduce((a,k)=>a+(parseFloat(cs[k])||0),0);rs.forEach(r=>{const h=r.getBoundingClientRect().height-pad;if(h>20)rh.set(r.dataset.mrow,+h.toFixed(2));});}}
@@ -2377,7 +2389,7 @@ function renderMatchList(){
 function MQK_L(){return{mylg:"★ "+$t("Mina serier"),near:$t("Nära mig"),nord:$t("Norden"),eu:$t("Europa"),sam:$t("Sydamerika"),nam:$t("Nord- och Centralamerika"),asia:$t("Asien och Oceanien"),afr:$t("Afrika")};}
 function mQuickHtml(){const srch=mSearching();const q=[["mylg","★ "+$t("Mina serier")],...(favList().length?[["fav","★ "+$t("Mina lag")]]:[]),...(homeTown?[["near",$t("Nära mig")]]:[]),["nord",$t("Norden")],["eu",$t("Europa")],["sam",$t("Sydamerika")],["nam",$t("Nord- och Centralamerika")],["asia",$t("Asien och Oceanien")],["afr",$t("Afrika")]];
   return q.filter(([k])=>!srch||k==="mylg"||k==="fav").map(([k,l])=>k==="fav"?`<button class="chip" data-favonly="1" aria-pressed="${favOnly}">${l}</button>`:`<button class="chip" data-mqk="${k}" aria-pressed="${MQK===k}">${esc(l)}</button>`).join("");}
-function mGroupHtml(){return[["tid",$t("Tid")],["serie",$t("Serie")],["land",$t("Land")]].map(([k,l])=>`<button type="button"${NY?' class="chip"':""} data-mgroup="${k}" aria-pressed="${MGEFF===k}">${l}</button>`).join("");}
+function mGroupHtml(){return[["tid",$t("Tid")],["serie",$t("Serie")],["land",$t("Land")]].map(([k,l])=>`<button type="button"${NY?' class="chip"':""} data-mgroup="${k}" aria-pressed="${MGEFF===k}">${l}</button>`).join("")+`<span class="mgallslot" id="mgAllSlot"></span>`;}
 // alla serier per land i hela schemat (byggs en gång per schema) och deras nivå
 let CLG=null,CLT=new Map();function ctryLeagues(c){if(!CLG||CLG.m!==MATCHES){CLG={m:MATCHES,by:new Map()};CLT=new Map();
   // en serie hör till ett land om minst hälften av dess matcher spelas där (då hamnar inte landskamper och internationella cuper under värdlandet)
@@ -2388,30 +2400,50 @@ let CLG=null,CLT=new Map();function ctryLeagues(c){if(!CLG||CLG.m!==MATCHES){CLG
 function gFlag(c){const id=c&&ntIdOf(c);return id&&FLAGS[id]?`<img class="mgflag" src="${FLAGS[id]}" alt="">`:`<span class="mgflag mgglobe" aria-hidden="true">🌍</span>`;}
 // de stora ligorna i den ordning de visas när matcherna grupperas per serie
 const LTOP=["Champions League","Premier League","La Liga","Serie A","Bundesliga","Ligue 1","Europa League","Conference League","Championship","Eredivisie","Primeira Liga","Scottish Premiership","Süper Lig","Pro League","Série A (Brasilien)","Liga Profesional","MLS","Saudi Pro League"];
+// seriens hemland: landet där minst 80 % av seriens matcher spelas, så att Championship (Swansea, Cardiff), Ligue 1 (Monaco)
+// och MLS (Kanada) får rätt flagga. Europacuper och landskamper sprids över många länder och får inget land.
+let LGC=null,LGCn=-1;function lgLand(l){if(LGCn!==MATCHES.length){LGCn=MATCHES.length;const by=new Map();
+    for(const m of MATCHES){if(!m.comp)continue;const c=m.country||(C[m.home]||{}).c||"";if(!c)continue;let g=by.get(m.comp);if(!g)by.set(m.comp,g=new Map());g.set(c,(g.get(c)||0)+1);}
+    LGC=new Map();for(const[k,g]of by){let best="",bn=0,t=0;for(const[c,n]of g){t+=n;if(n>bn){bn=n;best=c;}}if(bn>=t*.8)LGC.set(k,best);}}
+  return LGC.get(l)||"";}
+// serienamn utan landet inom parentes när landet ändå står under namnet: "Premier League (Uganda)" → "Premier League"
+const lgShort=(l,c)=>{const n=$t(l);if(!c)return n;const m=n.match(/^(.*\S)\s*\(([^()]+)\)$/);if(!m)return n;const cn=$t(c);return cn===m[2]||cn.startsWith(m[2]+" ")?m[1]:n;};
 function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{if(tierOf(m)==="CUP")return 99;const n=parseInt(m.tier,10)||9;return(isW(C[m.home])?50:0)+n;};
   // en dag i urvalet: ingen dagrubrik inne i varje grupp. Sökning (även på ort), Mina lag, Mina serier och Nära mig: grupperna är öppna från början.
   const oneDay=new Set(sel.map(x=>x[0].kickoff?koDay(x[0].kickoff):"")).size===1;
   const auto=!!MQ||!!(cityQ&&norm(cityQ))||(favOnly&&favList().length>0)||MQK==="mylg"||MQK==="near";
   if(auto){const sig=JSON.stringify([MQ,MQK,favOnly,norm(cityQ||""),radius]);if(sig!==MOPENAsig){MOPENA=new Set();MOPENAsig=sig;}}MGSET=auto?MOPENA:MOPEN;
-  const isO=k=>MGSET.has(k)||(auto&&!MGSET.has("!"+k));MGKEYS=[];
+  // dina favoritserier (stjärnan) är utfällda från start, även i Land (landet och serien)
+  let favC=null;const favK=k=>{if(!fav.size)return false;if(k.startsWith("s:"))return fav.has(k.slice(2));if(k.startsWith("l:"))return fav.has(k.slice(k.indexOf("|")+1));
+    if(k.startsWith("c:")){if(!favC)favC=new Set(sel.filter(x=>fav.has(x[0].comp)).map(x=>mctry(x[0])||$t("Övrigt")));return favC.has(k.slice(2));}return false;};
+  const isO=k=>MGSET.has(k)||((auto||favK(k))&&!MGSET.has("!"+k));MGKEYS=[];
   const rows=list=>{let h="",last="";list.sort((a,b)=>sortM(a[0],b[0])).forEach(x=>{const d=x[0].kickoff?koDay(x[0].kickoff):"";if(d!==last&&!oneDay){last=d;h+=`<div class="mgday">${esc(d?dayLong(d).replace(/^./,s=>s.toUpperCase()):$t("Datum ej spikat"))}</div>`;}h+=matchRow(x[0],now,km?x[1]:-1);});return h;};
   const star=l=>`<button class="mgstar" data-favlg="${esc(l)}" aria-pressed="${fav.has(l)}" aria-label="${esc(fav.has(l)?$t("Ta bort {0} från dina serier",[l]):$t("Lägg till {0} i dina serier",[l]))}">${fav.has(l)?"★":"☆"}</button>`;
   const cnt=n=>`<span class="mgn">${n} ${n===1?$t("match"):$t("matcher")}</span>`;
-  const head=(key,inner,n,open)=>`<div class="mgh"><button class="mghb" data-mgrp="${esc(key)}" aria-expanded="${open}">${inner}${cnt(n)}<svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>`;
-  const allBtn=()=>{const all=MGKEYS.length&&MGKEYS.every(isO);return`<div class="mgall"><button type="button" class="link" data-mgall="${all?0:1}">${all?$t("Stäng alla"):$t("Öppna alla")}</button></div>`;};
+  const head=(key,inner,n,open)=>`<div class="mgh"><button class="mghb" data-mgrp="${esc(key)}" aria-expanded="${open}">${inner}${n?cnt(n):""}<svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>`;
+  // Öppna/Stäng alla står på samma rad som Tid/Serie/Land (renderMatches lägger in den där)
+  const allBtn=()=>{const all=MGKEYS.length&&MGKEYS.every(isO);MGALLH=MGKEYS.length?`<button type="button" class="link" data-mgall="${all?0:1}">${all?$t("Stäng alla"):$t("Öppna alla")}</button>`:"";return"";};
   const byL=new Map();sel.forEach(x=>{const l=x[0].comp||$t("Övrigt");if(!byL.has(l))byL.set(l,[]);byL.get(l).push(x);});
   // matchens land (där den spelas). En serie hör till ett land bara om alla dess matcher spelas där; cuper över flera länder får jordglob.
   const mctry=m=>m.country||(C[m.home]||{}).c||"";
-  const lctry=l=>{const a=byL.get(l),c0=mctry(a[0][0]);return a.every(x=>mctry(x[0])===c0)?c0:"";};
+  const lctry=l=>{const h=lgLand(l);if(h)return h;const a=byL.get(l),c0=mctry(a[0][0]);return a.every(x=>mctry(x[0])===c0)?c0:"";};
   const ltier=l=>Math.min(...byL.get(l).map(x=>tnum(x[0])));const LT=l=>byL.has(l)?ltier(l):(CLT.get(l)??98);
   if(MGEFF==="serie"){
     // ordning: dina serier, ditt lands två högsta serier, de stora ligorna, (för nordbor) grannländernas högsta serie, resten av ditt land, sedan nivå och antal matcher
     const hc=homeCountry(),NORDC=["Sverige","Norge","Danmark","Finland","Island"],nord=NORDC.includes(hc);
     const prank=l=>{if(fav.has(l))return 0;const c=lctry(l),t=ltier(l);if(c===hc&&t<=2)return 1;const i=LTOP.indexOf(l);if(i>=0)return 10+i;if(nord&&NORDC.includes(c)&&t<=1)return 40;if(c===hc)return 50;return 60;};
     const ls=[...byL.keys()].sort((a,b)=>prank(a)-prank(b)||ltier(a)-ltier(b)||byL.get(b).length-byL.get(a).length||a.localeCompare(b,LANG));
-    let h="",sec="";for(const l of ls){const s=fav.has(l)?"f":"a";if(s!==sec&&fav.size){sec=s;h+=`<div class="lbl mglbl">${s==="f"?"★ "+$t("Mina serier"):$t("Alla serier")}</div>`;}
-      const key="s:"+l,open=isO(key);MGKEYS.push(key);
-      h+=`<div class="mgrp">${head(key,`${gFlag(lctry(l))}<span class="mgname">${esc($t(l))}</span>`,byL.get(l).length,open)}${star(l)}</div>${open?`<div class="mgbody">${rows(byL.get(l))}</div>`:""}</div>`;}
+    // stora dagar (fler än 20 serier): dina serier, ditt land och de stora ligorna syns; resten ligger bakom en knapp.
+    // Har man sökt eller filtrerat (region, nivå, dam/herr) visas allt.
+    let cut=ls.length;if(!auto&&!MQK&&!tiers.size&&(!mKind||mKind==="alla")&&ls.length>20){let k=ls.findIndex(l=>prank(l)>=60);if(k<0)k=ls.length;k=Math.max(k,10);if(ls.length-k>=5)cut=k;}
+    const more=cut<ls.length&&MGMORE===dFrom+"|"+dTo,shown=more?ls:ls.slice(0,cut);
+    let h="",sec="";shown.forEach((l,i)=>{const s=fav.has(l)?"f":"a";if(s!==sec&&fav.size){sec=s;h+=`<div class="lbl mglbl">${s==="f"?"★ "+$t("Mina serier"):$t("Alla serier")}</div>`;}
+      if(more&&i===cut)h+=`<div class="lbl mglbl">${$t("Fler serier")}</div>`;
+      const key="s:"+l,open=isO(key),n=byL.get(l).length,c=lctry(l);MGKEYS.push(key);
+      // rad 1: serien, rad 2: land och antal matcher (så att inget viktigt försvinner när namnet kortas)
+      h+=`<div class="mgrp">${head(key,`${gFlag(c)}<span class="mgtx"><span class="mgname">${esc(lgShort(l,c))}</span><span class="mgmeta">${c?esc($t(c))+" · ":""}${n} ${n===1?$t("match"):$t("matcher")}</span></span>`,0,open)}${star(l)}</div>${open?`<div class="mgbody">${rows(byL.get(l))}</div>`:""}</div>`;});
+    if(cut<ls.length)h+=more?`<div class="mgmoreb"><button type="button" class="link" data-mgmore="0">${$t("Visa färre serier")}</button></div>`
+      :`<button type="button" class="mgmore" data-mgmore="1">${$t("Visa {0} serier till",[ls.length-cut])}<small>${esc($t("{0} med flera",[ls.slice(cut,cut+3).map(l=>$t(l)).join(", ")]))}</small></button>`;
     return`<div class="mgroups">${allBtn()}${h}</div>`;}
   // land: länder med stjärnmärkta serier först, sedan flest matcher
   // varje match hamnar under landet där den spelas, så en cup (t.ex. Conference League) delas upp på länderna
@@ -2425,7 +2457,7 @@ function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{
     const emp=open?ctryLeagues(c).filter(l=>!ls.includes(l)).sort((a,b)=>(fav.has(b)-fav.has(a))||(LT(a)-LT(b))||a.localeCompare(b,LANG)):[],showE=MGEMPTY.has(c);
     if(showE)ls.push(...emp);
     const eBtn=emp.length?`<div class="mgemptyb"><button type="button" class="link" data-mgempty="${esc(c)}">${showE?$t("Dölj serier utan matcher"):emp.length===1?$t("+ 1 serie utan matcher"):$t("+ {0} serier utan matcher",[emp.length])}</button></div>`:"";
-    return`<div class="mgrp">${head(key,`${gFlag(c)}<span class="mgname">${esc($t(c))}</span>`,cn(c),open)}</div>${open?`<div class="mgbody mgls">${ls.map(l=>{const LM=byCL.get(c).get(l);if(!LM)return`<div class="mgsub mgempty"><span class="mgsubb" aria-disabled="true"><span class="mgname">${esc($t(l))}</span><span class="mgn">${$t("inga matcher")}</span></span>${star(l)}</div>`;const lk="l:"+c+"|"+l,lo=isO(lk);return`<div class="mgsub"><button class="mgsubb" data-mgrp="${esc(lk)}" aria-expanded="${lo}"><span class="mgname">${esc($t(l))}</span><span class="mgn">${LM.length} ${LM.length===1?$t("match"):$t("matcher")}</span><svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>${star(l)}</div>${lo?`<div class="mglist">${rows(LM)}</div>`:""}`;}).join("")}${eBtn}</div>`:""}</div>`;}).join("")}</div>`;}
+    return`<div class="mgrp">${head(key,`${gFlag(c)}<span class="mgname">${esc($t(c))}</span>`,cn(c),open)}</div>${open?`<div class="mgbody mgls">${ls.map(l=>{const LM=byCL.get(c).get(l);if(!LM)return`<div class="mgsub mgempty"><span class="mgsubb" aria-disabled="true"><span class="mgname">${esc(lgShort(l,c))}</span><span class="mgn">${$t("inga matcher")}</span></span>${star(l)}</div>`;const lk="l:"+c+"|"+l,lo=isO(lk);return`<div class="mgsub"><button class="mgsubb" data-mgrp="${esc(lk)}" aria-expanded="${lo}"><span class="mgname">${esc(lgShort(l,c))}</span><span class="mgn">${LM.length} ${LM.length===1?$t("match"):$t("matcher")}</span><svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>${star(l)}</div>${lo?`<div class="mglist">${rows(LM)}</div>`:""}`;}).join("")}${eBtn}</div>`:""}</div>`;}).join("")}</div>`;}
 let MLQ=null,mlIO=null,DRC=null;
 let MEARLY={d:"",on:false};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mlearly]");if(b){MEARLY={d:today(),on:b.dataset.mlearly==="1"};const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});return;}const nx=e.target.closest&&e.target.closest("[data-mlnext]");if(nx){dFrom=dTo=nx.dataset.mlnext;CALW=monOf(dFrom);RANGE_PICK=null;const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}});
@@ -2436,7 +2468,9 @@ function mlMore(n){const q=MLQ;if(!q||!q.el.isConnected)return;const old=documen
   if(q.rh&&q.rh.size)q.el.querySelectorAll(":scope>.mrow[data-mrow]:not([style])").forEach(r=>{const x=q.rh.get(r.dataset.mrow);if(x)r.style.containIntrinsicSize=`auto ${x}px`;});
   const sen=document.getElementById("mlMore");if(sen&&"IntersectionObserver"in window){if(!mlIO)mlIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))(window.requestIdleCallback||(f=>setTimeout(f,16)))(()=>mlMore(25),{timeout:120});},{rootMargin:"1600px 0px"});mlIO.disconnect();mlIO.observe(sen);}}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-mlmore]"))mlMore(100);});
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-mgroup],[data-mqk],[data-mgrp],[data-favlg],[data-mgall],[data-mgempty]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-mgroup],[data-mqk],[data-mgrp],[data-favlg],[data-mgall],[data-mgempty],[data-mgmore]");if(!t)return;
+  if(t.dataset.mgmore){const on=t.dataset.mgmore==="1";MGMORE=on?dFrom+"|"+dTo:"";const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});
+    if(!on){const b=document.querySelector("[data-mgmore]");if(b){const r=b.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)b.scrollIntoView({block:"center",behavior:"instant"});}}return;}
   if(t.dataset.mgempty){const c=t.dataset.mgempty;if(MGEMPTY.has(c))MGEMPTY.delete(c);else MGEMPTY.add(c);const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});return;}
   if(t.dataset.mgall){const on=t.dataset.mgall==="1",S=MGSET||MOPEN;for(const k of MGKEYS){if(on){S.add(k);S.delete("!"+k);}else{S.delete(k);S.add("!"+k);}}const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});return;}
   if(t.dataset.mgroup){MGROUP=t.dataset.mgroup;try{store.set("fk-mgroup",MGROUP);}catch(x){}renderMatches();return;}

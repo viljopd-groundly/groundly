@@ -3349,7 +3349,11 @@
  "Centralamerika": "Mellemamerika",
  "Karibien": "Caribien",
  "lokal tid": "lokal tid",
- "+ 1 serie utan matcher": "+ 1 række uden kampe",
- "+ {0} serier utan matcher": "+ {0} rækker uden kampe",
- "Dölj serier utan matcher": "Skjul rækker uden kampe"
+ "+ 1 serie utan matcher": "+ 1 liga uden kampe",
+ "+ {0} serier utan matcher": "+ {0} ligaer uden kampe",
+ "Dölj serier utan matcher": "Skjul rækker uden kampe",
+ "Fler serier": "Flere ligaer",
+ "Visa färre serier": "Vis færre ligaer",
+ "Visa {0} serier till": "Vis {0} ligaer mere",
+ "{0} med flera": "{0} m.fl."
 }
