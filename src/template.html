@@ -1727,7 +1727,8 @@ let cityQ="",tiers=new Set();
 // sökning på lag, land eller serie i stället för ort: null | {t:"team"|"country"|"league", v, l}
 let MQ=null;
 // Matcher: gruppering (tid/land/serie), snabbval och stjärnmärkta serier
-let MGROUP=(()=>{try{const g=store.get("fk-mgroup");return["tid","land","serie"].includes(g)?g:"tid";}catch(e){return"tid";}})();let MQK="";const MOPEN=new Set();
+// MGROUP = användarens eget val (tom = inget valt). Utan eget val grupperas stora urval per serie och små per tid (MGEFF).
+let MGROUP=(()=>{try{const g=store.get("fk-mgroup");return["tid","land","serie"].includes(g)?g:"";}catch(e){return"";}})(),MGEFF=MGROUP||"tid";const MGAUTO=40;let MQK="";const MOPEN=new Set();
 const CONT={eu:"al ad am at az by be ba bg hr cy cz dk en ee fo fi fr ge de gi gr hu is il it kz xk lv li lt lu mt md me nl mk nir no pl pt ie ro ru sm sco rs sk si es se ch tr ua wal",
   nord:"se no dk fi is fo",sam:"ar bo br cl co ec py pe uy ve",nam:"ai ag aw bs bb bz bm vg ca ky cr cu cw dm do sv gd gt gy ht hn jm mx ms ni pa pr kn lc vc sr tt tc us vi",
   afr:"dz ao bj bw bf bi cm cv cf td km cg cd dj eg gq er sz et ga gm gh gn gw ci ke ls lr ly mg mw ml mr mu ma mz na ne ng rw st sn sc sl so za ss sd tz tg tn ug zm zw",
@@ -2361,12 +2362,13 @@ function renderMatchList(){
   // sent på kvällen när alla dagens matcher är spelade: visa vägen till nästa matchdag i stället för en tom lista
   if(!LIVE_ONLY&&!MEARLY.on&&dFrom===dTo&&dFrom===tdk&&byDay.size===1&&!tbd.length){const g=byDay.get(tdk);if(g&&g.every(x=>mPast(x[0])&&!(x[0].live&&!x[0].live.done))){const nd=nextDay(tdk);if(nd)items.push(`<div class="mlnext"><p>${$t("Alla dagens matcher är spelade.")}</p>${nextBtn(nd)}</div>`);}}
   if(tbd.length){items.push(`<div class="day">${$t("Datum ej spikat")}<span>${tbd.length} ${tbd.length===1?$t("match"):$t("matcher")}</span></div>`);tbd.forEach(x=>items.push(x));}
-  if(MGROUP!=="tid"&&matchView!=="double"&&!LIVE_ONLY){el.innerHTML=groupedHtml(sel,now,showKm);MLQ=null;return;}
+  MGEFF=MGROUP||(sel.length>=MGAUTO?"serie":"tid");document.querySelectorAll("#mGroupSeg [data-mgroup]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mgroup===MGEFF)));
+  if(MGEFF!=="tid"&&matchView!=="double"&&!LIVE_ONLY){el.innerHTML=groupedHtml(sel,now,showKm);MLQ=null;return;}
   el.innerHTML="";MLQ={items,i:0,now,km:showKm,el,left:sel.length};mlMore(30);}
 function MQK_L(){return{mylg:"★ "+$t("Mina serier"),near:$t("Nära mig"),nord:$t("Norden"),eu:$t("Europa"),sam:$t("Sydamerika"),nam:$t("Nord- och Centralamerika"),asia:$t("Asien och Oceanien"),afr:$t("Afrika")};}
 function mQuickHtml(){const srch=mSearching();const q=[["mylg","★ "+$t("Mina serier")],...(favList().length?[["fav","★ "+$t("Mina lag")]]:[]),...(homeTown?[["near",$t("Nära mig")]]:[]),["nord",$t("Norden")],["eu",$t("Europa")],["sam",$t("Sydamerika")],["nam",$t("Nord- och Centralamerika")],["asia",$t("Asien och Oceanien")],["afr",$t("Afrika")]];
   return q.filter(([k])=>!srch||k==="mylg"||k==="fav").map(([k,l])=>k==="fav"?`<button class="chip" data-favonly="1" aria-pressed="${favOnly}">${l}</button>`:`<button class="chip" data-mqk="${k}" aria-pressed="${MQK===k}">${esc(l)}</button>`).join("");}
-function mGroupHtml(){return[["tid",$t("Tid")],["land",$t("Land")],["serie",$t("Serie")]].map(([k,l])=>`<button type="button"${NY?' class="chip"':""} data-mgroup="${k}" aria-pressed="${MGROUP===k}">${l}</button>`).join("");}
+function mGroupHtml(){return[["tid",$t("Tid")],["land",$t("Land")],["serie",$t("Serie")]].map(([k,l])=>`<button type="button"${NY?' class="chip"':""} data-mgroup="${k}" aria-pressed="${MGEFF===k}">${l}</button>`).join("");}
 // alla serier per land i hela schemat (byggs en gång per schema) och deras nivå
 let CLG=null,CLT=new Map();function ctryLeagues(c){if(!CLG||CLG.m!==MATCHES){CLG={m:MATCHES,by:new Map()};CLT=new Map();
   // en serie hör till ett land om minst hälften av dess matcher spelas där (då hamnar inte landskamper och internationella cuper under värdlandet)
@@ -2375,6 +2377,8 @@ let CLG=null,CLT=new Map();function ctryLeagues(c){if(!CLG||CLG.m!==MATCHES){CLG
   for(const[comp,cm]of cnt){let tot=0,best="",bn=0;for(const[k,n]of cm){tot+=n;if(n>bn){bn=n;best=k;}}if(bn/tot>=0.5){let st=CLG.by.get(best);if(!st)CLG.by.set(best,st=new Set());st.add(comp);}}}
   return[...(CLG.by.get(c)||[])];}
 function gFlag(c){const id=c&&ntIdOf(c);return id&&FLAGS[id]?`<img class="mgflag" src="${FLAGS[id]}" alt="">`:`<span class="mgflag mgglobe" aria-hidden="true">🌍</span>`;}
+// de stora ligorna i den ordning de visas när matcherna grupperas per serie
+const LTOP=["Champions League","Premier League","La Liga","Serie A","Bundesliga","Ligue 1","Europa League","Conference League","Championship","Eredivisie","Primeira Liga","Scottish Premiership","Süper Lig","Pro League","Série A (Brasilien)","Liga Profesional","MLS","Saudi Pro League"];
 function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{if(tierOf(m)==="CUP")return 99;const n=parseInt(m.tier,10)||9;return(isW(C[m.home])?50:0)+n;};
   const rows=list=>{let h="",last="";list.sort((a,b)=>sortM(a[0],b[0])).forEach(x=>{const d=x[0].kickoff?koDay(x[0].kickoff):"";if(d!==last){last=d;h+=`<div class="mgday">${esc(d?dayLong(d).replace(/^./,s=>s.toUpperCase()):$t("Datum ej spikat"))}</div>`;}h+=matchRow(x[0],now,km?x[1]:-1);});return h;};
   const star=l=>`<button class="mgstar" data-favlg="${esc(l)}" aria-pressed="${fav.has(l)}" aria-label="${esc(fav.has(l)?$t("Ta bort {0} från dina serier",[l]):$t("Lägg till {0} i dina serier",[l]))}">${fav.has(l)?"★":"☆"}</button>`;
@@ -2383,7 +2387,11 @@ function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{
   const byL=new Map();sel.forEach(x=>{const l=x[0].comp||$t("Övrigt");if(!byL.has(l))byL.set(l,[]);byL.get(l).push(x);});
   const lctry=l=>{const m=byL.get(l)[0][0];return m.country||(C[m.home]||{}).c||"";};
   const ltier=l=>Math.min(...byL.get(l).map(x=>tnum(x[0])));const LT=l=>byL.has(l)?ltier(l):(CLT.get(l)??98);
-  if(MGROUP==="serie"){const ls=[...byL.keys()].sort((a,b)=>(fav.has(b)-fav.has(a))||ltier(a)-ltier(b)||byL.get(b).length-byL.get(a).length||a.localeCompare(b,LANG));
+  if(MGEFF==="serie"){
+    // ordning: dina serier, ditt lands två högsta serier, de stora ligorna, (för nordbor) grannländernas högsta serie, resten av ditt land, sedan nivå och antal matcher
+    const hc=homeCountry(),NORDC=["Sverige","Norge","Danmark","Finland","Island"],nord=NORDC.includes(hc);
+    const prank=l=>{if(fav.has(l))return 0;const c=lctry(l),t=ltier(l);if(c===hc&&t<=2)return 1;const i=LTOP.indexOf(l);if(i>=0)return 10+i;if(nord&&NORDC.includes(c)&&t<=1)return 40;if(c===hc)return 50;return 60;};
+    const ls=[...byL.keys()].sort((a,b)=>prank(a)-prank(b)||ltier(a)-ltier(b)||byL.get(b).length-byL.get(a).length||a.localeCompare(b,LANG));
     let h="",sec="";for(const l of ls){const s=fav.has(l)?"f":"a";if(s!==sec&&fav.size){sec=s;h+=`<div class="lbl mglbl">${s==="f"?"★ "+$t("Mina serier"):$t("Alla serier")}</div>`;}
       const key="s:"+l,open=MOPEN.has(key);
       h+=`<div class="mgrp">${head(key,`${gFlag(lctry(l))}<span class="mgname">${esc($t(l))}</span>`,byL.get(l).length,open)}${star(l)}</div>${open?`<div class="mgbody">${rows(byL.get(l))}</div>`:""}</div>`;}
