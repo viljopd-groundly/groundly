@@ -2396,7 +2396,9 @@ function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{
   const head=(key,inner,n,open)=>`<div class="mgh"><button class="mghb" data-mgrp="${esc(key)}" aria-expanded="${open}">${inner}${cnt(n)}<svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>`;
   const allBtn=()=>{const all=MGKEYS.length&&MGKEYS.every(isO);return`<div class="mgall"><button type="button" class="link" data-mgall="${all?0:1}">${all?$t("Stäng alla"):$t("Öppna alla")}</button></div>`;};
   const byL=new Map();sel.forEach(x=>{const l=x[0].comp||$t("Övrigt");if(!byL.has(l))byL.set(l,[]);byL.get(l).push(x);});
-  const lctry=l=>{const m=byL.get(l)[0][0];return m.country||(C[m.home]||{}).c||"";};
+  // matchens land (där den spelas). En serie hör till ett land bara om alla dess matcher spelas där; cuper över flera länder får jordglob.
+  const mctry=m=>m.country||(C[m.home]||{}).c||"";
+  const lctry=l=>{const a=byL.get(l),c0=mctry(a[0][0]);return a.every(x=>mctry(x[0])===c0)?c0:"";};
   const ltier=l=>Math.min(...byL.get(l).map(x=>tnum(x[0])));const LT=l=>byL.has(l)?ltier(l):(CLT.get(l)??98);
   if(MGEFF==="serie"){
     // ordning: dina serier, ditt lands två högsta serier, de stora ligorna, (för nordbor) grannländernas högsta serie, resten av ditt land, sedan nivå och antal matcher
@@ -2408,14 +2410,16 @@ function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{
       h+=`<div class="mgrp">${head(key,`${gFlag(lctry(l))}<span class="mgname">${esc($t(l))}</span>`,byL.get(l).length,open)}${star(l)}</div>${open?`<div class="mgbody">${rows(byL.get(l))}</div>`:""}</div>`;}
     return`<div class="mgroups">${allBtn()}${h}</div>`;}
   // land: länder med stjärnmärkta serier först, sedan flest matcher
-  const byC=new Map();for(const l of byL.keys()){const c=lctry(l)||$t("Övrigt");if(!byC.has(c))byC.set(c,[]);byC.get(c).push(l);}
-  const cn=c=>byC.get(c).reduce((s,l)=>s+byL.get(l).length,0),cf=c=>byC.get(c).some(l=>fav.has(l));
+  // varje match hamnar under landet där den spelas, så en cup (t.ex. Conference League) delas upp på länderna
+  const byCL=new Map();sel.forEach(x=>{const c=mctry(x[0])||$t("Övrigt"),l=x[0].comp||$t("Övrigt");let g=byCL.get(c);if(!g)byCL.set(c,g=new Map());if(!g.has(l))g.set(l,[]);g.get(l).push(x);});
+  const byC=new Map([...byCL].map(([c,g])=>[c,[...g.keys()]]));
+  const cn=c=>[...byCL.get(c).values()].reduce((s,a)=>s+a.length,0),cf=c=>byC.get(c).some(l=>fav.has(l));
   const cs=[...byC.keys()].sort((a,b)=>(cf(b)-cf(a))||cn(b)-cn(a)||$t(a).localeCompare($t(b),LANG));
   for(const c of cs){MGKEYS.push("c:"+c);for(const l of byC.get(c))MGKEYS.push("l:"+c+"|"+l);}
   return`<div class="mgroups">${allBtn()}${cs.map(c=>{const key="c:"+c,open=isO(key);const ls=[...byC.get(c)].sort((a,b)=>(fav.has(b)-fav.has(a))||ltier(a)-ltier(b)||a.localeCompare(b,LANG));
     // alla landets serier, även de utan matcher de valda dagarna (gråa)
     if(open){for(const l of ctryLeagues(c))if(!ls.includes(l))ls.push(l);ls.sort((a,b)=>(fav.has(b)-fav.has(a))||(LT(a)-LT(b))||a.localeCompare(b,LANG));}
-    return`<div class="mgrp">${head(key,`${gFlag(c)}<span class="mgname">${esc($t(c))}</span>`,cn(c),open)}</div>${open?`<div class="mgbody mgls">${ls.map(l=>{if(!byL.has(l))return`<div class="mgsub mgempty"><span class="mgsubb" aria-disabled="true"><span class="mgname">${esc($t(l))}</span><span class="mgn">${$t("inga matcher")}</span></span>${star(l)}</div>`;const lk="l:"+c+"|"+l,lo=isO(lk);return`<div class="mgsub"><button class="mgsubb" data-mgrp="${esc(lk)}" aria-expanded="${lo}"><span class="mgname">${esc($t(l))}</span><span class="mgn">${byL.get(l).length} ${byL.get(l).length===1?$t("match"):$t("matcher")}</span><svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>${star(l)}</div>${lo?`<div class="mglist">${rows(byL.get(l))}</div>`:""}`;}).join("")}</div>`:""}</div>`;}).join("")}</div>`;}
+    return`<div class="mgrp">${head(key,`${gFlag(c)}<span class="mgname">${esc($t(c))}</span>`,cn(c),open)}</div>${open?`<div class="mgbody mgls">${ls.map(l=>{const LM=byCL.get(c).get(l);if(!LM)return`<div class="mgsub mgempty"><span class="mgsubb" aria-disabled="true"><span class="mgname">${esc($t(l))}</span><span class="mgn">${$t("inga matcher")}</span></span>${star(l)}</div>`;const lk="l:"+c+"|"+l,lo=isO(lk);return`<div class="mgsub"><button class="mgsubb" data-mgrp="${esc(lk)}" aria-expanded="${lo}"><span class="mgname">${esc($t(l))}</span><span class="mgn">${LM.length} ${LM.length===1?$t("match"):$t("matcher")}</span><svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>${star(l)}</div>${lo?`<div class="mglist">${rows(LM)}</div>`:""}`;}).join("")}</div>`:""}</div>`;}).join("")}</div>`;}
 let MLQ=null,mlIO=null,DRC=null;
 let MEARLY={d:"",on:false};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mlearly]");if(b){MEARLY={d:today(),on:b.dataset.mlearly==="1"};const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});return;}const nx=e.target.closest&&e.target.closest("[data-mlnext]");if(nx){dFrom=dTo=nx.dataset.mlnext;CALW=monOf(dFrom);RANGE_PICK=null;const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}});
