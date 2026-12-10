@@ -994,7 +994,7 @@ body:has(#backPill:not([hidden])) .wrap::after{content:"";display:block;height:6
 /* uppskattad höjd nära den verkliga: annars hoppar sidan när korten ritas (Safari saknar scroll-förankring, det kändes som hack) */
 #tipsList>.tip{content-visibility:auto;contain-intrinsic-size:auto 380px}#repList>.rep{content-visibility:auto;contain-intrinsic-size:auto 300px}#arenaList>.tip,#clubList>.card{content-visibility:visible}
 /* matchlistan: rader utanför skärmen räknas inte om när man scrollar (det laggade) */
-#matchList>.mrow{content-visibility:auto;contain-intrinsic-size:auto 148px}
+#matchList>.mrow{content-visibility:auto;contain-intrinsic-size:auto 84px}
 /* det öppna kortet ritas alltid fullt, annars krymper sidan en bildruta när listan ritas om och skärmen hoppar */
 #clubList>.card.sel,#repList>.rep.open{content-visibility:visible;contain-intrinsic-size:none}
 .link.more{align-self:flex-start;margin-top:2px;font-weight:600;color:var(--accent)}
@@ -2369,7 +2369,11 @@ function renderMatchList(){
   if(tbd.length){items.push(`<div class="day">${$t("Datum ej spikat")}<span>${tbd.length} ${tbd.length===1?$t("match"):$t("matcher")}</span></div>`);tbd.forEach(x=>items.push(x));}
   MGEFF=MGROUP||(sel.length>=MGAUTO?"serie":"tid");document.querySelectorAll("#mGroupSeg [data-mgroup]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mgroup===MGEFF)));
   if(MGEFF!=="tid"&&matchView!=="double"&&!LIVE_ONLY){el.innerHTML=groupedHtml(sel,now,showKm);MLQ=null;return;}
-  el.innerHTML="";MLQ={items,i:0,now,km:showKm,el,left:sel.length};mlMore(30);}
+  // ritas listan om (nytt liveresultat, knapptryck): rita lika många rader som nyss och ge raderna sina gamla höjder,
+  // annars räknas rader ovanför skärmen med en uppskattad höjd och sidan hoppar (Safari)
+  const rh=new Map();{const rs=el.querySelectorAll(":scope>.mrow[data-mrow]");if(rs.length){const cs=getComputedStyle(rs[0]),pad=["paddingTop","paddingBottom","borderTopWidth","borderBottomWidth"].reduce((a,k)=>a+(parseFloat(cs[k])||0),0);rs.forEach(r=>{const h=r.getBoundingClientRect().height-pad;if(h>20)rh.set(r.dataset.mrow,+h.toFixed(2));});}}
+  const keepN=rh.size>30?items.filter(it=>typeof it!=="string"&&rh.has(it[0]._id)).length:0;
+  el.innerHTML="";MLQ={items,i:0,now,km:showKm,el,left:sel.length,rh};mlMore(Math.max(30,keepN));}
 function MQK_L(){return{mylg:"★ "+$t("Mina serier"),near:$t("Nära mig"),nord:$t("Norden"),eu:$t("Europa"),sam:$t("Sydamerika"),nam:$t("Nord- och Centralamerika"),asia:$t("Asien och Oceanien"),afr:$t("Afrika")};}
 function mQuickHtml(){const srch=mSearching();const q=[["mylg","★ "+$t("Mina serier")],...(favList().length?[["fav","★ "+$t("Mina lag")]]:[]),...(homeTown?[["near",$t("Nära mig")]]:[]),["nord",$t("Norden")],["eu",$t("Europa")],["sam",$t("Sydamerika")],["nam",$t("Nord- och Centralamerika")],["asia",$t("Asien och Oceanien")],["afr",$t("Afrika")]];
   return q.filter(([k])=>!srch||k==="mylg"||k==="fav").map(([k,l])=>k==="fav"?`<button class="chip" data-favonly="1" aria-pressed="${favOnly}">${l}</button>`:`<button class="chip" data-mqk="${k}" aria-pressed="${MQK===k}">${esc(l)}</button>`).join("");}
@@ -2429,6 +2433,7 @@ function mlMore(n){const q=MLQ;if(!q||!q.el.isConnected)return;const old=documen
   let h="",c=0;while(q.i<q.items.length&&c<n){const it=q.items[q.i++];if(typeof it==="string")h+=it;else{h+=matchRow(it[0],q.now,q.km?it[1]:-1);c++;q.left--;}}
   if(q.i<q.items.length)h+=`<div id="mlMore" class="mlmore"><button class="btn small" data-mlmore="1">${$t("Visa fler matcher ({0} till)",[q.left])}</button></div>`;
   q.el.insertAdjacentHTML("beforeend",h);
+  if(q.rh&&q.rh.size)q.el.querySelectorAll(":scope>.mrow[data-mrow]:not([style])").forEach(r=>{const x=q.rh.get(r.dataset.mrow);if(x)r.style.containIntrinsicSize=`auto ${x}px`;});
   const sen=document.getElementById("mlMore");if(sen&&"IntersectionObserver"in window){if(!mlIO)mlIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))(window.requestIdleCallback||(f=>setTimeout(f,16)))(()=>mlMore(25),{timeout:120});},{rootMargin:"1600px 0px"});mlIO.disconnect();mlIO.observe(sen);}}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-mlmore]"))mlMore(100);});
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-mgroup],[data-mqk],[data-mgrp],[data-favlg],[data-mgall],[data-mgempty]");if(!t)return;
