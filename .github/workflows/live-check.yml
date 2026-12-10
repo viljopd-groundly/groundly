@@ -42,3 +42,17 @@ jobs:
           for t in $(echo "$TEAMS" | tr ',' ' '); do
             curl -s -m 30 -H "x-apisports-key: $(echo "$KEY" | tr -d '[:space:]')" "https://v3.football.api-sports.io/fixtures?team=$t&last=1" | python3 -c 'import json,sys; j=json.load(sys.stdin); [print(f["fixture"]["id"], f["fixture"]["date"], f["fixture"]["status"]["short"], f["fixture"]["status"]["elapsed"], f["teams"]["home"]["name"], f["goals"]["home"], "-", f["goals"]["away"], f["teams"]["away"]["name"], f["league"]["name"]) for f in j.get("response",[])]; print("fel:", j.get("errors")) if j.get("errors") else None'
           done
+      - name: Dagens matcher direkt från API-Football (samma anrop som live-tjänsten gör)
+        env:
+          KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: |
+          d=$(date -u +%F)
+          curl -s -m 60 -H "x-apisports-key: $(echo "$KEY" | tr -d '[:space:]')" "https://v3.football.api-sports.io/fixtures?date=$d" -o day.json
+          python3 - <<'PY'
+          import json,os,collections
+          raw=open("day.json","rb").read();j=json.loads(raw)
+          r=j.get("response") or []
+          c=collections.Counter(f["fixture"]["status"]["short"] for f in r)
+          print("bytes:",len(raw),"matcher:",len(r),"fel:",j.get("errors"),"results:",j.get("results"),"paging:",j.get("paging"))
+          print("status:",dict(c.most_common()))
+          PY
