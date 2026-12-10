@@ -29,12 +29,18 @@ async function refreshDay(key0) {
     const list = [];
     for (const d of days) list.push(...await fetchDone(key0, d));
     DAY = { at: Date.now(), list };
+    // sparas också i Cloudflares cache, så att en nystartad server har listan direkt (och den finns kvar om API:t krånglar)
+    await caches.default.put(DAYKEY, new Response(JSON.stringify(DAY), { headers: { "Cache-Control": "public, max-age=129600" } }));
   } catch (e) { DAY = { at: Date.now() - 8 * 60e3, list: DAY ? DAY.list : [] }; } // behåll det vi har och försök igen om två minuter
 }
-function dayDone(key0, ctx) {
-  if ((!DAY || Date.now() - DAY.at >= 10 * 60e3) && !DAYP) { DAYP = refreshDay(key0).finally(() => { DAYP = null; }); ctx.waitUntil(DAYP); }
+const DAYKEY = new Request("https://groundly-live.cache/day");
+async function dayDone(key0, ctx, force) {
+  if (!DAY) { try { const r = await caches.default.match(DAYKEY); if (r) { const x = await r.json(); if (x && Array.isArray(x.list)) DAY = x; } } catch (e) {} }
+  if ((force || !DAY || Date.now() - DAY.at >= 10 * 60e3) && !DAYP) { DAYP = refreshDay(key0).finally(() => { DAYP = null; }); ctx.waitUntil(DAYP); }
   return DAY ? DAY.list : [];
 }
+// matcher som försvinner ur livelistan har oftast just tagit slut: då hämtas dagens färdigspelade direkt
+let LASTLIVE = null;
 // mål och röda kort: [minut, tillägg, lag-id, spelare, typ] där typ är G (mål), P (straff), O (självmål), R (rött kort)
 const evs = f => (Array.isArray(f.events) ? f.events : []).map(e => {
   const d = String(e.detail || ""), t = e.type === "Goal" ? (/Own/i.test(d) ? "O" : /Penalty/i.test(d) && !/Missed/i.test(d) ? "P" : /Missed/i.test(d) ? "" : "G") : e.type === "Card" && /Red/i.test(d) ? "R" : "";
@@ -97,7 +103,9 @@ export default {
         await new Promise(res => setTimeout(res, 1200 * tries));
       }
       if (!r.ok || err) throw new Error("api " + r.status + " " + (err ? Object.entries(j.errors).map(([k, v]) => k + ": " + String(v).slice(0, 90)).join("; ") : "") + " (" + tries + " försök)");
-      const done = dayDone(key0, ctx);
+      const ids = new Set((j.response || []).map(f => f.fixture.id));
+      const ended = !!LASTLIVE && [...LASTLIVE].some(id => !ids.has(id)); LASTLIVE = ids;
+      const done = await dayDone(key0, ctx, ended);
       body = JSON.stringify({ t: Date.now(), f: tries, d: done, m: (j.response || []).map(f => [f.fixture.id, f.teams.home.id, f.teams.away.id, f.goals.home, f.goals.away, f.fixture.status.short, f.fixture.status.elapsed, f.fixture.status.extra || 0, evs(f)]) });
       GOOD = { at: Date.now(), body };
     } catch (e) {

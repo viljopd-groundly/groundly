@@ -1752,7 +1752,7 @@ let MATCHES=[],dbState="loading",META=null;
 // säsongen 2026/27 i de stora ligorna, från öppen data (openfootball, CC0): [hemma, borta, avspark|null, datum, resultat, serie, nivå]
 let FIXTURES=[],FX_UPDATED=null,DBM=null,dbFailed=false;
 // säsongsdatan ligger i en egen fil som uppdateras varje natt
-function remergeMatches(){setTimeout(()=>{try{(window.requestIdleCallback||(f=>f()))(()=>{try{upIndex();}catch(e){}try{MATCHES.forEach(m=>{mTs(m);if(m.kickoff)koDay(m.kickoff);});}catch(e){}});}catch(e){}},50);if(DBM===null&&!dbFailed&&!FIXTURES.length)return;MATCHES=mergeFixtures(DBM||[]);if(MATCHES.length)setTimeout(()=>{try{if(Date.now()-LIVE_LAST>90e3)livePoll();}catch(e){}},0);dbState=MATCHES.length?"ready":(dbFailed?"none":"empty");render();}
+function remergeMatches(){setTimeout(()=>{try{(window.requestIdleCallback||(f=>f()))(()=>{try{upIndex();}catch(e){}try{MATCHES.forEach(m=>{mTs(m);if(m.kickoff)koDay(m.kickoff);});}catch(e){}});}catch(e){}},50);if(DBM===null&&!dbFailed&&!FIXTURES.length)return;MATCHES=applyLocks(mergeFixtures(DBM||[]));if(MATCHES.length)setTimeout(()=>{try{if(Date.now()-LIVE_LAST>90e3)livePoll();}catch(e){}},0);dbState=MATCHES.length?"ready":(dbFailed?"none":"empty");render();}
 let flagsP=null;function loadFlags(){FLAGS_ON=true;return flagsP||(flagsP=fetch("data/flags.json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;Object.assign(FLAGS0,j);Object.keys(j).forEach(k=>{if(k.startsWith("nt-")){FLAGS0["u21-"+k.slice(3)]=j[k];FLAGS0["w"+k]=j[k];}});setTimeout(()=>{try{render();}catch(e){}},0);}).catch(()=>{}));}
 let mapsP=null;function loadMaps(){return mapsP||(mapsP=fetch("data/maps.json").then(r=>r.json()).then(j=>{for(const k in j)if(MAPS[k]){MAPS[k].path=j[k].path;if(j[k].path2)MAPS[k].path2=j[k].path2;}}).catch(()=>{mapsP=null;}));}
 // kommande matcher först (mindre fil), äldre resultat när appen är igång. Faller tillbaka på hela fixtures.json.
@@ -5258,6 +5258,10 @@ function hypeCandidates(){if(dbState!=="ready")return[];const now=Date.now(),end
     sc+=Math.min(30,((h&&h.cap)||0)/3000);return{m,sc};}).sort((x,y)=>y.sc-x.sc).map(x=>x.m);}
 // nedräkning: minuter de sista timmarna, avrundade timmar under ett dygn, sedan dagar (och timmar om det inte är jämnt)
 // ---------- liveresultat ----------
+// slutresultat som appen har sett låses på telefonen direkt vid slutsignal och visas tills nattens data har matchen (högst fyra dygn)
+function doneGet(){try{return JSON.parse(store.get("fk-done")||"{}")||{};}catch(e){return{};}}
+function lockScore(m){if(!m||!m._id||!m.score)return;try{const d=doneGet();if(d[m._id]&&d[m._id][0]===m.score)return;d[m._id]=[m.score,Date.now()];const cut=Date.now()-4*864e5;for(const k in d)if(!(d[k][1]>cut))delete d[k];store.set("fk-done",JSON.stringify(d));}catch(e){}}
+function applyLocks(list){const d=doneGet();if(!Object.keys(d).length)return list;for(const m of list){const x=m._id&&d[m._id];if(x&&!m.score){m.score=x[0];m.live={st:"FT",min:90,x:0,done:true,ev:[]};}}return list;}
 // Mellanhanden (cloudflare/live) ger alla pågående matcher i världen; vi frågar en gång i minuten när någon av
 // våra matcher kan pågå och sidan syns. Ställningen läggs på matchen (m.live, m.score) tills nattens körning tar över.
 let LIVE_T=0,LIVE_API=null,LIVE_LAST=0;const LIVE_ST={HT:"Halvtid",BT:"Paus",P:"Straffar",SUSP:"Avbruten",INT:"Avbruten"};
@@ -5275,10 +5279,10 @@ async function livePoll(){clearTimeout(LIVE_T);if(!LIVE_URL)return;if(document.h
     for(const m of MATCHES)if(m.kickoff){const t=Date.parse(m.kickoff);if(t>Date.now()-24*36e5&&t<d1)byPair.set(m.home+"|"+m.away,m);}
     let ch=false;let shCh=false;for(const [fid,h,a,gh,ga,st,min,x,ev0] of (j.m||[])){const H=LIVE_API[h],A=LIVE_API[a];if(!H||!A)continue;const m=byPair.get(H+"|"+A);if(!m||gh==null||(!m.live&&m.score))continue;// har matchen redan slutresultat från natten rör vi den inte
       const done=/^(FT|AET|PEN)$/.test(st),sc=`${gh}–${ga}`;const ev=(Array.isArray(ev0)?ev0:[]).map(([mi,ex,tid,pl,t])=>[ex?mi+"+"+ex:mi,t==="O"?"OG":t,pl||"",tid===h?"h":"a"]);const nl={st,min,x,done,ev};
-      if(!m.live||m.live.min!==min||m.live.st!==st||m.score!==sc||JSON.stringify(m.live.ev||[])!==JSON.stringify(ev)){ch=true;if(m._id===msId)shCh=true;m.live=nl;m.score=sc;}}
+      if(!m.live||m.live.min!==min||m.live.st!==st||m.score!==sc||JSON.stringify(m.live.ev||[])!==JSON.stringify(ev)){ch=true;if(m._id===msId)shCh=true;m.live=nl;m.score=sc;}if(done)lockScore(m);}
     // dagens färdigspelade matcher som inte längre finns i livelistan (t.ex. efter omladdning av appen)
     for(const [fid,h,a,gh,ga] of (j.d||[])){const H=LIVE_API[h],A=LIVE_API[a];if(!H||!A||gh==null)continue;const m=byPair.get(H+"|"+A);if(!m||m.score&&!m.live)continue;
-      const sc=`${gh}–${ga}`;if(!m.live||!m.live.done||m.score!==sc){ch=true;m.live={st:"FT",min:90,x:0,done:true,ev:(m.live&&m.live.ev)||[]};m.score=sc;}}
+      const sc=`${gh}–${ga}`;if(!m.live||!m.live.done||m.score!==sc){ch=true;m.live={st:"FT",min:90,x:0,done:true,ev:(m.live&&m.live.ev)||[]};m.score=sc;}lockScore(m);}
     if(shCh)try{refreshMatchSheet();}catch(e){}
     if(ch)liveRefresh();}catch(e){}
   LIVE_T=setTimeout(livePoll,60000);}
