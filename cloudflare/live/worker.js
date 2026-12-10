@@ -6,18 +6,34 @@
 const API = "https://v3.football.api-sports.io/fixtures?live=all";
 const CACHE_S = 60;
 let MEM = null, GOOD = null, DAY = null;
-// dagens färdigspelade matcher (en hämtning var tionde minut), så att resultat finns kvar även när de lämnat livelistan
-async function dayDone(key0) {
-  if (DAY && Date.now() - DAY.at < 10 * 60e3) return DAY.list;
-  try {
-    const d = new Date().toISOString().slice(0, 10);
+// dagens färdigspelade matcher (en hämtning var tionde minut), så att resultat finns kvar även när de lämnat livelistan.
+// Hämtas i bakgrunden efter livesvaret: API-Football spärrar ofta ett anrop som kommer direkt efter ett annat ("rateLimit"),
+// så vi väntar en stund och försöker igen några gånger. Före 08 UTC tas även gårdagen med (sena matcher i Amerika).
+let DAYP = null;
+async function fetchDone(key0, d) {
+  for (let i = 1; i <= 5; i++) {
+    await new Promise(res => setTimeout(res, 1500 * i));
     const r = await fetch("https://v3.football.api-sports.io/fixtures?date=" + d, { headers: { "x-apisports-key": key0 } });
-    const j = await r.json();
-    if (j.errors && Object.keys(j.errors).length) throw new Error("api");
-    const list = (j.response || []).filter(f => /^(FT|AET|PEN)$/.test(f.fixture.status.short)).map(f => [f.fixture.id, f.teams.home.id, f.teams.away.id, f.goals.home, f.goals.away]);
+    const j = await r.json().catch(() => ({}));
+    const errs = j && j.errors && (Array.isArray(j.errors) ? j.errors.length : Object.keys(j.errors).length);
+    if (r.status === 429 || (errs && j.errors.rateLimit)) continue;
+    if (!r.ok || errs) throw new Error("api");
+    return (j.response || []).filter(f => /^(FT|AET|PEN)$/.test(f.fixture.status.short)).map(f => [f.fixture.id, f.teams.home.id, f.teams.away.id, f.goals.home, f.goals.away]);
+  }
+  throw new Error("rateLimit");
+}
+async function refreshDay(key0) {
+  try {
+    const now = new Date(), days = [now.toISOString().slice(0, 10)];
+    if (now.getUTCHours() < 8) days.push(new Date(now - 864e5).toISOString().slice(0, 10));
+    const list = [];
+    for (const d of days) list.push(...await fetchDone(key0, d));
     DAY = { at: Date.now(), list };
-  } catch (e) { if (!DAY) DAY = { at: Date.now() - 8 * 60e3, list: [] }; else DAY.at = Date.now() - 8 * 60e3; } // nytt försök om två minuter
-  return DAY.list;
+  } catch (e) { DAY = { at: Date.now() - 8 * 60e3, list: DAY ? DAY.list : [] }; } // behåll det vi har och försök igen om två minuter
+}
+function dayDone(key0, ctx) {
+  if ((!DAY || Date.now() - DAY.at >= 10 * 60e3) && !DAYP) { DAYP = refreshDay(key0).finally(() => { DAYP = null; }); ctx.waitUntil(DAYP); }
+  return DAY ? DAY.list : [];
 }
 // mål och röda kort: [minut, tillägg, lag-id, spelare, typ] där typ är G (mål), P (straff), O (självmål), R (rött kort)
 const evs = f => (Array.isArray(f.events) ? f.events : []).map(e => {
@@ -81,7 +97,7 @@ export default {
         await new Promise(res => setTimeout(res, 1200 * tries));
       }
       if (!r.ok || err) throw new Error("api " + r.status + " " + (err ? Object.entries(j.errors).map(([k, v]) => k + ": " + String(v).slice(0, 90)).join("; ") : "") + " (" + tries + " försök)");
-      const done = await dayDone(key0);
+      const done = dayDone(key0, ctx);
       body = JSON.stringify({ t: Date.now(), f: tries, d: done, m: (j.response || []).map(f => [f.fixture.id, f.teams.home.id, f.teams.away.id, f.goals.home, f.goals.away, f.fixture.status.short, f.fixture.status.elapsed, f.fixture.status.extra || 0, evs(f)]) });
       GOOD = { at: Date.now(), body };
     } catch (e) {
