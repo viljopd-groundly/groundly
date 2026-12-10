@@ -2634,8 +2634,6 @@
  "Paus": "Pause",
  "Straffar": "Straffer",
  "Avbruten": "Avbrutt",
- "Välj sista dagen i perioden.": "Velg siste dag i perioden.",
- "Tryck på en dag – eller på två för att välja en period, t.ex. en helg.": "Trykk på en dag – eller to for å velge en periode, f.eks. en helg.",
  "Föregående vecka": "Forrige uke",
  "Nästa vecka": "Neste uke",
  "v.": "uke",
@@ -2728,7 +2726,6 @@
  "ingen live": "ingen live",
  "Spelar just nu": "Spiller nå",
  "Live: tabellen räknar med {0} pågående och nyss spelade matcher": "Live: tabellen regner med {0} pågående og nettopp spilte kamper",
- "Dra över flera dagar för att välja en period.": "Dra over flere dager for å velge en periode.",
  "Tidigare resor ({0})": "Tidligere turer ({0})",
  "1 resa": "1 tur",
  "{n} resor": "{n} turer",
@@ -3355,5 +3352,8 @@
  "Fler serier": "Flere serier",
  "Visa färre serier": "Vis færre serier",
  "Visa {0} serier till": "Vis {0} serier til",
- "{0} med flera": "{0} m.fl."
+ "{0} med flera": "{0} m.fl.",
+ "Välj period": "Velg periode",
+ "Tryck på första dagen": "Trykk på den første dagen",
+ "Tryck på sista dagen": "Trykk på den siste dagen"
 }

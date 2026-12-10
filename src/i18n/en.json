@@ -2668,8 +2668,6 @@
  "Paus": "Break",
  "Straffar": "Pens",
  "Avbruten": "Suspended",
- "Välj sista dagen i perioden.": "Pick the last day of the period.",
- "Tryck på en dag – eller på två för att välja en period, t.ex. en helg.": "Tap a day – or two to pick a period, e.g. a weekend.",
  "Föregående vecka": "Previous week",
  "Nästa vecka": "Next week",
  "v.": "wk",
@@ -2762,7 +2760,6 @@
  "ingen live": "no live",
  "Spelar just nu": "Playing now",
  "Live: tabellen räknar med {0} pågående och nyss spelade matcher": "Live: the table includes {0} ongoing and just-finished matches",
- "Dra över flera dagar för att välja en period.": "Drag across several days to pick a period.",
  "Tidigare resor ({0})": "Past trips ({0})",
  "1 resa": "1 trip",
  "{n} resor": "{n} trips",
@@ -3387,5 +3384,8 @@
  "Fler serier": "More leagues",
  "Visa färre serier": "Show fewer leagues",
  "Visa {0} serier till": "Show {0} more leagues",
- "{0} med flera": "{0} and more"
+ "{0} med flera": "{0} and more",
+ "Välj period": "Choose dates",
+ "Tryck på första dagen": "Tap the first day",
+ "Tryck på sista dagen": "Tap the last day"
 }

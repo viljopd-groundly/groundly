@@ -688,7 +688,13 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .cday .c{font-size:calc(10.5px*var(--fs));color:var(--muted);font-weight:600;background:var(--soft);border-radius:99px;padding:1px 7px;min-width:14px;text-align:center}.cday.past .n{opacity:.55}.cday.dim{opacity:.35}
 .cday.on .n{background:var(--accent);color:#0b1a12;opacity:1}.cday.on .c{color:var(--accent)}.cday.r,.cday.drag{background:color-mix(in srgb,var(--accent) 16%,transparent)}.calg .cday{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .calt{white-space:nowrap}.calnav{flex-shrink:0;margin-left:auto}.calh{flex-wrap:wrap;row-gap:8px}.calmode{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:6px 0 0;padding:8px;background:none;border:0;border-top:1px solid var(--line);color:var(--accent);font:600 calc(14px*var(--fs)) var(--f-body);cursor:pointer}.calmode .ic{width:16px;height:16px}.calmode .ic.down{transform:rotate(90deg)}.calmode .ic.up{transform:rotate(-90deg)}
-.calhint{margin:6px 6px 2px;font-size:calc(13px*var(--fs));color:var(--muted)}
+.calfoot{display:flex;align-items:stretch;margin:6px 0 0;border-top:1px solid var(--line)}
+.calfoot .calmode{border-top:0;margin:0;flex:1 1 0;min-width:0}
+.calfoot .calmode+.calmode{border-left:1px solid var(--line)}
+.calfoot.picking{align-items:center;justify-content:space-between;gap:10px;padding:6px 4px 0 8px}
+.calpick{margin:0;font:600 calc(14px*var(--fs)) var(--f-body);color:var(--accent)}
+.calx{background:none;border:0;padding:8px 10px;color:var(--muted);font:600 calc(14px*var(--fs)) var(--f-body);cursor:pointer}
+.mcal.picking{box-shadow:0 0 0 2px var(--accent)}
 .radin{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-weight:600}.radin input{font:500 calc(15px*var(--fs)) var(--f-body);color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:10px;padding:0 12px;height:40px;box-sizing:border-box;width:104px;min-width:0}.radin input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.msgo{width:100%;margin-top:18px;justify-content:center}html.msopen{overflow:hidden}
 .tripdelask{display:grid;gap:4px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--soft);box-shadow:inset 0 0 0 2px #c0392b}.tripdelask .actions{margin-top:6px}.btn.danger{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
 .recap{margin:6px 0 4px;padding:12px 14px;border-radius:12px;background:var(--soft)}.recapnums{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px}.recapnums span{display:grid;line-height:1.15;font-size:13px;color:var(--muted)}.tripok{color:var(--accent);font-weight:800}.recapnums b{font-size:22px;white-space:nowrap;color:var(--fg);font-family:var(--f-display,inherit)}
@@ -2227,7 +2233,7 @@ async function locateWithClaude(){const nq=norm(cityQ);if(!sampleFn||!nq)return;
   renderMatches();}
 // ---------- kalender i Matcher ----------
 // Veckorad med antal matcher per dag (efter sökning och filter). Tryck på månaden för hela månaden; där väljer två tryck en period.
-let CALW=null,CAL_MONTH=false,CALM=null,RANGE_PICK=null,CALC=null;
+let CALW=null,CAL_MONTH=false,CALM=null,RANGE_PICK=null,RANGE_MODE=false,CALC=null;
 const monOf=k=>{const d=new Date(k+"T12:00:00");const w=(d.getDay()+6)%7;return addDays(k,-w);};
 const calWeek=k=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+3-((d.getDay()+6)%7));const y=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-y)/864e5-3+((y.getDay()+6)%7))/7);};
 function mPass(m,place){if(!gOkM(m))return false;if(tiers.size&&!tiers.has(tierOf(m)))return false;if(MQ&&!mqOk(m))return false;if(MQK&&!mqkOk(m))return false;
@@ -2242,31 +2248,35 @@ function mCalHtml(place){const t=today();if(!CALW)CALW=monOf(dFrom);
     const cnt=mDayCounts(start,end,place);let g="";for(let k=start;k<=end;k=addDays(k,1))g+=cell(k,cnt[k],k.slice(0,7)!==first.slice(0,7));
     const title=new Date(first+"T12:00:00").toLocaleDateString(LANG,{month:"long"}),yr=first.slice(0,4);
     return`<div class="calh"><span class="calt">${esc(title)}<small>${yr}</small></span><div class="calnav"><button type="button" data-calnav="-1" aria-label="${$t("Föregående")}">‹</button><button type="button" class="ct" data-caltoday="1">${$t("I dag")}</button><button type="button" data-calnav="1" aria-label="${$t("Nästa")}">›</button></div></div>
-      <div class="calg">${wd.map((x,i)=>`<i${i>4?' class="we"':""}>${esc(x)}</i>`).join("")}${g}</div><button type="button" class="calmode" data-calm="0" aria-expanded="true">${ic("chev","up")} ${$t("Visa en vecka")}</button>${RANGE_PICK?`<p class="calhint">${$t("Välj sista dagen i perioden.")}</p>`:calHintOn()?`<p class="calhint">${$t("Tryck på en dag – eller på två för att välja en period, t.ex. en helg.")}</p>`:""}`;}
+      <div class="calg">${wd.map((x,i)=>`<i${i>4?' class="we"':""}>${esc(x)}</i>`).join("")}${g}</div>${calFoot(`<button type="button" class="calmode" data-calm="0" aria-expanded="true">${ic("chev","up")} ${$t("Visa en vecka")}</button>`)}`;}
   const end=addDays(CALW,6),cnt=mDayCounts(CALW,end,place);let g="";for(let k=CALW;k<=end;k=addDays(k,1))g+=cell(k,cnt[k],false);
   const title=new Date(addDays(CALW,3)+"T12:00:00").toLocaleDateString(LANG,{month:"long"});
   return`<div class="calh"><span class="calt">${esc(title)}<small>${$t("v.")} ${calWeek(CALW)}</small></span><div class="calnav"><button type="button" data-calnav="-1" aria-label="${$t("Föregående vecka")}">‹</button><button type="button" class="ct" data-caltoday="1">${$t("I dag")}</button><button type="button" data-calnav="1" aria-label="${$t("Nästa vecka")}">›</button></div></div>
-    <div class="calg">${wd.map((x,i)=>`<i${i>4?' class="we"':""}>${esc(x)}</i>`).join("")}${g}</div><button type="button" class="calmode" data-calm="1" aria-expanded="false">${ic("chev","down")} ${$t("Visa hela månaden")}</button>${calHintOn()?`<p class="calhint">${$t("Dra över flera dagar för att välja en period.")}</p>`:""}`;}
-// tipset om att välja flera dagar: bara de tre första gångerna man öppnar Matcher, och aldrig mer när man väl har valt en period
-let CALHINT=null;function calHintOn(){if(dFrom!==dTo){if(CALHINT!==false)try{store.set("fk-calhint","99");}catch(e){}CALHINT=false;}
-  if(CALHINT===null){let n=0;try{n=+(store.get("fk-calhint")||0)||0;if(n<99)store.set("fk-calhint",String(++n));}catch(e){}CALHINT=n<=3;}return CALHINT;}
+    <div class="calg">${wd.map((x,i)=>`<i${i>4?' class="we"':""}>${esc(x)}</i>`).join("")}${g}</div>${calFoot(`<button type="button" class="calmode" data-calm="1" aria-expanded="false">${ic("chev","down")} ${$t("Visa hela månaden")}</button>`)}`;}
+// period: tryck på "Välj period" och sedan på första och sista dagen (att dra över dagarna, eller skift-klicka på datorn, fungerar också).
+// Ett vanligt tryck väljer alltid bara en dag, både i vecko- och månadsvyn.
+const calFoot=mb=>RANGE_MODE?`<div class="calfoot picking"><p class="calpick" role="status">${RANGE_PICK?$t("Tryck på sista dagen"):$t("Tryck på första dagen")}</p><button type="button" class="calx" data-calrange="0">${$t("Avbryt")}</button></div>`
+  :`<div class="calfoot">${mb}<button type="button" class="calmode" data-calrange="1">${ic("calendar")} ${$t("Välj period")}</button></div>`;
 const nf0=n=>n>=1000?(Math.round(n/100)/10).toLocaleString(LANG)+"k":String(n);
 // flera dagar: dra över dagarna (mus eller finger), eller skift-klicka på datorn
 let CAL_DRAG=null,CAL_NOCLICK=0;
 const calDayAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest&&el.closest("#datePresets [data-cday]");return c?c.dataset.cday:null;};
 const calPreview=(a,b)=>{const[lo,hi]=a<=b?[a,b]:[b,a];document.querySelectorAll("#datePresets [data-cday]").forEach(c=>{const k=c.dataset.cday;c.classList.toggle("drag",a!==b&&k>=lo&&k<=hi);});};
 document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest("#datePresets [data-cday]");if(!c||e.button>0)return;CAL_DRAG={a:c.dataset.cday,b:c.dataset.cday,id:e.pointerId};});
-document.addEventListener("pointermove",e=>{if(!CAL_DRAG||e.pointerId!==CAL_DRAG.id)return;const d=calDayAt(e.clientX,e.clientY);if(d&&d!==CAL_DRAG.b){CAL_DRAG.b=d;calPreview(CAL_DRAG.a,d);}});
+document.addEventListener("pointermove",e=>{if(!CAL_DRAG&&RANGE_MODE&&RANGE_PICK&&e.pointerType==="mouse"){const d=calDayAt(e.clientX,e.clientY);calPreview(RANGE_PICK,d||RANGE_PICK);return;}if(!CAL_DRAG||e.pointerId!==CAL_DRAG.id)return;const d=calDayAt(e.clientX,e.clientY);if(d&&d!==CAL_DRAG.b){CAL_DRAG.b=d;calPreview(CAL_DRAG.a,d);}});
 document.addEventListener("pointerup",e=>{if(!CAL_DRAG||e.pointerId!==CAL_DRAG.id)return;const{a,b}=CAL_DRAG;CAL_DRAG=null;if(a===b)return;
-  const[lo,hi]=a<=b?[a,b]:[b,a];dFrom=lo;dTo=hi;RANGE_PICK=null;CALW=monOf(dFrom);CAL_NOCLICK=Date.now();{const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}});
+  const[lo,hi]=a<=b?[a,b]:[b,a];dFrom=lo;dTo=hi;RANGE_PICK=null;RANGE_MODE=false;CALW=monOf(dFrom);CAL_NOCLICK=Date.now();{const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}});
 document.addEventListener("pointercancel",()=>{if(CAL_DRAG){CAL_DRAG=null;calPreview("","");}});
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-cday],[data-calnav],[data-caltoday],[data-calm]");if(!t||!t.closest("#datePresets"))return;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-cday],[data-calnav],[data-caltoday],[data-calm],[data-calrange]");if(!t||!t.closest("#datePresets"))return;
   if(t.dataset.cday&&Date.now()-CAL_NOCLICK<400)return;
-  if(t.dataset.cday&&e.shiftKey&&dFrom){const d=t.dataset.cday;const[lo,hi]=d<dFrom?[d,dTo]:[dFrom,d];dFrom=lo;dTo=hi;RANGE_PICK=null;CALW=monOf(dFrom);{const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}return;}
-  if(t.dataset.cday){const d=t.dataset.cday;if(CAL_MONTH){if(RANGE_PICK&&d>=RANGE_PICK){dFrom=RANGE_PICK;dTo=d;RANGE_PICK=null;CALW=monOf(dFrom);}else{RANGE_PICK=d;dFrom=dTo=d;}}else{dFrom=dTo=d;RANGE_PICK=null;}}
+  if(t.dataset.cday&&e.shiftKey&&dFrom){const d=t.dataset.cday;const[lo,hi]=d<dFrom?[d,dTo]:[dFrom,d];dFrom=lo;dTo=hi;RANGE_PICK=null;RANGE_MODE=false;CALW=monOf(dFrom);{const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}return;}
+  if(t.dataset.cday){const d=t.dataset.cday;if(RANGE_MODE&&!RANGE_PICK){RANGE_PICK=d;dFrom=dTo=d;}
+    else if(RANGE_MODE){const[lo,hi]=d<RANGE_PICK?[d,RANGE_PICK]:[RANGE_PICK,d];dFrom=lo;dTo=hi;RANGE_PICK=null;RANGE_MODE=false;CALW=monOf(dFrom);}
+    else{dFrom=dTo=d;RANGE_PICK=null;}}
+  else if(t.dataset.calrange){RANGE_MODE=t.dataset.calrange==="1";RANGE_PICK=null;}
   else if(t.dataset.calnav){const n=+t.dataset.calnav;if(CAL_MONTH){const d=new Date((CALM||dFrom.slice(0,7)+"-01")+"T12:00:00");d.setMonth(d.getMonth()+n);CALM=dayKey(d).slice(0,7)+"-01";renderMatches();return;}CALW=addDays(CALW||monOf(dFrom),7*n);renderMatches();return;}
-  else if(t.dataset.caltoday){dFrom=dTo=today();CALW=monOf(dFrom);CAL_MONTH=false;RANGE_PICK=null;CALM=null;}
-  else if(t.dataset.calm){CAL_MONTH=t.dataset.calm==="1";RANGE_PICK=null;CALM=dFrom.slice(0,7)+"-01";if(!CAL_MONTH)CALW=monOf(dFrom);renderMatches();
+  else if(t.dataset.caltoday){dFrom=dTo=today();CALW=monOf(dFrom);CAL_MONTH=false;RANGE_PICK=null;RANGE_MODE=false;CALM=null;}
+  else if(t.dataset.calm){CAL_MONTH=t.dataset.calm==="1";CALM=dFrom.slice(0,7)+"-01";if(!CAL_MONTH)CALW=monOf(dFrom);renderMatches();
     // när kalendern krymper eller växer: se till att hela kalendern syns
     requestAnimationFrame(()=>{const c=document.getElementById("datePresets");if(!c)return;const tb=document.querySelector(".topbar");const off=(tb&&getComputedStyle(tb).position!=="static"?tb.getBoundingClientRect().bottom:0)+10;const r=c.getBoundingClientRect();
       if(r.top<off||r.bottom>innerHeight)scrollTo({top:Math.max(0,scrollY+r.top-off),behavior:"smooth"});});return;}
@@ -2324,7 +2334,7 @@ function renderMatchList(){
   {const q=document.getElementById("mQuick");if(q)q.innerHTML=mQuickHtml();const g=document.getElementById("mGroupSeg");if(g){if(NY)g.className="chips nymgroup";g.innerHTML=mGroupHtml();g.hidden=matchView==="double";}}
   {const lv=liveList();if(!lv.length)LIVE_ONLY=false;const lr=document.getElementById("liveRow");if(lr){lr.hidden=!lv.length||matchView!=="list";lr.innerHTML=lv.length?`<button class="chip livechip" type="button" data-liveonly="1" aria-pressed="${LIVE_ONLY}">${$t("Live")} <b>${lv.length}</b></button>`:"";}}
   const place=resolvePlace();
-  document.getElementById("datePresets").innerHTML=mCalHtml(place);document.getElementById("datePresets").hidden=LIVE_ONLY;{const g=document.getElementById("mGroupSeg");if(g&&LIVE_ONLY)g.hidden=true;}const hasQ=!!norm(cityQ);
+  document.getElementById("datePresets").innerHTML=mCalHtml(place);document.getElementById("datePresets").classList.toggle("picking",RANGE_MODE);document.getElementById("datePresets").hidden=LIVE_ONLY;{const g=document.getElementById("mGroupSeg");if(g&&LIVE_ONLY)g.hidden=true;}const hasQ=!!norm(cityQ);
   document.getElementById("radiusLbl").textContent=$t("Avstånd från {0} · uppskattad bilväg",[place&&place.ll?place.name:cityQ]);
   document.getElementById("radiusLbl").hidden=!hasQ;document.getElementById("radiusChips").hidden=!hasQ;
   const RADII=RADII_FOR();const isCustom=!RADII.some(r=>radEq(r,radius));
@@ -2460,7 +2470,7 @@ function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{
     return`<div class="mgrp">${head(key,`${gFlag(c)}<span class="mgname">${esc($t(c))}</span>`,cn(c),open)}</div>${open?`<div class="mgbody mgls">${ls.map(l=>{const LM=byCL.get(c).get(l);if(!LM)return`<div class="mgsub mgempty"><span class="mgsubb" aria-disabled="true"><span class="mgname">${esc(lgShort(l,c))}</span><span class="mgn">${$t("inga matcher")}</span></span>${star(l)}</div>`;const lk="l:"+c+"|"+l,lo=isO(lk);return`<div class="mgsub"><button class="mgsubb" data-mgrp="${esc(lk)}" aria-expanded="${lo}"><span class="mgname">${esc(lgShort(l,c))}</span><span class="mgn">${LM.length} ${LM.length===1?$t("match"):$t("matcher")}</span><svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>${star(l)}</div>${lo?`<div class="mglist">${rows(LM)}</div>`:""}`;}).join("")}${eBtn}</div>`:""}</div>`;}).join("")}</div>`;}
 let MLQ=null,mlIO=null,DRC=null;
 let MEARLY={d:"",on:false};
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mlearly]");if(b){MEARLY={d:today(),on:b.dataset.mlearly==="1"};const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});return;}const nx=e.target.closest&&e.target.closest("[data-mlnext]");if(nx){dFrom=dTo=nx.dataset.mlnext;CALW=monOf(dFrom);RANGE_PICK=null;const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mlearly]");if(b){MEARLY={d:today(),on:b.dataset.mlearly==="1"};const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});return;}const nx=e.target.closest&&e.target.closest("[data-mlnext]");if(nx){dFrom=dTo=nx.dataset.mlnext;CALW=monOf(dFrom);RANGE_PICK=null;RANGE_MODE=false;const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}});
 function mlMore(n){const q=MLQ;if(!q||!q.el.isConnected)return;const old=document.getElementById("mlMore");if(old)old.remove();
   let h="",c=0;while(q.i<q.items.length&&c<n){const it=q.items[q.i++];if(typeof it==="string")h+=it;else{h+=matchRow(it[0],q.now,q.km?it[1]:-1);c++;q.left--;}}
   if(q.i<q.items.length)h+=`<div id="mlMore" class="mlmore"><button class="btn small" data-mlmore="1">${$t("Visa fler matcher ({0} till)",[q.left])}</button></div>`;

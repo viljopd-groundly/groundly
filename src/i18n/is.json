@@ -2634,8 +2634,6 @@
  "Paus": "Hlé",
  "Straffar": "Vító",
  "Avbruten": "Frestað",
- "Välj sista dagen i perioden.": "Veldu síðasta dag tímabilsins.",
- "Tryck på en dag – eller på två för att välja en period, t.ex. en helg.": "Ýttu á dag – eða tvo til að velja tímabil, t.d. helgi.",
  "Föregående vecka": "Fyrri vika",
  "Nästa vecka": "Næsta vika",
  "v.": "vika",
@@ -2728,7 +2726,6 @@
  "ingen live": "ekki í beinni",
  "Spelar just nu": "Spilar núna",
  "Live: tabellen räknar med {0} pågående och nyss spelade matcher": "Í beinni: taflan telur með {0} leiki í gangi og nýlokna",
- "Dra över flera dagar för att välja en period.": "Dragðu yfir nokkra daga til að velja tímabil.",
  "Tidigare resor ({0})": "Fyrri ferðir ({0})",
  "1 resa": "1 ferð",
  "{n} resor": "{n} ferðir",
@@ -3355,5 +3352,8 @@
  "Fler serier": "Fleiri deildir",
  "Visa färre serier": "Sýna færri deildir",
  "Visa {0} serier till": "Sýna {0} deildir til viðbótar",
- "{0} med flera": "{0} o.fl."
+ "{0} med flera": "{0} o.fl.",
+ "Välj period": "Velja tímabil",
+ "Tryck på första dagen": "Ýttu á fyrsta daginn",
+ "Tryck på sista dagen": "Ýttu á síðasta daginn"
 }

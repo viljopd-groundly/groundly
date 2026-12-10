@@ -2634,8 +2634,6 @@
  "Paus": "Przerwa",
  "Straffar": "Karne",
  "Avbruten": "Przerwany",
- "Välj sista dagen i perioden.": "Wybierz ostatni dzień okresu.",
- "Tryck på en dag – eller på två för att välja en period, t.ex. en helg.": "Stuknij dzień – albo dwa, aby wybrać okres, np. weekend.",
  "Föregående vecka": "Poprzedni tydzień",
  "Nästa vecka": "Następny tydzień",
  "v.": "tydz.",
@@ -2728,7 +2726,6 @@
  "ingen live": "brak na żywo",
  "Spelar just nu": "Gra teraz",
  "Live: tabellen räknar med {0} pågående och nyss spelade matcher": "Na żywo: tabela uwzględnia {0} trwających i właśnie zakończonych meczów",
- "Dra över flera dagar för att välja en period.": "Przeciągnij przez kilka dni, aby wybrać okres.",
  "Tidigare resor ({0})": "Poprzednie podróże ({0})",
  "1 resa": "1 podróż",
  "{n} resor": "{n} podróży",
@@ -3355,5 +3352,8 @@
  "Fler serier": "Więcej lig",
  "Visa färre serier": "Pokaż mniej lig",
  "Visa {0} serier till": "Pokaż więcej lig ({0})",
- "{0} med flera": "{0} i inne"
+ "{0} med flera": "{0} i inne",
+ "Välj period": "Wybierz okres",
+ "Tryck på första dagen": "Dotknij pierwszego dnia",
+ "Tryck på sista dagen": "Dotknij ostatniego dnia"
 }

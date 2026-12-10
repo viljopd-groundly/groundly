@@ -2634,8 +2634,6 @@
  "Paus": "Tauko",
  "Straffar": "Rangaistukset",
  "Avbruten": "Keskeytetty",
- "Välj sista dagen i perioden.": "Valitse jakson viimeinen päivä.",
- "Tryck på en dag – eller på två för att välja en period, t.ex. en helg.": "Napauta päivää – tai kahta valitaksesi jakson, esim. viikonlopun.",
  "Föregående vecka": "Edellinen viikko",
  "Nästa vecka": "Seuraava viikko",
  "v.": "vk",
@@ -2728,7 +2726,6 @@
  "ingen live": "ei livenä",
  "Spelar just nu": "Pelaa nyt",
  "Live: tabellen räknar med {0} pågående och nyss spelade matcher": "Live: taulukossa on mukana {0} käynnissä olevaa ja juuri päättynyttä ottelua",
- "Dra över flera dagar för att välja en period.": "Valitse jakso vetämällä useamman päivän yli.",
  "Tidigare resor ({0})": "Aiemmat matkat ({0})",
  "1 resa": "1 matka",
  "{n} resor": "{n} matkaa",
@@ -3355,5 +3352,8 @@
  "Fler serier": "Lisää sarjoja",
  "Visa färre serier": "Näytä vähemmän sarjoja",
  "Visa {0} serier till": "Näytä {0} sarjaa lisää",
- "{0} med flera": "{0} ym."
+ "{0} med flera": "{0} ym.",
+ "Välj period": "Valitse aikaväli",
+ "Tryck på första dagen": "Napauta ensimmäistä päivää",
+ "Tryck på sista dagen": "Napauta viimeistä päivää"
 }
