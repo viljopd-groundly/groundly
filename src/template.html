@@ -4802,22 +4802,28 @@ function citySugg(){const box=document.getElementById("citySug");const nq=norm(c
   hits.sort((a,b)=>(norm(b)===nq)-(norm(a)===nq));
   const h=mqHits(cityEl.value);const isSel=(t,v)=>MQ&&MQ.t===t&&MQ.v===v;
   const grp=(lbl,arr)=>arr.length?`<div class="sgl">${lbl}</div>`+arr.map(([t,v,l,sub])=>`<button type="button" class="chip" data-mqpick="${esc(t)}" data-mqv="${esc(v)}" data-mql="${esc(l)}" aria-pressed="${isSel(t,v)}">${esc(l)}${sub?`<small>${esc(sub)}</small>`:""}</button>`).join(""):"";
-  const html=(hits.length?`<div class="sgl">${$t("Städer")}</div>`+hits.map(c=>`<button type="button" class="chip" data-citypick="${esc(c)}" aria-pressed="${!MQ&&norm(cityQ)===norm(c)}">${esc(c)}</button>`).join(""):"")
+  const rg=regionHits(cityEl.value);
+  const html=(rg.length?`<div class="sgl">${$t("Regioner")}</div>`+rg.map(k=>`<button type="button" class="chip" data-mqkpick="${k}" aria-pressed="${MQK===k}">${esc(MQK_L()[k])}</button>`).join(""):"")+(hits.length?`<div class="sgl">${$t("Städer")}</div>`+hits.map(c=>`<button type="button" class="chip" data-citypick="${esc(c)}" aria-pressed="${!MQ&&norm(cityQ)===norm(c)}">${esc(c)}</button>`).join(""):"")
     +grp($t("Lag"),h.teams)+grp($t("Länder"),h.ctry)+grp($t("Serier och cuper"),h.comps);
   if(!html){box.hidden=true;return;}
   if(box.innerHTML!==html)box.innerHTML=html;box.hidden=false;}// rör inte knapparna om inget ändrats (annars kan ett tryck missas)
 function pickMQ(t,v,l){mWiden();MQ={t,v,l};cityEl.value=l;cityQ="";document.getElementById("cityClear").hidden=false;document.getElementById("citySug").hidden=true;cityEl.blur();renderMatches();}
+// regioner i sökfältet: "Europa", "Norden", "Afrika" … föreslår snabbvalet för regionen i stället för en ort med det namnet
+const REG_SYN={nord:["Skandinavien"],nam:["Nordamerika","Centralamerika","Karibien"],asia:["Asien","Oceanien"]};
+function regionHits(q,exact){const nq=norm(q);if(!nq||(!exact&&nq.length<3))return[];const L=MQK_L();
+  return Object.keys(L).filter(k=>k!=="mylg"&&k!=="near").filter(k=>[L[k],...(REG_SYN[k]||[]).map(x=>$t(x))].some(x=>{const v=norm(x);return exact?v===nq:(v.startsWith(nq)||(" "+v).includes(" "+nq));}));}
+function pickRegion(k){MQ=null;cityQ="";cityEl.value="";document.getElementById("cityClear").hidden=true;document.getElementById("citySug").hidden=true;cityEl.blur();MQK=k;mWiden();renderMatches();}
 // skriven text utan att välja i listan: exakt namn på land/serie/lag (och inte en känd ort) blir en sådan sökning
 function mqExact(txt){const nq=norm(txt);if(!nq||CITY_LIST.some(c=>normC(c)===nq)||GEO[txt])return null;const h=mqHits(txt);
   for(const x of [...h.ctry,...h.comps,...h.teams])if(norm(x[2])===nq||norm(x[1])===nq)return{t:x[0],v:x[1],l:x[2]};return null;}
 function pickCity(c){mWiden();MQ=null;cityEl.value=c;cityQ=c;document.getElementById("cityClear").hidden=false;document.getElementById("citySug").hidden=true;cityEl.blur();renderMatches();}
-cityEl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(cT);if(cityEl.value.trim()&&!MQ&&!cityQ)mWiden();MQ=mqExact(cityEl.value.trim());cityQ=MQ?"":cityEl.value.trim();
+cityEl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(cT);{const rx=regionHits(cityEl.value.trim(),true);if(rx.length===1){pickRegion(rx[0]);return;}}if(cityEl.value.trim()&&!MQ&&!cityQ)mWiden();MQ=mqExact(cityEl.value.trim());cityQ=MQ?"":cityEl.value.trim();
     // halvskrivet stadsnamn ("Lond") blir den stad appen hittade ("London")
     if(cityQ){const pl=resolvePlace();if(pl&&pl.ll&&pl.name&&norm(pl.name)!==norm(cityQ)){cityQ=pl.name;cityEl.value=pl.name;}}document.getElementById("citySug").hidden=true;cityEl.blur();renderMatches();}});
 cityEl.addEventListener("blur",()=>setTimeout(()=>{document.getElementById("citySug").hidden=true;if(mPend)renderMatches();},200));
 cityEl.addEventListener("input",citySugg);
 document.getElementById("citySug").addEventListener("pointerdown",e=>e.preventDefault());
-document.getElementById("citySug").addEventListener("click",e=>{const b=e.target.closest("[data-citypick]");if(b){pickCity(b.dataset.citypick);return;}const q2=e.target.closest("[data-mqpick]");if(q2)pickMQ(q2.dataset.mqpick,q2.dataset.mqv,q2.dataset.mql);});
+document.getElementById("citySug").addEventListener("click",e=>{const rk=e.target.closest("[data-mqkpick]");if(rk){pickRegion(rk.dataset.mqkpick);return;}const b=e.target.closest("[data-citypick]");if(b){pickCity(b.dataset.citypick);return;}const q2=e.target.closest("[data-mqpick]");if(q2)pickMQ(q2.dataset.mqpick,q2.dataset.mqv,q2.dataset.mql);});
 let cT;cityEl.addEventListener("input",()=>{clearTimeout(cT);cT=setTimeout(()=>{const v=cityEl.value.trim();if(v&&!MQ&&!cityQ)mWiden();MQ=mqExact(v);cityQ=MQ?"":v;document.getElementById("cityClear").hidden=!v;citySugg();
   // medan förslagen visas ritas matchlistan inte om (den ligger ändå bakom tangentbordet) – då svarar ett tryck på ett förslag direkt
   if(!document.getElementById("citySug").hidden&&document.activeElement===cityEl)mPend=true;else renderMatches();},300);});
