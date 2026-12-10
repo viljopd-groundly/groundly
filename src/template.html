@@ -1712,7 +1712,7 @@ const CONFS=[["UEFA",$t("Europa")],["CONMEBOL",$t("Sydamerika")],["CONCACAF",$t(
 const CONF_L=Object.fromEntries(CONFS);
 const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/ß/g,"ss").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
-const fmtCap=n=>n?(LANG==="sv"?String(n).replace(/\B(?=(\d{3})+(?!\d))/g," "):Number(n).toLocaleString(LOC)):null;
+const fmtCap=n=>n?(LANG==="sv"?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0"):Number(n).toLocaleString(LOC)):null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const tierPill=(t,label,hl)=>{if(t==="EC")return`<span class="pill ec">${$t("Europacup")}</span>`;if(!t)return"";const c=t==1?"t1":t==2?"t2":"t3";const txt=$t("{0}Nivå {1}",[esc(label?lgT(label)+" · ":""),t]);
   // serien leder till tabellen när det finns en
@@ -2076,7 +2076,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     <dt>${$t("Grundad")}</dt><dd>${c.f?`<span class="num">${c.f}</span>`:$t("Ingen uppgift")}</dd>
     <dt>${$t("Serie")}</dt><dd>${c.l?esc(lgT(c.l))+(c.t?$t(" (nivå {0})",[c.t]):""):$t("Ingen uppgift")}${!isAi&&!c.v?` <span class="meta">${$t("– senast kända")}</span>`:""}</dd>
     ${seasonRows(c)}<dt>${$t("Hemmaarena")}</dt><dd>${c.s?esc(c.s):c.l==="U21-landslag"?$t("Varierande arenor runt om i landet"):$t("Ingen uppgift")}</dd>
-    <dt>${$t("Kapacitet")}</dt><dd>${c.cap?`<span class="num">${fmtCap(c.cap)}</span> ${$t("platser")}`:$t("Ingen uppgift")}</dd>${surfaceRow(c)}
+    <dt>${$t("Kapacitet")}</dt><dd>${c.cap?`${fmtCap(c.cap)} ${$t("platser")}`:$t("Ingen uppgift")}</dd>${surfaceRow(c)}
     ${isAi?"":ratingRow(c)+travelRows(c)+commRow(c)}
     ${c.nick?`<dt>${$t("Smeknamn")}</dt><dd>${esc(c.nick)}</dd>`:""}${webRow(c)}
     ${isAi?"":similarRow(c)}
