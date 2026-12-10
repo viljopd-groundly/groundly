@@ -2385,10 +2385,10 @@ function gFlag(c){const id=c&&ntIdOf(c);return id&&FLAGS[id]?`<img class="mgflag
 // de stora ligorna i den ordning de visas när matcherna grupperas per serie
 const LTOP=["Champions League","Premier League","La Liga","Serie A","Bundesliga","Ligue 1","Europa League","Conference League","Championship","Eredivisie","Primeira Liga","Scottish Premiership","Süper Lig","Pro League","Série A (Brasilien)","Liga Profesional","MLS","Saudi Pro League"];
 function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{if(tierOf(m)==="CUP")return 99;const n=parseInt(m.tier,10)||9;return(isW(C[m.home])?50:0)+n;};
-  // en dag i urvalet: ingen dagrubrik inne i varje grupp. Sökning, Mina lag, Mina serier och Nära mig: grupperna är öppna från början.
+  // en dag i urvalet: ingen dagrubrik inne i varje grupp. Sökning (även på ort), Mina lag, Mina serier och Nära mig: grupperna är öppna från början.
   const oneDay=new Set(sel.map(x=>x[0].kickoff?koDay(x[0].kickoff):"")).size===1;
-  const auto=!!MQ||(favOnly&&favList().length>0)||MQK==="mylg"||MQK==="near";
-  if(auto){const sig=JSON.stringify([MQ,MQK,favOnly]);if(sig!==MOPENAsig){MOPENA=new Set();MOPENAsig=sig;}}MGSET=auto?MOPENA:MOPEN;
+  const auto=!!MQ||!!(cityQ&&norm(cityQ))||(favOnly&&favList().length>0)||MQK==="mylg"||MQK==="near";
+  if(auto){const sig=JSON.stringify([MQ,MQK,favOnly,norm(cityQ||""),radius]);if(sig!==MOPENAsig){MOPENA=new Set();MOPENAsig=sig;}}MGSET=auto?MOPENA:MOPEN;
   const isO=k=>MGSET.has(k)||(auto&&!MGSET.has("!"+k));MGKEYS=[];
   const rows=list=>{let h="",last="";list.sort((a,b)=>sortM(a[0],b[0])).forEach(x=>{const d=x[0].kickoff?koDay(x[0].kickoff):"";if(d!==last&&!oneDay){last=d;h+=`<div class="mgday">${esc(d?dayLong(d).replace(/^./,s=>s.toUpperCase()):$t("Datum ej spikat"))}</div>`;}h+=matchRow(x[0],now,km?x[1]:-1);});return h;};
   const star=l=>`<button class="mgstar" data-favlg="${esc(l)}" aria-pressed="${fav.has(l)}" aria-label="${esc(fav.has(l)?$t("Ta bort {0} från dina serier",[l]):$t("Lägg till {0} i dina serier",[l]))}">${fav.has(l)?"★":"☆"}</button>`;
