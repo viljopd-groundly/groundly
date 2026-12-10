@@ -2377,7 +2377,7 @@ function renderMatchList(){
 function MQK_L(){return{mylg:"★ "+$t("Mina serier"),near:$t("Nära mig"),nord:$t("Norden"),eu:$t("Europa"),sam:$t("Sydamerika"),nam:$t("Nord- och Centralamerika"),asia:$t("Asien och Oceanien"),afr:$t("Afrika")};}
 function mQuickHtml(){const srch=mSearching();const q=[["mylg","★ "+$t("Mina serier")],...(favList().length?[["fav","★ "+$t("Mina lag")]]:[]),...(homeTown?[["near",$t("Nära mig")]]:[]),["nord",$t("Norden")],["eu",$t("Europa")],["sam",$t("Sydamerika")],["nam",$t("Nord- och Centralamerika")],["asia",$t("Asien och Oceanien")],["afr",$t("Afrika")]];
   return q.filter(([k])=>!srch||k==="mylg"||k==="fav").map(([k,l])=>k==="fav"?`<button class="chip" data-favonly="1" aria-pressed="${favOnly}">${l}</button>`:`<button class="chip" data-mqk="${k}" aria-pressed="${MQK===k}">${esc(l)}</button>`).join("");}
-function mGroupHtml(){return[["tid",$t("Tid")],["land",$t("Land")],["serie",$t("Serie")]].map(([k,l])=>`<button type="button"${NY?' class="chip"':""} data-mgroup="${k}" aria-pressed="${MGEFF===k}">${l}</button>`).join("");}
+function mGroupHtml(){return[["tid",$t("Tid")],["serie",$t("Serie")],["land",$t("Land")]].map(([k,l])=>`<button type="button"${NY?' class="chip"':""} data-mgroup="${k}" aria-pressed="${MGEFF===k}">${l}</button>`).join("");}
 // alla serier per land i hela schemat (byggs en gång per schema) och deras nivå
 let CLG=null,CLT=new Map();function ctryLeagues(c){if(!CLG||CLG.m!==MATCHES){CLG={m:MATCHES,by:new Map()};CLT=new Map();
   // en serie hör till ett land om minst hälften av dess matcher spelas där (då hamnar inte landskamper och internationella cuper under värdlandet)
