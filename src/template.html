@@ -707,7 +707,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .msg{display:flex;flex-direction:column;gap:6px;margin-top:10px}.msr{display:flex;justify-content:space-between;gap:12px;font-size:calc(14px*var(--fs));border-top:1px dashed var(--line);padding-top:6px}.msr span{color:var(--muted)}.msr b{text-align:right;font-weight:600}
 .obex{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;margin:4px 0 8px;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
 .obex>.pill{align-self:flex-start}
-.mineex{margin-top:14px}.msshare{margin:2px 0 10px}.mineex .obex{margin:10px 0 12px}.obtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.obtiles div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column}
+.mineex{margin-top:14px}.yrstats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.msshare{margin:2px 0 10px}.mineex .obex{margin:10px 0 12px}.obtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.obtiles div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column}
 .obtiles b{font:700 calc(18px*var(--fs)) var(--f-mono);color:var(--accent)}.obtiles span{font-size:calc(11px*var(--fs));color:var(--muted)}
 .obrow{display:flex;flex-direction:column;gap:1px;font-size:calc(14px*var(--fs));border-top:1px dashed var(--line);padding-top:7px}.obrow>.meta:first-child{font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .blogo{border-radius:9px;object-fit:cover;width:34px;height:34px;display:block}
@@ -5646,7 +5646,7 @@ function renderHome0(){const el=document.getElementById("homeBody");if(!el)retur
   const nyIn=NY&&myState==="ready";document.documentElement.classList.toggle("nyin",nyIn);
   // testversionen: inloggade får ingen välkomsttext; överst nästa resa, dina lag och helgens tips
   const hasTrip=myTrips().some(t=>!tripIsDone(t));const ord=nyIn?(hasTrip?["nexttrip","myteams","weekend"]:["myteams","weekend","nexttrip"]).concat(homeOrder().filter(k=>!["nexttrip","weekend","intro"].includes(k))):(myState==="none"&&favList().length?["myteams"]:[]).concat(homeOrder());
-  const html=(fresh&&!nyIn?introHtml(true):"")+modAlertHtml()+moveHtml()+ob+tlAskHtml()+remindHtml()+activityHtml()+ord.filter(k=>k==="myteams"||!(fresh&&k==="intro")&&homeOn(k,!!ob)).map(k=>{try{return HOME_FN[k]();}catch(e){return"";}}).join("")+homeCustBar();
+  const html=(fresh&&!nyIn?introHtml(true):"")+modAlertHtml()+moveHtml()+ob+yearShareHtml()+tlAskHtml()+remindHtml()+activityHtml()+ord.filter(k=>k==="myteams"||!(fresh&&k==="intro")&&homeOn(k,!!ob)).map(k=>{try{return HOME_FN[k]();}catch(e){return"";}}).join("")+homeCustBar();
   // ritas bara om när innehållet faktiskt ändrats (under laddningen anropas detta många gånger med samma innehåll; varje omritning fick sidan att hacka)
   const wide=innerWidth>=1024;if(el._html===html&&el._wide===wide&&el.childElementCount)return;el._html=html;el._wide=wide;
   const sx=[...el.querySelectorAll(".wkrow,.hscroll")].map(r=>r.scrollLeft);const oldImg=keepImgs(el);
@@ -5728,6 +5728,22 @@ document.addEventListener("click",e=>{const bh=e.target.closest&&e.target.closes
   RESA_TAB="plan";RESA_ADDTO=null;if(NY){NY_RT_SET=true;NY_RT_MINE=true;}TRIP_X.add(id);goTop("resa");TRIP_FROMHOME={hy};renderResa();
   const go=()=>{const el=document.querySelector(`[data-tripx="${CSS.escape(id)}"]`);if(!el)return;const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-stickyOff(tb))});};
   requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,350);});
+// ---------- Ditt fotbollsår: i december (och till 15 januari för förra året) lyfts säsongskortet fram på startsidan ----------
+// Bara för den som loggat matcher det året. "Inte nu" eller "Dela" döljer rutan för det året (sparas i telefonen).
+function recapYear(){const d=new Date(),m=d.getMonth();return m===11?d.getFullYear():m===0&&d.getDate()<=15?d.getFullYear()-1:null;}
+function yearShareHtml(){const y=recapYear();if(!y||myState!=="ready")return"";try{if(store.get("fk-yr")===String(y))return"";}catch(e){}
+  const att=(MY.attended||[]).filter(a=>String(a.date||"").startsWith(String(y)));if(!att.length)return"";
+  const ar=new Set(),ct=new Set();att.forEach(a=>{const hc=a.home&&C[a.home];const v=a.venue||(hc&&hc.s)||a.homeName;if(v)ar.add(arenaKey(v));const c=a.country||(hc&&hc.c);if(c)ct.add(c);});
+  return`<article class="tip season yrcard"><div class="sechead"><h2 class="name">${$t("Ditt fotbollsår {0}",[y])}</h2></div>
+    <div class="stats yrstats"><div><b>${att.length}</b><span>${$tn(att.length,"match","matcher")}</span></div><div><b>${ar.size}</b><span>${$tn(ar.size,"arena","arenor")}</span></div><div><b>${ct.size}</b><span>${$tn(ct.size,"land","länder")}</span></div></div>
+    <p class="meta">${$t("Gör en bild av årets matcher och dela den med vänner och familj.")}</p>
+    <div class="actions"><button class="btn primary small" data-yrshare="${y}">${ic("share")} ${$t("Dela säsongskortet")}</button><button class="btn small" data-yrno="${y}">${$t("Inte nu")}</button></div></article>`;}
+// öppnar säsongskortet (Min fotboll → Varit på) för året, uppfällt och i synhåll
+function openSeasonShare(y){seasonYear=y;NY_SEASON_OPEN=true;mySub="been";mySubAuto=false;setMode("mine");
+  const go=()=>{const d=document.querySelector(".nyseason");if(!d)return;d.open=true;const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,d.getBoundingClientRect().top+scrollY-(typeof stickyOff==="function"?stickyOff(tb):80)-8),behavior:"instant"});};
+  requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,400);}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-yrshare],[data-yrno]");if(!b)return;const y=b.dataset.yrshare||b.dataset.yrno;
+  try{store.set("fk-yr",String(y));}catch(x){}if(b.dataset.yrshare)openSeasonShare(+y);else renderHome();});
 // tre saker man gör i appen: planera och boka, logga, och communityn
 function introHtml(fresh){const tile=(attr,icon,t,sub)=>`<button class="itile" ${attr}>${ic(icon)}<b>${t}</b><small>${sub}</small></button>`;
   return`<article class="tip howto">${fresh?`<div class="howeye">${$t("Ny här?")}</div>`:""}<h2 class="name">${$t("Så funkar Groundly")}</h2><p class="howsub">${$t("Tre saker du gör i appen. Tryck för att börja.")}</p>
@@ -7163,6 +7179,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(navigator.share){try{await navigator.share({title,text,url});return;}catch(x){if(x&&x.name==="AbortError")return;}}
   try{await navigator.clipboard.writeText(text+"\n"+url);toast($t("Länken är kopierad."),"check");}catch(x){toast(url);}});
 // länk från en påminnelse: ?go=mine öppnar Min fotboll, ?go=hem startsidan (där "Var du där?" visas)
+// ?go=season (påminnelsen om Ditt fotbollsår) öppnar säsongskortet när kontot har laddats
+{const g=new URLSearchParams(location.search).get("go");if(g==="season"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}
+  let n=0;const t=()=>{if(myState==="ready"){openSeasonShare(recapYear()||new Date().getFullYear());return;}if(myState==="none"){setMode("mine");return;}if(++n<40)setTimeout(t,500);};setTimeout(t,300);}}
 {const g=new URLSearchParams(location.search).get("go");if(g==="mine"||g==="hem"||g==="resa"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}setTimeout(()=>{try{setMode(g);window.scrollTo({top:0});}catch(e){}},0);}}
 // quizlänk från en kompis: ?q=KOD startar samma frågor, ?q=dagens öppnar quizet
 {const q=new URLSearchParams(location.search).get("q");if(q){try{const u=new URL(location.href);u.searchParams.delete("q");history.replaceState(null,"",u.toString());}catch(e){}setTimeout(()=>{if(q==="dagens"){setMode("quiz");return;}const pc=parseCode(q);if(pc){startNormal(pc.cat,pc.lvl,pc.seed,true);}setMode("quiz");try{rerenderQuizHost();}catch(e){}},0);}}

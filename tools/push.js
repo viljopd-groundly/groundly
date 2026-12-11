@@ -6,6 +6,7 @@
 //   bk:    du har biljett (Har biljett) och matchen är om 5–14 dagar, men hotell är inte bockat i resan: påminnelse om hotell och resa
 //   wk:    torsdag kväll: helgens matcher nära hemorten (pref wk, kräver home i push-dokumentet)
 //   log:   morgonen efter en match i Vill gå som inte loggats (från kl 9)
+//   yr:    20–31 december: Ditt fotbollsår med årets siffror, för den som loggat minst tre matcher i år (från kl 10)
 // Spärrar: bara mellan 08 och 21 lokal tid, högst tre notiser per användare och sju dagar, varje notis bara en gång.
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const SA = (() => { try { return JSON.parse(process.env.FIREBASE_SA || ""); } catch (e) { return null; } })();
@@ -126,6 +127,16 @@ const enc = x => x === null || x === undefined ? { nullValue: null } : typeof x 
             out.push({ key, title: tr(lang, "Helgens matcher nära {0}", [P.home.name]), body: L3.length === 1 ? tr(lang, "1 match i helgen: {0}.", [list]) : tr(lang, "{0} matcher i helgen, bland annat {1}.", [L3.length, list]), url: "./?go=matcher" });
           }
         }
+      }
+    }
+    // 20–31 december: Ditt fotbollsår (en gång per år, för den som loggat minst tre matcher i år) – länken öppnar säsongskortet
+    if (pr.log !== false && hour >= 10) {
+      const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date()), y = ymd.slice(0, 4), md = ymd.slice(5);
+      if (md >= "12-20" && !sent["yr:" + y]) {
+        const mine = (L.attended || []).filter(a => a && String(a.date || "").startsWith(y));
+        const ar = new Set(mine.map(a => String(a.venue || a.homeName || "").trim().toLowerCase()).filter(Boolean));
+        if (mine.length >= 3) out.push({ key: "yr:" + y, title: tr(lang, "Ditt fotbollsår {0}", [y]),
+          body: ar.size > 1 ? tr(lang, "{0} matcher på {1} arenor i år. Gör ett säsongskort och dela det!", [mine.length, ar.size]) : tr(lang, "{0} matcher i år. Gör ett säsongskort och dela det!", [mine.length]), url: "./?go=season" });
       }
     }
     let dirty = false; const bad = new Set();
