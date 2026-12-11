@@ -29,14 +29,23 @@ async function refreshDay(key0) {
     const list = [];
     for (const d of days) list.push(...await fetchDone(key0, d));
     DAY = { at: Date.now(), list };
+    patchDone();
     // sparas också i Cloudflares cache, så att en nystartad server har listan direkt (och den finns kvar om API:t krånglar)
     await caches.default.put(DAYKEY, new Response(JSON.stringify(DAY), { headers: { "Cache-Control": "public, max-age=129600" } }));
   } catch (e) { DAY = { at: Date.now() - 8 * 60e3, list: DAY ? DAY.list : [] }; } // behåll det vi har och försök igen om två minuter
 }
+// svar som redan har skickats och sparats i minnet får den nya listan direkt (annars syns den först en minut senare)
+function patchDone() {
+  for (const o of [MEM, GOOD]) { if (!o || !o.body) continue; try { const x = JSON.parse(o.body); if (Array.isArray(x.m)) { x.d = DAY.list; o.body = JSON.stringify(x); } } catch (e) {} }
+}
 const DAYKEY = new Request("https://groundly-live.cache/day");
 async function dayDone(key0, ctx, force) {
   if (!DAY) { try { const r = await caches.default.match(DAYKEY); if (r) { const x = await r.json(); if (x && Array.isArray(x.list)) DAY = x; } } catch (e) {} }
+  const cold = !DAY;
   if ((force || !DAY || Date.now() - DAY.at >= 10 * 60e3) && !DAYP) { DAYP = refreshDay(key0).finally(() => { DAYP = null; }); ctx.waitUntil(DAYP); }
+  // En nystartad server har ingen lista än (workers.dev har ingen delad cache, så den finns bara i minnet), och servrar startas
+  // ofta om när få använder appen. Vänta då högst 8 sekunder på listan, så att redan första svaret har dagens resultat.
+  if (cold && DAYP) await Promise.race([DAYP, new Promise(res => setTimeout(res, 8000))]);
   return DAY ? DAY.list : [];
 }
 // matcher som försvinner ur livelistan har oftast just tagit slut: då hämtas dagens färdigspelade direkt
