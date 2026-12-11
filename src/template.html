@@ -1680,7 +1680,8 @@ function surfaceOf(c){if(!c||!c.s)return null;const k=rkOf(c);
 function surfaceRow(c){const x=surfaceOf(c);if(!c.s)return"";
   return`<dt>${$t("Underlag")}</dt><dd>${x?`${esc(SURF_LBL[x.v])}${x.src?"":x.crowd?` <span class="meta">${$t("(enligt {0} {1})",[x.crowd,x.crowd===1?$t("besökare"):$t("besökare|pl")])}</span>`:x.rule?` <span class="meta">${$t("(konstgräs är inte tillåtet i ligan)")}</span>`:""}`:`<span class="meta">${$t("Ingen uppgift än.")}</span> ${typeof suggestBtn==="function"&&c?suggestBtn(c,"surf",$t("Föreslå underlag")):""}`}</dd>`;}
 const seasTxt=n=>`${n} ${n===1?$t("säsong"):$t("säsonger")}`;
-function seasonRows(c){const x=SEASONS[c.id];if(!x)return"";return`<dt>${$t("Högsta ligan")}</dt><dd>${x.top?`<span class="num">${seasTxt(x.top)}</span> i ${esc(x.topL)}`:$t("Aldrig spelat i {0}",[esc(x.topL)])}</dd><dt>${$t("Näst högsta")}</dt><dd>${x.sec?`<span class="num">${seasTxt(x.sec)}</span> i ${esc(x.secL)}`:$t("Ingen säsong i {0}",[esc(x.secL)])} <span class="meta">(${esc($tp(x.secNote))})</span></dd>`;}
+// bara siffran i siffertypsnittet (annars blir mellanrummet före "säsonger" brett), och "i" översätts
+function seasonRows(c){const x=SEASONS[c.id];if(!x)return"";const st=(n,l)=>$t("{0} i {1}",[`<b class="num">${n}</b> ${n===1?$t("säsong"):$t("säsonger")}`,esc(l)]);return`<dt>${$t("Högsta ligan")}</dt><dd>${x.top?st(x.top,x.topL):$t("Aldrig spelat i {0}",[esc(x.topL)])}</dd><dt>${$t("Näst högsta")}</dt><dd>${x.sec?st(x.sec,x.secL):$t("Ingen säsong i {0}",[esc(x.secL)])} <span class="meta">(${esc($tp(x.secNote))})</span></dd>`;}
 Object.keys(COLORS).filter(k=>k.startsWith("nt-")).forEach(k=>{COLORS["u21-"+k.slice(3)]=COLORS[k];COLORS["w"+k]=COLORS[k];});
 const isNat=c=>!!c&&(c.l==="Landslag"||c.l==="U21-landslag"||c.l==="Damlandslag");
 // resultat som två sifferrutor (hemma – borta); värdet samlas i ett dolt fält med samma id som förut
