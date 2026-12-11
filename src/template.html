@@ -5325,7 +5325,7 @@ function lockScore(m){if(!m||!m._id||!m.score)return;try{const d=doneGet();if(d[
 function applyLocks(list){const d=doneGet();if(!Object.keys(d).length)return list;for(const m of list){const x=m._id&&d[m._id];if(x&&!m.score){m.score=x[0];m.live={st:"FT",min:90,x:0,done:true,ev:[]};}}return list;}
 // Mellanhanden (cloudflare/live) ger alla pågående matcher i världen; vi frågar en gång i minuten när någon av
 // våra matcher kan pågå och sidan syns. Ställningen läggs på matchen (m.live, m.score) tills nattens körning tar över.
-let LIVE_T=0,LIVE_API=null,LIVE_LAST=0;const LIVE_ST={HT:"Halvtid",BT:"Paus",P:"Straffar",SUSP:"Avbruten",INT:"Avbruten"};
+let LIVE_T=0,LIVE_API=null,LIVE_LAST=0,LIVE_QUICK=0;const LIVE_ST={HT:"Halvtid",BT:"Paus",P:"Straffar",SUSP:"Avbruten",INT:"Avbruten"};
 // matchen borde ha börjat men API-Football har ingen livedata för den (vanligt i mindre ligor)
 const noLive=m=>{try{return!!LIVE_URL&&!m.live&&!m.score&&Date.now()-LIVE_LAST<5*6e4&&Date.parse(m.kickoff)<Date.now()-5*6e4;}catch(e){return false;}};
 function liveKo(l){const main=l.min!=null?`${l.min}${l.x?"+"+l.x:""}'`:"–";const lab=LIVE_ST[l.st]?$t(LIVE_ST[l.st]):"live";return`<div class="ko live" title="${$t("Pågår just nu")}">${esc(main)}<small>${esc(lab)}</small></div>`;}
@@ -5333,7 +5333,7 @@ function liveMin(l){if(LIVE_ST[l.st])return $t(LIVE_ST[l.st]);return l.min!=null
 function liveWanted(){const now=Date.now();if(MATCHES.some(m=>m.kickoff&&!m.done&&(t=>t<now+5*6e4&&t>now-150*6e4)(Date.parse(m.kickoff))))return true;
   // annars: hämta dagens färdiga resultat då och då om det finns matcher från senaste dygnet utan resultat
   return now-LIVE_LAST>10*6e4&&MATCHES.some(m=>m.kickoff&&!m.score&&(t=>t<now&&t>now-24*36e5)(Date.parse(m.kickoff)));}
-async function livePoll(){clearTimeout(LIVE_T);if(!LIVE_URL)return;if(document.hidden||!liveWanted()){LIVE_T=setTimeout(livePoll,MATCHES.length?120000:3000);return;}
+async function livePoll(){clearTimeout(LIVE_T);if(!LIVE_URL)return;const quick=LIVE_QUICK>0;if(document.hidden||!quick&&!liveWanted()){LIVE_T=setTimeout(livePoll,MATCHES.length?120000:3000);return;}
   try{if(!LIVE_API)LIVE_API=await (await fetch("data/apiteams.json")).json();
     const j=await (await fetch(LIVE_URL.replace(/\/$/,"")+"/live",{cache:"no-store"})).json();LIVE_LAST=j.t||Date.now();
     const byPair=new Map();const d0=Date.now()-150*6e4,d1=Date.now()+30*6e4;
@@ -5345,7 +5345,11 @@ async function livePoll(){clearTimeout(LIVE_T);if(!LIVE_URL)return;if(document.h
     for(const [fid,h,a,gh,ga] of (j.d||[])){const H=LIVE_API[h],A=LIVE_API[a];if(!H||!A||gh==null)continue;const m=byPair.get(H+"|"+A);if(!m||m.score&&!m.live)continue;
       const sc=`${gh}–${ga}`;if(!m.live||!m.live.done||m.score!==sc){ch=true;m.live={st:"FT",min:90,x:0,done:true,ev:(m.live&&m.live.ev)||[]};m.score=sc;}lockScore(m);}
     if(shCh)try{refreshMatchSheet();}catch(e){}
-    if(ch)liveRefresh();}catch(e){}
+    if(ch)liveRefresh();
+    // Saknas dagens resultat i svaret (live-tjänsten hade just startat och hann inte hämta dem) fast det finns matcher som borde
+    // vara färdigspelade: fråga igen om 15 s (högst tre gånger) i stället för om tio minuter.
+    const want=MATCHES.some(m=>m.kickoff&&!m.score&&(t=>t<Date.now()-2*36e5&&t>Date.now()-24*36e5)(Date.parse(m.kickoff)));
+    LIVE_QUICK=want&&!(j.d&&j.d.length)?(quick?LIVE_QUICK-1:3):0;if(LIVE_QUICK){LIVE_T=setTimeout(livePoll,15000);return;}}catch(e){}
   LIVE_T=setTimeout(livePoll,60000);}
 // pågående matcher (bara om senaste svaret är färskt, annars visas inget live)
 let LIVE_ONLY=false;

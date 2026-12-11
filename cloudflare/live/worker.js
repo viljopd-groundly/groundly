@@ -35,7 +35,7 @@ async function refreshDay(key0) {
     patchDone();
     // sparas också i Cloudflares cache, så att en nystartad server har listan direkt (och den finns kvar om API:t krånglar)
     await caches.default.put(DAYKEY, new Response(JSON.stringify(DAY), { headers: { "Cache-Control": "public, max-age=129600" } }));
-  } catch (e) { DAYI = { ms: Date.now() - t0, n: DAYI.n, fel: String(e.message || e).slice(0, 60) }; DAY = { at: Date.now() - 8 * 60e3, list: DAY ? DAY.list : [] }; } // behåll det vi har och försök igen om två minuter
+  } catch (e) { DAYI = { ms: Date.now() - t0, n: DAYI.n, fel: String(e.message || e).slice(0, 60) }; DAY = { at: Date.now() - 9.5 * 60e3, list: DAY ? DAY.list : [] }; } // behåll det vi har och försök igen om en halv minut
 }
 // svar som redan har skickats och sparats i minnet får den nya listan direkt (annars syns den först en minut senare)
 function patchDone() {
