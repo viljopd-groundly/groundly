@@ -868,6 +868,10 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .lp0{fill:#F2EEE3}.lp1{fill:#17291F;stroke:none}.lp2{fill:#E9C46A}.lphit{fill:transparent}
 .lpin.on .lp1,.lpin:focus-visible .lp1{fill:#2E6B4A}.lpin.on .lp2,.lpin:focus-visible .lp2{fill:#fff}
 .lpin{cursor:pointer;outline:none}
+/* mörkt utseende: kartpapperet blir mörkt, land i dämpad grön, så att kartan inte lyser som en vit ruta */
+:root[data-theme="dark"] .lmapticket,:root[data-theme="dark"] .lmapticket .lmapbox{background:color-mix(in srgb,#9db5e8 8%,var(--surface))}
+:root[data-theme="dark"] .lmstub{border-right-color:color-mix(in srgb,var(--fg) 28%,transparent)}
+:root[data-theme="dark"] .lmapsvg .l1{fill:#3d6a52;stroke:color-mix(in srgb,#9db5e8 8%,var(--surface))}:root[data-theme="dark"] .lmapsvg .l2{fill:#2a3a46}
 .attph{all:unset;cursor:zoom-in;display:block;margin-top:6px;width:120px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--bg)}
 .attph img{width:100%;height:100%;object-fit:cover;display:block}
 .pvbox{max-height:calc(100vh - 40px);overflow:auto;gap:8px}
@@ -1375,7 +1379,7 @@ html:root[data-acc="green"]:not(#_):not(#_)[data-theme="dark"]{--accent:#6FD08C;
 @media (min-width:1024px){
   #homeBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:14px;align-items:start}
   #homeBody>*{margin:0!important;min-width:0}
-  #homeBody>.howto,#homeBody>.community,#homeBody>.homecust,#homeBody>.wide,#homeBody>.nyplanrow{grid-column:1/-1}
+  #homeBody>.howto,#homeBody>.community,#homeBody>.homecust,#homeBody>.wide,#homeBody>.nyplanrow,#homeBody>.hsolo{grid-column:1/-1}
 }
 .mfacts{margin:6px 0 4px;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45}.mfacts li::marker{color:var(--accent)}
 /* Tips för helgen: kompaktare kort */
@@ -5834,7 +5838,9 @@ function reuseImgs(el,m){if(!m.size)return;el.querySelectorAll("img[src]").forEa
   for(const at of [...o.attributes])if(!n.hasAttribute(at.name))o.removeAttribute(at.name);for(const at of [...n.attributes])if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value);n.replaceWith(o);});}
 // bred skärm: rutorna läggs i två spalter, varje ruta i den spalt som är kortast just då (inga luckor)
 const HOME_WIDE=e=>e.matches(".howto,.community,.homecust,.wide,.intro,.hometag")||!e.matches(".tip,article");
-function homeMasonry(el){if(innerWidth<1024)return;const kids=[...el.children];el.textContent="";let cols=null;let heroPend=kids.some(k=>k.matches&&k.matches(".hero"));let teamsPend=null;
+function homeMasonry(el){if(innerWidth<1024)return;const kids=[...el.children];el.textContent="";
+  // december: Din säsong visas inte (årskortet har samma siffror), så årskortet tar dess plats bredvid Veckans match
+  {const yr=kids.find(k=>k.matches&&k.matches(".yrcard")),hero=kids.find(k=>k.matches&&k.matches(".hero"));if(yr&&hero&&!kids.some(k=>k.matches&&k.matches(".season")&&k!==yr)){kids.splice(kids.indexOf(yr),1);kids.splice(kids.indexOf(hero)+1,0,yr);}}let cols=null;let heroPend=kids.some(k=>k.matches&&k.matches(".hero"));let teamsPend=null;
   // ligger Veckans match längre ned i samma grupp (inte efter en bred ruta) hålls vänsterspalten ledig åt den
   const heroAhead=i=>{for(let j=i;j<kids.length;j++){if(kids[j].matches&&kids[j].matches(".hero"))return true;if(HOME_WIDE(kids[j]))return false;}return false;};
   for(const[i,k]of kids.entries()){if(HOME_WIDE(k)){el.appendChild(k);cols=null;continue;}
@@ -5845,7 +5851,8 @@ function homeMasonry(el){if(innerWidth<1024)return;const kids=[...el.children];e
     if(k.matches(".nyteams")&&kids.some(x=>x.matches&&x.matches(".season"))){if(kids.some(x=>x.matches&&x.matches(".season")&&!x.parentNode))teamsPend=k;else cols[1].appendChild(k);continue;}
     const h0=cols[0].offsetHeight,h1=cols[1].offsetHeight;(h0||h1?(h0<=h1?cols[0]:cols[1]):heroPend&&!cols[1].children.length?cols[1]:(cols[0].children.length<=cols[1].children.length?cols[0]:cols[1])).appendChild(k);}
   if(teamsPend&&cols)cols[1].appendChild(teamsPend);
-  el.querySelectorAll(".hbuild").forEach(w=>w.classList.remove("hbuild"));}
+  // en spalt tom (t.ex. Veckans match när Din säsong inte visas i december, eller helgtipsen ensamma): rutan får hela bredden i stället för en tom halva
+  el.querySelectorAll(".hbuild").forEach(w=>{w.classList.remove("hbuild");const[c0,c1]=w.children;if(c0&&c1&&(!c0.children.length||!c1.children.length)){const solo=[...(c0.children.length?c0:c1).children];solo.forEach(k=>k.classList.add("hsolo"));w.replaceWith(...solo);}});}
 {let wide=innerWidth>=1024;addEventListener("resize",()=>{const w=innerWidth>=1024;if(w!==wide){wide=w;if(typeof mode!=="undefined"&&mode==="hem")renderHome();}});}
 // resans datum som visas: från första till sista valda matchen (sökperioden används bara för att hitta matcher)
 function tripSpan(t,pk){const ds=(pk||[]).map(x=>x.m.kickoff&&koDay(x.m.kickoff)).filter(Boolean).sort();return ds.length?{from:ds[0],to:ds[ds.length-1]}:{from:t.from,to:t.to};}
