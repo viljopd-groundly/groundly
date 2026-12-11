@@ -36,13 +36,14 @@ const check = async (name, fn) => { try { await fn(); } catch (e) { problems.pus
     const now = Date.now();
     const done = (fx.rows || []).filter(r => { const t = Date.parse(r[2] || ""); return t && t < now - 3 * 36e5 && t > now - 12 * 36e5; }).length;
     let j = null;
-    for (let i = 0; i < 3; i++) { // en nystartad server kan svara utan listan första gången
+    // en nystartad server kan svara utan listan (API-Football spärrar ibland frågan): fråga upp till fyra gånger med en halv minuts mellanrum
+    for (let i = 0; i < 4; i++) {
       j = await getJson(LIVE + "/live?t=" + Date.now());
       if (j.fel || (j.d || []).length || done < 8) break;
-      await sleep(20000);
+      if (i < 3) await sleep(30000);
     }
     if (j.fel) problems.push(`Live-tjänsten svarar med fel: ${String(j.orsak || "okänt").slice(0, 200)}`);
-    else if (done >= 8 && !(j.d || []).length) problems.push(`Liveresultaten saknas: enligt schemat har ${done} matcher spelats färdigt de senaste timmarna, men live-tjänsten har inga resultat (dagens färdigspelade: 0). Kör Actions → Live-koll i repot groundly för detaljer.`);
+    else if (done >= 8 && !(j.d || []).length) problems.push(`Liveresultaten saknas: enligt schemat har ${done} matcher spelats färdigt de senaste timmarna, men live-tjänsten har inga resultat efter fyra försök (senaste hämtningen: ${JSON.stringify(j.di || null)}). Kör Actions → Live-koll i repot groundly för detaljer.`);
     else notes.push(`Liveresultaten: ok (${(j.d || []).length} färdigspelade i tjänsten, ${done} enligt schemat, ${(j.m || []).length} pågår)`);
   });
 

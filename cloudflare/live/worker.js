@@ -12,7 +12,8 @@ let MEM = null, GOOD = null, DAY = null;
 let DAYP = null, DAYI = null; // DAYI: senaste hämtningen (ms, försök, fel), skickas med för felsökning
 async function fetchDone(key0, d) {
   for (let i = 1; i <= 5; i++) {
-    await new Promise(res => setTimeout(res, 1500 * i));
+    // API-Football spärrar frågor som kommer tätt efter varandra (fast felet säger "per minut"): vänta 2,5 s före första försöket, sedan längre
+    await new Promise(res => setTimeout(res, i === 1 ? 2500 : 2000 * i));
     if (DAYI) DAYI.n = i;
     const r = await fetch("https://v3.football.api-sports.io/fixtures?date=" + d, { headers: { "x-apisports-key": key0 } });
     const j = await r.json().catch(() => ({}));
@@ -47,8 +48,8 @@ async function dayDone(key0, ctx, force) {
   const cold = !DAY;
   if ((force || !DAY || Date.now() - DAY.at >= 10 * 60e3) && !DAYP) { DAYP = refreshDay(key0).finally(() => { DAYP = null; }); ctx.waitUntil(DAYP); }
   // En nystartad server har ingen lista än (workers.dev har ingen delad cache, så den finns bara i minnet), och servrar startas
-  // ofta om när få använder appen. Vänta då högst 8 sekunder på listan, så att redan första svaret har dagens resultat.
-  if (cold && DAYP) await Promise.race([DAYP, new Promise(res => setTimeout(res, 8000))]);
+  // ofta om när få använder appen. Vänta då högst 12 sekunder på listan, så att redan första svaret har dagens resultat.
+  if (cold && DAYP) await Promise.race([DAYP, new Promise(res => setTimeout(res, 12000))]);
   return DAY ? DAY.list : [];
 }
 // matcher som försvinner ur livelistan har oftast just tagit slut: då hämtas dagens färdigspelade direkt
