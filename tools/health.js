@@ -48,7 +48,11 @@ const check = async (name, fn) => { try { await fn(); } catch (e) { problems.pus
 
   // 3. API-Football: kvoten
   await check("API-Football", async () => {
-    const s = await getJson(LIVE + "/status?t=" + Date.now());
+    // statusfrågan kommer direkt efter livefrågan ovan, och API-Football spärrar ofta en fråga som kommer för tätt
+    // ("Too many requests ... per minute"): vänta och fråga igen i stället för att larma
+    let s = null;
+    for (let i = 0; i < 3; i++) { s = await getJson(LIVE + "/status?t=" + Date.now()); if (!(s.fel && /too many requests|ratelimit/i.test([].concat(s.fel).join(" ")))) break; await sleep(30000); }
+    if (s.fel && /too many requests|ratelimit/i.test([].concat(s.fel).join(" "))) { notes.push("API-Football: kvoten kunde inte läsas just nu (spärr per minut), inget larm"); return; }
     if (s.fel) { problems.push(`API-Football svarar med fel: ${[].concat(s.fel).join("; ").slice(0, 200)}`); return; }
     if (s.idag && s.max && s.idag / s.max > 0.85) problems.push(`API-Football: ${s.idag} av ${s.max} anrop använda i dag (${Math.round(100 * s.idag / s.max)} %). Tar kvoten slut slutar liveresultaten fungera till midnatt (UTC).`);
     else notes.push(`API-Football: ok (${s.idag} av ${s.max} anrop i dag)`);
