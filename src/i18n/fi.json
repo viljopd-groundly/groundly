@@ -3383,5 +3383,16 @@
  "Matcher per månad {0}": "Ottelut kuukausittain {0}",
  "Visa all statistik": "Näytä kaikki tilastot",
  "V {0} · O {1} · F {2}": "V {0} · T {1} · H {2}",
- "Visa matcherna {0}": "Näytä ottelut {0}"
+ "Visa matcherna {0}": "Näytä ottelut {0}",
+ "{0} av {1} matcher": "{0}/{1} ottelua",
+ "{0} klubbar och arenor i {1} länder": "{0} seuraa ja stadionia {1} maassa",
+ "Alla år": "Kaikki vuodet",
+ "före {0}": "ennen vuotta {0}",
+ "Inga matcher hittades för {0}.": "Hakusanalla {0} ei löytynyt otteluita.",
+ "Rensa sökningen": "Tyhjennä haku",
+ "Sök bland matcherna jag sett": "Hae näkemistäni otteluista",
+ "Sök lag, arena eller serie": "Hae joukkue, stadion tai sarja",
+ "Utmaningar och troféer": "Haasteet ja palkinnot",
+ "Vill gå|flik": "Toiveet",
+ "Översikt|flik": "Yleiskuva"
 }

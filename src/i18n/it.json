@@ -3383,5 +3383,16 @@
  "Matcher per månad {0}": "Partite al mese {0}",
  "Visa all statistik": "Mostra tutte le statistiche",
  "V {0} · O {1} · F {2}": "V {0} · P {1} · S {2}",
- "Visa matcherna {0}": "Mostra le partite del {0}"
+ "Visa matcherna {0}": "Mostra le partite del {0}",
+ "{0} av {1} matcher": "{0} su {1} partite",
+ "{0} klubbar och arenor i {1} länder": "{0} club e stadi in {1} paesi",
+ "Alla år": "Tutti gli anni",
+ "före {0}": "prima del {0}",
+ "Inga matcher hittades för {0}.": "Nessuna partita trovata per {0}.",
+ "Rensa sökningen": "Svuota ricerca",
+ "Sök bland matcherna jag sett": "Cerca tra le partite che ho visto",
+ "Sök lag, arena eller serie": "Cerca squadra, stadio o lega",
+ "Utmaningar och troféer": "Sfide e trofei",
+ "Vill gå|flik": "Desideri",
+ "Översikt|flik": "Panoramica"
 }
