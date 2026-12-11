@@ -1,0 +1,78 @@
+// Groundly: hälsokoll. Körs två gånger om dagen i det privata repot groundly-backup (.github/workflows/health.yml).
+// Hittar den ett problem misslyckas körningen, och då skickar GitHub ett mejl till ägaren ("Run failed: Hälsokoll").
+// Kontrollerar:
+//   1. nattuppdateringen: data/standings.json ska vara uppdaterad i dag (räknas från kl 07 svensk tid)
+//   2. liveresultaten: live-tjänsten ska ha dagens färdigspelade matcher när schemat säger att det finns sådana
+//   3. API-Football: dagens förbrukning ska vara under 85 % av kvoten
+//   4. fel i appen: samma felmeddelande från minst tre besök det senaste dygnet (Firestore errlog, kräver FIREBASE_SA)
+// Skriptet läser bara; det ändrar ingenting.
+const fs = require("fs");
+const SITE = "https://viljopd-groundly.github.io/groundly/", LIVE = "https://groundly-live.viljo-pd.workers.dev";
+const problems = [], notes = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const day = t => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+const hour = () => +new Date().toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", hour12: false });
+async function getJson(u, tries = 3) {
+  for (let i = 1; ; i++) {
+    try { const r = await fetch(u, { headers: { "Cache-Control": "no-cache" } }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); }
+    catch (e) { if (i >= tries) throw e; await sleep(5000 * i); }
+  }
+}
+const check = async (name, fn) => { try { await fn(); } catch (e) { problems.push(`${name}: kontrollen kunde inte göras (${String(e.message || e).slice(0, 160)})`); } };
+
+(async () => {
+  // 1. nattuppdateringen
+  await check("Nattuppdateringen", async () => {
+    const st = await getJson(SITE + "data/standings.json?t=" + Date.now());
+    const upd = String(st.updated || "");
+    if (hour() >= 7 && day(upd) !== day(Date.now())) problems.push(`Nattuppdateringen har inte gått i dag. Senast uppdaterad ${upd ? day(upd) + " " + new Date(upd).toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" }) : "okänt"}. Titta under Actions → Bygg och publicera i repot groundly.`);
+    else notes.push(`Nattuppdateringen: ok (${upd})`);
+  });
+
+  // 2. liveresultaten
+  let fx = null;
+  await check("Liveresultaten", async () => {
+    fx = await getJson(SITE + "data/fixtures-next.json?t=" + Date.now());
+    const now = Date.now();
+    const done = (fx.rows || []).filter(r => { const t = Date.parse(r[2] || ""); return t && t < now - 3 * 36e5 && t > now - 12 * 36e5; }).length;
+    let j = null;
+    for (let i = 0; i < 3; i++) { // en nystartad server kan svara utan listan första gången
+      j = await getJson(LIVE + "/live?t=" + Date.now());
+      if (j.fel || (j.d || []).length || done < 8) break;
+      await sleep(20000);
+    }
+    if (j.fel) problems.push(`Live-tjänsten svarar med fel: ${String(j.orsak || "okänt").slice(0, 200)}`);
+    else if (done >= 8 && !(j.d || []).length) problems.push(`Liveresultaten saknas: enligt schemat har ${done} matcher spelats färdigt de senaste timmarna, men live-tjänsten har inga resultat (dagens färdigspelade: 0). Kör Actions → Live-koll i repot groundly för detaljer.`);
+    else notes.push(`Liveresultaten: ok (${(j.d || []).length} färdigspelade i tjänsten, ${done} enligt schemat, ${(j.m || []).length} pågår)`);
+  });
+
+  // 3. API-Football: kvoten
+  await check("API-Football", async () => {
+    const s = await getJson(LIVE + "/status?t=" + Date.now());
+    if (s.fel) { problems.push(`API-Football svarar med fel: ${[].concat(s.fel).join("; ").slice(0, 200)}`); return; }
+    if (s.idag && s.max && s.idag / s.max > 0.85) problems.push(`API-Football: ${s.idag} av ${s.max} anrop använda i dag (${Math.round(100 * s.idag / s.max)} %). Tar kvoten slut slutar liveresultaten fungera till midnatt (UTC).`);
+    else notes.push(`API-Football: ok (${s.idag} av ${s.max} anrop i dag)`);
+  });
+
+  // 4. fel i appen
+  let sa = null; try { sa = JSON.parse(process.env.FIREBASE_SA || ""); } catch (e) {}
+  if (sa && sa.private_key) await check("Fel i appen", async () => {
+    const admin = require("firebase-admin");
+    admin.initializeApp({ credential: admin.credential.cert(sa) });
+    const since = admin.firestore.Timestamp.fromMillis(Date.now() - 864e5);
+    const snap = await admin.firestore().collection("errlog").where("t", ">=", since).limit(2000).get();
+    const by = new Map();
+    snap.forEach(d => { const x = d.data() || {}; const k = String(x.m || "").slice(0, 160); if (!k) return; const g = by.get(k) || { n: 0, p: new Set(), v: new Set() }; g.n++; if (x.p) g.p.add(x.p); if (x.v) g.v.add(x.v); by.set(k, g); });
+    const bad = [...by].filter(([, g]) => g.n >= 3).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+    bad.forEach(([m, g]) => problems.push(`Fel i appen ${g.n} gånger senaste dygnet: "${m}" (vy: ${[...g.p].join(", ") || "okänd"}; version: ${[...g.v].join(", ") || "okänd"}). Mer i appen under Statistik → Fel i appen.`));
+    if (!bad.length) notes.push(`Fel i appen: ok (${snap.size} felrapporter senaste dygnet, inget fel tre gånger eller fler)`);
+  });
+  else notes.push("Fel i appen: hoppades över (FIREBASE_SA saknas)");
+
+  const out = [`## Hälsokoll ${day(Date.now())} ${new Date().toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" })}`, "",
+    ...(problems.length ? ["**Problem:**", ...problems.map(p => "- " + p), ""] : ["Allt ser bra ut.", ""]), ...notes.map(n => "- " + n)].join("\n");
+  console.log(out);
+  if (process.env.GITHUB_STEP_SUMMARY) try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out + "\n"); } catch (e) {}
+  problems.forEach(p => console.log("::error::" + p.replace(/\r?\n/g, " ")));
+  process.exit(problems.length ? 1 : 0);
+})().catch(e => { console.log("::error::Hälsokollen kraschade: " + String(e.message || e).slice(0, 200)); process.exit(1); });
