@@ -2431,8 +2431,13 @@ function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{
   // dina favoritserier (stjärnan) är utfällda från start, även i Land (landet och serien)
   let favC=null;const favK=k=>{if(!fav.size)return false;if(k.startsWith("s:"))return fav.has(k.slice(2));if(k.startsWith("l:"))return fav.has(k.slice(k.indexOf("|")+1));
     if(k.startsWith("c:")){if(!favC)favC=new Set(sel.filter(x=>fav.has(x[0].comp)).map(x=>mctry(x[0])||$t("Övrigt")));return favC.has(k.slice(2));}return false;};
-  const isO=k=>MGSET.has(k)||((auto||favK(k))&&!MGSET.has("!"+k));MGKEYS=[];
-  const rows=list=>{let h="",last="";list.sort((a,b)=>sortM(a[0],b[0])).forEach(x=>{const d=x[0].kickoff?koDay(x[0].kickoff):"";if(d!==last&&!oneDay){last=d;h+=`<div class="mgday">${esc(d?dayLong(d).replace(/^./,s=>s.toUpperCase()):$t("Datum ej spikat"))}</div>`;}h+=matchRow(x[0],now,km?x[1]:-1);});return h;};
+  // få matcher i listan (en vardagskväll): alla grupper öppna från början, så att man slipper trycka upp varje serie för en enda match
+  let few=false;
+  const isO=k=>MGSET.has(k)||((auto||few||favK(k))&&!MGSET.has("!"+k));MGKEYS=[];
+  // datum inne i en grupp bara när det behövs: gruppens matcher spelas på flera dagar, eller på en annan dag än den man valt
+  // (en sen match i Amerika som hamnar på nästa dag svensk tid ska inte ge datum i alla andra serier)
+  const rows=list=>{const ds=new Set(list.map(x=>x[0].kickoff?koDay(x[0].kickoff):""));const days=!(ds.size===1&&(oneDay||dFrom===dTo&&ds.has(dFrom)));
+    let h="",last="";list.sort((a,b)=>sortM(a[0],b[0])).forEach(x=>{const d=x[0].kickoff?koDay(x[0].kickoff):"";if(d!==last&&days){last=d;h+=`<div class="mgday">${esc(d?dayLong(d).replace(/^./,s=>s.toUpperCase()):$t("Datum ej spikat"))}</div>`;}h+=matchRow(x[0],now,km?x[1]:-1);});return h;};
   const star=l=>`<button class="mgstar" data-favlg="${esc(l)}" aria-pressed="${fav.has(l)}" aria-label="${esc(fav.has(l)?$t("Ta bort {0} från dina serier",[l]):$t("Lägg till {0} i dina serier",[l]))}">${fav.has(l)?"★":"☆"}</button>`;
   const cnt=n=>`<span class="mgn">${n} ${n===1?$t("match"):$t("matcher")}</span>`;
   const head=(key,inner,n,open)=>`<div class="mgh"><button class="mghb" data-mgrp="${esc(key)}" aria-expanded="${open}">${inner}${n?cnt(n):""}<svg class="ic mgchev" aria-hidden="true"><use href="#i-chev"/></svg></button>`;
@@ -2451,7 +2456,7 @@ function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{
     // stora dagar (fler än 20 serier): dina serier, ditt land och de stora ligorna syns; resten ligger bakom en knapp.
     // Har man sökt eller filtrerat (region, nivå, dam/herr) visas allt.
     let cut=ls.length;if(!auto&&!MQK&&!tiers.size&&(!mKind||mKind==="alla")&&ls.length>20){let k=ls.findIndex(l=>prank(l)>=60);if(k<0)k=ls.length;k=Math.max(k,10);if(ls.length-k>=5)cut=k;}
-    const more=cut<ls.length&&MGMORE===dFrom+"|"+dTo,shown=more?ls:ls.slice(0,cut);
+    const more=cut<ls.length&&MGMORE===dFrom+"|"+dTo,shown=more?ls:ls.slice(0,cut);few=shown.reduce((a,l)=>a+byL.get(l).length,0)<=15;
     let h="",sec="";shown.forEach((l,i)=>{const s=fav.has(l)?"f":"a";if(s!==sec&&fav.size){sec=s;h+=`<div class="lbl mglbl">${s==="f"?"★ "+$t("Mina serier"):$t("Alla serier")}</div>`;}
       if(more&&i===cut)h+=`<div class="lbl mglbl">${$t("Fler serier")}</div>`;
       const key="s:"+l,open=isO(key),n=byL.get(l).length,c=lctry(l);MGKEYS.push(key);
@@ -2463,7 +2468,7 @@ function groupedHtml(sel,now,km){const fav=new Set(favLeagues());const tnum=m=>{
   // land: länder med stjärnmärkta serier först, sedan flest matcher
   // varje match hamnar under landet där den spelas, så en cup (t.ex. Conference League) delas upp på länderna
   const byCL=new Map();sel.forEach(x=>{const c=mctry(x[0])||$t("Övrigt"),l=x[0].comp||$t("Övrigt");let g=byCL.get(c);if(!g)byCL.set(c,g=new Map());if(!g.has(l))g.set(l,[]);g.get(l).push(x);});
-  const byC=new Map([...byCL].map(([c,g])=>[c,[...g.keys()]]));
+  const byC=new Map([...byCL].map(([c,g])=>[c,[...g.keys()]]));few=sel.length<=15;
   const cn=c=>[...byCL.get(c).values()].reduce((s,a)=>s+a.length,0),cf=c=>byC.get(c).some(l=>fav.has(l));
   const cs=[...byC.keys()].sort((a,b)=>(cf(b)-cf(a))||cn(b)-cn(a)||$t(a).localeCompare($t(b),LANG));
   for(const c of cs){MGKEYS.push("c:"+c);for(const l of byC.get(c))MGKEYS.push("l:"+c+"|"+l);}
