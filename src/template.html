@@ -721,8 +721,10 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .msbar.now i{background:var(--accent)}.msbar.fut i{background:var(--line)}
 .msbar b{font-size:calc(11px*var(--fs));font-weight:600;color:var(--muted)}.msbar span{font-size:calc(11px*var(--fs));color:var(--muted)}
 .msyears{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.msyears div{flex:1 1 0;min-width:64px;display:flex;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 9px;font-size:calc(14px*var(--fs))}
-.msyears div span{color:var(--muted)}.msyears div.on{border-color:var(--accent)}.msyears div.on b{color:var(--accent)}
+.msyears button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:64px;display:flex;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 9px;font-size:calc(14px*var(--fs))}
+.msyears button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.msyears button span{color:var(--muted)}.msyears button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}.msyears button[aria-pressed="true"] b{color:var(--accent)}
+.myseason .msshow{display:block;margin-top:12px}
 .mystatsbox .msr{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 .mystatsbox .msr span{color:var(--muted)}.mystatsbox .msr b{text-align:right}
 .mystatsbox .msg{gap:0}.mystatsbox .mystats .msg{margin-top:8px}
@@ -3543,8 +3545,11 @@ function myNumsHtml(){const A=MY.attended||[];if(!A.length)return"";const Y=Stri
   const nw=n=>n?$t("+{0} nya i år",[n]):"";
   return`<div class="mynums">${tile(A.length,$tn(A.length,"match","matcher"),inY?$t("+{0} i år",[inY]):"","been")}${tile(visitedStadiums().size,$tn(visitedStadiums().size,"arena","arenor"),nw(firstY(arK)),"arenas")}${tile(countriesSeen().size,$tn(countriesSeen().size,"land","länder"),nw(firstY(ctK)),"arenas")}${tile(teams,$tn(teams,"lag","lag|pl"),nw(firstY(tmK)),"teams")}</div>`;}
 // säsongen: matcher per månad, jämfört med samma tid i fjol, och antal per år
+// MYSEAS: säsongen man tryckt fram i årsrutorna (null = innevarande)
+let MYSEAS=null;
 function mySeasonHtml(){const A=MY.attended||[];if(A.length<2)return"";const now=new Date();let Y=YEAR;const ys=y=>A.filter(a=>String(a.date).startsWith(String(y)));
   if(!ys(Y).length&&ys(Y-1).length)Y=Y-1;// i januari, innan årets första match: visa förra säsongen
+  if(MYSEAS&&ys(MYSEAS).length)Y=MYSEAS;
   const inY=ys(Y),cur=Y===YEAR,md=now.toISOString().slice(5,10),mon=[...Array(12)].map((_,i)=>inY.filter(a=>+String(a.date).slice(5,7)===i+1).length),mx=Math.max(1,...mon);
   const ly=ys(Y-1),same=cur?ly.filter(a=>String(a.date).slice(5,10)<=md).length:ly.length,diff=inY.length-same;
   const cmp=!ly.length?"":cur?(diff>0?$t("{0} fler än samma tid {1}.",[diff,Y-1]):diff<0?$t("{0} färre än samma tid {1}.",[-diff,Y-1]):$t("Lika många som samma tid {0}.",[Y-1])):(diff>0?$t("{0} fler än {1}.",[diff,Y-1]):diff<0?$t("{0} färre än {1}.",[-diff,Y-1]):$t("Lika många som {0}.",[Y-1]));
@@ -3552,7 +3557,14 @@ function mySeasonHtml(){const A=MY.attended||[];if(A.length<2)return"";const now
   return`<article class="tip myseason"><div class="sechead"><h2 class="name">${$t("Säsongen {0}",[Y])}</h2></div>
     <p class="meta">${cur?$tn(inY.length,"{n} match hittills i år.","{n} matcher hittills i år."):$tn(inY.length,"{n} match.","{n} matcher.")} ${cmp}</p>
     <div class="msbars" role="img" aria-label="${esc($t("Matcher per månad {0}",[Y]))}: ${mon.join(", ")}">${mon.map((n,i)=>`<div class="msbar${cur&&i===now.getMonth()?" now":""}${cur&&i>now.getMonth()?" fut":""}"><b>${n||""}</b><i style="height:${Math.round(n/mx*100)}%"></i><span>${esc(String(L_MOL[i]||"").charAt(0).toUpperCase())}</span></div>`).join("")}</div>
-    ${years.length>1?`<div class="msyears">${years.map(y=>`<div${+y===Y?' class="on"':""}><span>${y}</span><b class="num">${ys(y).length}</b></div>`).join("")}</div>`:""}</article>`;}
+    ${years.length>1?`<div class="msyears" role="group" aria-label="${$t("Visa år")}">${years.map(y=>`<button type="button" data-msy="${y}" aria-pressed="${+y===Y}"><span>${y}</span><b class="num">${ys(y).length}</b></button>`).join("")}</div>`:""}
+    <button type="button" class="link strong msshow" data-msyshow="${Y}">${$t("Visa matcherna {0}",[Y])} ›</button></article>`;}
+// årsrutorna byter säsong i diagrammet; Visa matcherna öppnar listan under Matcher filtrerad på året
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-msy],[data-msyshow]");if(!b)return;
+  if(b.dataset.msy){const y=+b.dataset.msy;MYSEAS=y===YEAR?null:y;const top=b.getBoundingClientRect().top;renderMine();
+    const nb=document.querySelector(`[data-msy="${y}"]`);if(nb){const d=nb.getBoundingClientRect().top-top;if(Math.abs(d)>1)window.scrollBy(0,d);}return;}
+  myYear=String(b.dataset.msyshow);MYMORE.att=3;mySub="been";mySubAuto=false;try{store.set("fk-mysub","been");}catch(x){}renderMine();
+  const n=document.querySelector("#v-mine .nymtabs");if(n){const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-stickyOff(tb)),behavior:"instant"});}});
 // dina lag: en rad per lag (nästa match och ditt facit); ett tryck fäller ut hela kortet
 function myTeamsCard(){const fl=favList(),nats=MY.favNat&&C[MY.favNat]?[MY.favNat,...natExtra()]:[];
   const row=(id,nat)=>{if(favOpen.has(id))return favCard(id,nat);const c=C[id],r=favRecord(id),up=dbState==="ready"?upcomingFor(id)[0]:null;
