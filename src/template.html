@@ -1801,6 +1801,15 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
 // iPhone: efter att tangentbordet stängts kan Safari/hemskärmsappen lämna kvar en förskjutning, så att bottenmenyn
 // (och tillbakapilen) fastnar mitt på skärmen och inte går att trycka på. När inget fält har fokus nollställs förskjutningen.
 (function(){const isField=el=>el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);let tm=0;
+  // Ett fält kan ha kvar fokus fast tangentbordet är stängt, t.ex. sifferrutan i en filterruta som har stängts (Safari släpper inte
+  // fokus på dolda fält). Då döljs bottenmenyn (den göms medan man skriver), och förskjutningen nedan läks aldrig, så toppraden och
+  // menyn försvinner när man skrollar. Sådant fokus släpps: fältet syns inte, eller (iPhone) tangentbordet har varit stängt en stund.
+  const IPH=/iPhone|iPod/.test(navigator.userAgent),TYPED=/^(text|search|number|email|tel|url|password)$/;let focAt=0;
+  document.addEventListener("focusin",e=>{if(isField(e.target))focAt=Date.now();},true);
+  function stale(){const el=document.activeElement;if(!isField(el))return false;if(!el.getClientRects().length||el.closest("[hidden],[inert]"))return true;
+    const typed=el.tagName==="TEXTAREA"||el.isContentEditable||el.tagName==="INPUT"&&TYPED.test(el.type||"text");const vv=window.visualViewport;
+    return IPH&&typed&&!!vv&&Date.now()-focAt>1500&&vv.height>innerHeight-120;}
+  function dropStale(){if(!stale())return false;try{document.activeElement.blur();}catch(e){}return true;}
   // kraftigare knuff: menyn tas ur flödet en bildruta och sätts tillbaka, och sidan skrollas en pixel fram och tillbaka
   function nudge(){const n=document.querySelector(".bnav");if(!n)return;n.style.display="none";void n.offsetHeight;n.style.display="";
     const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);
@@ -1808,11 +1817,11 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   // ligger menyn inte längst ner på skärmen? (det som syns som en mörk list mitt på skärmen)
   function off(){const n=document.querySelector(".bnav");if(!n||!n.offsetParent&&getComputedStyle(n).position!=="fixed")return false;const r=n.getBoundingClientRect();if(!r.height)return false;
     const vv=window.visualViewport,bottom=vv?vv.height+vv.offsetTop:innerHeight;return Math.abs(r.bottom-bottom)>6||Math.abs(r.bottom-innerHeight)>6&&!(vv&&vv.height<innerHeight-100);}
-  function heal(){clearTimeout(tm);const run=()=>{if(isField(document.activeElement))return;const vv=window.visualViewport;
+  function heal(){clearTimeout(tm);const run=()=>{if(isField(document.activeElement)&&!dropStale())return;const vv=window.visualViewport;
     if(vv&&(vv.offsetTop>1||Math.abs(vv.height-innerHeight)>40&&vv.scale<=1.01)){window.scrollTo(window.scrollX,window.scrollY+(vv.offsetTop||0));}
     nudge();};tm=setTimeout(()=>{run();setTimeout(()=>{if(off())run();},350);setTimeout(()=>{if(off())run();},900);},120);}
-  let sc=0;addEventListener("scroll",()=>{if(sc)return;sc=setTimeout(()=>{sc=0;if(!isField(document.activeElement)&&off())nudge();},250);},{passive:true});
-  addEventListener("touchend",()=>{setTimeout(()=>{if(!isField(document.activeElement)&&off())nudge();},60);},{passive:true});
+  let sc=0;addEventListener("scroll",()=>{if(sc)return;sc=setTimeout(()=>{sc=0;if(dropStale())return;if(!isField(document.activeElement)&&off())nudge();},250);},{passive:true});
+  addEventListener("touchend",()=>{setTimeout(()=>{if(dropStale())return;if(!isField(document.activeElement)&&off())nudge();},60);},{passive:true});
   document.addEventListener("focusout",e=>{if(isField(e.target))heal();},true);
   if(window.visualViewport){visualViewport.addEventListener("resize",heal);visualViewport.addEventListener("scroll",()=>{if(!isField(document.activeElement)&&visualViewport.offsetTop>1)heal();});}
   addEventListener("pageshow",heal);document.addEventListener("visibilitychange",()=>{if(!document.hidden)heal();});})();
@@ -2301,7 +2310,10 @@ function mActiveSync(){const el=document.getElementById("mActive");if(!el)return
   const btn=document.getElementById("mFiltBtn");if(btn)btn.querySelector("span").textContent=$t("Filter");
   const sh=document.getElementById("mSheetT");if(sh)sh.textContent=$t("Filter");}
 function mSheetHome(){const s=document.getElementById("mSheet"),tb=document.getElementById("matchTb");if(s&&tb&&s.parentElement===document.body&&innerWidth>=1024){s.hidden=true;document.documentElement.classList.remove("msopen");tb.parentElement.insertBefore(s,tb);}}addEventListener("resize",mSheetHome);
-function mSheetOpen(on){const s=document.getElementById("mSheet");if(!s)return;if(innerWidth>=1024){mSheetHome();return;}if(s.parentElement!==document.body)document.body.appendChild(s);s.hidden=!on;document.documentElement.classList.toggle("msopen",on);}
+function mSheetOpen(on){const s=document.getElementById("mSheet");if(!s)return;if(innerWidth>=1024){mSheetHome();return;}if(s.parentElement!==document.body)document.body.appendChild(s);
+  // stängs rutan medan man skriver i "Inom … mil": släpp fokus, annars tror sidan att tangentbordet är uppe och döljer bottenmenyn
+  if(!on&&s.contains(document.activeElement))try{document.activeElement.blur();}catch(e){}
+  s.hidden=!on;document.documentElement.classList.toggle("msopen",on);}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#mFiltBtn,[data-mopenf],[data-msclose],[data-msreset],[data-mrm]");if(!t)return;
   if(t.id==="mFiltBtn"||t.dataset.mopenf){mSheetOpen(true);return;}
   if(t.dataset.msclose){mSheetOpen(false);return;}
