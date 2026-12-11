@@ -707,7 +707,32 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .msg{display:flex;flex-direction:column;gap:6px;margin-top:10px}.msr{display:flex;justify-content:space-between;gap:12px;font-size:calc(14px*var(--fs));border-top:1px dashed var(--line);padding-top:6px}.msr span{color:var(--muted)}.msr b{text-align:right;font-weight:600}
 .obex{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;margin:4px 0 8px;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
 .obex>.pill{align-self:flex-start}
-.mineex{margin-top:14px}.yrstats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.msshare{margin:2px 0 10px}.mineex .obex{margin:10px 0 12px}.obtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.obtiles div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column}
+.mineex{margin-top:14px}
+@media (max-width:760px){.ny #v-mine .nymtabs>button.chip{flex:1 1 auto!important;padding-left:6px!important;padding-right:6px!important;min-width:0!important}}
+.mynums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.mynum{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.mynum:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mynum b{font:800 calc(30px*var(--fs))/1.05 var(--f-display);color:var(--accent)}.mynum span{font-weight:700}.mynum small{color:var(--muted);font-size:calc(13px*var(--fs))}
+@media(min-width:760px){.mynums{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.myseason .meta{margin:2px 0 0}
+.msbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:118px;margin:12px 0 4px}
+.msbar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.msbar i{display:block;width:100%;min-height:2px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--accent) 38%,transparent)}
+.msbar.now i{background:var(--accent)}.msbar.fut i{background:var(--line)}
+.msbar b{font-size:calc(11px*var(--fs));font-weight:600;color:var(--muted)}.msbar span{font-size:calc(11px*var(--fs));color:var(--muted)}
+.msyears{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.msyears div{flex:1 1 0;min-width:64px;display:flex;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 9px;font-size:calc(14px*var(--fs))}
+.msyears div span{color:var(--muted)}.msyears div.on{border-color:var(--accent)}.msyears div.on b{color:var(--accent)}
+.mystatsbox .msr{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.mystatsbox .msr span{color:var(--muted)}.mystatsbox .msr b{text-align:right}
+.mystatsbox .msg{gap:0}.mystatsbox .mystats .msg{margin-top:8px}
+.mystatsbox .mystats>summary{color:var(--accent);margin-top:10px;font-weight:700}
+.mylag .favrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border-top:1px solid var(--line)}
+.mylag .favrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mylag .frm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.mylag .frm small{color:var(--muted);font-size:calc(13px*var(--fs))}
+.mylag .frgo{color:var(--muted);font-size:22px;line-height:1}
+.mylag .favcard{margin:8px 0;box-shadow:none}
+.nychal .nyall{display:block;margin-top:10px}.yrstats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.msshare{margin:2px 0 10px}.mineex .obex{margin:10px 0 12px}.obtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.obtiles div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column}
 .obtiles b{font:700 calc(18px*var(--fs)) var(--f-mono);color:var(--accent)}.obtiles span{font-size:calc(11px*var(--fs));color:var(--muted)}
 .obrow{display:flex;flex-direction:column;gap:1px;font-size:calc(14px*var(--fs));border-top:1px dashed var(--line);padding-top:7px}.obrow>.meta:first-child{font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .blogo{border-radius:9px;object-fit:cover;width:34px;height:34px;display:block}
@@ -3311,14 +3336,15 @@ function renderMine(){showMyTab();
   const el=document.getElementById("mineBody");
   if(myState==="loading"){el.__h=null;el.innerHTML=`<div class="empty">${$t("Hämtar dina sparade matcher…")}</div>`;return;}
   if(myState==="none"){el.__h=null;el.innerHTML=`<div class="empty"><b>${$t("Logga in för att spara.")}</b><div>${$t("Dina matcher och klubbar sparas på ditt claude.ai-konto, så du behöver öppna sidan inloggad.")}</div></div>`+mineGuestEx();return;}
-  // har man loggat matcher men inte valt favoritlag öppnar Min fotboll på Matcher i stället för ett tomt formulär
-  const noFav=!favList().length&&!(MY.favNat&&C[MY.favNat]);if(mySubAuto&&mySub==="home"&&noFav&&MY.attended.length)mySub="been";
+  // (förr öppnade Min fotboll på Matcher när man saknade favoritlag; nu har Översikt siffror och statistik även utan lag)
+  const noFav=!favList().length&&!(MY.favNat&&C[MY.favNat]);
   const vm=visitedMap();const countries=new Set([...vm.keys()].map(id=>C[id]&&C[id].c).filter(Boolean));
   MY.attended.forEach(a=>{if(a.country)countries.add(a.country);});
   const teamsN=new Set(MY.attended.flatMap(a=>[a.home||a.homeName,a.away||a.awayName]).filter(Boolean)).size;
   const tiles=[["home",NY?ic("user"):ic("heart","on"),NY?$t("Översikt"):$t("Favoritlag"),""],["been",MY.attended.length,$t("Matcher"),""],["teams",teamsN,$tn(teamsN,"Lag","Lag|pl"),""],
     ["arenas",visitedStadiums().size,$t("Arenor"),""],["wish",MY.wishMatches.length+MY.wishClubs.length,$t("Vill gå"),""],["challenges",ic("shield"),$t("Utmaningar"),""]];
-  let h="";h+=NY?`<nav class="nymtabs" aria-label="${$t("Min fotboll")}">${tiles.map(([k,n,l])=>`<button class="chip" data-mysub="${k}" aria-pressed="${mySub===k}">${l}</button>`).join("")}</nav>`:`<nav class="mymenu" aria-label="${$t("Min fotboll")}">${tiles.map(([k,n,l,s])=>`<button class="mtile" data-mysub="${k}" aria-pressed="${mySub===k}"><b>${n}</b><span>${l}</span>${s?`<small>${s}</small>`:""}</button>`).join("")}</nav>
+  // Utmaningar nås från Nästa utmaning i Översikt; fem flikar får plats på en mobil
+  let h="";h+=NY?`<nav class="nymtabs" aria-label="${$t("Min fotboll")}">${tiles.filter(x=>x[0]!=="challenges").map(([k,n,l])=>`<button class="chip" data-mysub="${k}" aria-pressed="${mySub===k||(k==="home"&&mySub==="challenges")}">${l}</button>`).join("")}</nav>`:`<nav class="mymenu" aria-label="${$t("Min fotboll")}">${tiles.map(([k,n,l,s])=>`<button class="mtile" data-mysub="${k}" aria-pressed="${mySub===k}"><b>${n}</b><span>${l}</span>${s?`<small>${s}</small>`:""}</button>`).join("")}</nav>
    ${myErr?`<p class="err">${esc(myErr)}</p>`:""}`;
   if(NY&&myId&&dbNs&&mySub==="home")h+=nyProfHtml(tiles);
   const visNT=[...vm.entries()].filter(([id])=>C[id]&&isNat(C[id])).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||""));
@@ -3326,7 +3352,7 @@ function renderMine(){showMyTab();
   if(mySub==="home"){
     // dator: senaste matchen och lagen till vänster, utmaning och statistik till höger (på mobil under varandra som förut)
     const st=myStatsHtml()+(NY?"":pastTripsHtml());const stx=st||(MY.attended.length?"":`<div class="empty">${$t("Inga matcher sparade än. Lägg till en match du varit på, sök ditt lag i arkivet, eller tryck")} <b>${$t("Jag var där")}</b> ${$t("på en spelad match under Matcher.")}</div><div class="actions"><button class="btn primary" data-mysub="been">${$t("+ Lägg till match")}</button></div>`);
-    h+=NY?`<div class="mycols"><div class="mymain">${nyLastHtml()+favCards()+favAddRow()}</div><div class="myside">${nyChalHtml()+stx}<div class="natalign">${natCard()}</div></div></div>`:favCards()+natCard()+favAddRow()+stx;
+    h+=NY?`<div class="mycols"><div class="mymain">${myNumsHtml()+mySeasonHtml()+stx}</div><div class="myside">${myTeamsCard()+nyChalHtml()+nyLastHtml()}</div></div>`:favCards()+natCard()+favAddRow()+stx;
   }else if(mySub==="mod"){
     const r=fixReviewHtml()+clubSugReviewHtml()+tipSugReviewHtml()+feedbackReviewHtml();const cm=crestModHtml();
     h+=`<div class="sechead"><h3 class="sec">${ic("shield")} ${$t("Moderering")}</h3></div>`+(isMod?(r||`<div class="empty">${$t("Inga nya rättelser eller meddelanden.")}</div>`)+cm:`<div class="empty">${$t("Bara moderatorer ser det här.")}</div>`);
@@ -3470,6 +3496,9 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.limless){const card=document.querySelector(`[data-limhead="${CSS.escape(k)}"]`);if(card)card.scrollIntoView({block:"start"});}});
 // ---------- min statistik (alla loggade matcher) ----------
 let myStatsOpen=false;
+// V/O/F (vinst, oavgjord, förlust) och decimaltecken på användarens språk
+const vofTxt=(w,d,l)=>$t("V {0} · O {1} · F {2}",[w,d,l]);
+const decTxt=x=>{try{return Number(x).toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1});}catch(e){return x.toFixed(1);}};
 function myStatsHtml(){const A=MY.attended||[];if(A.length<2)return"";
   const sc=A.map(a=>[a,scoreOf(a)]).filter(x=>x[1]);const n=sc.length;let goals=0,hw=0,dr=0,aw=0,nil=0;let top=null,big=null;
   sc.forEach(([a,[h,g]])=>{goals+=h+g;if(h>g)hw++;else if(h<g)aw++;else dr++;if(h+g===0)nil++;if(!top||h+g>top.t)top={a,t:h+g};if(!big||Math.abs(h-g)>big.d)big={a,d:Math.abs(h-g)};});
@@ -3484,23 +3513,56 @@ function myStatsHtml(){const A=MY.attended||[];if(A.length<2)return"";
   const team=(()=>{const m=new Map();A.forEach(a=>[[a.home,a.homeName],[a.away,a.awayName]].forEach(([id,nm])=>{const k=id||nm;if(!k)return;const e=m.get(k)||{n:0,name:id&&C[id]?C[id].n:nm};e.n++;m.set(k,e);}));return[...m.values()].sort((x,y)=>y.n-x.n)[0];})();
   const ar=cnt(a=>a.venue);const mt=x=>`${esc(x.a.homeName)} – ${esc(x.a.awayName)} ${esc(x.a.score||"")} <span class="meta">(${esc(fmtDate(x.a.date))})</span>`;
   const row=(l,v)=>v?`<div class="msr"><span>${l}</span><b>${v}</b></div>`:"";
-  return`<details class="mystats tip"${myStatsOpen?" open":""}><summary>${ic("table")} ${$t("Min statistik")} <span class="meta">${$t("{0} matcher",[A.length])}</span></summary><div class="msg">
+  const hlTeam=team&&team.n>1?`${esc(team.name)} <span class="meta">${$t("({0} matcher)",[team.n])}</span>`:"",hlAr=ar&&ar[1]>1?`${esc(ar[0])} <span class="meta">${$t("({0} gånger)",[ar[1]])}</span>`:"";
+  // de fyra mest intressanta raderna syns direkt; resten under Visa all statistik
+  return`<article class="tip mystatsbox"><div class="sechead"><h2 class="name">${$t("Min statistik")}</h2></div><div class="msg">
+    ${row($t("Hemmaseger"),n?`${pct(hw)} <span class="meta">(${$t("{0} av {1}",[hw,n])})</span>`:"")}
+    ${row($t("Mål per match"),n?decTxt(goals/n)+` <span class="meta">${$t("({0} mål)",[goals])}</span>`:"")}
+    ${row($t("Mest sedda lag"),hlTeam)}${row($t("Mest besökta arena"),hlAr)}</div>
+    <details class="mystats"${myStatsOpen?" open":""}><summary>${$t("Visa all statistik")}</summary><div class="msg">
     ${n?`<div class="hb">${[[$t("Hemmaseger"),hw],[$t("Oavgjort"),dr],[$t("Bortaseger"),aw]].map(([l,v])=>`<div><span>${l}</span><b>${pct(v)}</b><small>${$t("{0} av {1}",[v,n])}</small></div>`).join("")}</div>`:""}
-    ${row($t("Mål per match"),n?(goals/n).toFixed(1).replace(".",",")+` <span class="meta">${$t("({0} mål)",[goals])}</span>`:"")}
     ${row($t("Målrikaste match"),top&&top.t?mt(top):"")}
     ${row($t("Största segermarginal"),big&&big.d?mt(big):"")}
     ${row($t("Mållösa matcher"),n?String(nil):"")}
-    ${fn?row($t("Mina favoritlag på plats"),`${$t("{0} % vinster",[Math.round(100*fw/fn)])} <span class="meta">(V ${fw} · O ${fd} · F ${fl})</span>`):""}
+    ${fn?row($t("Mina favoritlag på plats"),`${$t("{0} % vinster",[Math.round(100*fw/fn)])} <span class="meta">(${vofTxt(fw,fd,fl)})</span>`):""}
     ${far?row($t("Längsta resan"),$t("{0}, {1} från {2}",[esc(far.a.city),milTxt(far.d),esc(hl.name)])):""}
     ${kmN?row($t("Rest totalt"),$t("ca {0} tur och retur",[kmU(km)])):""}
     ${far?`<p class="hint">${DIST_NOTE}</p>`:""}
-    ${row($t("Mest sedda lag"),team&&team.n>1?`${esc(team.name)} <span class="meta">${$t("({0} matcher)",[team.n])}</span>`:"")}
-    ${row($t("Mest besökta arena"),ar&&ar[1]>1?`${esc(ar[0])} <span class="meta">${$t("({0} gånger)",[ar[1]])}</span>`:"")}
     ${row($t("Vanligaste matchdag"),wd&&wd[1]>1?`${wd[0]} <span class="meta">${$t("({0} matcher)",[wd[1]])}</span>`:"")}
     ${row($t("Flest matcher i"),mo&&mo[1]>1?`${mo[0]} <span class="meta">(${mo[1]})</span>`:"")}
     ${n<A.length?`<p class="hint">${$t("{0} matcher saknar resultat och räknas inte i procent och mål.{1}",[A.length-n,hl?"":$t(" Ange din hemort på Hem för att se resorna.")])}</p>`:hl?"":`<p class="hint">${$t("Ange din hemort på Hem för att se längsta resan och hur långt du rest.")}</p>`}
-  </div></details>`;}
+  </div></details></article>`;}
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("mystats"))myStatsOpen=e.target.open;},true);
+// ---------- Översikt i Min fotboll: siffrorna, säsongen och dina lag ----------
+// fyra siffror totalt, med hur många som kom till i år; ett tryck tar en till fliken med listan
+function myNumsHtml(){const A=MY.attended||[];if(!A.length)return"";const Y=String(YEAR);
+  const S=A.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const firstY=f=>{const m=new Map();S.forEach(a=>f(a).forEach(k=>{if(k&&!m.has(k))m.set(k,String(a.date).slice(0,4));}));return[...m.values()].filter(y=>y===Y).length;};
+  const arK=a=>{const hc=a.home&&C[a.home];const v=a.venue||(hc&&hc.s)||"";return[v?arenaKey(v):""];},ctK=a=>[a.country||(C[a.home]&&C[a.home].c)||""],tmK=a=>[a.home||a.homeName,a.away||a.awayName];
+  const teams=new Set(A.flatMap(tmK).filter(Boolean)).size,inY=A.filter(a=>String(a.date).startsWith(Y)).length;
+  const tile=(n,l,sub,go)=>`<button class="mynum" data-mysub="${go}"><b class="num">${n}</b><span>${l}</span>${sub?`<small>${sub}</small>`:""}</button>`;
+  const nw=n=>n?$t("+{0} nya i år",[n]):"";
+  return`<div class="mynums">${tile(A.length,$tn(A.length,"match","matcher"),inY?$t("+{0} i år",[inY]):"","been")}${tile(visitedStadiums().size,$tn(visitedStadiums().size,"arena","arenor"),nw(firstY(arK)),"arenas")}${tile(countriesSeen().size,$tn(countriesSeen().size,"land","länder"),nw(firstY(ctK)),"arenas")}${tile(teams,$tn(teams,"lag","lag|pl"),nw(firstY(tmK)),"teams")}</div>`;}
+// säsongen: matcher per månad, jämfört med samma tid i fjol, och antal per år
+function mySeasonHtml(){const A=MY.attended||[];if(A.length<2)return"";const now=new Date();let Y=YEAR;const ys=y=>A.filter(a=>String(a.date).startsWith(String(y)));
+  if(!ys(Y).length&&ys(Y-1).length)Y=Y-1;// i januari, innan årets första match: visa förra säsongen
+  const inY=ys(Y),cur=Y===YEAR,md=now.toISOString().slice(5,10),mon=[...Array(12)].map((_,i)=>inY.filter(a=>+String(a.date).slice(5,7)===i+1).length),mx=Math.max(1,...mon);
+  const ly=ys(Y-1),same=cur?ly.filter(a=>String(a.date).slice(5,10)<=md).length:ly.length,diff=inY.length-same;
+  const cmp=!ly.length?"":cur?(diff>0?$t("{0} fler än samma tid {1}.",[diff,Y-1]):diff<0?$t("{0} färre än samma tid {1}.",[-diff,Y-1]):$t("Lika många som samma tid {0}.",[Y-1])):(diff>0?$t("{0} fler än {1}.",[diff,Y-1]):diff<0?$t("{0} färre än {1}.",[-diff,Y-1]):$t("Lika många som {0}.",[Y-1]));
+  const years=[...new Set(A.map(a=>String(a.date).slice(0,4)))].filter(y=>/^\d{4}$/.test(y)).sort().slice(-5);
+  return`<article class="tip myseason"><div class="sechead"><h2 class="name">${$t("Säsongen {0}",[Y])}</h2></div>
+    <p class="meta">${cur?$tn(inY.length,"{n} match hittills i år.","{n} matcher hittills i år."):$tn(inY.length,"{n} match.","{n} matcher.")} ${cmp}</p>
+    <div class="msbars" role="img" aria-label="${esc($t("Matcher per månad {0}",[Y]))}: ${mon.join(", ")}">${mon.map((n,i)=>`<div class="msbar${cur&&i===now.getMonth()?" now":""}${cur&&i>now.getMonth()?" fut":""}"><b>${n||""}</b><i style="height:${Math.round(n/mx*100)}%"></i><span>${esc(String(L_MOL[i]||"").charAt(0).toUpperCase())}</span></div>`).join("")}</div>
+    ${years.length>1?`<div class="msyears">${years.map(y=>`<div${+y===Y?' class="on"':""}><span>${y}</span><b class="num">${ys(y).length}</b></div>`).join("")}</div>`:""}</article>`;}
+// dina lag: en rad per lag (nästa match och ditt facit); ett tryck fäller ut hela kortet
+function myTeamsCard(){const fl=favList(),nats=MY.favNat&&C[MY.favNat]?[MY.favNat,...natExtra()]:[];
+  const row=(id,nat)=>{if(favOpen.has(id))return favCard(id,nat);const c=C[id],r=favRecord(id),up=dbState==="ready"?upcomingFor(id)[0]:null;
+    const opp=up?(up.home===id?tnm(up,"away"):tnm(up,"home")):"",nx=up?(up.kickoff?$t("Nästa: {0} {1} mot {2}",[dayLabel(dayKey(new Date(up.kickoff))),timeOf(up.kickoff),opp]):$t("Nästa: {0} {1} mot {2}",[rangeTxt(up),"",opp])):$t("Ingen match inlagd just nu");
+    return`<button class="favrow" data-favmore="${esc(id)}" data-favcard="${esc(id)}" aria-expanded="false">${crest(id,c.n,32)}<span class="frm"><b>${esc(c.n)}${nat?` <span class="meta">· ${nat==="x"?$t("Landslag"):$t("Mitt landslag")}</span>`:""}</b><small>${esc(nx)}</small><small>${$tn(r.games,"{n} sedd match","{n} sedda matcher")}${r.n?` · ${vofTxt(r.w,r.d,r.l)}`:""}</small></span><span class="frgo" aria-hidden="true">›</span></button>`;};
+  let body=fl.map(id=>row(id,false)).join("")+nats.map((id,i)=>row(id,i?"x":true)).join("");
+  if(!fl.length||favAdd)body+=favForm(false,favAdd&&fl.length>0);
+  if(natEdit)body+=favForm(true,natEdit);if(natAdd)body+=favForm("x",true);
+  const noNat=!nats.length&&!natEdit;
+  return`<article class="tip mylag"><div class="sechead"><h2 class="name">${$t("Dina lag")}</h2></div>${body}${favAddRow()}${noNat?`<div class="actions"><button class="btn small" data-natedit="1">${$t("+ Välj landslag")}</button></div>`:""}</article>`;}
 // "Varit på": visa 3 i taget per lista
 const MYMORE={att:3,vis:3,nt:3};
 // två spalter på dator: visa ett jämnt antal så att raden blir full (4 i stället för 3, 14 i stället för 13)
@@ -3549,7 +3611,7 @@ const RCATS=[["s",$t("Stämning")],["f",$t("Mat och dryck")],["m",$t("Matchupple
 const ACC=[["wc",$t("Rullstolsplatser")],["step",$t("Stegfri väg in")],["toilet",$t("Tillgänglig toalett")],["comp",$t("Ledsagare går gratis")],["park",$t("Parkering för rörelsehindrade")],["loop",$t("Hörslinga")],["audio",$t("Syntolkning")]];
 let RATINGS={},ratingsState="loading",ratingsNs=null,rateOpen=null,rateDraft=null,rateBusy=false,rateMsg="",rateDelConfirm=false;
 const _ak=new Map();const arenaKey=s=>{if(_ak.has(s))return _ak.get(s);const k=norm(s||"").replace(/ /g,"-").slice(0,80)||null;_ak.set(s,k);return k;};
-const dec=x=>x.toFixed(1).replace(".",",");
+const dec=x=>decTxt(x);
 function arenaAgg(stadium){const k=rkAny(stadium);const out={n:0,avg:{},cnt:{},acc:{},total:null};
   RCATS.forEach(([c])=>{out.avg[c]=0;out.cnt[c]=0;});ACC.forEach(([a])=>out.acc[a]={y:0,n:0});if(!k)return out;
   Object.values(RATINGS).forEach(d=>{const r=d&&d.r&&d.r[k];if(!r)return;out.n++;
@@ -4390,7 +4452,7 @@ function renderSeenTeams(){const all=seenTeams();const nClub=all.filter(t=>!t.na
   if(!list.length)return h+`<div class="empty">${stKind==="landslag"?$t("Du har inte sparat någon landskamp än."):$t("Inga klubblag sparade än.")}</div>`;
   return h+`<p class="hint">${$t("{0} lag · tryck på ett lag för att se matcherna",[list.length])}</p><div class="clist">${list.filter((t,i)=>i<lim("st",evN(5))||t.k===stOpen).map(t=>{const open=stOpen===t.k;return`<div class="citem steam${open?" open":""}"><button class="sthead" data-stteam="${esc(t.k)}" aria-expanded="${open}"><span class="crow">${t.id?crest(t.id,t.name,32):`<span class="crest" style="--c1:var(--bg);--c2:var(--line);width:32px;height:32px;font-size:calc(11px*var(--fs));color:var(--muted)">${esc(crestInitials(t.name))}</span>`}<span class="mmain">
     <b class="stname">${esc(t.name)}${t.id?favStar(t.id):""}</b>
-    <span class="venue">${$t("{0}{1} hemma · {2} borta",[t.nat?$t("Landslag · "):"",t.home,t.away])}${t.w+t.d+t.l?` · V ${t.w} · O ${t.d} · F ${t.l}`:""}</span>
+    <span class="venue">${$t("{0}{1} hemma · {2} borta",[t.nat?$t("Landslag · "):"",t.home,t.away])}${t.w+t.d+t.l?` · ${vofTxt(t.w,t.d,t.l)}`:""}</span>
     <span class="venue">${t.n===1?`${$t("Sett")} <span class="nw">${esc(fmtDate(t.last))}</span>`:`${$t("Först")} <span class="nw">${esc(fmtDate(t.first))}</span> ${$t("· senast")} <span class="nw">${esc(fmtDate(t.last))}</span>`}</span></span></span>
     <span class="stn"><b>${t.n}</b><span>${t.n===1?$t("match"):$t("matcher")}</span></span></button>
     ${open?`${seenRowsHtml(t.games)}${t.id?`<div class="actions"><button class="btn small" data-open="${esc(t.id)}">${$t("Visa {0}",[t.nat?$t("landslaget"):$t("klubben")])}</button></div>`:""}`:""}</div>`;}).join("")}</div>${limBtns("st",list.length,evN(5))}`;}
@@ -4403,7 +4465,7 @@ function favStats(f){const home=[],away=[];MY.attended.forEach(a=>{if(a.home===f
   const rec=list=>{let w=0,d=0,l=0,gf=0,ga=0,n=0;list.forEach(a=>{const sc=scoreOf(a);if(!sc)return;n++;const[my,op]=a.home===f?sc:[sc[1],sc[0]];gf+=my;ga+=op;if(my>op)w++;else if(my===op)d++;else l++;});return{games:list.length,n,w,d,l,gf,ga};};
   const base=GEO[C[f].city];let far=null;away.forEach(a=>{const ll=GEO[a.city];if(base&&ll){const km=roadKm(base,ll);if(!far||km>far.km)far={km,a};}});
   return{home:rec(home),away:rec(away),all:rec([...home,...away]),far,grounds:new Set(away.map(a=>a.venue||a.homeName)).size};}
-function favSplit(f){const s=favStats(f);const t=r=>r.n?`V ${r.w} · O ${r.d} · F ${r.l}<br>${$t("mål {0}–{1}",[r.gf,r.ga])}${r.games>r.n?`<br>${$t("{0} utan resultat",[r.games-r.n])}`:""}`:r.games?"resultat saknas":"–";
+function favSplit(f){const s=favStats(f);const t=r=>r.n?`${vofTxt(r.w,r.d,r.l)}<br>${$t("mål {0}–{1}",[r.gf,r.ga])}${r.games>r.n?`<br>${$t("{0} utan resultat",[r.games-r.n])}`:""}`:r.games?"resultat saknas":"–";
   return`<div class="hb" role="group" aria-label="${$t("Sedda matcher hemma och borta")}">${[[$t("Hemma"),s.home],[$t("Borta"),s.away],[$t("Totalt"),s.all]].map(([l,r])=>`<div><span>${l}</span><b>${r.games}</b><small>${t(r)}</small></div>`).join("")}</div>
    ${s.away.games?`<div class="meta">${s.grounds} ${s.grounds===1?$t("bortaarena"):$t("olika bortaarenor")}${s.far&&s.far.km>=5?$t(" · längsta bortaresan: {0}, {1} hemifrån",[esc(s.far.a.city),milTxt(s.far.km)]):""}</div>`:""}`;}
 // klubbens färger på kortet: den färg som inte är vit/ljus blir huvudfärg
@@ -4419,7 +4481,7 @@ function favCard(id,nat){const c=C[id];const r=favRecord(id);const up=dbState===
   const when=up?esc(up.kickoff?dayLabel(dayKey(new Date(up.kickoff)))+" "+timeOf(up.kickoff):"spelas "+rangeTxt(up)):"";
   const tog=`<button class="link more" data-favmore="${esc(id)}" aria-expanded="${open}">${open?$t("Visa mindre"):$t("Visa mer")}</button>`;
   if(!open)return`<div class="favcard mini${favTone(id)}" data-favcard="${esc(id)}">${top}
-    <div class="favsum">${up?`<span><b>${$t("Nästa match:")}</b> ${when} · ${esc(tnm(up,"home"))} – ${esc(tnm(up,"away"))}</span>`:""}<span class="meta">${$tn(r.games,"{n} sedd match","{n} sedda matcher")}${r.n?` · V ${r.w} · O ${r.d} · F ${r.l}`:""}</span></div>${tog}</div>`;
+    <div class="favsum">${up?`<span><b>${$t("Nästa match:")}</b> ${when} · ${esc(tnm(up,"home"))} – ${esc(tnm(up,"away"))}</span>`:""}<span class="meta">${$tn(r.games,"{n} sedd match","{n} sedda matcher")}${r.n?` · ${vofTxt(r.w,r.d,r.l)}`:""}</span></div>${tog}</div>`;
   const lucky=r.n?$t("När du är på plats har {0} vunnit {1} % av matcherna ({2} {3}, {4} {5}, {6} {7}).",[esc(c.n),Math.round(r.w/r.n*100),r.w,r.w===1?$t("vinst"):$t("vinster"),r.d,r.d===1?$t("oavgjord"):$t("oavgjorda"),r.l,r.l===1?$t("förlust"):$t("förluster")]):r.games?$t("Lägg till resultat på dina matcher så räknar appen ut om du är en lyckobringare."):$t("Spara matcher du sett med laget så räknar appen ut om du är en lyckobringare.");
   return`<div class="favcard${favTone(id)}" data-favcard="${esc(id)}">${top}
     <div class="venue">${esc([c.s,cityLbl(c)].filter(Boolean).join(" · "))}${c.l?" · "+esc(lgT(c.l)):""}</div>
@@ -6837,7 +6899,7 @@ function nyLastHtml(){const a=MY.attended.slice().sort((x,y)=>String(y.date).loc
   return`<article class="tip nylast"><h2 class="name">${$t("Senast")}</h2><div class="nylr"><div style="flex:1;min-width:0">${attTeams(a)}<div class="meta">${esc([fmtDate(a.date),a.venue].filter(Boolean).join(" · "))}</div></div><button class="btn small" data-repfrom="${esc(a.id)}">${ic("pencil")} ${$t("Skriv matchberättelse")}</button></div></article>`;}
 function nyChalHtml(){let best=null;try{for(const d of trophyDefs(visitedStadiums())){const nx=d.st.find(x=>x>d.v);if(!nx)continue;const r=d.v/nx;if(!best||r>best.r)best={d,nx,r};}}catch(e){return"";}
   if(!best)return"";const left=best.nx-best.d.v;
-  return`<article class="tip nychal"><h2 class="name">${$t("Nästa utmaning")}</h2><div class="nylr"><div style="flex:1;min-width:0"><b>${esc(best.nx===1&&best.d.first?best.d.first:best.d.nm(best.nx))}</b><div class="meta">${$t("{0} kvar · du har {1}",[left,best.d.v])}</div><div class="nymbar"><i style="width:${Math.round(best.r*100)}%"></i></div></div><button class="link strong" data-mysub="challenges">${$t("Alla")}</button></div></article>`;}
+  return`<article class="tip nychal"><h2 class="name">${$t("Nästa utmaning")}</h2><div class="nylr"><div style="flex:1;min-width:0"><b>${esc(best.nx===1&&best.d.first?best.d.first:best.d.nm(best.nx))}</b><div class="meta">${$t("{0} kvar · du har {1}",[left,best.d.v])}</div><div class="nymbar"><i style="width:${Math.round(best.r*100)}%"></i></div></div></div><button class="link strong nyall" data-mysub="challenges">${$t("Alla utmaningar och troféer")} ›</button></article>`;}
 // "Lag A–Lag B" visas som "Lag A – Lag B" (inte siffror som 2–1)
 function dashSp(t){return String(t||"").replace(/([^\d\s])–(?=[^\d\s])/g,"$1 – ");}
 // datum för sedda matcher som ett litet kalenderblad: dag stort, månad och år under
