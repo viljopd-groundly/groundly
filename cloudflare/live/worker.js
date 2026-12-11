@@ -9,10 +9,11 @@ let MEM = null, GOOD = null, DAY = null;
 // dagens färdigspelade matcher (en hämtning var tionde minut), så att resultat finns kvar även när de lämnat livelistan.
 // Hämtas i bakgrunden efter livesvaret: API-Football spärrar ofta ett anrop som kommer direkt efter ett annat ("rateLimit"),
 // så vi väntar en stund och försöker igen några gånger. Före 08 UTC tas även gårdagen med (sena matcher i Amerika).
-let DAYP = null;
+let DAYP = null, DAYI = null; // DAYI: senaste hämtningen (ms, försök, fel), skickas med för felsökning
 async function fetchDone(key0, d) {
   for (let i = 1; i <= 5; i++) {
     await new Promise(res => setTimeout(res, 1500 * i));
+    if (DAYI) DAYI.n = i;
     const r = await fetch("https://v3.football.api-sports.io/fixtures?date=" + d, { headers: { "x-apisports-key": key0 } });
     const j = await r.json().catch(() => ({}));
     const errs = j && j.errors && (Array.isArray(j.errors) ? j.errors.length : Object.keys(j.errors).length);
@@ -23,16 +24,18 @@ async function fetchDone(key0, d) {
   throw new Error("rateLimit");
 }
 async function refreshDay(key0) {
+  const t0 = Date.now(); DAYI = { n: 0 };
   try {
     const now = new Date(), days = [now.toISOString().slice(0, 10)];
     if (now.getUTCHours() < 8) days.push(new Date(now - 864e5).toISOString().slice(0, 10));
     const list = [];
     for (const d of days) list.push(...await fetchDone(key0, d));
     DAY = { at: Date.now(), list };
+    DAYI = { ms: Date.now() - t0, n: DAYI.n, st: Date.now() };
     patchDone();
     // sparas också i Cloudflares cache, så att en nystartad server har listan direkt (och den finns kvar om API:t krånglar)
     await caches.default.put(DAYKEY, new Response(JSON.stringify(DAY), { headers: { "Cache-Control": "public, max-age=129600" } }));
-  } catch (e) { DAY = { at: Date.now() - 8 * 60e3, list: DAY ? DAY.list : [] }; } // behåll det vi har och försök igen om två minuter
+  } catch (e) { DAYI = { ms: Date.now() - t0, n: DAYI.n, fel: String(e.message || e).slice(0, 60) }; DAY = { at: Date.now() - 8 * 60e3, list: DAY ? DAY.list : [] }; } // behåll det vi har och försök igen om två minuter
 }
 // svar som redan har skickats och sparats i minnet får den nya listan direkt (annars syns den först en minut senare)
 function patchDone() {
@@ -115,7 +118,7 @@ export default {
       const ids = new Set((j.response || []).map(f => f.fixture.id));
       const ended = !!LASTLIVE && [...LASTLIVE].some(id => !ids.has(id)); LASTLIVE = ids;
       const done = await dayDone(key0, ctx, ended);
-      body = JSON.stringify({ t: Date.now(), f: tries, d: done, m: (j.response || []).map(f => [f.fixture.id, f.teams.home.id, f.teams.away.id, f.goals.home, f.goals.away, f.fixture.status.short, f.fixture.status.elapsed, f.fixture.status.extra || 0, evs(f)]) });
+      body = JSON.stringify({ t: Date.now(), f: tries, di: DAYI, d: done, m: (j.response || []).map(f => [f.fixture.id, f.teams.home.id, f.teams.away.id, f.goals.home, f.goals.away, f.fixture.status.short, f.fixture.status.elapsed, f.fixture.status.extra || 0, evs(f)]) });
       GOOD = { at: Date.now(), body };
     } catch (e) {
       // vid fel (t.ex. tillfällig spärr per minut): visa senaste lyckade svaret om det är färskt

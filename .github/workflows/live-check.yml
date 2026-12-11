@@ -24,7 +24,7 @@ jobs:
           ids={int(x) for x in os.environ.get("TEAMS","").split(",") if x.strip()}
           for r in m:
               if r[1] in ids or r[2] in ids: print(r[:8])
-          d=j.get("d",[]);print("dagens färdigspelade:",len(d))
+          d=j.get("d",[]);print("dagens färdigspelade:",len(d),"hämtning:",j.get("di"))
           for r in d:
               if r[1] in ids or r[2] in ids: print("klar:",r)
           PY
