@@ -1,4 +1,4 @@
-# Meriter mot API-Football: hämtar titellistor och sparar dem i tools/trophies_api*.json för granskning
+# Meriter mot Wikidata: hämtar vinster per tävling och sparar dem i tools/trophies_wd*.json för granskning
 name: Meritkoll
 on:
   workflow_dispatch:
@@ -17,7 +17,6 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 20 }
       - env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           MODE: ${{ inputs.mode }}
           COUNTRIES: ${{ inputs.countries }}
           LIMIT: ${{ inputs.limit }}
@@ -25,6 +24,6 @@ jobs:
       - run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          for f in tools/trophies_api.json tools/trophies_api_utan.json; do [ -e "$f" ] && git add "$f"; done
-          git diff --cached --quiet || git commit -m "Meritkoll från API-Football"
+          for f in tools/trophies_wd.json tools/trophies_wd_utan.json; do [ -e "$f" ] && git add "$f"; done
+          git diff --cached --quiet || git commit -m "Meritkoll från Wikidata"
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
