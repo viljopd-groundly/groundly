@@ -59,18 +59,10 @@ h1 span{color:var(--accent)}
 .tblhead{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.tblwrap{overflow-x:auto;margin:0 -4px}
 .ltbl{width:100%;border-collapse:collapse;font-size:calc(13.5px*var(--fs));font-variant-numeric:tabular-nums}.ltbl th{font-size:calc(11px*var(--fs));color:var(--muted);font-weight:600;text-align:center;padding:4px 3px;border-bottom:1px solid var(--line)}
 .ltbl td{text-align:center;padding:5px 3px;border-bottom:1px solid var(--line)}.ltbl .tl{text-align:left}.ltbl tr.hl td{background:var(--accent-soft)}.ltbl tr.fav td:nth-child(2){font-weight:700}
-/* tabellzoner: placeringen i zonens färg, streck mellan zonerna och teckenförklaring */
-.ltbl{--tz-top:#1f9d55;--tz-top2:#3b82f6;--tz-po:#8b5cf6;--tz-grp2:#0d9488;--tz-grp:#94a3b8;--tz-low2:#f59e0b;--tz-low:#e5484d;--tz-oth:#94a3b8}
-.tzleg{--tz-top:#1f9d55;--tz-top2:#3b82f6;--tz-po:#8b5cf6;--tz-grp2:#0d9488;--tz-grp:#94a3b8;--tz-low2:#f59e0b;--tz-low:#e5484d;--tz-oth:#94a3b8}
-:root[data-theme="dark"] .ltbl,:root[data-theme="dark"] .tzleg{--tz-top:#3ccf7f;--tz-top2:#6aa8ff;--tz-po:#b197fc;--tz-grp2:#2dd4bf;--tz-low2:#fbbf24;--tz-low:#ff6b6b}
-/* luftigt: inga linjer mellan vanliga rader, placeringen i zonens färg och ett tunt streck där en zon börjar eller slutar */
+/* tabellzoner: inga linjer mellan vanliga rader, ett tunt streck där en zon börjar eller slutar och en förklaring under tabellen */
 .ltbl td{border-bottom:0;padding-top:7px;padding-bottom:7px}.ltbl thead th{border-bottom:1px solid var(--line)}
-.ltbl tr[class*="tz-"] .tzr{color:var(--tzc);font-weight:800}
-@media (min-width:1024px){.ltbl tbody td{border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}.ltbl tbody tr:hover td{background:color-mix(in srgb,var(--fg) 4%,transparent)}}
-.ltbl tr.tz-top{--tzc:var(--tz-top)}.ltbl tr.tz-top2{--tzc:var(--tz-top2)}.ltbl tr.tz-po{--tzc:var(--tz-po)}.ltbl tr.tz-grp2{--tzc:var(--tz-grp2)}.ltbl tr.tz-grp{--tzc:var(--tz-grp)}.ltbl tr.tz-low2{--tzc:var(--tz-low2)}.ltbl tr.tz-low{--tzc:var(--tz-low)}.ltbl tr.tz-oth{--tzc:var(--tz-oth)}
 .ltbl tr.zl>td{border-top:1px solid color-mix(in srgb,var(--fg) 28%,transparent)}
-.tzleg{list-style:none;margin:12px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:calc(12.5px*var(--fs));color:var(--muted)}.tzleg li{display:inline-flex;align-items:center;gap:6px}.tzleg[hidden],.schedcard .tzleg{display:none}.tzleg b{color:var(--fg);font-weight:700}
-.tz{width:8px;height:8px;border-radius:50%;flex:none;background:var(--tz-oth)}.tz.tz-top{background:var(--tz-top)}.tz.tz-top2{background:var(--tz-top2)}.tz.tz-po{background:var(--tz-po)}.tz.tz-grp2{background:var(--tz-grp2)}.tz.tz-grp{background:var(--tz-grp)}.tz.tz-low2{background:var(--tz-low2)}.tz.tz-low{background:var(--tz-low)}
+.tzleg{list-style:none;margin:12px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:calc(12.5px*var(--fs));color:var(--muted)}.tzleg li{display:inline-flex;align-items:baseline;gap:6px}.tzleg b{color:var(--fg);font-weight:700}
 .tteam{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2}.tteam span{overflow-wrap:anywhere}.tteam .crest{flex:none}.sbp .sbn{display:block}.sbp .tteam{margin-top:3px;font-size:calc(12px*var(--fs));color:var(--muted);gap:5px}.sbp .tteam span{overflow-wrap:break-word}.ltbl td.n{width:1%;white-space:nowrap;padding:5px 4px}.tteam:focus-visible{outline:2px solid var(--accent)}
 .fm{display:inline-block;width:15px;height:15px;line-height:15px;border-radius:50%;font-size:9px;font-style:normal;font-weight:700;color:#fff;margin:0 1px}.fm.w{background:#1e7a3c}.fm.d{background:#8a9a90}.fm.l{background:#c0392b}
 @media (max-width:420px){.ltbl .fcol{display:none}.ltbl{font-size:calc(13px*var(--fs))}}
@@ -774,6 +766,8 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .accdet[open]>summary:after{transform:rotate(-135deg);margin-top:3px}.accdet>summary .ic{width:14px;height:14px;color:var(--accent)}
 .selrow{display:flex;gap:8px}
 .tblqw{margin-bottom:0}.tblhead .tblsched{margin:6px 0 2px;align-self:flex-start}
+/* spelschemat: allt i tabellkortet utom huvudet döljs (teckenförklaringen har display:flex, så hidden räcker inte) */
+.schedcard>[hidden]{display:none!important}
 .schedcard .sround{border-top:1px solid var(--line)}.schedcard .sround:first-of-type{border-top:0}
 .sround>summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;cursor:pointer;list-style:none}.sround>summary::-webkit-details-marker{display:none}
 .sround>summary b{font-weight:700}.sround[open]>summary b{color:var(--accent)}
@@ -2753,7 +2747,7 @@ function tblZones(g,tier){const rows=g.rows.slice().sort((a,b)=>(+a[2]||0)-(+b[2
   return zs;}
 // teckenförklaring under tabellen: "1–4 Champions League · 18–20 Nedflyttning till Championship"
 function tblLegendHtml(zs){if(!zs||!zs.some(Boolean))return"";const out=[];zs.forEach((z,i)=>{if(!z)return;const L=out[out.length-1];if(L&&L.l===z.l&&L.k===z.k&&L.b===i)L.b=i+1;else out.push({k:z.k,l:z.l,a:i+1,b:i+1});});
-  return`<ul class="tzleg">${out.map(x=>`<li><i class="tz tz-${x.k}" aria-hidden="true"></i><b class="num">${x.a===x.b?x.a:`${x.a}–${x.b}`}</b> ${esc(x.l)}</li>`).join("")}</ul>`;}
+  return`<ul class="tzleg">${out.map(x=>`<li><b class="num">${x.a===x.b?x.a:`${x.a}–${x.b}`}</b> ${esc(x.l)}</li>`).join("")}</ul>`;}
 function officialRowsHtml(g,fav,lv,zs){return g.rows.map((r,i)=>{const[id,name,rank,s,v,o,f,gm,im,p,form]=r;const c=id&&C[id];const gd=gm-im;const z=zs&&zs[i],zp=zs&&i?zs[i-1]:null;
   // streck mellan zonerna (uppflyttnings- och nedflyttningsstreck) + färgad kant vid placeringen
   const zc=(z?" tz-"+z.k:"")+(zs&&i&&(z?z.l:"")!==(zp?zp.l:"")?" zl":"");
