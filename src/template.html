@@ -68,7 +68,9 @@ h1 span{color:var(--accent)}
 @media (max-width:420px){.ltbl .fcol{display:none}.ltbl{font-size:calc(13px*var(--fs))}}
 .tblcard+.tblcard{margin-top:12px}.tblcard .chips{margin:4px 0 8px}.ltbl.sq td.tl{white-space:normal}
 /* mobil: lagnamnet på en rad (förkortas vid behov) och tätare sifferkolumner */
-@media (max-width:599px){.ltbl:not(.sq) td.n{padding-left:3px;padding-right:3px}.ltbl:not(.sq) td.tl{max-width:0;width:100%}.ltbl:not(.sq) td.tl .tteam{display:flex;max-width:100%}.ltbl:not(.sq) td.tl .tteam span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;overflow-wrap:normal}}.goals{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-direction:column;gap:4px;font-size:calc(14px*var(--fs))}.gmin{display:inline-block;min-width:38px;color:var(--muted)}.rc{display:inline-block;width:10px;height:13px;background:#c0392b;border-radius:2px;vertical-align:-2px}
+@media (max-width:599px){.ltbl:not(.sq) td.n{padding-left:3px;padding-right:3px}.ltbl:not(.sq) td.tl{max-width:0;width:100%}.ltbl:not(.sq) td.tl .tteam{display:flex;max-width:100%}.ltbl:not(.sq) td.tl .tteam span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;overflow-wrap:normal}}.goals{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-direction:column;gap:4px;font-size:calc(14px*var(--fs))}.gmin{display:inline-block;min-width:38px;color:var(--muted)}.gsc{color:var(--muted);font-weight:500;white-space:nowrap}.gsc b{color:var(--fg);font-weight:800}
+/* ställning, minut och text i egna spalter, så att en lång rad bryts under texten och inte under siffrorna */
+.goals li{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:4px;align-items:baseline}.goals.gruns li{grid-template-columns:40px 46px minmax(0,1fr)}.goals .gmin{min-width:0}.rc{display:inline-block;width:10px;height:13px;background:#c0392b;border-radius:2px;vertical-align:-2px}
 
 #leagueChips{flex-wrap:wrap;overflow:visible;gap:6px}#leagueChips .chip{flex:none;font-size:calc(13px*var(--fs));padding:6px 11px;min-height:0;white-space:nowrap}
 .chips::-webkit-scrollbar{display:none}
@@ -2951,7 +2953,12 @@ const evKey=m=>m.home+"|"+m.away+"|"+(m.kickoff?String(m.kickoff).slice(0,10):m.
 const nameCase=n=>{n=String(n||"");return n&&(n===n.toLowerCase()||n.length>3&&n===n.toUpperCase())?n.toLowerCase().replace(/(^|[\s\-'’.])(\p{L})/gu,(a,b,c)=>b+c.toUpperCase()):n;};
 function goalsHtml(m){const X=XD.events&&XD.events.m&&XD.events.m[evKey(m)];const E=X&&X.length?X:m.live&&m.live.ev&&m.live.ev.length?m.live.ev:null;if(!E||!E.length)return"";const lbl={G:"",P:" (straff)",OG:$t(" (självmål)"),R:""};
   const side=s=>s==="h"?m.homeName:m.awayName;
-  return`<h3>${$t("Mål och utvisningar")}</h3><ul class="goals">${E.map(([min,t,pl,s])=>`<li><span class="gmin num">${esc(String(min))}′</span> ${t==="R"?`<span class="rc" title="${$t("Rött kort")}"></span>`:ic("ball")} <b>${esc(nameCase(pl))}</b>${lbl[t]||""} <span class="meta">${esc(side(s))}</span></li>`).join("")}</ul>`;}
+  // ställningen efter varje mål till vänster (sidan i händelsen är laget som får målet, även vid självmål).
+  // Saknas mål i källan stämmer summan inte med resultatet – då visas ingen ställning hellre än en felaktig.
+  const mk=x=>{const[a,b]=String(x).split("+");return(+a||0)+(+b||0)/100;};const L=E.map((e,i)=>[e,i]).sort((x,y)=>mk(x[0][0])-mk(y[0][0])||x[1]-y[1]).map(x=>x[0]);
+  let h=0,a=0;const run=L.map(([,t,,s])=>{if(t==="R")return null;if(s==="h")h++;else a++;return[h,a,s];});
+  const fin=String(m.score||"").split("–").map(Number),ok=fin.length===2&&fin[0]===h&&fin[1]===a;
+  return`<h3>${$t("Mål och utvisningar")}</h3><ul class="goals${ok?" gruns":""}">${L.map(([min,t,pl,s],i)=>{const r=run[i];return`<li>${ok?`<span class="gsc num">${r?`${r[2]==="h"?`<b>${r[0]}</b>`:r[0]}–${r[2]==="a"?`<b>${r[1]}</b>`:r[1]}`:""}</span>`:""}<span class="gmin num">${esc(String(min))}′</span><span class="gtx">${t==="R"?`<span class="rc" title="${$t("Rött kort")}"></span>`:ic("ball")} <b>${esc(nameCase(pl))}</b>${lbl[t]||""} <span class="meta">${esc(side(s))}</span></span></li>`;}).join("")}</ul>`;}
 
 
 // ---------- matchsida: biljetter, resa och arena för en match ----------
