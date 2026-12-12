@@ -1166,6 +1166,28 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 @media (hover:hover){.plink:not(.static):hover{border-color:var(--accent)}}
 .nextone{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.nextone .nd{font-weight:600}
 /* herr/dam på samma klubbkort */
+/* klubbkortet i listan: en kompakt rad; på mobil sitter raderna ihop i ett block (på dator två spalter med kort) */
+.card.cc{display:flex;align-items:center;padding:9px 10px 9px 12px;gap:0}
+.card.cc .main{flex:1;min-width:0}
+.card.cc .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.cc .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.card.cc .cside{gap:6px}
+.ccb{display:inline-flex;align-items:center;gap:3px;font-size:calc(11.5px*var(--fs));font-weight:600;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--fg);white-space:nowrap}
+.ccb.w{background:color-mix(in srgb,var(--fg) 9%,transparent)}.ccb .ic{width:12px;height:12px;flex:none}
+/* större text: bara ikonen i etiketten, så att klubbnamnet får plats */
+:root[data-fs] .ccb{padding:5px}:root[data-fs] .ccb .ccl{display:none}:root[data-fs] .ccb .ic{width:14px;height:14px}
+@media (max-width:1023px){
+ #clubList>.card.cc,#ntList>.card.cc{box-shadow:none}
+ #clubList>.card.cc+.card.cc,#ntList>.card.cc+.card.cc{margin-top:-10px;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+ #clubList>.card.cc:has(+.card.cc),#ntList>.card.cc:has(+.card.cc){border-bottom-left-radius:0;border-bottom-right-radius:0}
+}
+/* öppet klubbkort: rutor med siffror och nästa match */
+.card.cx .main .name{font-size:calc(22px*var(--fs))}
+.cxtiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin-top:6px}
+.cxtile{background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:12px;padding:9px 6px;text-align:center;min-width:0}
+.cxtile b{display:block;font-size:calc(19px*var(--fs));font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cxtile small{display:block;color:var(--muted);font-size:calc(10.5px*var(--fs));margin-top:3px;text-transform:uppercase;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cxnext{grid-column:1/-1;margin-top:2px}
 .cteams{grid-column:1/-1;display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;justify-self:start;min-width:180px}
 .cteams button{all:unset;cursor:pointer;text-align:center;padding:6px 16px;border-radius:7px;font:600 calc(14px*var(--fs)) var(--f-body);color:var(--muted)}
 .cteams button[aria-pressed="true"]{background:var(--accent);color:var(--chalk)}
@@ -2183,31 +2205,46 @@ function crest(id,name,size){size=size||40;const lg=LOGOS[id];const cls=`crest${
   const k=COLORS[id];const lbl=k?k[2]:crestInitials(name||(C[id]&&C[id].n));const c1=k?k[0]:"#d9e1dc",c2=k?k[1]:"#8a9a90";
   const fg=contrast(c1,c2)>=2.6?c2:(lum(c1)>.4?"#111111":"#ffffff");const fs=Math.round(size*(lbl.length<=2?.38:lbl.length===3?.31:.25));
   return`<span class="${cls}" aria-hidden="true" style="${st};--c1:${c1};--c2:${c2};color:${fg};font-size:${fs}px">${esc(lbl)}</span>`;}
+// klubbkortet: en kompakt rad i listan och ett faktakort när det är öppet (rutor med grundår, platser och
+// ligatitlar, nästa match som på derbysidorna, tomma rader döljs och de mer sällan använda knapparna under ⋯ Mer)
+function clubTitles(h){for(const x of h||[]){if(/sovjet|jugoslav|östtysk|tjeckoslovak/i.test(x))continue;let m;
+  if((m=x.match(/^(\d+) SM-guld\b/)))return[m[1],$t("SM-guld")];if(/^SM-guld \d{4}$/.test(x))return["1",$t("SM-guld")];
+  if((m=x.match(/^(\d+) (ligatitlar|[a-zåäö]+ mästerskap)\b/)))return[m[1],m[1]==="1"?$t("Ligatitel"):$t("Ligatitlar")];
+  if(/^(Ligatitel|[A-ZÅÄÖ][a-zåäö]+ mästare) \d{4}$/.test(x))return["1",$t("Ligatitel")];}return null;}
+function ccBadge(c){if(myState!=="ready"||!C[c.id])return"";return isVisited(c.id)?`<span class="ccb" title="${esc($t("Besökt"))}">${OK}<span class="ccl">${$t("Besökt")}</span></span>`:isWishC(c.id)?`<span class="ccb w" title="${esc($t("Vill besöka"))}">${ic("heart")}<span class="ccl">${$t("Vill besöka")}</span></span>`:"";}
 function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.id);const base=pr&&isW(c)?C[pr]:c;
   if(pr&&isW(c)&&base!==c)c={...c,f:c.f||base.f,nick:c.nick||base.nick};// grundår och smeknamn delas med herrlaget
   const shownName=isNat(c)?$t(pr?base.n:c.n):(pr?base.n:c.n);
-  // stjärnan till höger visar favorit, och arenabetyget står under den (så att pillerraden inte blir två rader)
+  // stjärnan till höger visar favorit, och arenabetyget står bredvid den
   const tog=!(isAi||c.user);const rate=tog&&c.s&&ratingsState==="ready"?(a=>a.total!=null?`<span class="crate" title="${esc($t("Arenabetyg"))}">${STAR(1)} ${dec(a.total)}</span>`:"")(arenaAgg(c)):"";
-  let h=`<div class="card${sel?" sel":""}" role="button" tabindex="0" aria-expanded="${sel}" data-club="${esc(c.id)}">
-   <div class="main crow">${crest(LOGOS[c.id]||!pr?c.id:base.id,shownName,42)}<div class="ctxt"><p class="name">${esc(shownName)}${tog?"":favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}${NY&&c.f?` · ${$t("grundad")} ${c.f}`:""}</div></div>${tog?`<div class="cside">${favTog(c.id)}${rate}</div>`:""}</div>
-   ${NY?"":`<div class="yr">${c.f?`<b>${c.f}</b><small>${$t("grundad")}</small>`:c.l==="U21-landslag"?"":`<small>${$t("grundår saknas")}</small>`}</div>`}
-   <div class="pills">${c.l==="Landslag"&&!NY?`<span class="pill ec">${$t("Landslag")}</span>`:c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:""}${c.l?tierPill(c.t,c.l,c.id):""}${isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:""}${c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:!isAi&&!c.v?`<span class="pill">${$t("Senast kända serie")}</span>`:""}${isAi?"":clubMyPills(c,tog)+(tog?"":ratingPill(c))}${pr&&!sel?`<span class="pill">${$t("Herr • Dam")}</span>`:""}</div>
-   ${pr&&sel?`<div class="cteams" role="group" aria-label="${$t("Lag")}"><button type="button" data-cteam="${esc(isW(c)?pr:c.id)}" aria-pressed="${!isW(c)}">${$t("Herr")}</button><button type="button" data-cteam="${esc(isW(c)?c.id:pr)}" aria-pressed="${isW(c)}">${$t("Dam")}</button></div>`:""}`;
-  if(sel){const up=isAi?[]:upcomingFor(c.id);
-   h+=`<dl class="detail">
-    <dt>${$t("Grundad")}</dt><dd>${c.f?`<span class="num">${c.f}</span>`:$t("Ingen uppgift")}</dd>
-    <dt>${$t("Serie")}</dt><dd>${c.l?esc(lgT(c.l))+(c.t?$t(" (nivå {0})",[c.t]):""):$t("Ingen uppgift")}${!isAi&&!c.v?` <span class="meta">${$t("– senast kända")}</span>`:""}</dd>
-    ${seasonRows(c)}<dt>${$t("Hemmaarena")}</dt><dd>${c.s?esc(c.s):c.l==="U21-landslag"?$t("Varierande arenor runt om i landet"):$t("Ingen uppgift")}</dd>
-    <dt>${$t("Kapacitet")}</dt><dd>${c.cap?`${fmtCap(c.cap)} ${$t("platser")}`:$t("Ingen uppgift")}</dd>${surfaceRow(c)}
-    ${isAi?"":ratingRow(c)+travelRows(c)+commRow(c)}
-    ${c.nick?`<dt>${$t("Smeknamn")}</dt><dd>${esc(c.nick)}</dd>`:""}${webRow(c)}
-    ${isAi?"":similarRow(c)}
-    ${c.h&&c.h.length?`<dt>${$t("Meriter")}</dt><dd><ul>${c.h.map(x=>`<li>${esc($tp(x))}</li>`).join("")}</ul></dd>`:""}
-    ${isAi?"":`<dt>${$t("Nästa match")}</dt><dd>${up.length?(m=>{const home=m.home===c.id||(!m.away&&sameCN(m.homeName,c));const opp=home?m.awayName:m.homeName;
-      return`<div class="nextone"><span class="nd">${esc(m.kickoff?shortDate(m.kickoff):rangeTxt(m))}${m.kickoff?` · ${esc(timeOf(m.kickoff))}`:""}</span> <span class="nm">${home?$t("Hemma mot {0}",[esc(opp)]):$t("Borta mot {0}",[esc(opp)])}</span></div>`;})(up[0]):dbState==="ready"?$t("Inga matcher i schemat"):$t("Laddar schema…")}</dd>`}
+  const cr=crest(LOGOS[c.id]||!pr?c.id:base.id,shownName,sel?56:38);
+  const stars=`${tog?"":favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}`;
+  if(!sel){const meta=(isNat(c)?[c.conf||"",cityLbl(c)]:[cityLbl(c)||$t(c.c),c.l?lgT(c.l):""]).filter(Boolean).join(" · ");
+    const tag=isAi?`<span class="ccb">${$t("Svar från Claude")}</span>`:c.user?`<span class="ccb w">${$t("Föreslagen")}</span>`:ccBadge(c);
+    return`<div class="card cc" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}${pr?` · ${$t("Herr • Dam")}`:""}</div></div><div class="cside">${tog?favTog(c.id):""}${rate}${tag}</div></div></div>`;}
+  const up=isAi?[]:upcomingFor(c.id),m=up[0];
+  const tt=isNat(c)?null:clubTitles(c.h);
+  const tiles=[c.f?[c.f,$t("Grundad")]:null,c.cap?[fmtCap(c.cap),$t("Platser")]:null,tt].filter(Boolean),showT=tiles.length>=2;
+  const pills=(c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:"")+(isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:"")+(c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:"")+(isAi?"":clubMyPills(c,tog)+(tog?"":ratingPill(c)));
+  const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
+  let h=`<div class="card sel cx" role="button" tabindex="0" aria-expanded="true" data-club="${esc(c.id)}">
+   <div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}</div></div>${tog?`<div class="cside">${favTog(c.id)}${rate}</div>`:""}</div>
+   ${pills?`<div class="pills">${pills}</div>`:""}
+   ${pr?`<div class="cteams" role="group" aria-label="${$t("Lag")}"><button type="button" data-cteam="${esc(isW(c)?pr:c.id)}" aria-pressed="${!isW(c)}">${$t("Herr")}</button><button type="button" data-cteam="${esc(isW(c)?c.id:pr)}" aria-pressed="${isW(c)}">${$t("Dam")}</button></div>`:""}
+   ${showT?`<div class="cxtiles" style="--n:${tiles.length}">${tiles.map(([v,l])=>`<div class="cxtile"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}
+   ${m?`<div class="cxnext" data-noclose="1">${nextBox($t("Nästa match"),m,`${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}`)}</div>`:""}
+   <dl class="detail">
+    ${c.l?row($t("Serie"),esc(lgT(c.l))+(c.t?$t(" (nivå {0})",[c.t]):"")+(!isAi&&!c.v?` <span class="meta">${$t("– senast kända")}</span>`:"")):""}
+    ${c.s?row($t("Hemmaarena"),esc(c.s)):c.l==="U21-landslag"?row($t("Hemmaarena"),$t("Varierande arenor runt om i landet")):""}
+    ${c.f&&!showT?row($t("Grundad"),`<span class="num">${c.f}</span>`):""}${c.cap&&!showT?row($t("Kapacitet"),`${fmtCap(c.cap)} ${$t("platser")}`):""}
+    ${c.nick?row($t("Smeknamn"),esc(c.nick)):""}
+    ${c.h&&c.h.length?row($t("Meriter"),`<ul>${c.h.map(x=>`<li>${esc($tp(x))}</li>`).join("")}</ul>`):""}
+    ${webRow(c)}${isAi?"":travelRows(c)+ratingRow(c)}${surfaceRow(c)}${seasonRows(c)}
+    ${isAi?"":commRow(c)+similarRow(c)}
+    ${isAi||m?"":row($t("Nästa match"),dbState==="ready"?$t("Inga matcher i schemat"):$t("Laddar schema…"))}
    </dl>
-   ${isAi?`<div class="actions">${c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:""}</div>`:(()=>{const more=cardMore===c.id||fixOpen===c.id;const extra=(c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:"")+calSubBtn(c)+repBtn(c)+rateButton(c)+summaryButton(c)+fixButton(c);
-     return`<div class="actions">${logBtn(c)}${c.city?`<button class="btn small" data-teamview="${esc(c.id)}">${ic("calendar")} ${$t("Spelschema")}</button>`:""}${hasTable(c.l)?`<button class="btn small" data-tbl="${esc(c.l)}" data-tblhl="${esc(c.id)}">${ic("table")} ${$t("Tabell")}</button>`:""}<button class="btn small" data-legends="${esc(c.id)}">${ic("star")} ${legLbl(c)}${legCount(c.id)?` (${legCount(c.id)})`:""}</button>${(tog?"":favBtn(c))}${wishBtn(c)}${extra?`<button class="btn small" data-cardmore="${esc(c.id)}" aria-expanded="${more}" aria-label="${$t("Fler val")}">${more?$t("Färre"):$t("⋯ Mer")}</button>`:""}</div>${extra?`<div class="cmore"${more?"":" hidden"}>${extra}</div>`:""}`;})()}${isAi?"":fixForm(c)+summaryBox(c)+rateEditor(c)+prepBlock(c)}`;}
+   ${isAi?`<div class="actions">${c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:""}</div>`:(()=>{const more=cardMore===c.id||fixOpen===c.id;const extra=`<button class="btn small" data-legends="${esc(c.id)}">${ic("star")} ${legLbl(c)}${legCount(c.id)?` (${legCount(c.id)})`:""}</button>`+(tog?"":favBtn(c))+(c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:"")+calSubBtn(c)+repBtn(c)+rateButton(c)+summaryButton(c)+fixButton(c);
+     return`<div class="actions">${logBtn(c)}${c.city?`<button class="btn small" data-teamview="${esc(c.id)}">${ic("calendar")} ${$t("Spelschema")}</button>`:""}${hasTable(c.l)?`<button class="btn small" data-tbl="${esc(c.l)}" data-tblhl="${esc(c.id)}">${ic("table")} ${$t("Tabell")}</button>`:""}${wishBtn(c)}<button class="btn small" data-cardmore="${esc(c.id)}" aria-expanded="${more}" aria-label="${$t("Fler val")}">${more?$t("Färre"):$t("⋯ Mer")}</button></div><div class="cmore"${more?"":" hidden"}>${extra}</div>`;})()}${isAi?"":fixForm(c)+summaryBox(c)+rateEditor(c)+prepBlock(c)}`;
   return h+`</div>`;}
 let ntQ="",ntView="a";
 function cupArenaClub(name){const k=arenaKey(name);return Object.values(C).find(c=>c.s&&arenaKey(c.s)===k)||null;}
