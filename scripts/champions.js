@@ -115,4 +115,26 @@ function applyTitles(h, titles, country, hasKey = () => true) {
   return h;
 }
 
-module.exports = { champions, applyTitles, seasonChampion };
+// Spärr för klubbar utan handskriven ligarad: har klubben vunnit ligan förut blir "Ligatitel ÅÅÅÅ" missvisande
+// (det ser ut som klubbens enda titel). Tidigare titlar läses ur Meritkollens Wikidata-filer (tools/trophies_wd*.json).
+const TOP_WD = /^(Premier League|La Liga|Serie A|Bundesliga|Ligue 1|Allsvenskan|Eliteserien|Eredivisie|Primeira Liga|Süper Lig|Russian Premier League|Ukrainian Premier League|Ekstraklasa|Nemzeti Bajnokság I|Croatian Football League|Slovenian PrvaLiga|Meistriliiga|Latvian Higher League|A Lyga|Belarusian Premier League|Kazakhstan Premier League|Armenian Premier League|Azerbaijan Premier League|Erovnuli Liga|Umaglesi Liga|Faroe Islands Premier League|League of Ireland|Luxembourg National Division|Montenegrin First League|Macedonian First|Football Superleague of Kosovo|Premier League of Bosnia|Campeonato Brasileiro Série A|J1 League|J\.League|Japan Soccer League|Chinese Super League|Chinese Jia-A|Saudi Pro League|Saudi Premier League|Persian Gulf Pro League|Iran Pro League|Qatar Stars League|UAE Pro League|Chilean Primera División|Botola|Algerian Ligue Professionnelle 1|Tunisian Ligue Professionnelle 1|South African Premier|Premier Soccer League|National Soccer League)/;
+const NOT_TOP_WD = / 2$|Second|Third|Fourth|Regional|Republic League|Belarusian First League|Kazakhstan First League|Ukrainian First League|Latvian First League|First Division|Division 1|Women|Futsal|Reserve|Youth|Cup/i;
+function loadWD(root) {
+  const out = {};
+  for (const f of ["trophies_wd.json", "trophies_wd_utan.json"]) {
+    try { Object.assign(out, JSON.parse(fs.readFileSync(path.join(root, "tools", f), "utf8")).clubs || {}); } catch (e) {}
+  }
+  return out;
+}
+// antal ligatitlar före året enligt Wikidata (0 om klubben saknas där)
+function priorTopWins(rec, year) {
+  let n = 0;
+  for (const w of (rec && rec.wd) || []) {
+    if (!TOP_WD.test(w.comp) || NOT_TOP_WD.test(w.comp)) continue;
+    n += Math.max(0, (w.n || 0) - (w.years || []).filter(y => y >= year).length);
+  }
+  return n;
+}
+const hasLeague = h => (Array.isArray(h) ? h : []).some(x => LEAGUE_RX.test(x) && !NOT_LEAGUE_RX.test(x));
+
+module.exports = { champions, applyTitles, seasonChampion, loadWD, priorTopWins, hasLeague };

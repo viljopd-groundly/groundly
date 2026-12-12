@@ -20,19 +20,23 @@ function clubsWithTitles() {
   const clubs = R("clubs.js");
   let champ = {};
   try { champ = require("./champions.js").champions(SITE, 2026); } catch (e) { console.log("Ligamästare: " + e.message); return clubs; }
-  const { applyTitles } = require("./champions.js");
+  const { applyTitles, loadWD, priorTopWins, hasLeague } = require("./champions.js");
   let en = {}; try { en = JSON.parse(fs.readFileSync(path.join(SRC, "i18n", "en.json"), "utf8")); } catch (e) {}
   const hasKey = k => !!en[k];
-  const added = [];
+  const WD = loadWD(path.join(SRC, ".."));
+  const added = [], skipped = [];
   const out = clubs.map(r => {
     const t = champ[r[0]];
     if (!t || !Array.isArray(r)) return r;
+    // ingen ligarad men tidigare ligatitlar enligt Wikidata: hellre ingenting än en missvisande "Ligatitel ÅÅÅÅ"
+    if (!hasLeague(r[11]) && priorTopWins(WD[r[0]], t[0].year) > 0) { skipped.push(`${r[1]} ${t.map(x => x.year).join(", ")}`); return r; }
     const h = applyTitles(r[11], t, r[3], hasKey);
     if (JSON.stringify(h) === JSON.stringify(r[11] || [])) return r;
     added.push(`${r[1]} ${t.map(x => x.year).join(", ")}`);
     const c = r.slice(); while (c.length < 12) c.push(c.length === 10 ? "" : null); c[11] = h; return c;
   });
   if (added.length) console.log("Ligamästare tillagda i meriterna: " + added.join("; "));
+  if (skipped.length) console.log("Ligamästare som saknar handskriven ligarad (Wikidata visar tidigare titlar – skriv in antalet i src/clubs*.js): " + skipped.join("; "));
   return out;
 }
 // appens data (klubbar, orter, tips, kartor m.m.) läggs i en egen fil js/data.<hash>.js som telefonen sparar,
