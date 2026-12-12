@@ -59,15 +59,18 @@ h1 span{color:var(--accent)}
 .tblhead{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.tblwrap{overflow-x:auto;margin:0 -4px}
 .ltbl{width:100%;border-collapse:collapse;font-size:calc(13.5px*var(--fs));font-variant-numeric:tabular-nums}.ltbl th{font-size:calc(11px*var(--fs));color:var(--muted);font-weight:600;text-align:center;padding:4px 3px;border-bottom:1px solid var(--line)}
 .ltbl td{text-align:center;padding:5px 3px;border-bottom:1px solid var(--line)}.ltbl .tl{text-align:left}.ltbl tr.hl td{background:var(--accent-soft)}.ltbl tr.fav td:nth-child(2){font-weight:700}
-/* tabellzoner: färgad kant vid placeringen, streck mellan zonerna och teckenförklaring */
+/* tabellzoner: placeringen i zonens färg, streck mellan zonerna och teckenförklaring */
 .ltbl{--tz-top:#1f9d55;--tz-top2:#3b82f6;--tz-po:#8b5cf6;--tz-grp2:#0d9488;--tz-grp:#94a3b8;--tz-low2:#f59e0b;--tz-low:#e5484d;--tz-oth:#94a3b8}
 .tzleg{--tz-top:#1f9d55;--tz-top2:#3b82f6;--tz-po:#8b5cf6;--tz-grp2:#0d9488;--tz-grp:#94a3b8;--tz-low2:#f59e0b;--tz-low:#e5484d;--tz-oth:#94a3b8}
 :root[data-theme="dark"] .ltbl,:root[data-theme="dark"] .tzleg{--tz-top:#3ccf7f;--tz-top2:#6aa8ff;--tz-po:#b197fc;--tz-grp2:#2dd4bf;--tz-low2:#fbbf24;--tz-low:#ff6b6b}
-.ltbl tr[class*="tz-"]>td.tzn{box-shadow:inset 3px 0 0 var(--tzc)}
+/* luftigt: inga linjer mellan vanliga rader, placeringen i zonens färg och ett tunt streck där en zon börjar eller slutar */
+.ltbl td{border-bottom:0;padding-top:7px;padding-bottom:7px}.ltbl thead th{border-bottom:1px solid var(--line)}
+.ltbl tr[class*="tz-"] .tzr{color:var(--tzc);font-weight:800}
+@media (min-width:1024px){.ltbl tbody td{border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}.ltbl tbody tr:hover td{background:color-mix(in srgb,var(--fg) 4%,transparent)}}
 .ltbl tr.tz-top{--tzc:var(--tz-top)}.ltbl tr.tz-top2{--tzc:var(--tz-top2)}.ltbl tr.tz-po{--tzc:var(--tz-po)}.ltbl tr.tz-grp2{--tzc:var(--tz-grp2)}.ltbl tr.tz-grp{--tzc:var(--tz-grp)}.ltbl tr.tz-low2{--tzc:var(--tz-low2)}.ltbl tr.tz-low{--tzc:var(--tz-low)}.ltbl tr.tz-oth{--tzc:var(--tz-oth)}
-.ltbl tr.zl>td{border-top:2px solid color-mix(in srgb,var(--fg) 45%,transparent)}
-.tzleg{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:calc(12.5px*var(--fs));color:var(--muted)}.tzleg li{display:inline-flex;align-items:center;gap:6px}.tzleg b{color:var(--fg);font-weight:700}
-.tz{width:4px;height:14px;border-radius:2px;flex:none;background:var(--tz-oth)}.tz.tz-top{background:var(--tz-top)}.tz.tz-top2{background:var(--tz-top2)}.tz.tz-po{background:var(--tz-po)}.tz.tz-grp2{background:var(--tz-grp2)}.tz.tz-grp{background:var(--tz-grp)}.tz.tz-low2{background:var(--tz-low2)}.tz.tz-low{background:var(--tz-low)}
+.ltbl tr.zl>td{border-top:1px solid color-mix(in srgb,var(--fg) 28%,transparent)}
+.tzleg{list-style:none;margin:12px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:calc(12.5px*var(--fs));color:var(--muted)}.tzleg li{display:inline-flex;align-items:center;gap:6px}.tzleg[hidden],.schedcard .tzleg{display:none}.tzleg b{color:var(--fg);font-weight:700}
+.tz{width:8px;height:8px;border-radius:50%;flex:none;background:var(--tz-oth)}.tz.tz-top{background:var(--tz-top)}.tz.tz-top2{background:var(--tz-top2)}.tz.tz-po{background:var(--tz-po)}.tz.tz-grp2{background:var(--tz-grp2)}.tz.tz-grp{background:var(--tz-grp)}.tz.tz-low2{background:var(--tz-low2)}.tz.tz-low{background:var(--tz-low)}
 .tteam{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2}.tteam span{overflow-wrap:anywhere}.tteam .crest{flex:none}.sbp .sbn{display:block}.sbp .tteam{margin-top:3px;font-size:calc(12px*var(--fs));color:var(--muted);gap:5px}.sbp .tteam span{overflow-wrap:break-word}.ltbl td.n{width:1%;white-space:nowrap;padding:5px 4px}.tteam:focus-visible{outline:2px solid var(--accent)}
 .fm{display:inline-block;width:15px;height:15px;line-height:15px;border-radius:50%;font-size:9px;font-style:normal;font-weight:700;color:#fff;margin:0 1px}.fm.w{background:#1e7a3c}.fm.d{background:#8a9a90}.fm.l{background:#c0392b}
 @media (max-width:420px){.ltbl .fcol{display:none}.ltbl{font-size:calc(13px*var(--fs))}}
@@ -2755,7 +2758,7 @@ function officialRowsHtml(g,fav,lv,zs){return g.rows.map((r,i)=>{const[id,name,r
   // streck mellan zonerna (uppflyttnings- och nedflyttningsstreck) + färgad kant vid placeringen
   const zc=(z?" tz-"+z.k:"")+(zs&&i&&(z?z.l:"")!==(zp?zp.l:"")?" zl":"");
   const fm=String(form||"").slice(-5).split("").filter(x=>FORM_SV[x]).map(x=>{const y=FORM_SV[x];return`<i class="fm ${y==="V"?"w":y==="F"?"l":"d"}" title="${y==="V"?$t("Vinst"):y==="F"?$t("Förlust"):$t("Oavgjort")}">${y}</i>`;}).join("");
-  return`<tr class="${id&&tblIsHL(id)?"hl":""}${id&&fav.has(id)?" fav":""}${zc}"${z?` title="${esc(z.l)}"`:""}><td class="n tzn">${rank}</td><td class="tl">${c?`<button class="tteam" data-open="${esc(id)}">${crest(id,c.n,20)}<span>${esc(c.n)}</span>${lv&&lv.has(id)?`<i class="tlive" title="${$t("Spelar just nu")}"></i>`:""}</button>`:`<span class="tteam">${esc(name)}</span>`}</td><td class="n">${s}</td><td class="n">${v}</td><td class="n">${o}</td><td class="n">${f}</td><td class="n">${gd>0?"+":""}${gd}</td><td class="n"><b>${p}</b></td><td class="fcol">${fm}</td></tr>`;}).join("");}
+  return`<tr class="${id&&tblIsHL(id)?"hl":""}${id&&fav.has(id)?" fav":""}${zc}"${z?` title="${esc(z.l)}"`:""}><td class="n tzn"><span class="tzr">${rank}</span></td><td class="tl">${c?`<button class="tteam" data-open="${esc(id)}">${crest(id,c.n,20)}<span>${esc(c.n)}</span>${lv&&lv.has(id)?`<i class="tlive" title="${$t("Spelar just nu")}"></i>`:""}</button>`:`<span class="tteam">${esc(name)}</span>`}</td><td class="n">${s}</td><td class="n">${v}</td><td class="n">${o}</td><td class="n">${f}</td><td class="n">${gd>0?"+":""}${gd}</td><td class="n"><b>${p}</b></td><td class="fcol">${fm}</td></tr>`;}).join("");}
 const TBL_HEAD=`<thead><tr><th>#</th><th class="tl">${$t("Lag")}</th><th title="${$t("Spelade")}">S</th><th title="${$t("Vinster")}">V</th><th title="${$t("Oavgjorda")}">O</th><th title="${$t("Förluster")}">F</th><th title="${$t("Målskillnad")}">+/−</th><th title="${$t("Poäng")}">P</th><th class="fcol">${$t("Form")}</th></tr></thead>`;
 // assist visas bara där serien registrerar assist ordentligt: minst 10 spelare på listan och
 // minst 0,45 assist per mål bland topplistorna (bra serier ligger på 0,5–0,75). Räknas om på varje natts data.
