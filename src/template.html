@@ -5203,7 +5203,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.dataset.qctry!==undefined){country=t.dataset.qctry;league="";openClub=null;q="";qEl.value="";document.getElementById("qClear").hidden=true;renderClubs();return;}
   if(t.dataset.tblsched!==undefined){const v=t.dataset.tblsched==="1";if(v===TBLSCHED)return;TBLSCHED=v;renderTable();return;}
   if(t.dataset.lgsched!==undefined){const L=t.dataset.lgsched;pendingJump=mode;NAV_Y=window.scrollY;matchView="list";store.set("fk-mview","list");setMode("matcher");pickMQ("comp",L,lgT(L));window.scrollTo({top:0});return;}
-  if(t.dataset.tbl!==undefined){pendingJump=mode;if(NAV_Y==null)NAV_Y=window.scrollY;tblLeague=t.dataset.tbl;tblHL=t.dataset.tblhl||null;tblHLJump=!!tblHL;store.set("fk-tbl",tblLeague);window.scrollTo({top:0});setMode("tabell");return;}
+  if(t.dataset.tbl!==undefined){pendingJump=mode;if(NAV_Y==null)NAV_Y=window.scrollY;TBLSCHED=false;tblLeague=t.dataset.tbl;tblHL=t.dataset.tblhl||null;tblHLJump=!!tblHL;store.set("fk-tbl",tblLeague);window.scrollTo({top:0});setMode("tabell");return;}
   if(t.dataset.tblc!==undefined){const ls=tblLeagues(true).filter(x=>x.c===t.dataset.tblc);if(ls.length){tblLeague=ls[0].l;tblHL=null;store.set("fk-tbl",tblLeague);}renderTable();return;}
   if(t.dataset.tbll!==undefined){tblLeague=t.dataset.tbll;tblHL=null;store.set("fk-tbl",tblLeague);renderTable();return;}
   if(t.id==="askAi"){askClaude();return;}
