@@ -59,6 +59,15 @@ h1 span{color:var(--accent)}
 .tblhead{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.tblwrap{overflow-x:auto;margin:0 -4px}
 .ltbl{width:100%;border-collapse:collapse;font-size:calc(13.5px*var(--fs));font-variant-numeric:tabular-nums}.ltbl th{font-size:calc(11px*var(--fs));color:var(--muted);font-weight:600;text-align:center;padding:4px 3px;border-bottom:1px solid var(--line)}
 .ltbl td{text-align:center;padding:5px 3px;border-bottom:1px solid var(--line)}.ltbl .tl{text-align:left}.ltbl tr.hl td{background:var(--accent-soft)}.ltbl tr.fav td:nth-child(2){font-weight:700}
+/* tabellzoner: färgad kant vid placeringen, streck mellan zonerna och teckenförklaring */
+.ltbl{--tz-top:#1f9d55;--tz-top2:#3b82f6;--tz-po:#8b5cf6;--tz-grp2:#0d9488;--tz-grp:#94a3b8;--tz-low2:#f59e0b;--tz-low:#e5484d;--tz-oth:#94a3b8}
+.tzleg{--tz-top:#1f9d55;--tz-top2:#3b82f6;--tz-po:#8b5cf6;--tz-grp2:#0d9488;--tz-grp:#94a3b8;--tz-low2:#f59e0b;--tz-low:#e5484d;--tz-oth:#94a3b8}
+:root[data-theme="dark"] .ltbl,:root[data-theme="dark"] .tzleg{--tz-top:#3ccf7f;--tz-top2:#6aa8ff;--tz-po:#b197fc;--tz-grp2:#2dd4bf;--tz-low2:#fbbf24;--tz-low:#ff6b6b}
+.ltbl tr[class*="tz-"]>td.tzn{box-shadow:inset 3px 0 0 var(--tzc)}
+.ltbl tr.tz-top{--tzc:var(--tz-top)}.ltbl tr.tz-top2{--tzc:var(--tz-top2)}.ltbl tr.tz-po{--tzc:var(--tz-po)}.ltbl tr.tz-grp2{--tzc:var(--tz-grp2)}.ltbl tr.tz-grp{--tzc:var(--tz-grp)}.ltbl tr.tz-low2{--tzc:var(--tz-low2)}.ltbl tr.tz-low{--tzc:var(--tz-low)}.ltbl tr.tz-oth{--tzc:var(--tz-oth)}
+.ltbl tr.zl>td{border-top:2px solid color-mix(in srgb,var(--fg) 45%,transparent)}
+.tzleg{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:calc(12.5px*var(--fs));color:var(--muted)}.tzleg li{display:inline-flex;align-items:center;gap:6px}.tzleg b{color:var(--fg);font-weight:700}
+.tz{width:4px;height:14px;border-radius:2px;flex:none;background:var(--tz-oth)}.tz.tz-top{background:var(--tz-top)}.tz.tz-top2{background:var(--tz-top2)}.tz.tz-po{background:var(--tz-po)}.tz.tz-grp2{background:var(--tz-grp2)}.tz.tz-grp{background:var(--tz-grp)}.tz.tz-low2{background:var(--tz-low2)}.tz.tz-low{background:var(--tz-low)}
 .tteam{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2}.tteam span{overflow-wrap:anywhere}.tteam .crest{flex:none}.sbp .sbn{display:block}.sbp .tteam{margin-top:3px;font-size:calc(12px*var(--fs));color:var(--muted);gap:5px}.sbp .tteam span{overflow-wrap:break-word}.ltbl td.n{width:1%;white-space:nowrap;padding:5px 4px}.tteam:focus-visible{outline:2px solid var(--accent)}
 .fm{display:inline-block;width:15px;height:15px;line-height:15px;border-radius:50%;font-size:9px;font-style:normal;font-weight:700;color:#fff;margin:0 1px}.fm.w{background:#1e7a3c}.fm.d{background:#8a9a90}.fm.l{background:#c0392b}
 @media (max-width:420px){.ltbl .fcol{display:none}.ltbl{font-size:calc(13px*var(--fs))}}
@@ -2718,9 +2727,35 @@ function liveGroups(league,off){const up=Date.parse(XD.standings&&XD.standings.u
       if(m.live.done)r[10]=String(r[10]||"")+(a>b?"W":a===b?"D":"L");else lv.add(id);}}
   groups.forEach(g=>{g.rows.sort((x,y)=>y[9]-x[9]||(y[7]-y[8])-(x[7]-x[8])||y[7]-x[7]);g.rows.forEach((r,i)=>r[2]=i+1);});
   return{groups,n,lv};}
-function officialRowsHtml(g,fav,lv){return g.rows.map(r=>{const[id,name,rank,s,v,o,f,gm,im,p,form,desc]=r;const c=id&&C[id];const gd=gm-im;
+// ---------- tabellzoner: Europa, uppflyttning, kval och nedflyttning ----------
+// API-Football skickar med en beskrivning per placering ("Relegation - Championship", "Promotion Play-offs" …). Den hör till
+// platsen i tabellen, inte till laget, så när tabellen räknas om live följer zonen placeringen.
+function tblZone(desc,rank,n,tier){const d=String(desc||"").trim();if(!d)return null;const t=d.toLowerCase(),top=rank<=Math.ceil(n/2),tr1=+tier===1;
+  if(/relegation group|relegation round|play.?out group|lower group/.test(t))return{k:"grp",l:$t("Nedre gruppen efter delningen")};
+  if(/(championship|promotion|title|upper|top|meister|champions) (group|round)/.test(t))return{k:"grp2",l:$t("Övre gruppen efter delningen")};
+  if(/play.?out|relegation.?play|\(relegation|relegation\)|relegation - play/.test(t))return{k:"low2",l:$t("Kvalspel för att hålla sig kvar")};
+  if(/^relegation/.test(t)){const m=d.match(/^relegation\s*-\s*(.+)$/i);return{k:"low",l:m?$t("Nedflyttning till {0}",[lgT(m[1].trim())]):$t("Nedflyttning")};}
+  const comp=/afc champions league 2/.test(t)?"AFC Champions League 2":/afc champions league/.test(t)?"AFC Champions League":/caf champions league/.test(t)?"CAF Champions League":/caf confederation/.test(t)?"CAF Confederation Cup":/concacaf/.test(t)?"Concacaf Champions Cup":/champions league/.test(t)?"Champions League":/europa league/.test(t)?"Europa League":/conference league/.test(t)?"Conference League":/libertadores/.test(t)?"Copa Libertadores":/sudamericana/.test(t)?"Copa Sudamericana":"";
+  if(comp){const q=/qualif|play.?off|preliminary/.test(t);return{k:!q&&/^(Champions League|Copa Libertadores|AFC Champions League|CAF Champions League)$/.test(comp)?"top":"top2",l:q?$t("{0}, kval",[comp]):comp};}
+  if(/play.?offs?|knockout|quadrangular|liguilla|final/.test(t)){if(/^promotion/.test(t)&&!tr1)return{k:"top2",l:$t("Kvalspel om uppflyttning")};
+    if(tr1&&/^play.?offs?$/.test(t))return{k:"top2",l:$t("Playoff")};return{k:"po",l:$t("Slutspel")};}
+  if(/^promotion/.test(t)){const m=d.match(/^promotion\s*-\s*([^(]+?)\s*(\(|$)/i);return{k:"top",l:m?$t("Uppflyttning till {0}",[lgT(m[1].trim())]):$t("Uppflyttning")};}
+  if(/qualif/.test(t))return top?{k:"top2",l:tr1?$t("Kval till Europa"):$t("Kvalspel om uppflyttning")}:{k:"low2",l:$t("Kvalspel för att hålla sig kvar")};
+  return{k:"oth",l:d};}
+// zonerna i den officiella tabellen, plats för plats (gruppens rader sorterade på placering)
+function tblZones(g,tier){const rows=g.rows.slice().sort((a,b)=>(+a[2]||0)-(+b[2]||0));const zs=rows.map((r,i)=>tblZone(r[11],i+1,rows.length,tier));
+  // serier som delas mitt i säsongen (Danmark, Schweiz, Finland …): "Play-offs" för plats 1–6 och kval för resten är övre och nedre gruppen
+  let a=0;while(a<zs.length&&zs[a]&&zs[a].l===$t("Playoff"))a++;
+  if(a>=4){for(let i=0;i<a;i++)zs[i]={k:"grp2",l:$t("Övre gruppen efter delningen")};let b=a;while(b<zs.length&&zs[b]&&zs[b].k==="low2")b++;if(b-a>=4)for(let i=a;i<b;i++)zs[i]={k:"grp",l:$t("Nedre gruppen efter delningen")};}
+  return zs;}
+// teckenförklaring under tabellen: "1–4 Champions League · 18–20 Nedflyttning till Championship"
+function tblLegendHtml(zs){if(!zs||!zs.some(Boolean))return"";const out=[];zs.forEach((z,i)=>{if(!z)return;const L=out[out.length-1];if(L&&L.l===z.l&&L.k===z.k&&L.b===i)L.b=i+1;else out.push({k:z.k,l:z.l,a:i+1,b:i+1});});
+  return`<ul class="tzleg">${out.map(x=>`<li><i class="tz tz-${x.k}" aria-hidden="true"></i><b class="num">${x.a===x.b?x.a:`${x.a}–${x.b}`}</b> ${esc(x.l)}</li>`).join("")}</ul>`;}
+function officialRowsHtml(g,fav,lv,zs){return g.rows.map((r,i)=>{const[id,name,rank,s,v,o,f,gm,im,p,form]=r;const c=id&&C[id];const gd=gm-im;const z=zs&&zs[i],zp=zs&&i?zs[i-1]:null;
+  // streck mellan zonerna (uppflyttnings- och nedflyttningsstreck) + färgad kant vid placeringen
+  const zc=(z?" tz-"+z.k:"")+(zs&&i&&(z?z.l:"")!==(zp?zp.l:"")?" zl":"");
   const fm=String(form||"").slice(-5).split("").filter(x=>FORM_SV[x]).map(x=>{const y=FORM_SV[x];return`<i class="fm ${y==="V"?"w":y==="F"?"l":"d"}" title="${y==="V"?$t("Vinst"):y==="F"?$t("Förlust"):$t("Oavgjort")}">${y}</i>`;}).join("");
-  return`<tr class="${id&&tblIsHL(id)?"hl":""}${id&&fav.has(id)?" fav":""}"${desc?` title="${esc(desc)}"`:""}><td class="n">${rank}</td><td class="tl">${c?`<button class="tteam" data-open="${esc(id)}">${crest(id,c.n,20)}<span>${esc(c.n)}</span>${lv&&lv.has(id)?`<i class="tlive" title="${$t("Spelar just nu")}"></i>`:""}</button>`:`<span class="tteam">${esc(name)}</span>`}</td><td class="n">${s}</td><td class="n">${v}</td><td class="n">${o}</td><td class="n">${f}</td><td class="n">${gd>0?"+":""}${gd}</td><td class="n"><b>${p}</b></td><td class="fcol">${fm}</td></tr>`;}).join("");}
+  return`<tr class="${id&&tblIsHL(id)?"hl":""}${id&&fav.has(id)?" fav":""}${zc}"${z?` title="${esc(z.l)}"`:""}><td class="n tzn">${rank}</td><td class="tl">${c?`<button class="tteam" data-open="${esc(id)}">${crest(id,c.n,20)}<span>${esc(c.n)}</span>${lv&&lv.has(id)?`<i class="tlive" title="${$t("Spelar just nu")}"></i>`:""}</button>`:`<span class="tteam">${esc(name)}</span>`}</td><td class="n">${s}</td><td class="n">${v}</td><td class="n">${o}</td><td class="n">${f}</td><td class="n">${gd>0?"+":""}${gd}</td><td class="n"><b>${p}</b></td><td class="fcol">${fm}</td></tr>`;}).join("");}
 const TBL_HEAD=`<thead><tr><th>#</th><th class="tl">${$t("Lag")}</th><th title="${$t("Spelade")}">S</th><th title="${$t("Vinster")}">V</th><th title="${$t("Oavgjorda")}">O</th><th title="${$t("Förluster")}">F</th><th title="${$t("Målskillnad")}">+/−</th><th title="${$t("Poäng")}">P</th><th class="fcol">${$t("Form")}</th></tr></thead>`;
 // assist visas bara där serien registrerar assist ordentligt: minst 10 spelare på listan och
 // minst 0,45 assist per mål bland topplistorna (bra serier ligger på 0,5–0,75). Räknas om på varje natts data.
@@ -2832,7 +2867,7 @@ function renderTable0(){const ls=tblLeagues(true);if(!ls.length)return;{const q=
   const off=XD.standings&&XD.standings.leagues&&XD.standings.leagues[tblLeague];
   if(off&&off.groups&&off.groups.some(g=>g.rows.length)){const up=XD.standings.updated;const LG=liveGroups(tblLeague,off);
     box.innerHTML=`<article class="tip tblcard"><div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))}${NY?tblStar():""}</h2>${tblSched()}<span class="meta">${$t("{0} · nivå {1} · officiell tabell",[esc($t(cur.c)),cur.t])}${up?$t(", uppdaterad {0}",[esc(fmtDate(up.slice(0,10)))]):""}</span>${LG.n?`<span class="tbllive${LG.lv.size?"":" done"}">${LG.lv.size?$t("Live: tabellen räknar med {0} pågående och nyss spelade matcher",[LG.n]):$t("Tabellen är omräknad med {0} matcher spelade sedan dess",[LG.n])}</span>`:""}</div>
-      ${LG.groups.map(g=>`${LG.groups.length>1&&g.name?`<h3 class="sec">${esc(g.name)}</h3>`:""}<div class="tblwrap"><table class="ltbl">${TBL_HEAD}<tbody>${officialRowsHtml(g,fav,LG.lv)}</tbody></table></div>`).join("")}</article>${statBoardHtml(tblLeague)}`;}
+      ${LG.groups.map((g,gi)=>{const zs=tblZones(off.groups[gi]||g,cur.t);return`${LG.groups.length>1&&g.name?`<h3 class="sec">${esc(g.name)}</h3>`:""}<div class="tblwrap"><table class="ltbl">${TBL_HEAD}<tbody>${officialRowsHtml(g,fav,LG.lv,zs)}</tbody></table></div>${tblLegendHtml(zs)}`;}).join("")}</article>${statBoardHtml(tblLeague)}`;}
   else{if(dbState==="loading"){box.innerHTML=`<div class="empty">${$t("Hämtar resultaten…")}</div>`;return;}
   const T=leagueTable(tblLeague);
   const head=`<div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))}${NY?tblStar():""}</h2>${tblSched()}<span class="meta">${$t("{0} · nivå {1}",[esc($t(cur.c)),cur.t])}${T.played?$t(" · {0} spelade matcher{1}",[T.played,T.last?$t(", senast {0}",[esc(fmtDate(T.last))]):""]):""} ${$t("· uträknad")}</span></div>`;
