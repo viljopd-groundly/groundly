@@ -85,6 +85,8 @@ function champions(siteDir, fromYear = 2026, log = null) {
 // Rader om ligaguld känns igen på orden – cuper och internationella titlar lämnas orörda
 const LEAGUE_RX = /(ligatitl|ligatitel|SM-guld|mästerskap|mästare)/i;
 const NOT_LEAGUE_RX = /(cup|Cup|Pokal|Copa|Coupe|Coppa|Champions|Libertadores|afrikanska|asiatiska|Afrikanska|Asiatiska|Interkontinentala|VM|EM|OS|Europa|Klubb)/;
+// titlar i länder som inte finns längre (Sovjetunionen, Jugoslavien, DDR, Tjeckoslovakien) räknas aldrig upp
+const FORMER_RX = /(sovjet|jugoslav|östtysk|tjeckoslovak)/i;
 
 // Lägger nya titlar till en klubbs meritlista (h). Returnerar en ny lista.
 // hasKey(mall) säger om en textmall finns översatt (t.ex. "{0} ligatitlar (senast {1})") –
@@ -92,7 +94,7 @@ const NOT_LEAGUE_RX = /(cup|Cup|Pokal|Copa|Coupe|Coppa|Champions|Libertadores|af
 function applyTitles(h, titles, country, hasKey = () => true) {
   h = Array.isArray(h) ? h.slice() : [];
   const years = titles.map(t => t.year).filter((y, i, a) => a.indexOf(y) === i);
-  const isLeague = x => LEAGUE_RX.test(x) && !NOT_LEAGUE_RX.test(x);
+  const isLeague = x => LEAGUE_RX.test(x) && !NOT_LEAGUE_RX.test(x) && !FORMER_RX.test(x);
   // redan med (t.ex. om meriterna har uppdaterats för hand)
   const yNew = years.filter(y => !h.some(x => isLeague(x) && new RegExp("\\b" + y + "\\b").test(x)));
   if (!yNew.length) return h;
@@ -135,6 +137,6 @@ function priorTopWins(rec, year) {
   }
   return n;
 }
-const hasLeague = h => (Array.isArray(h) ? h : []).some(x => LEAGUE_RX.test(x) && !NOT_LEAGUE_RX.test(x));
+const hasLeague = h => (Array.isArray(h) ? h : []).some(x => LEAGUE_RX.test(x) && !NOT_LEAGUE_RX.test(x) && !FORMER_RX.test(x));
 
 module.exports = { champions, applyTitles, seasonChampion, loadWD, priorTopWins, hasLeague };
