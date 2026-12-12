@@ -769,7 +769,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .selrow{display:flex;gap:8px}
 .tblqw{margin-bottom:0}.tblhead .tblsched{margin:6px 0 2px;align-self:flex-start}
 /* spelschemat: allt i tabellkortet utom huvudet döljs (teckenförklaringen har display:flex, så hidden räcker inte) */
-.schedcard>[hidden]{display:none!important}
+.schedcard>[hidden],.schedcard .tbllive{display:none!important}
 .schedcard .sround{border-top:1px solid var(--line)}.schedcard .sround:first-of-type{border-top:0}
 .sround>summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;cursor:pointer;list-style:none}.sround>summary::-webkit-details-marker{display:none}
 .sround>summary b{font-weight:700}.sround[open]>summary b{color:var(--accent)}
@@ -2793,7 +2793,7 @@ function schedGroup(d,lg){const T=d.t||[],ids=new Set(Object.values(C).filter(c=
   (d.m||[]).forEach(x=>{const a=f(x[0]),b=f(x[1]);if(a!==b)par[a]=b;});const sc={};T.forEach((t,i)=>{if(ids.has(t[1])){const r=f(i);sc[r]=(sc[r]||0)+1;}});
   const best=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];if(!best)return d;const r=+best[0];return{...d,m:(d.m||[]).filter(x=>f(x[0])===r)};}
 function tblSchedPanel(){if(!TBLSCHED||mode!=="tabell")return;const box=document.getElementById("tblBox");const url=tblArcUrl();if(!box||!url)return;
-  const card=box.querySelector(".tblcard");if(!card)return;card.classList.add("schedcard");[...card.children].forEach(ch=>{if(!ch.classList.contains("tblhead"))ch.hidden=true;});
+  const card=box.querySelector(".tblcard");if(!card)return;card.classList.add("schedcard");{const mt=card.querySelector(".tblhead .meta[data-short]");if(mt)mt.textContent=mt.dataset.short;}[...card.children].forEach(ch=>{if(!ch.classList.contains("tblhead"))ch.hidden=true;});
   if(!ARC_CACHE[url]){card.insertAdjacentHTML("beforeend",`<p class="hint">${$t("Hämtar spelschemat…")}</p>`);arcLoad(url).then(()=>{if(mode==="tabell"&&TBLSCHED)renderTable();}).catch(()=>{});return;}
   let d=ARC_CACHE[url];if(!TBLIDX.some(x=>x[1]===tblLeague))d=schedGroup(d,tblLeague);const T=d.t||[],fav=new Set(favList()),hl=String(tblHL||"").split(",");const today=new Date().toISOString().slice(0,10);
   const rounds=schedRounds(d);if(!rounds.length)return;let cur=rounds.findIndex(r=>r.m.some(x=>x[4]==null&&x[2]>=today));if(cur<0)cur=rounds.length-1;
@@ -2865,11 +2865,11 @@ function renderTable0(){const ls=tblLeagues(true);if(!ls.length)return;{const q=
       <p class="hint">${$t("Räknat med 3 poäng för vinst. Poängavdrag, slutspel och kval kan göra att den officiella tabellen skiljer sig något.")}</p></article>`;return;}
   const off=XD.standings&&XD.standings.leagues&&XD.standings.leagues[tblLeague];
   if(off&&off.groups&&off.groups.some(g=>g.rows.length)){const up=XD.standings.updated;const LG=liveGroups(tblLeague,off);
-    box.innerHTML=`<article class="tip tblcard"><div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))}${NY?tblStar():""}</h2>${tblSched()}<span class="meta">${$t("{0} · nivå {1} · officiell tabell",[esc($t(cur.c)),cur.t])}${up?$t(", uppdaterad {0}",[esc(fmtDate(up.slice(0,10)))]):""}</span>${LG.n?`<span class="tbllive${LG.lv.size?"":" done"}">${LG.lv.size?$t("Live: tabellen räknar med {0} pågående och nyss spelade matcher",[LG.n]):$t("Tabellen är omräknad med {0} matcher spelade sedan dess",[LG.n])}</span>`:""}</div>
+    box.innerHTML=`<article class="tip tblcard"><div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))}${NY?tblStar():""}</h2>${tblSched()}<span class="meta" data-short="${esc($t("{0} · nivå {1}",[$t(cur.c),cur.t]))}">${$t("{0} · nivå {1} · officiell tabell",[esc($t(cur.c)),cur.t])}${up?$t(", uppdaterad {0}",[esc(fmtDate(up.slice(0,10)))]):""}</span>${LG.n?`<span class="tbllive${LG.lv.size?"":" done"}">${LG.lv.size?$t("Live: tabellen räknar med pågående matcher"):$t("Tabellen är omräknad med {0} matcher spelade sedan dess",[LG.n])}</span>`:""}</div>
       ${LG.groups.map((g,gi)=>{const zs=tblZones(off.groups[gi]||g,cur.t);return`${LG.groups.length>1&&g.name?`<h3 class="sec">${esc(g.name)}</h3>`:""}<div class="tblwrap"><table class="ltbl">${TBL_HEAD}<tbody>${officialRowsHtml(g,fav,LG.lv,zs)}</tbody></table></div>${tblLegendHtml(zs)}`;}).join("")}</article>${statBoardHtml(tblLeague)}`;}
   else{if(dbState==="loading"){box.innerHTML=`<div class="empty">${$t("Hämtar resultaten…")}</div>`;return;}
   const T=leagueTable(tblLeague);
-  const head=`<div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))}${NY?tblStar():""}</h2>${tblSched()}<span class="meta">${$t("{0} · nivå {1}",[esc($t(cur.c)),cur.t])}${T.played?$t(" · {0} spelade matcher{1}",[T.played,T.last?$t(", senast {0}",[esc(fmtDate(T.last))]):""]):""} ${$t("· uträknad")}</span></div>`;
+  const head=`<div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))}${NY?tblStar():""}</h2>${tblSched()}<span class="meta" data-short="${esc($t("{0} · nivå {1}",[$t(cur.c),cur.t]))}">${$t("{0} · nivå {1}",[esc($t(cur.c)),cur.t])}${T.played?$t(" · {0} spelade matcher{1}",[T.played,T.last?$t(", senast {0}",[esc(fmtDate(T.last))]):""]):""} ${$t("· uträknad")}</span></div>`;
   const newSrc=["League One","League Two","National League","National League North","National League South"].includes(tblLeague)||/^Regionalliga/.test(tblLeague);
   const note=!T.played?`<p class="hint">${$t("Inga resultat från {0} finns i appen än, så alla står på noll.{1}",[esc(lgT(tblLeague)),newSrc?$t(" Resultaten kommer när den nya matchkällan är igång."):""])}</p>`:"";
   const fdot=r=>r.form.slice(-5).map(x=>`<i class="fm ${x==="V"?"w":x==="F"?"l":"d"}" title="${x==="V"?$t("Vinst"):x==="F"?$t("Förlust"):$t("Oavgjort")}">${x}</i>`).join("");
