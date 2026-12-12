@@ -51,7 +51,7 @@ module.exports=[
 ["by-slaviamozyr", "Slavia Mozyr", "slavia mozyr", "Belarus", "Mozyr", 1987, "Premier League (Belarus)", 1, "Stadyen Junatsva", 5371, "", [], 1],
 ["by-baranovitji", "Baranovitji", "baranovitji baranovichi", "Belarus", "Baranovitji", null, "Premier League (Belarus)", 1, "Stadyen Lyakamatyu", 4000, "", [], 1],
 ["by-belshinabobr", "Belshina Bobrujsk", "belshina bobrujsk belshina", "Belarus", "Bobrujsk", 1977, "Premier League (Belarus)", 1, "Stadyen Spartak", 3661, "", [], 1],
-["by-mlvitebsk", "ML Vitebsk", "ml vitebsk", "Belarus", "Rogatjov", 1983, "Premier League (Belarus)", 1, "Stadyen DYuSSh-1", 7000, "", [], 1],
+["by-mlvitebsk", "ML Vitebsk", "ml vitebsk", "Belarus", "Rogatjov", 1983, "Premier League (Belarus)", 1, "Stadyen DYuSSh-1", 7000, "", ["Ligatitel 2025"], 1],
 ["by-arsenaldzerz", "Arsenal Dzerzjinsk", "arsenal dzerzjinsk arsenal", "Belarus", "Dzerzjinsk", null, "Premier League (Belarus)", 1, "Stadyen Haradski", 1100, "", [], 1],
 // ---- Bosnien och Hercegovina, Premijer liga (Bosnien)
 ["ba-zrinjskimost", "Zrinjski Mostar", "zrinjski mostar zrinjski", "Bosnien och Hercegovina", "Mostar", 1905, "Premijer liga (Bosnien)", 1, "Stadion Bijeli Brijeg", 20000, "", [], 1],
@@ -118,7 +118,7 @@ module.exports=[
 ["fo-skalaif", "Skála ÍF", "skala if skala", "Färöarna", "Skáli", 1905, "Betri deildin", 1, "Undir Mýruhjalla", 1500, "", [], 1],
 // ---- Georgien, Erovnuli Liga
 ["ge-torpedokutai", "Torpedo Kutaisi", "torpedo kutaisi", "Georgien", "Kutaisi", 1946, "Erovnuli Liga", 1, "Ramaz Shengelias Sakhelobis Stadioni", 19400, "", [], 1],
-["ge-dinamobatumi", "Dinamo Batumi", "dinamo batumi", "Georgien", "Kobuleti", 1923, "Erovnuli Liga", 1, "Chele Arena", 6000, "", [], 1],
+["ge-dinamobatumi", "Dinamo Batumi", "dinamo batumi", "Georgien", "Kobuleti", 1923, "Erovnuli Liga", 1, "Chele Arena", 6000, "", ["2 ligatitlar (senast 2023)"], 1],
 ["ge-dinamotbilis", "Dinamo Tbilisi", "dinamo tbilisi", "Georgien", "Tbilisi", 1925, "Erovnuli Liga", 1, "Boris Paichadze Dinamo Arena", 54202, "", [], 1],
 ["ge-dilagori", "Dila Gori", "dila gori dila", "Georgien", "Gori", 1949, "Erovnuli Liga", 1, "Stadioni Tengiz Burjanadze", 8230, "", [], 1],
 ["ge-rustavi", "Rustavi", "rustavi", "Georgien", "Rustavi", 1948, "Erovnuli Liga", 1, "Teknikuri Tsentri", 4000, "", [], 1],
@@ -235,7 +235,7 @@ module.exports=[
 ["mt-marsaxlokk", "Marsaxlokk", "marsaxlokk", "Malta", "Marsaxlokk", 1949, "Premier League (Malta)", 1, "Marsaxlokk Ground", 150, "", [], 1],
 ["mt-birzebbugast", "Birżebbuġa St. Peter's", "birzebbuga st peter s birzebbuga", "Malta", "Ta' Qali", null, "Premier League (Malta)", 1, "MFA Centenary Stadium", 2000, "", [], 1],
 // ---- Moldavien, Super Liga (Moldavien)
-["md-sherifftiras", "Sheriff Tiraspol", "sheriff tiraspol", "Moldavien", "Tiraspol", 1997, "Super Liga (Moldavien)", 1, "Bolshaya Sportivnaya Arena", 13460, "", [], 1],
+["md-sherifftiras", "Sheriff Tiraspol", "sheriff tiraspol", "Moldavien", "Tiraspol", 1997, "Super Liga (Moldavien)", 1, "Bolshaya Sportivnaya Arena", 13460, "", ["21 ligatitlar (senast 2023)"], 1],
 ["md-milsamiorhei", "Milsami Orhei", "milsami orhei", "Moldavien", "Orhei", 2005, "Super Liga (Moldavien)", 1, "Complexul Sportiv Raional", 3160, "", [], 1],
 ["md-petrocubhinc", "Petrocub Hîncești", "petrocub hincesti petrocub", "Moldavien", "Hîncești", 1994, "Super Liga (Moldavien)", 1, "Stadionul Orăşenesc", 2672, "", [], 1],
 ["md-zimbruchisin", "Zimbru Chișinău", "zimbru chisinau zimbru", "Moldavien", "Chișinău", 1947, "Super Liga (Moldavien)", 1, "Stadionul Zimbru", 10500, "", [], 1],

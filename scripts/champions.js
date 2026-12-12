@@ -4,7 +4,7 @@
 //
 // Bara enkla serieformat räknas: alla lag möter alla lika många gånger och alla matcher är spelade.
 // Slutspel, delade serier (t.ex. Skottland, Belgien), konferenser (MLS) och ofullständigt arkiv
-// faller bort automatiskt. Lika poäng i toppen hoppas också över (tiebreak skiljer mellan ligor).
+// räknas inte (se OK_CC nedan). Lika poäng i toppen hoppas också över (tiebreak skiljer mellan ligor).
 const fs = require("fs"), path = require("path");
 
 function seasonChampion(d) {
@@ -44,8 +44,10 @@ function seasonChampion(d) {
 
 // Länder där ligamästaren avgörs av en vanlig dubbelserie. Utanför listan (t.ex. Latinamerikas
 // apertura/clausura eller ligor med slutspel) blir tabellettan ofta inte mästare.
-const OK_CC = new Set(("al ad am at az by be ba bg hr cy cz dk en ee fo fi fr ge de gi gr hu is il it kz xk lv li lt lu mt md me nl mk nir no pl pt ie ro ru sm sco rs sk si es se ch tr ua wal " +
-  "br jp kr cn sa ir qa ae uz cl ma dz tn za").split(" "));
+// Ligor som delas efter grundserien (Skottland, Danmark, Schweiz, Israel, Moldavien m.fl.) är också borttagna:
+// när grundserien är färdigspelad ser tabellen klar ut tills nästa fas har lagts in i arkivet.
+const OK_CC = new Set(("am az by ba hr en ee fo fr ge de hu it kz xk lv li lt lu me nl mk no pl pt ie ru si es se tr ua " +
+  "br jp cn sa ir qa ae cl ma dz tn za").split(" "));
 
 // { klubb-id: [{ year, league, season }] } för högstaserier från och med startåret
 function champions(siteDir, fromYear = 2026, log = null) {

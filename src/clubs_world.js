@@ -2,7 +2,7 @@
 module.exports=[
 // ---- Argentina, Liga Profesional
 ["ar-gimnasia", "Gimnasia y Esgrima La Plata", "gimnasia l p gimnasia la plata", "Argentina", "La Plata", 1887, "Liga Profesional", 1, "Estadio Juan Carmelo Zerillo", 24544, "El Lobo", [], 1],
-["ar-racing", "Racing Club", "racing avellaneda", "Argentina", "Avellaneda", 1903, "Liga Profesional", 1, "Estadio Presidente Perón (El Cilindro)", 51500, "La Academia", ["Copa Libertadores 1967", "Interkontinentala cupen 1967"], 1],
+["ar-racing", "Racing Club", "racing avellaneda", "Argentina", "Avellaneda", 1903, "Liga Profesional", 1, "Estadio Presidente Perón (El Cilindro)", 51500, "La Academia", ["Copa Libertadores 1967", "Interkontinentala cupen 1967", "Copa Sudamericana 2024"], 1],
 ["ar-rosario", "Rosario Central", "", "Argentina", "Rosario", 1889, "Liga Profesional", 1, "Estadio Gigante de Arroyito", 41654, "Los Canallas", [], 1],
 ["ar-velez", "Vélez Sarsfield", "velez sarsfield velez", "Argentina", "Buenos Aires", 1910, "Liga Profesional", 1, "Estadio José Amalfitani", 49747, "El Fortín", ["Copa Libertadores 1994", "Interkontinentala cupen 1994"], 1],
 ["ar-belgrano", "Belgrano", "belgrano cordoba", "Argentina", "Córdoba (Argentina)", 1905, "Liga Profesional", 1, "Estadio Julio César Villagra (El Gigante de Alberdi)", 28000, "El Pirata", [], 1],
