@@ -917,6 +917,12 @@ img.rph.gone{visibility:hidden}
 .phview .btn{align-self:flex-end}
 .rmeta .crest{margin-right:6px}
 footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direction:column;gap:4px}
+/* iOS 26: fasta delar flyttas till den verkliga skärmkanten när fönstret fastnat förskjutet efter tangentbordet (se vvdrift i skriptet) */
+@media (max-width:760px){html.vvdrift .bnav{transform:translate3d(0,var(--vvd),0)!important;-webkit-transform:translate3d(0,var(--vvd),0)!important}
+ html.vvdrift .backpill,html.vvdrift .pushask{transform:translate(-50%,var(--vvd))}html.vvdrift #updBar{transform:translateY(var(--vvd))}
+ html.vvdrift #tlBar{transform:translate(-50%,var(--vvd))}}
+html.vvdrift body::before{bottom:calc(0px - var(--vvd))}
+html.vvdrift .msheet:not([hidden]),html.vvdrift .mfsheet,html.vvdrift .calov,html.vvdrift .phview{bottom:calc(0px - var(--vvd))!important}
 /* Bottenmeny i mobilen: fem val, Logga i mitten, resten under Mer */
 .bnav,.msheet{display:none}
 @media (max-width:760px){
@@ -1865,7 +1871,7 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
     const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);
     n.style.transform="translate3d(0,0,0.01px)";requestAnimationFrame(()=>{n.style.transform="";});}
   // ligger menyn inte längst ner på skärmen? (det som syns som en mörk list mitt på skärmen)
-  function off(){const n=document.querySelector(".bnav");if(!n||!n.offsetParent&&getComputedStyle(n).position!=="fixed")return false;const r=n.getBoundingClientRect();if(!r.height)return false;
+  function off(){if(dState)return false;const n=document.querySelector(".bnav");if(!n||!n.offsetParent&&getComputedStyle(n).position!=="fixed")return false;const r=n.getBoundingClientRect();if(!r.height)return false;
     const vv=window.visualViewport,bottom=vv?vv.height+vv.offsetTop:innerHeight;return Math.abs(r.bottom-bottom)>6||Math.abs(r.bottom-innerHeight)>6&&!(vv&&vv.height<innerHeight-100);}
   function heal(){clearTimeout(tm);const run=()=>{if(isField(document.activeElement)&&!dropStale())return;const vv=window.visualViewport;
     if(vv&&(vv.offsetTop>1||Math.abs(vv.height-innerHeight)>40&&vv.scale<=1.01)){window.scrollTo(window.scrollX,window.scrollY+(vv.offsetTop||0));}
@@ -1874,7 +1880,29 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   addEventListener("touchend",()=>{setTimeout(()=>{if(dropStale())return;if(!isField(document.activeElement)&&off())nudge();},60);},{passive:true});
   document.addEventListener("focusout",e=>{if(isField(e.target))heal();},true);
   if(window.visualViewport){visualViewport.addEventListener("resize",heal);visualViewport.addEventListener("scroll",()=>{if(!isField(document.activeElement)&&visualViewport.offsetTop>1)heal();});}
-  addEventListener("pageshow",heal);document.addEventListener("visibilitychange",()=>{if(!document.hidden)heal();});})();
+  addEventListener("pageshow",heal);document.addEventListener("visibilitychange",()=>{if(!document.hidden)heal();});
+  // iOS 26 (WebKit-fel 297779): när tangentbordet stängts ligger det synliga fönstret kvar förskjutet mot sidan. Allt som är fäst
+  // vid skärmkanten (bottenmenyn, bakgrunden, bladen) ritas då mot det gamla läget – menyn svävar en tangentbordshöjd upp och
+  // knuffarna ovan hjälper inte längst ner på sidan. Vi mäter förskjutningen och flyttar de fasta delarna dit skärmkanten faktiskt är.
+  // Hemskärmsappen: har höjden fastnat i tangentbordsläge (samma fel, andra siffror) jämförs med den största höjd vi sett i samma bredd.
+  const STAND=(()=>{try{return matchMedia("(display-mode: standalone)").matches||!!navigator.standalone;}catch(e){return false;}})();
+  const fullH={};let dState=0,dPend=0,dLogged=false,dRaf=0;const root=document.documentElement;
+  function seeFull(){const vv=window.visualViewport;if(isField(document.activeElement)||vv&&vv.scale>1.01)return;const h=innerHeight;if(!fullH[innerWidth]||h>fullH[innerWidth])fullH[innerWidth]=h;}
+  function driftNow(){const vv=window.visualViewport;if(!vv||!focAt||vv.scale>1.01||isField(document.activeElement))return 0;
+    let d=vv.offsetTop+vv.height-innerHeight,why="vv";
+    if(STAND){const f=fullH[innerWidth]||0,seen=Math.max(vv.offsetTop+vv.height,innerHeight);if(f-seen>100&&f-innerHeight>d){d=f-innerHeight;why="höjd";}}
+    driftNow.why=why;return d>8&&d<600?Math.round(d):0;}
+  function applyDrift(d){if(d===dState)return;dState=d;if(d){root.style.setProperty("--vvd",d+"px");root.classList.add("vvdrift");}else{root.classList.remove("vvdrift");root.style.removeProperty("--vvd");}
+    if(d&&!dLogged){dLogged=true;const vv=window.visualViewport,n=document.querySelector(".bnav"),r=n&&n.getBoundingClientRect();
+      try{reportErr("Diagnos: bottenmenyn ur läge efter tangentbordet",JSON.stringify({d,why:driftNow.why,ih:innerHeight,vh:vv&&Math.round(vv.height),vt:vv&&Math.round(vv.offsetTop),full:fullH[innerWidth]||0,sh:screen.height,nb:r&&Math.round(r.bottom),sy:Math.round(scrollY),dh:document.documentElement.scrollHeight,stand:STAND}));}catch(e){}}}
+  // förskjutningen måste ligga kvar en stund (Safaris verktygsfält som glider in och ut ger korta utslag som inte ska flytta menyn)
+  function checkDrift(){dRaf=0;seeFull();const d=driftNow();if(!d){clearTimeout(dPend);dPend=0;applyDrift(0);return;}
+    if(dState){applyDrift(d);return;}if(!dPend)dPend=setTimeout(()=>{dPend=0;const d2=driftNow();applyDrift(d2);},220);}
+  const queue=()=>{if(!dRaf)dRaf=requestAnimationFrame(checkDrift);};
+  addEventListener("scroll",queue,{passive:true});addEventListener("resize",queue);addEventListener("orientationchange",()=>setTimeout(queue,400));
+  if(window.visualViewport){visualViewport.addEventListener("resize",queue);visualViewport.addEventListener("scroll",queue);}
+  document.addEventListener("focusin",()=>{applyDrift(0);},true);document.addEventListener("focusout",()=>{[150,450,1000,2000].forEach(t=>setTimeout(queue,t));},true);
+  addEventListener("pageshow",queue);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(queue,300);});setTimeout(seeFull,1500);})();
 // Tillbaka: hoppar man från en vy till en annan (t.ex. arena → landslag) sparas varifrån man kom,
 // så att mobilens bakåt-gest och knappen "Tillbaka till …" leder rätt.
 const VIEW_SV={hem:$t("Hem"),klubbar:$t("Klubbar"),landslag:$t("Landslag"),arenor:$t("Arenor"),matcher:$t("Matcher"),tabell:$t("Tabeller"),tips:$t("Tips"),quiz:$t("Quiz"),resa:$t("Planera resa"),reportage:$t("Matchberättelser"),flode:$t("Aktivitet"),forum:$t("Forum"),mine:$t("Min fotboll"),profil:$t("Mitt konto")};

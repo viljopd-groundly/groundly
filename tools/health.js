@@ -67,9 +67,13 @@ const check = async (name, fn) => { try { await fn(); } catch (e) { problems.pus
     const since = admin.firestore.Timestamp.fromMillis(Date.now() - 864e5);
     const snap = await admin.firestore().collection("errlog").where("t", ">=", since).limit(2000).get();
     const by = new Map();
-    snap.forEach(d => { const x = d.data() || {}; const k = String(x.m || "").slice(0, 160); if (!k) return; const g = by.get(k) || { n: 0, p: new Set(), v: new Set() }; g.n++; if (x.p) g.p.add(x.p); if (x.v) g.v.add(x.v); by.set(k, g); });
+    const diag = [];
+    snap.forEach(d => { const x = d.data() || {}; const k = String(x.m || "").slice(0, 160); if (!k) return;
+      // "Diagnos: …" är mätvärden vi samlar in med flit (t.ex. bottenmenyn på iPhone), inte fel – de visas men larmar inte
+      if (k.startsWith("Diagnos:")) { if (diag.length < 8) diag.push(`${k} ${String(x.s || "").slice(0, 300)} · ${((String(x.ua || "").match(/OS (\d+[_\d]*)/) || [])[1] || "").replace(/_/g, ".")} · ${x.v || ""}`); return; } const g = by.get(k) || { n: 0, p: new Set(), v: new Set() }; g.n++; if (x.p) g.p.add(x.p); if (x.v) g.v.add(x.v); by.set(k, g); });
     const bad = [...by].filter(([, g]) => g.n >= 3).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
     bad.forEach(([m, g]) => problems.push(`Fel i appen ${g.n} gånger senaste dygnet: "${m}" (vy: ${[...g.p].join(", ") || "okänd"}; version: ${[...g.v].join(", ") || "okänd"}). Mer i appen under Statistik → Fel i appen.`));
+    diag.forEach(t => notes.push("Diagnos: " + t.replace(/^Diagnos:\s*/, "")));
     if (!bad.length) notes.push(`Fel i appen: ok (${snap.size} felrapporter senaste dygnet, inget fel tre gånger eller fler)`);
   });
   else notes.push("Fel i appen: hoppades över (FIREBASE_SA saknas)");
