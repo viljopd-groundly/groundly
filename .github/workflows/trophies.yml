@@ -1,0 +1,30 @@
+# Meriter mot API-Football: hämtar titellistor och sparar dem i tools/trophies_api*.json för granskning
+name: Meritkoll
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "meriter (klubbar med meriter) eller utan (högsta serien utan meriter)", default: "meriter" }
+      countries: { description: "Bara för utan: länder som i klubbdatan, kommaseparerade", default: "" }
+      limit: { description: "Max antal klubbar", default: "400" }
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 20 }
+      - env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          MODE: ${{ inputs.mode }}
+          COUNTRIES: ${{ inputs.countries }}
+          LIMIT: ${{ inputs.limit }}
+        run: node tools/trophies-check.js
+      - run: |
+          git config user.name "groundly-bot"
+          git config user.email "groundly-bot@users.noreply.github.com"
+          for f in tools/trophies_api.json tools/trophies_api_utan.json; do [ -e "$f" ] && git add "$f"; done
+          git diff --cached --quiet || git commit -m "Meritkoll från API-Football"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done

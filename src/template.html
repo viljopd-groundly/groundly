@@ -2202,7 +2202,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     ${isAi?"":ratingRow(c)+travelRows(c)+commRow(c)}
     ${c.nick?`<dt>${$t("Smeknamn")}</dt><dd>${esc(c.nick)}</dd>`:""}${webRow(c)}
     ${isAi?"":similarRow(c)}
-    <dt>${$t("Meriter")}</dt><dd>${c.h&&c.h.length?`<ul>${c.h.map(x=>`<li>${esc($tp(x))}</li>`).join("")}</ul>`:$t("Inga större titlar")}</dd>
+    ${c.h&&c.h.length?`<dt>${$t("Meriter")}</dt><dd><ul>${c.h.map(x=>`<li>${esc($tp(x))}</li>`).join("")}</ul></dd>`:""}
     ${isAi?"":`<dt>${$t("Nästa match")}</dt><dd>${up.length?(m=>{const home=m.home===c.id||(!m.away&&sameCN(m.homeName,c));const opp=home?m.awayName:m.homeName;
       return`<div class="nextone"><span class="nd">${esc(m.kickoff?shortDate(m.kickoff):rangeTxt(m))}${m.kickoff?` · ${esc(timeOf(m.kickoff))}`:""}</span> <span class="nm">${home?$t("Hemma mot {0}",[esc(opp)]):$t("Borta mot {0}",[esc(opp)])}</span></div>`;})(up[0]):dbState==="ready"?$t("Inga matcher i schemat"):$t("Laddar schema…")}</dd>`}
    </dl>
