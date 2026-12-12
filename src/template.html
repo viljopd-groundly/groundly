@@ -1171,7 +1171,12 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .card.cc .main{flex:1;min-width:0}
 .card.cc .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.cc .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.card.cc .cside{gap:6px}
+.card.cc .ctxt{flex:1;min-width:0}
+.card.cc .cside{flex-direction:column;align-items:flex-end;justify-content:center;gap:0;margin-left:8px;align-self:stretch}
+.card.cc .favtog{width:34px;height:28px;margin-right:-4px}
+.card.cc .ccb{font-size:calc(10.5px*var(--fs));padding:2px 7px}
+.card.cc{min-height:64px}
+/* etiketten Besökt/Vill besöka står under stjärnan, så att klubbnamnet får hela raden */
 .ccb{display:inline-flex;align-items:center;gap:3px;font-size:calc(11.5px*var(--fs));font-weight:600;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--fg);white-space:nowrap}
 .ccb.w{background:color-mix(in srgb,var(--fg) 9%,transparent)}.ccb .ic{width:12px;height:12px;flex:none}
 /* större text: bara ikonen i etiketten, så att klubbnamnet får plats */
