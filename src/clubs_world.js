@@ -179,7 +179,7 @@ module.exports=[
 ["kr-gimcheon", "Gimcheon Sangmu", "gimcheon sangmu fc", "Sydkorea", "Gimcheon", 1985, "K League 1", 1, "Gimcheon Stadium", 32000, "", [], 1],
 // ---- Saudiarabien, Saudi Pro League
 ["sa-khaleej", "Al-Khaleej", "al khaleej al khaleej saihat", "Saudiarabien", "Dammam", 1945, "Saudi Pro League", 1, "Prince Mohamed bin Fahd Stadium", 35000, "", [], 1],
-["sa-ahli", "Al-Ahli", "al ahli al ahli jeddah", "Saudiarabien", "Jeddah", 1937, "Saudi Pro League", 1, "Prince Abdullah al-Faisal Stadium", 27000, "", ["Asiatiska Champions League Elite 2025"], 1],
+["sa-ahli", "Al-Ahli", "al ahli al ahli jeddah", "Saudiarabien", "Jeddah", 1937, "Saudi Pro League", 1, "Prince Abdullah al-Faisal Stadium", 27000, "", ["Asiatiska Champions League Elite 2025, 2026"], 1],
 ["sa-faisaly", "Al-Faisaly", "al faisaly al faisaly fc", "Saudiarabien", "Al Majma'ah", 1954, "Saudi Pro League", 1, "Al Majma'ah Sports City Stadium", 7000, "", [], 1],
 ["sa-fateh", "Al-Fateh", "al fateh", "Saudiarabien", "Al-Ahsa", 1958, "Saudi Pro League", 1, "Al Fateh Club Stadium", 27550, "", [], 1],
 ["sa-qadsiah", "Al-Qadsiah", "al qadsiah al qadisiyah fc al qadisiyah al qadsiah", "Saudiarabien", "Khobar", 1967, "Saudi Pro League", 1, "Prince Saud bin Jalawi Stadium", 20100, "", [], 1],
@@ -252,7 +252,7 @@ module.exports=[
 ["za-chiefs", "Kaizer Chiefs", "", "Sydafrika", "Johannesburg", 1970, "Premiership (Sydafrika)", 1, "FNB Stadium", 94736, "Amakhosi", [], 1],
 ["za-polokwane", "Polokwane City", "", "Sydafrika", "Polokwane", null, "Premiership (Sydafrika)", 1, "Old Peter Mokaba Stadium", 15000, "", [], 1],
 ["za-chippa", "Chippa United", "", "Sydafrika", "East London", null, "Premiership (Sydafrika)", 1, "Buffalo City Stadium", 16000, "Chilli Boys", [], 1],
-["za-sundowns", "Mamelodi Sundowns", "sundowns", "Sydafrika", "Pretoria", 1970, "Premiership (Sydafrika)", 1, "Loftus Versfeld Stadium", 51762, "Masandawana", ["Afrikanska Champions League 2016"], 1],
+["za-sundowns", "Mamelodi Sundowns", "sundowns", "Sydafrika", "Pretoria", 1970, "Premiership (Sydafrika)", 1, "Loftus Versfeld Stadium", 51762, "Masandawana", ["Afrikanska Champions League 2016, 2026"], 1],
 ["za-pirates", "Orlando Pirates", "", "Sydafrika", "Johannesburg", 1937, "Premiership (Sydafrika)", 1, "Orlando Stadium", 40000, "The Buccaneers", ["Afrikanska Champions League 1995"], 1],
 ["za-stellenbos", "Stellenbosch FC", "stellenbosch", "Sydafrika", "Stellenbosch", 1980, "Premiership (Sydafrika)", 1, "Danie Craven Stadium", 16000, "", [], 1],
 ["za-tsgalaxy", "TS Galaxy", "", "Sydafrika", "Mbombela", 2015, "Premiership (Sydafrika)", 1, "Mbombela Stadium", 43589, "", [], 1],
