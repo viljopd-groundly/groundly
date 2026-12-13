@@ -894,7 +894,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .favtog{all:unset;box-sizing:border-box;flex:none;margin-left:auto;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:999px;cursor:pointer;color:var(--muted)}
 .favtog .ic{width:22px;height:22px}.favtog:hover{background:var(--accent-soft)}.favtog[aria-pressed="true"]{color:#e0a800}
 .favtog:focus-visible{outline:2px solid var(--accent)}
-.cside{margin-left:auto;display:flex;flex-direction:row-reverse;align-items:center;gap:2px;flex:none}.cside .favtog{margin:0}.crate{display:inline-flex;align-items:center;gap:3px;font-size:calc(12.5px*var(--fs));font-weight:700;color:var(--muted);white-space:nowrap}.crate .ic,.crate svg{width:13px;height:13px;color:#e0a800}
+.cside{margin-left:auto;display:flex;flex-direction:row-reverse;align-items:center;gap:2px;flex:none}.cside .favtog{margin:0}.crate{display:inline-block;font-size:calc(11.5px*var(--fs));color:var(--muted);white-space:nowrap;line-height:1.2;margin-right:2px}.crate b{color:var(--fg);font-size:calc(13px*var(--fs));font-weight:700}.crate .ic,.crate svg{width:13px;height:13px;color:#e0a800}
 .mstbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}.mstbar .mp{margin:0}.msmeta b{color:var(--fg)}
 .msbox .detail{margin:4px 0}.msbox h3{margin:6px 0 0;font-size:calc(15px*var(--fs))}.mstk{font-size:calc(14px*var(--fs))}.mrow{cursor:pointer}.mini.mopen{font-weight:700}.mini .ic{width:13px;height:13px;vertical-align:-2px}
 @media (hover:hover){.mrow:hover{border-color:var(--muted)}.drow.mrow:hover,.hrow.mrow:hover,.next.mrow:hover{background:var(--line)}}.pvbox h3{margin:8px 0 0;font-size:calc(15px*var(--fs))}.pvbox p{margin:0;font-size:calc(14px*var(--fs))}
@@ -1176,8 +1176,9 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .card.cc .cside{flex-direction:column;align-items:flex-end;justify-content:center;gap:0;margin-left:8px;align-self:stretch}
 .card.cc .favtog{width:34px;height:28px;margin-right:-4px}
 .card.cc .ccb{font-size:calc(10.5px*var(--fs));padding:2px 7px}
-.card.cc{min-height:64px}
-/* etiketten Besökt/Vill besöka står under stjärnan, så att klubbnamnet får hela raden */
+.card.cc{min-height:calc(64px*var(--fs,1));box-sizing:border-box}
+/* favoritstjärnan med arenabetyget under; besökt och vill besöka syns i det öppna kortet */
+.card.cx .main .cside{flex-direction:column;align-items:flex-end;gap:0}
 .ccb{display:inline-flex;align-items:center;gap:3px;font-size:calc(11.5px*var(--fs));font-weight:600;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--fg);white-space:nowrap}
 .ccb.w{background:color-mix(in srgb,var(--fg) 9%,transparent)}.ccb .ic{width:12px;height:12px;flex:none}
 /* större text: bara ikonen i etiketten, så att klubbnamnet får plats */
@@ -2217,16 +2218,15 @@ function clubTitles(h){for(const x of h||[]){if(/sovjet|jugoslav|östtysk|tjecko
   if((m=x.match(/^(\d+) SM-guld\b/)))return[m[1],$t("SM-guld")];if(/^SM-guld \d{4}$/.test(x))return["1",$t("SM-guld")];
   if((m=x.match(/^(\d+) (ligatitlar|[a-zåäö]+ mästerskap)\b/)))return[m[1],m[1]==="1"?$t("Ligatitel"):$t("Ligatitlar")];
   if(/^(Ligatitel|[A-ZÅÄÖ][a-zåäö]+ mästare) \d{4}$/.test(x))return["1",$t("Ligatitel")];}return null;}
-function ccBadge(c){if(myState!=="ready"||!C[c.id])return"";return isVisited(c.id)?`<span class="ccb" title="${esc($t("Besökt"))}">${OK}<span class="ccl">${$t("Besökt")}</span></span>`:isWishC(c.id)?`<span class="ccb w" title="${esc($t("Vill besöka"))}">${ic("heart")}<span class="ccl">${$t("Vill besöka")}</span></span>`:"";}
 function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.id);const base=pr&&isW(c)?C[pr]:c;
   if(pr&&isW(c)&&base!==c)c={...c,f:c.f||base.f,nick:c.nick||base.nick};// grundår och smeknamn delas med herrlaget
   const shownName=isNat(c)?$t(pr?base.n:c.n):(pr?base.n:c.n);
-  // stjärnan till höger visar favorit, och arenabetyget står bredvid den
-  const tog=!(isAi||c.user);const rate=tog&&c.s&&ratingsState==="ready"?(a=>a.total!=null?`<span class="crate" title="${esc($t("Arenabetyg"))}">${STAR(1)} ${dec(a.total)}</span>`:"")(arenaAgg(c)):"";
+  // stjärnan till höger visar favorit och arenabetyget står under den; besökt/vill besöka visas bara i det öppna kortet
+  const tog=!(isAi||c.user);const rate=tog&&c.s&&ratingsState==="ready"?(a=>a.total!=null?`<span class="crate" title="${esc($t("Arenabetyg"))}">${$t("Betyg")} <b>${dec(a.total)}</b></span>`:"")(arenaAgg(c)):"";
   const cr=crest(LOGOS[c.id]||!pr?c.id:base.id,shownName,sel?56:38);
   const stars=`${tog?"":favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}`;
   if(!sel){const meta=(isNat(c)?[c.conf||"",cityLbl(c)]:[cityLbl(c)||$t(c.c),c.l?lgT(c.l):""]).filter(Boolean).join(" · ");
-    const tag=isAi?`<span class="ccb">${$t("Svar från Claude")}</span>`:c.user?`<span class="ccb w">${$t("Föreslagen")}</span>`:ccBadge(c);
+    const tag=isAi?`<span class="ccb">${$t("Svar från Claude")}</span>`:c.user?`<span class="ccb w">${$t("Föreslagen")}</span>`:"";
     return`<div class="card cc" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}${pr?` · ${$t("Herr • Dam")}`:""}</div></div><div class="cside">${tog?favTog(c.id):""}${rate}${tag}</div></div></div>`;}
   const up=isAi?[]:upcomingFor(c.id),m=up[0];
   const tt=isNat(c)?null:clubTitles(c.h);
