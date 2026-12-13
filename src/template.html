@@ -1178,6 +1178,17 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .card.cc .favtog{width:34px;height:28px;margin-right:-4px}
 .card.cc .ccb{font-size:calc(10.5px*var(--fs));padding:2px 7px}
 .card.cc{min-height:calc(64px*var(--fs,1));box-sizing:border-box}
+/* inloggad: tredje raden med Sett och Vill besöka; alla kort i listan blir lika höga */
+.card.cc.ccx{display:block;min-height:calc(98px*var(--fs,1));padding-bottom:10px}
+.card.cc.ccx .main{display:flex;align-items:flex-start}.card.cc.ccx .cside{align-self:flex-start;justify-content:flex-start}
+.ccrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 calc(38px + 12px);min-height:calc(26px*var(--fs,1))}
+.ccs,.ccw{box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:calc(26px*var(--fs,1));padding:0 10px;border-radius:99px;font:600 calc(12.5px*var(--fs,1)) var(--f-body);white-space:nowrap}
+.ccs{background:color-mix(in srgb,#3FBF73 22%,transparent);color:var(--fg)}.ccs .ic{width:13px;height:13px;color:#3FBF73;stroke-width:3}
+:root:not([data-theme="dark"]) .ccs .ic{color:#1F8A4C}
+.ccw{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:calc(26px*var(--fs,1));padding:0 10px;border-radius:99px;font:600 calc(12.5px*var(--fs,1)) var(--f-body);white-space:nowrap;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted)}
+.ccw .ic{width:13px;height:13px;color:currentColor}
+.ccw.on{box-shadow:none;background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg)}.ccw.on .ic{fill:currentColor}
+.ccw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* favoritstjärnan med arenabetyget under; besökt och vill besöka syns i det öppna kortet */
 .card.cx .main .cside{flex-direction:column;align-items:flex-end;gap:0}
 .ccb{display:inline-flex;align-items:center;gap:3px;font-size:calc(11.5px*var(--fs));font-weight:600;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--fg);white-space:nowrap}
@@ -2231,6 +2242,7 @@ function clubTitles(h){for(const x of h||[]){if(/sovjet|jugoslav|östtysk|tjecko
   if((m=x.match(/^(\d+) SM-guld\b/)))return[m[1],$t("SM-guld")];if(/^SM-guld \d{4}$/.test(x))return["1",$t("SM-guld")];
   if((m=x.match(/^(\d+) (ligatitlar|[a-zåäö]+ mästerskap)\b/)))return[m[1],m[1]==="1"?$t("Ligatitel"):$t("Ligatitlar")];
   if(/^(Ligatitel|[A-ZÅÄÖ][a-zåäö]+ mästare) \d{4}$/.test(x))return["1",$t("Ligatitel")];}return null;}
+let seenC=null,seenRef=null,seenLen=-1;function seenOf(id){if(seenRef!==MY.attended||seenLen!==MY.attended.length){seenC=new Map(seenTeams().filter(x=>x.id).map(x=>[x.id,x]));seenRef=MY.attended;seenLen=MY.attended.length;}return seenC.get(id)||{n:0};}
 function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.id);const base=pr&&isW(c)?C[pr]:c;
   if(pr&&isW(c)&&base!==c)c={...c,f:c.f||base.f,nick:c.nick||base.nick};// grundår och smeknamn delas med herrlaget
   const shownName=isNat(c)?$t(pr?base.n:c.n):(pr?base.n:c.n);
@@ -2240,7 +2252,10 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
   const stars=`${tog?"":favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}`;
   if(!sel){const meta=(isNat(c)?[c.conf||"",cityLbl(c)]:[cityLbl(c)||$t(c.c),c.l?lgT(c.l):""]).filter(Boolean).join(" · ");
     const tag=isAi?`<span class="ccb">${$t("Svar från Claude")}</span>`:c.user?`<span class="ccb w">${$t("Föreslagen")}</span>`:"";
-    return`<div class="card cc" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}${pr?` · ${$t("Herr • Dam")}`:""}</div></div><div class="cside">${tog?favTog(c.id):""}${rate}${tag}</div></div></div>`;}
+    // inloggad: rad med "Sett N matcher" (grön) och "Vill besöka" (knapp med hjärta, ifyllt när klubben är på listan)
+    const st=tog&&myState==="ready"&&C[c.id]?seenOf(c.id):null,wished=st&&isWishC(c.id);
+    const row=st?`<div class="ccrow">${st.n?`<span class="ccs">${OK} ${st.n===1?$t("Sett 1 match"):$t("Sett {0} matcher",[st.n])}</span>`:""}${!st.n||wished?`<button type="button" class="ccw${wished?" on":""}" data-wishc="${esc(c.id)}" aria-pressed="${!!wished}">${ic("heart")} ${$t("Vill besöka")}</button>`:""}</div>`:"";
+    return`<div class="card cc${row?" ccx":""}" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}${pr?` · ${$t("Herr • Dam")}`:""}</div></div><div class="cside">${tog?favTog(c.id):""}${rate}${tag}</div></div>${row}</div>`;}
   const up=isAi?[]:upcomingFor(c.id),m=up[0];
   const tt=isNat(c)?null:clubTitles(c.h);
   const tiles=[c.f?[c.f,$t("Grundad")]:null,c.cap?[fmtCap(c.cap),$t("Platser")]:null,tt].filter(Boolean),showT=tiles.length>=2;
