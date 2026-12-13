@@ -285,7 +285,7 @@ dd{overflow-wrap:anywhere}
 .acc small{margin-left:5px;opacity:.75;font-weight:500}
 .rate-ed{grid-column:1/-1;border-top:1px solid var(--line);margin-top:6px;padding-top:10px;display:flex;flex-direction:column;gap:8px;cursor:default}
 .rate-ed h3{font-family:var(--f-display);font-weight:600;font-size:calc(16px*var(--fs));margin:4px 0 0}
-.rrow{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:calc(14px*var(--fs))}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:calc(14px*var(--fs))}.rrow>span:first-child{flex:1 1 7em;min-width:0}.rrow .rhint{display:block;color:var(--muted);font-size:calc(12px*var(--fs));margin-top:1px}
 .stars{display:flex;gap:2px}
 .star{all:unset;cursor:pointer;font-size:calc(26px*var(--fs));line-height:1;color:var(--flood);padding:2px 3px}
 .star:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
@@ -3854,7 +3854,8 @@ async function startMine(db,uid){
 
 // ---------- arenabetyg och tillgänglighet ----------
 // "m" ersatte "v" (Utsikt) i okt 2026; gamla utsiktsbetyg ligger kvar i databasen men visas och räknas inte
-const RCATS=[["s",$t("Stämning")],["f",$t("Mat och dryck")],["m",$t("Matchupplevelse")],["p",$t("Prisvärt")]];
+// "a" = själva arenan (sikt, platser, tak, charm), först eftersom arenan är det man samlar; äldre betyg saknar den och räknas på de andra
+const RCATS=[["a",$t("Arenan")],["s",$t("Stämning")],["f",$t("Mat och dryck")],["m",$t("Matchupplevelse")],["p",$t("Prisvärt")]];
 const ACC=[["wc",$t("Rullstolsplatser")],["step",$t("Stegfri väg in")],["toilet",$t("Tillgänglig toalett")],["comp",$t("Ledsagare går gratis")],["park",$t("Parkering för rörelsehindrade")],["loop",$t("Hörslinga")],["audio",$t("Syntolkning")]];
 let RATINGS={},ratingsState="loading",ratingsNs=null,rateOpen=null,rateDraft=null,rateBusy=false,rateMsg="",rateDelConfirm=false;
 const _ak=new Map();const arenaKey=s=>{if(_ak.has(s))return _ak.get(s);const k=norm(s||"").replace(/ /g,"-").slice(0,80)||null;_ak.set(s,k);return k;};
@@ -3927,7 +3928,7 @@ document.addEventListener("input",e=>{const id=e.target.id;if(/^(am|ea)(Venue|Ci
 const myRating=c=>{const k=c&&c.s?rkOf(c):null;return k&&myId&&RATINGS[myId]&&RATINGS[myId].r?RATINGS[myId].r[k]||null:null;};
 const canRate=c=>!!c.s&&!!myId&&ratingsState==="ready"&&visitedStadiums().has(c.s);
 function ratingSummary(a){
-  const bars=a.n&&a.total!=null?`<div class="rgrid">${RCATS.map(([k,l])=>`<span>${l}</span><span class="rbar"><i style="width:${a.avg[k]?a.avg[k]/5*100:0}%"></i></span><b>${a.avg[k]!=null?dec(a.avg[k]):"–"}</b>`).join("")}</div>`:"";
+  const bars=a.n&&a.total!=null?`<div class="rgrid">${RCATS.filter(([k])=>a.avg[k]!=null).map(([k,l])=>`<span>${l}</span><span class="rbar"><i style="width:${a.avg[k]?a.avg[k]/5*100:0}%"></i></span><b>${a.avg[k]!=null?dec(a.avg[k]):"–"}</b>`).join("")}</div>`:"";
   const chip=([k,l])=>{const x=a.acc[k];if(!x.y&&!x.n)return null;const yes=x.y>=x.n;return`<span class="acc ${yes?"y":"n"}">${yes?OK:NO} ${l}<small>${yes?x.y:x.n}</small></span>`;};
   const acc=ACC.map(chip).filter(Boolean);
   return{bars,acc:acc.join(""),wc:chip(ACC[0])||"",n:a.n};}
@@ -3946,9 +3947,9 @@ function ratingPill(c){if(!c.s||ratingsState!=="ready")return"";const a=arenaAgg
 function rateButton(c){if(!canRate(c))return"";return`<button class="btn small" data-rate="${esc(c.id)}">${myRating(c)?$t("Ändra betyg och fakta"):$t("Betygsätt och lägg till fakta")}</button>`;}
 function rateEditor(c){if(rateOpen!==c.id||!rateDraft)return"";const d=rateDraft;
   return`<div class="rate-ed" data-noclose="1"><h3>${$t("Betyg och fakta för {0}",[esc(c.s)])}</h3>
-   ${RCATS.map(([k,l])=>`<div class="rrow"><span>${l}</span><div class="stars" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button class="star" role="radio" aria-checked="${d[k]===n}" data-rstar="${k}:${n}" aria-label="${$t("{0}: {1} av 5",[l,n])}">${STAR(n<=(d[k]||0))}</button>`).join("")}</div></div>`).join("")}
+   ${RCATS.map(([k,l])=>`<div class="rrow"><span>${l}${k==="a"?`<small class="rhint">${$t("Sikt, sittplatser, tak och charm")}</small>`:""}</span><div class="stars" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button class="star" role="radio" aria-checked="${d[k]===n}" data-rstar="${k}:${n}" aria-label="${$t("{0}: {1} av 5",[l,n])}">${STAR(n<=(d[k]||0))}</button>`).join("")}</div></div>`).join("")}
    <h3>${$t("Tillgänglighet")}</h3><p class="hint">${$t("Svara bara på det du vet säkert.")}</p>
-   ${ACC.map(([k,l])=>`<div class="rrow"><span>${l}</span><div class="yn" role="group" aria-label="${l}">${[["y","Ja"],["n",$t("Nej")],["",$t("Vet ej")]].map(([v,t])=>`<button class="mini" data-racc="${k}:${v}" aria-pressed="${(d.acc[k]||"")===v}">${t}</button>`).join("")}</div></div>`).join("")}
+   ${ACC.map(([k,l])=>`<div class="rrow"><span>${l}</span><div class="yn" role="group" aria-label="${l}">${[["y",$t("Ja")],["n",$t("Nej")],["",$t("Vet ej")]].map(([v,t])=>`<button class="mini" data-racc="${k}:${v}" aria-pressed="${(d.acc[k]||"")===v}">${t}</button>`).join("")}</div></div>`).join("")}
    ${travelEditor()}
    ${rateMsg?`<p class="err">${esc(rateMsg)}</p>`:""}
    <div class="actions"><button class="btn small primary" data-rsave="${esc(c.id)}"${rateBusy?" disabled":""}>${rateBusy?"Sparar…":$t("Spara")}</button><button class="btn small" data-rcancel="1">${$t("Avbryt")}</button>${myRating(c)?`<button class="link" data-rdel="${esc(c.id)}">${rateDelConfirm?$t("Tryck igen för att ta bort"):$t("Ta bort mitt betyg")}</button>`:""}</div></div>`;}
@@ -4461,7 +4462,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="homeForm")return;e.prev
 const TR_YN=[["tr","kombi",$t("Lokaltrafik ingår i matchbiljetten")],["tr","extra",$t("Extratåg eller extrabussar på matchdagar")]];
 const TK_YN=[["tk","member",$t("Medlemskap krävs för att köpa biljett")]];
 const TXT=[["tr","station",$t("Närmaste station eller hållplats"),80,$t("t.ex. Köpenick S-Bahn")],["tr","walk",$t("Promenad därifrån (minuter)"),3,""],["tk","where",$t("Var köper man biljett?"),120,$t("t.ex. klubbens webbshop eller kassan på matchdagen")],["tk","price",$t("Billigaste biljetten, ungefär"),40,$t("t.ex. 15 € eller 180 kr")],["tk","away",$t("Bortasektion"),80,"t.ex. norra kortsidan"]];
-function ynRow([g,k,l]){const v=(rateDraft[g]||{})[k]||"";return`<div class="rrow"><span>${l}</span><div class="yn" role="group" aria-label="${l}">${[["y","Ja"],["n",$t("Nej")],["",$t("Vet ej")]].map(([x,t])=>`<button class="mini" data-ryn="${g}:${k}:${x}" aria-pressed="${v===x}">${t}</button>`).join("")}</div></div>`;}
+function ynRow([g,k,l]){const v=(rateDraft[g]||{})[k]||"";return`<div class="rrow"><span>${l}</span><div class="yn" role="group" aria-label="${l}">${[["y",$t("Ja")],["n",$t("Nej")],["",$t("Vet ej")]].map(([x,t])=>`<button class="mini" data-ryn="${g}:${k}:${x}" aria-pressed="${v===x}">${t}</button>`).join("")}</div></div>`;}
 function txtField([g,k,l,max,ph]){const v=(rateDraft[g]||{})[k]||"";const num=k==="walk";
   return`<label class="fld" for="rf-${g}-${k}">${l}<input id="rf-${g}-${k}" ${num?'type="number" inputmode="numeric" min="1" max="90"':`maxlength="${max}"`} value="${esc(v)}" placeholder="${esc(ph)}"></label>`;}
 function surfEditRow(){const v=(rateDraft.tr||{}).surf||"";return`<div class="rrow"><span>${$t("Underlag på planen")}</span><div class="yn" role="group" aria-label="${$t("Underlag")}">${[["nat",$t("Naturgräs")],["hyb",$t("Hybrid")],["art",$t("Konstgräs")],["",$t("Vet ej")]].map(([x,t])=>`<button class="mini" data-ryn="tr:surf:${x}" aria-pressed="${v===x}">${t}</button>`).join("")}</div></div>`;}
