@@ -482,6 +482,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .sugg .chip small{opacity:.65;font-weight:500;margin-left:4px}
 .adtag{font-size:10px;font-weight:600;opacity:.7;margin-left:6px;text-transform:uppercase;letter-spacing:.04em}
 .teamhead{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.teamhead{align-items:flex-start}.teamhead .thcrest{margin-top:2px}.thtxt{flex:1;min-width:0}.thtop{display:flex;align-items:flex-start;gap:6px}.thtop .thname{flex:1;min-width:0;text-align:left}.thtop .favtog{flex:none;margin:-6px -8px -4px 0}.thact{margin-top:10px}
 #teamSug .crest{margin-right:6px}
 .natflags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.natflags .crest{margin:0}
 .cuparenas{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:calc(14px*var(--fs))}
@@ -2097,7 +2098,8 @@ try{localStorage.removeItem("fk-fokus");localStorage.removeItem("fk-fkstyle");}c
 // ---------- testversion: ny startsida, lugnare matchrader och ny meny. ?ny=1 slår på, ?ny=0 stänger av ----------
 try{if(window.Capacitor||/; wv\)/.test(navigator.userAgent))document.documentElement.classList.add("native");}catch(e){}
 // startbilden tonas bort när appen är ritad (och senast efter 6 s)
-(function(){const hide=()=>{const sp=document.getElementById("splash");document.documentElement.classList.add("gready");if(!sp||sp.classList.contains("out"))return;const wait=sp.classList.contains("ios")?Math.max(0,1100-performance.now()):0;setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600);},wait);};
+(function(){const hide=()=>{const sp=document.getElementById("splash");document.documentElement.classList.add("gready");if(!sp||sp.classList.contains("out"))return;const wait=sp.classList.contains("ios")?Math.max(0,1100-performance.now()):0;const sl=ms=>new Promise(r=>setTimeout(r,ms));
+  Promise.all([sl(wait),Promise.race([window.__updStart||0,sl(Math.max(0,2500-performance.now()))])]).then(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600);});};
   const go=()=>requestAnimationFrame(()=>requestAnimationFrame(hide));if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();setTimeout(hide,6000);})();
 try{const upd=()=>{const t=document.querySelector(".topbar");if(t)document.documentElement.style.setProperty("--tbh",(t.getBoundingClientRect().height-1)+"px");};window.addEventListener("load",upd);window.addEventListener("resize",upd);setTimeout(upd,300);if(window.ResizeObserver)addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".topbar");if(t)new ResizeObserver(upd).observe(t);});}catch(e){}
 // nya designen är standard sedan nov 2026; "fk-ny"="0" betyder att man själv valt den gamla
@@ -2699,7 +2701,8 @@ function renderTeamRes(){const el=document.getElementById("teamRes");if(!el)retu
   if(dbState!=="ready"){el.innerHTML=`<div class="empty">${dbState==="loading"?$t("Hämtar matchschemat…"):$t("Matchschemat kan inte visas här.")}</div>`;return;}
   const c=C[teamId];const now=Date.now();const ms=MATCHES.filter(m=>m.home===teamId||m.away===teamId).sort(sortM);
   const home=ms.filter(m=>m.home===teamId).length;const up=ms.filter(m=>!(m.kickoff&&Date.parse(m.kickoff)<now-2*36e5));const played=ms.length-up.length;
-  let h=`<div class="teamhead"><button class="thcrest" data-open="${esc(c.id)}" aria-hidden="true" tabindex="-1">${crest(c.id,c.n,40)}</button><div><button class="thname" data-open="${esc(c.id)}"><b>${esc(c.n)}</b></button><div class="meta">${$t("{0} {1} i schemat · {2} hemma · {3} borta",[ms.length,ms.length===1?$t("match"):$t("matcher"),home,ms.length-home])}${played?$t(" · {0} spelade",[played]):""}</div></div><span style="margin-left:auto;display:flex;gap:8px;align-items:center">${favTog(c.id)}${!isNat(c)&&hasTable(c.l)?`<button class="btn small" data-tbl="${esc(c.l)}" data-tblhl="${esc(c.id)}">${ic("table")} ${$t("Tabell")}</button>`:""}</span></div>`;
+  // lagets huvud: namnet får hela raden (stjärnan till höger), Tabell-knappen under siffrorna
+  let h=`<div class="teamhead"><button class="thcrest" data-open="${esc(c.id)}" aria-hidden="true" tabindex="-1">${crest(c.id,c.n,40)}</button><div class="thtxt"><div class="thtop"><button class="thname" data-open="${esc(c.id)}"><b>${esc(c.n)}</b></button>${favTog(c.id)}</div><div class="meta">${$t("{0} {1} i schemat · {2} hemma · {3} borta",[ms.length,ms.length===1?$t("match"):$t("matcher"),home,ms.length-home])}${played?$t(" · {0} spelade",[played]):""}</div>${!isNat(c)&&hasTable(c.l)?`<div class="thact"><button class="btn small" data-tbl="${esc(c.l)}" data-tblhl="${esc(c.id)}">${ic("table")} ${$t("Tabell")}</button></div>`:""}</div></div>`;
   if(!ms.length){el.innerHTML=h+`<div class="empty"><b>${$t("Inga matcher i schemat för {0} än.",[esc(c.n)])}</b><div>${$t("Schemat täcker hela säsongen i Premier League, Championship, La Liga, Serie A, Bundesliga, 2. Bundesliga, 3. Liga, Ligue 1, Eredivisie och portugisiska ligan, plus Allsvenskan, Superettan, MLS och Champions League fram till början av november. Fler serier och cuper kommer med matchdata från API-Football.")}</div></div>`;return;}
   // spelade matcher döljs bakom en knapp, kommande visas 5 i taget
   const pastL=ms.filter(m=>!up.includes(m)),showPast=!!LIM["tp:"+teamId];
@@ -3393,6 +3396,12 @@ function showUpdateBar(){if(updShown)return;updShown=true;const el=document.crea
 document.addEventListener("click",e=>{if(e.target.closest("[data-updnow]")){location.reload();return;}if(e.target.closest("[data-updx]"))document.getElementById("updBar")?.remove();});
 // har appen legat i bakgrunden en stund laddas den nya versionen direkt (man är ändå inte mitt i något), annars visas "Ny version finns"
 let hiddenAt=0;
+// vid start öppnas appen från den sparade kopian (direkt, med loggan). Finns en nyare version laddas den in medan
+// startskärmen visas; har man hunnit börja trycka visas "Ny version finns" i stället.
+let touchedAt=0;["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{touchedAt=touchedAt||Date.now();},{capture:true,passive:true}));
+window.__updStart=(function(){if(!("serviceWorker"in navigator)||!navigator.serviceWorker.controller)return Promise.resolve();updLast=Date.now();
+  return fetch("index.html?__check=1",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.changed)return;
+    if(!touchedAt&&performance.now()<8000&&!document.querySelector("input:focus,textarea:focus")){location.reload();return new Promise(()=>{});}showUpdateBar();}).catch(()=>{});})();
 addEventListener("load",()=>setTimeout(checkUpdate,2500));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hiddenAt=Date.now();return;}
   const away=hiddenAt&&Date.now()-hiddenAt>10*60000;if(away&&"serviceWorker"in navigator&&navigator.serviceWorker.controller&&!document.querySelector("input:focus,textarea:focus")){updLast=Date.now();fetch("index.html?__check=1",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.changed)location.reload();}).catch(()=>{});}else checkUpdate();});
 // "För oss som älskar fotboll." ska rymmas på en rad i alla utseenden: krymp texten tills den får plats

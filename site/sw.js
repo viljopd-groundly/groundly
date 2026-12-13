@@ -1,6 +1,6 @@
 // Groundly service worker: gör appen snabb vid återbesök och användbar utan täckning.
-//  - sidan (index.html): nätet först (max 3 s), annars sparad kopia – så att appen alltid startar med senaste versionen.
-//    Står appen öppen frågar den (index.html?__check=1) om det finns en ny version; då sparas den och appen uppdateras.
+//  - sidan (index.html): sparad kopia direkt, så att appen startar på en gång. Appen frågar vid start (och när den
+//    står öppen) via index.html?__check=1 om det finns en ny version; då sparas den och appen laddas om / visar "Ny version finns".
 //  - appens filer och data (js, data/*.json, archive/*.json, ikoner): sparad kopia direkt, uppdateras i bakgrunden
 //  - Firebase-biblioteken och typsnitt (versionerade): sparad kopia, hämtas bara en gång
 //  - allt annat (inloggning, databasen, API:er): går direkt till nätet, sparas aldrig
@@ -34,17 +34,14 @@ self.addEventListener("fetch", e => {
   const scope = new URL(self.registration.scope).pathname;
   const rest = url.pathname.startsWith(scope) ? url.pathname.slice(scope.length) : url.pathname;
   if (req.mode === "navigate" && same && rest !== "" && rest !== "index.html") { e.respondWith(fetch(req).catch(() => caches.match(req))); return; }
-  // appen själv: nätet först, så att man alltid får senaste versionen när appen startar.
-  // Svarar nätet inte inom 3 s (dålig täckning) eller alls (flygplansläge) används den sparade kopian.
+  // appen själv: sparad kopia direkt, så att appen och startskärmens logga syns på en gång (även utan täckning).
+  // Appen frågar själv vid start om det finns en nyare version (__check nedan) och laddar då in den bakom startskärmen.
+  // Nätet används bara första gången (ingen sparad kopia än).
   if (req.mode === "navigate") {
     e.respondWith((async () => {
-      const net = fetch(req, { cache: "no-cache" }).then(r => { if (r && r.ok) { put(new Request("index.html"), r.clone()); e.waitUntil(r.clone().text().then(warm)); } return r; });
       const hit = await fromCache("index.html");
-      if (!hit) return net;
-      const timeout = new Promise(res => setTimeout(() => res(null), 3000));
-      try { const r = await Promise.race([net, timeout]); if (r && r.ok) return r; } catch (x) {}
-      e.waitUntil(net.catch(() => {}));
-      return hit;
+      if (hit) return hit;
+      return fetch(req, { cache: "no-cache" }).then(r => { if (r && r.ok) { put(new Request("index.html"), r.clone()); e.waitUntil(r.clone().text().then(warm)); } return r; });
     })());
     return;
   }
