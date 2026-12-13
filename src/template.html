@@ -1175,7 +1175,7 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .card.cc .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .card.cc .ctxt{flex:1;min-width:0}
 .card.cc .cside{flex-direction:column;align-items:flex-end;justify-content:center;gap:0;margin-left:8px;align-self:stretch}
-.card.cc .favtog{width:34px;height:28px;margin-right:-4px}
+.card.cc .favtog{width:34px;height:28px;margin-right:-4px}.card.lfav .crow>.favtog{width:34px;height:40px;margin:0 -4px 0 -9px}.card.lfav .ccrow{margin-left:calc(34px - 13px + 38px + 24px)}
 .card.cc .ccb{font-size:calc(10.5px*var(--fs));padding:2px 7px}
 .card.cc{min-height:calc(64px*var(--fs,1));box-sizing:border-box}
 /* inloggad: tredje raden med Sett och Vill besöka; alla kort i listan blir lika höga */
@@ -2260,14 +2260,14 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     // raden längst ner: arenabetyget till vänster, Sett/Vill besöka till höger under stjärnan (andra raden får hela bredden)
     const chips=st?`${st.n?`<span class="ccs" title="${esc(st.n===1?$t("Sett 1 match"):$t("Sett {0} matcher",[st.n]))}">${OK} ${$t("Sett")}</span>`:""}${!st.n||wished?`<button type="button" class="ccw${wished?" on":""}" data-wishc="${esc(c.id)}" aria-pressed="${!!wished}">${ic("heart")} ${$t("Vill besöka")}</button>`:""}`:"";
     const row=st?`<div class="ccrow">${rate||"<span></span>"}<span class="ccr">${chips}</span></div>`:"";
-    return`<div class="card cc${row?" ccx":""}" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}${pr?` · ${$t("Herr • Dam")}`:""}</div></div><div class="cside">${tog?favTog(c.id):""}${row?"":rate}${tag}</div></div>${row}</div>`;}
+    return`<div class="card cc${row?" ccx":""}${tog?" lfav":""}" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${tog?favTog(c.id):""}${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}${pr?` · ${$t("Herr • Dam")}`:""}</div></div><div class="cside">${row?"":rate}${tag}</div></div>${row}</div>`;}
   const up=isAi?[]:upcomingFor(c.id),m=up[0];
   const tt=isNat(c)?null:clubTitles(c.h);
   const tiles=[c.f?[c.f,$t("Grundad")]:null,c.cap?[fmtCap(c.cap),$t("Platser")]:null,tt].filter(Boolean),showT=tiles.length>=2||!!(pr&&tiles.length);// herr och dam ser likadana ut när man växlar
   const pills=(c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:"")+(isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:"")+(c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:"")+(isAi?"":clubMyPills(c,tog)+(tog?"":ratingPill(c)));
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
-  let h=`<div class="card sel cx" role="button" tabindex="0" aria-expanded="true" data-club="${esc(c.id)}">
-   <div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}</div></div>${tog?`<div class="cside">${favTog(c.id)}${tot!=null?`<span class="crate cxr" title="${esc($t("Arenabetyg"))}"><b>${dec(tot)}</b><small>${$t("Betyg")}</small></span>`:""}</div>`:""}</div>
+  let h=`<div class="card sel cx${tog?" lfav":""}" role="button" tabindex="0" aria-expanded="true" data-club="${esc(c.id)}">
+   <div class="main crow">${tog?favTog(c.id):""}${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}</div></div>${tog&&tot!=null?`<div class="cside">${tot!=null?`<span class="crate cxr" title="${esc($t("Arenabetyg"))}"><b>${dec(tot)}</b><small>${$t("Betyg")}</small></span>`:""}</div>`:""}</div>
    ${pills?`<div class="pills">${pills}</div>`:""}
    ${pr?`<div class="cteams" role="group" aria-label="${$t("Lag")}"><button type="button" data-cteam="${esc(isW(c)?pr:c.id)}" aria-pressed="${!isW(c)}">${$t("Herr")}</button><button type="button" data-cteam="${esc(isW(c)?c.id:pr)}" aria-pressed="${isW(c)}">${$t("Dam")}</button></div>`:""}
    ${showT?`<div class="cxtiles" style="--n:${Math.max(2,tiles.length)}">${tiles.map(([v,l])=>`<div class="cxtile"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}
