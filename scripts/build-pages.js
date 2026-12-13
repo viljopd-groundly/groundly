@@ -28,6 +28,12 @@ const byTeam = {}, lastByTeam = {};
 for (const r of upcoming) for (const id of [r[0], r[1]]) if (C[id]) (byTeam[id] = byTeam[id] || []).push(r);
 for (const r of played) for (const id of [r[0], r[1]]) if (C[id]) { const a = (lastByTeam[id] = lastByTeam[id] || []); if (a.length < 5) a.push(r); }
 const logos = new Set((() => { try { return fs.readdirSync(path.join(SITE, "logos", "c")).filter(f => f.endsWith(".png")).map(f => f.slice(0, -4)); } catch (e) { return []; } })());
+// damlaget i en klubb med herrlag visar klubbens märke (samma par som i appen: namn utan dam-ord + land)
+const WL = new Set((() => { try { return require("../src/clubs_women.js").leagues.concat(require("../src/clubs_x26.js").wleagues || []); } catch (e) { return []; } })());
+const crestOf = (() => { const nm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(dam|damer|women|ladies|femenino|femeni|feminine|feminines|frauen|femminile|wfc|lfc|kvinner)\b/g, " ").replace(/\s+/g, " ").trim();
+  const men = new Map(), m = {}; for (const c of Object.values(C)) if (!WL.has(c.l)) { const k = nm(c.n) + "|" + c.country; if (!men.has(k)) men.set(k, c.id); }
+  for (const c of Object.values(C)) if (WL.has(c.l)) { const p = men.get(nm(c.n) + "|" + c.country); if (p && logos.has(p)) m[c.id] = p; }
+  return id => m[id] || id; })();
 
 // ---------- hjälp ----------
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -139,7 +145,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 };
 const out = [];
 const write = (dir, html, prio = 0.5) => { const d = path.join(SITE, dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), html); out.push([dir + "/", prio]); };
-const crestImg = (id, up, sz = 28) => logos.has(id) ? `<img class="crest" src="${up}logos/c/${encodeURIComponent(id)}.png" width="${sz}" height="${sz}" alt="" loading="lazy">` : `<span class="crest ini" style="width:${sz}px;height:${sz}px">${esc((C[id] ? C[id].n : "?").replace(/[^A-Za-zÅÄÖåäö0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</span>`;
+const crestImg = (id0, up, sz = 28) => { const id = crestOf(id0); return logos.has(id) ? `<img class="crest" src="${up}logos/c/${encodeURIComponent(id)}.png" width="${sz}" height="${sz}" alt="" loading="lazy">` : `<span class="crest ini" style="width:${sz}px;height:${sz}px">${esc((C[id] ? C[id].n : "?").replace(/[^A-Za-zÅÄÖåäö0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</span>`; };
 
 for (const lang of ["sv", "en"]) {
 const x = X[lang], D = DIR[lang], other = lang === "sv" ? "en" : "sv", OD = DIR[other], t = v => tr(lang, v);

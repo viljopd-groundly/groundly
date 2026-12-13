@@ -2231,7 +2231,9 @@ function scoredTeams(m){const r=m&&m.score&&/^\s*(\d+)\s*[-–]\s*(\d+)\s*(.*)$/
   const row=(id,nm,side,g,win)=>`<span class="srow${win?" win":""}"><b class="num sg">${g}</b><button data-open="${esc(id)}">${crest(id,nm,24)}${esc(tnm(m,side))}${favStar(id)}</button></span>`;
   return`<div class="teams scored">${row(m.home,m.homeName,"home",a,a>b)}${row(m.away,m.awayName,"away",b,b>a)}${ex?`<span class="sx meta">${esc(ex.slice(0,24))}</span>`:""}</div>`;}
 function crestInitials(n){const w=String(n||"").replace(/[^\p{L}\p{N} ]/gu," ").split(/\s+/).filter(x=>x&&!/^(fc|if|ik|fk|sk|bk|ac|as|cf|sc|cd|afc|the|de|of|1)$/i.test(x));return(w.length>=2?w.slice(0,3).map(x=>x[0]).join(""):(w[0]||"?").slice(0,3)).toUpperCase();}
-function crest(id,name,size){size=size||40;const lg=LOGOS[id];const cls=`crest${size<30?" sm":""}`;const st=`width:${size}px;height:${size}px`;
+// damlaget i en klubb med herrlag visar klubbens märke (samma bild som herrlaget), inte ett eget märke från API-Football
+function crestSrc(id){const c=C[id];if(c&&isW(c)&&!isNat(c)){const p=pairOf(id);if(p&&LOGOS[p])return LOGOS[p];}return LOGOS[id];}
+function crest(id,name,size){size=size||40;const lg=crestSrc(id);const cls=`crest${size<30?" sm":""}`;const st=`width:${size}px;height:${size}px`;
   if(lg)return`<img class="${cls} logo" src="${esc(lg)}" alt="" style="${st}"${size>=40?"":" loading=\"lazy\""} decoding="async">`;
   if(FLAGS[id])return`<img class="${cls} flag" src="${FLAGS[id]}" alt="" style="${st}" loading="lazy">`;
   const k=COLORS[id];const lbl=k?k[2]:crestInitials(name||(C[id]&&C[id].n));const c1=k?k[0]:"#d9e1dc",c2=k?k[1]:"#8a9a90";
@@ -2245,11 +2247,11 @@ function clubTitles(h){for(const x of h||[]){if(/sovjet|jugoslav|östtysk|tjecko
   if(/^(Ligatitel|[A-ZÅÄÖ][a-zåäö]+ mästare) \d{4}$/.test(x))return["1",$t("Ligatitel")];}return null;}
 let seenC=null,seenRef=null,seenLen=-1;function seenOf(id){if(seenRef!==MY.attended||seenLen!==MY.attended.length){seenC=new Map(seenTeams().filter(x=>x.id).map(x=>[x.id,x]));seenRef=MY.attended;seenLen=MY.attended.length;}return seenC.get(id)||{n:0};}
 function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.id);const base=pr&&isW(c)?C[pr]:c;
-  if(pr&&isW(c)&&base!==c)c={...c,f:c.f||base.f,nick:c.nick||base.nick};// grundår och smeknamn delas med herrlaget
+  if(pr&&isW(c)&&base!==c)c={...c,f:c.f||base.f,nick:c.nick||base.nick,cap:c.s&&c.s===base.s&&base.cap?base.cap:c.cap};// grundår och smeknamn delas med herrlaget, och på samma arena samma antal platser
   const shownName=isNat(c)?$t(pr?base.n:c.n):(pr?base.n:c.n);
   // stjärnan till höger visar favorit och arenabetyget står under den; besökt/vill besöka visas bara i det öppna kortet
   const tog=!(isAi||c.user);const rate=tog&&c.s&&ratingsState==="ready"?(a=>a.total!=null?`<span class="crate" title="${esc($t("Arenabetyg"))}">${$t("Betyg")} <b>${dec(a.total)}</b></span>`:"")(arenaAgg(c)):"";
-  const cr=crest(LOGOS[c.id]||!pr?c.id:base.id,shownName,sel?56:38);
+  const cr=crest(crestSrc(c.id)||!pr?c.id:base.id,shownName,sel?56:38);
   const stars=`${tog?"":favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}`;
   if(!sel){const meta=(isNat(c)?[c.conf||"",cityLbl(c)]:[cityLbl(c)||$t(c.c),c.l?lgT(c.l):""]).filter(Boolean).join(" · ");
     const tag=isAi?`<span class="ccb">${$t("Svar från Claude")}</span>`:c.user?`<span class="ccb w">${$t("Föreslagen")}</span>`:"";
@@ -2261,14 +2263,14 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     return`<div class="card cc${row?" ccx":""}" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}${pr?` · ${$t("Herr • Dam")}`:""}</div></div><div class="cside">${tog?favTog(c.id):""}${row?"":rate}${tag}</div></div>${row}</div>`;}
   const up=isAi?[]:upcomingFor(c.id),m=up[0];
   const tt=isNat(c)?null:clubTitles(c.h);
-  const tiles=[c.f?[c.f,$t("Grundad")]:null,c.cap?[fmtCap(c.cap),$t("Platser")]:null,tt].filter(Boolean),showT=tiles.length>=2;
+  const tiles=[c.f?[c.f,$t("Grundad")]:null,c.cap?[fmtCap(c.cap),$t("Platser")]:null,tt].filter(Boolean),showT=tiles.length>=2||!!(pr&&tiles.length);// herr och dam ser likadana ut när man växlar
   const pills=(c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:"")+(isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:"")+(c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:"")+(isAi?"":clubMyPills(c,tog)+(tog?"":ratingPill(c)));
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   let h=`<div class="card sel cx" role="button" tabindex="0" aria-expanded="true" data-club="${esc(c.id)}">
    <div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}</div></div>${tog?`<div class="cside">${favTog(c.id)}${rate}</div>`:""}</div>
    ${pills?`<div class="pills">${pills}</div>`:""}
    ${pr?`<div class="cteams" role="group" aria-label="${$t("Lag")}"><button type="button" data-cteam="${esc(isW(c)?pr:c.id)}" aria-pressed="${!isW(c)}">${$t("Herr")}</button><button type="button" data-cteam="${esc(isW(c)?c.id:pr)}" aria-pressed="${isW(c)}">${$t("Dam")}</button></div>`:""}
-   ${showT?`<div class="cxtiles" style="--n:${tiles.length}">${tiles.map(([v,l])=>`<div class="cxtile"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}
+   ${showT?`<div class="cxtiles" style="--n:${Math.max(2,tiles.length)}">${tiles.map(([v,l])=>`<div class="cxtile"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}
    ${m?`<div class="cxnext" data-noclose="1">${nextBox($t("Nästa match"),m,`${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}`)}</div>`:""}
    <dl class="detail">
     ${(()=>{if(isAi||myState!=="ready"||!C[c.id])return"";const s=seenOf(c.id);return s.n?row($t("Sett"),(s.n===1?$t("1 match · senast {0}",[fmtDate(s.last)]):$t("{0} matcher · senast {1}",[s.n,fmtDate(s.last)]))):"";})()}
@@ -5308,7 +5310,11 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.dataset.gender){gender=t.dataset.gender;store.set("fk-gender",gender);render();return;}
   if(t.dataset.tier){const k=t.dataset.tier;if(k==="all")tiers.clear();else if(tiers.has(k))tiers.delete(k);else tiers.add(k);renderMatches();return;}
   if(t.dataset.open){const id=t.dataset.open;if(!C[id])return;const same=(isNat(C[id])?"landslag":"klubbar")===mode;if(same&&openClub&&openClub!==id){clubJump();}else pendingJump=mode;if(isNat(C[id])){openClub=id;if(C[id].conf&&ntConf!=="alla"&&ntConf!==C[id].conf)ntConf="alla";const el=document.getElementById("ntq");el.value=C[id].n;ntQ=C[id].n;document.getElementById("ntqClear").hidden=false;setMode("landslag");scrollToCard();return;}qEl.value=C[id].n;q=C[id].n;country="alla";openClub=id;document.getElementById("qClear").hidden=false;setMode("klubbar");scrollToCard(t.dataset.topub?".pubhd":null);return;}
-  if(t.dataset.cteam){const id=t.dataset.cteam;if(!C[id])return;cardTeam[groupId(id)]=id;openClub=id;renderClubs();return;}
+  // Herr/Dam: knapparna stannar under fingret (Safari saknar scroll-förankring, och korten är olika höga ovanför knapparna)
+  if(t.dataset.cteam){const id=t.dataset.cteam;if(!C[id])return;const g0=t.closest(".cteams"),y0=g0?g0.getBoundingClientRect().top:null;cardTeam[groupId(id)]=id;openClub=id;renderClubs();
+    const q1=()=>document.querySelector(`#clubList [data-club="${CSS.escape(id)}"] .cteams`);
+    if(y0!==null){const fix=()=>{const g1=q1();if(g1){const d=g1.getBoundingClientRect().top-y0;if(Math.abs(d)>0.5)window.scrollBy(0,d);}};fix();requestAnimationFrame(fix);}
+    const p1=q1()&&q1().querySelector('[aria-pressed="true"]');if(p1)try{p1.focus({preventScroll:true});}catch(x){}return;}
   if(t.dataset.club){const id=t.dataset.club,closing=openClub===id;
     // håll kortet man tryckte på kvar på samma ställe på skärmen (Safari saknar automatisk scroll-förankring)
     const q0=()=>document.querySelector(`section[id^="v-"]:not([hidden]) [data-club="${CSS.escape(id)}"]`);const c0=q0();const y0=c0?c0.getBoundingClientRect().top:null;
