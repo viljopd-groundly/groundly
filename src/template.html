@@ -2253,10 +2253,10 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
   const stars=`${tog?"":favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}`;
   if(!sel){const meta=(isNat(c)?[c.conf||"",cityLbl(c)]:[cityLbl(c)||$t(c.c),c.l?lgT(c.l):""]).filter(Boolean).join(" · ");
     const tag=isAi?`<span class="ccb">${$t("Svar från Claude")}</span>`:c.user?`<span class="ccb w">${$t("Föreslagen")}</span>`:"";
-    // inloggad: rad med "Sett N matcher" (grön) och "Vill besöka" (knapp med hjärta, ifyllt när klubben är på listan)
+    // inloggad: rad med "Sett" (grön; antalet står i det öppna kortet) och "Vill besöka" (knapp med hjärta, ifyllt när klubben är på listan)
     const st=tog&&myState==="ready"&&C[c.id]?seenOf(c.id):null,wished=st&&isWishC(c.id);
     // raden längst ner: arenabetyget till vänster, Sett/Vill besöka till höger under stjärnan (andra raden får hela bredden)
-    const chips=st?`${st.n?`<span class="ccs">${OK} ${st.n===1?$t("Sett 1 match"):$t("Sett {0} matcher",[st.n])}</span>`:""}${!st.n||wished?`<button type="button" class="ccw${wished?" on":""}" data-wishc="${esc(c.id)}" aria-pressed="${!!wished}">${ic("heart")} ${$t("Vill besöka")}</button>`:""}`:"";
+    const chips=st?`${st.n?`<span class="ccs" title="${esc(st.n===1?$t("Sett 1 match"):$t("Sett {0} matcher",[st.n]))}">${OK} ${$t("Sett")}</span>`:""}${!st.n||wished?`<button type="button" class="ccw${wished?" on":""}" data-wishc="${esc(c.id)}" aria-pressed="${!!wished}">${ic("heart")} ${$t("Vill besöka")}</button>`:""}`:"";
     const row=st?`<div class="ccrow">${rate||"<span></span>"}<span class="ccr">${chips}</span></div>`:"";
     return`<div class="card cc${row?" ccx":""}" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}${pr?` · ${$t("Herr • Dam")}`:""}</div></div><div class="cside">${tog?favTog(c.id):""}${row?"":rate}${tag}</div></div>${row}</div>`;}
   const up=isAi?[]:upcomingFor(c.id),m=up[0];
@@ -2271,6 +2271,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
    ${showT?`<div class="cxtiles" style="--n:${tiles.length}">${tiles.map(([v,l])=>`<div class="cxtile"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}
    ${m?`<div class="cxnext" data-noclose="1">${nextBox($t("Nästa match"),m,`${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}`)}</div>`:""}
    <dl class="detail">
+    ${(()=>{if(isAi||myState!=="ready"||!C[c.id])return"";const s=seenOf(c.id);return s.n?row($t("Sett"),(s.n===1?$t("1 match · senast {0}",[fmtDate(s.last)]):$t("{0} matcher · senast {1}",[s.n,fmtDate(s.last)]))):"";})()}
     ${c.l?row($t("Serie"),esc(lgT(c.l))+(c.t?$t(" (nivå {0})",[c.t]):"")+(!isAi&&!c.v?` <span class="meta">${$t("– senast kända")}</span>`:"")):""}
     ${c.s?row($t("Hemmaarena"),esc(c.s)):c.l==="U21-landslag"?row($t("Hemmaarena"),$t("Varierande arenor runt om i landet")):""}
     ${c.f&&!showT?row($t("Grundad"),`<span class="num">${c.f}</span>`):""}${c.cap&&!showT?row($t("Kapacitet"),`${fmtCap(c.cap)} ${$t("platser")}`):""}

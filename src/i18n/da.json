@@ -3436,5 +3436,7 @@
  "Landslag|kort": "Landshold",
  "Betyg": "Karakter",
  "Sett 1 match": "Set 1 kamp",
- "Sett {0} matcher": "Set {0} kampe"
+ "Sett {0} matcher": "Set {0} kampe",
+ "1 match · senast {0}": "1 kamp · senest {0}",
+ "{0} matcher · senast {1}": "{0} kampe · senest {1}"
 }

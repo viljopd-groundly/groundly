@@ -3468,5 +3468,7 @@
  "Landslag|kort": "Nations",
  "Betyg": "Rating",
  "Sett 1 match": "Seen 1 match",
- "Sett {0} matcher": "Seen {0} matches"
+ "Sett {0} matcher": "Seen {0} matches",
+ "1 match · senast {0}": "1 match · latest {0}",
+ "{0} matcher · senast {1}": "{0} matches · latest {1}"
 }
