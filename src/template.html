@@ -663,7 +663,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 /* flikraden inne i Logga-rutan och arkivet hör till rutan: inte fastlåst, inte utdragen till skärmkanten */
 .ny .nyseg.nywhere{position:static!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;background:transparent!important;z-index:auto}
 /* mobil: göm bottenmenyn medan man skriver – annars lägger iPhone den mitt på skärmen ovanför tangentbordet */
-@media (max-width:760px){html:has(input:focus:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea:focus,select:focus) .bnav{display:none}}
+@media (max-width:760px){html:has(input:focus:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([hidden] *):not([inert] *),textarea:focus:not([hidden] *):not([inert] *),select:focus:not([hidden] *):not([inert] *)) .bnav{display:none}}
 /* mobil: flikraderna ska ligga direkt under toppraden redan från start, så att de inte hoppar upp 14 px när de fastnar vid scroll */
 @media (max-width:760px){.ny .nymtabs,.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs{margin-top:-14px!important}}
 /* mobil: luftigare flikrad (bara app/mobil – datorn är oförändrad) */@media (max-width:760px){.ny .nyseg:not(.nywhere)>button,.ny .commtabs>button,.ny .resatabs>button,.ny .nymtabs>button.chip{padding-top:15px!important;padding-bottom:14px!important}.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs,.ny .nymtabs{margin-bottom:18px!important}}
@@ -1919,7 +1919,8 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   document.addEventListener("focusout",e=>{if(isField(e.target))heal();},true);
   if(window.visualViewport){visualViewport.addEventListener("resize",heal);visualViewport.addEventListener("scroll",()=>{if(!isField(document.activeElement)&&visualViewport.offsetTop>1)heal();});}
   addEventListener("pageshow",heal);document.addEventListener("visibilitychange",()=>{if(!document.hidden)heal();});
-  // iOS 26 (WebKit-fel 297779): när tangentbordet stängts ligger det synliga fönstret kvar förskjutet mot sidan. Allt som är fäst
+  // iOS 26 (WebKit-fel 297779): när tangentbordet stängts ligger det synliga fönstret kvar förskjutet mot sidan (åt endera hållet:
+  // menyn svävar mitt på skärmen, eller hamnar under skärmkanten och syns inte alls). Allt som är fäst
   // vid skärmkanten (bottenmenyn, bakgrunden, bladen) ritas då mot det gamla läget – menyn svävar en tangentbordshöjd upp och
   // knuffarna ovan hjälper inte längst ner på sidan. Vi mäter förskjutningen och flyttar de fasta delarna dit skärmkanten faktiskt är.
   // Hemskärmsappen: har höjden fastnat i tangentbordsläge (samma fel, andra siffror) jämförs med den största höjd vi sett i samma bredd.
@@ -1929,7 +1930,7 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   function driftNow(){const vv=window.visualViewport;if(!vv||!focAt||vv.scale>1.01||isField(document.activeElement))return 0;
     let d=vv.offsetTop+vv.height-innerHeight,why="vv";
     if(STAND){const f=fullH[innerWidth]||0,seen=Math.max(vv.offsetTop+vv.height,innerHeight);if(f-seen>100&&f-innerHeight>d){d=f-innerHeight;why="höjd";}}
-    driftNow.why=why;return d>8&&d<600?Math.round(d):0;}
+    driftNow.why=why;return d>8&&d<600||d<-8&&d>-600?Math.round(d):0;}
   function applyDrift(d){if(d===dState)return;dState=d;if(d){root.style.setProperty("--vvd",d+"px");root.classList.add("vvdrift");}else{root.classList.remove("vvdrift");root.style.removeProperty("--vvd");}
     if(d&&!dLogged){dLogged=true;const vv=window.visualViewport,n=document.querySelector(".bnav"),r=n&&n.getBoundingClientRect();
       try{reportErr("Diagnos: bottenmenyn ur läge efter tangentbordet",JSON.stringify({d,why:driftNow.why,ih:innerHeight,vh:vv&&Math.round(vv.height),vt:vv&&Math.round(vv.offsetTop),full:fullH[innerWidth]||0,sh:screen.height,nb:r&&Math.round(r.bottom),sy:Math.round(scrollY),dh:document.documentElement.scrollHeight,stand:STAND}));}catch(e){}}}
@@ -1940,7 +1941,17 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   addEventListener("scroll",queue,{passive:true});addEventListener("resize",queue);addEventListener("orientationchange",()=>setTimeout(queue,400));
   if(window.visualViewport){visualViewport.addEventListener("resize",queue);visualViewport.addEventListener("scroll",queue);}
   document.addEventListener("focusin",()=>{applyDrift(0);},true);document.addEventListener("focusout",()=>{[150,450,1000,2000].forEach(t=>setTimeout(queue,t));},true);
-  addEventListener("pageshow",queue);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(queue,300);});setTimeout(seeFull,1500);})();
+  addEventListener("pageshow",queue);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(queue,300);});setTimeout(seeFull,1500);
+  function navGone(){const n=document.querySelector(".bnav"),vv=window.visualViewport;if(!n||innerWidth>760||document.hidden||vv&&vv.scale>1.01)return null;
+    const a=document.activeElement,af=isField(a),avis=af&&!!a.getClientRects().length&&!a.closest("[hidden],[inert]");
+    if(avis&&vv&&vv.height<innerHeight-120)return null;// tangentbordet är uppe: då ska menyn vara gömd
+    const cs=getComputedStyle(n),r=n.getBoundingClientRect(),vb=vv?vv.offsetTop+vv.height:innerHeight;
+    const why=cs.display==="none"?"dold":r.top>=vb-4?"under kanten":r.bottom<vb-12?"över kanten":"";if(!why)return null;
+    return{why,d:dState,ih:innerHeight,vh:vv&&Math.round(vv.height),vt:vv&&Math.round(vv.offsetTop),nt:Math.round(r.top),nb:Math.round(r.bottom),full:fullH[innerWidth]||0,
+      fält:af?(a.tagName+(a.id?"#"+a.id:"")+(a.type?"["+a.type+"]":"")+(avis?" synligt":" dolt")):"",vy:typeof mode==="string"?mode:"",sy:Math.round(scrollY),dh:document.documentElement.scrollHeight,stand:STAND};}
+  let gT=0,gLogged=false;const watch=()=>{if(gLogged)return;clearTimeout(gT);gT=setTimeout(()=>{if(!navGone())return;setTimeout(()=>{const g=navGone();if(!g||gLogged)return;gLogged=true;
+    try{reportErr("Diagnos: bottenmenyn syns inte",JSON.stringify(g));}catch(e){}},1500);},500);};
+  addEventListener("scroll",watch,{passive:true});addEventListener("touchend",watch,{passive:true});addEventListener("pageshow",watch);})();
 // Tillbaka: hoppar man från en vy till en annan (t.ex. arena → landslag) sparas varifrån man kom,
 // så att mobilens bakåt-gest och knappen "Tillbaka till …" leder rätt.
 const VIEW_SV={hem:$t("Hem"),klubbar:$t("Klubbar"),landslag:$t("Landslag"),arenor:$t("Arenor"),matcher:$t("Matcher"),tabell:$t("Tabeller"),tips:$t("Tips"),quiz:$t("Quiz"),resa:$t("Planera resa"),reportage:$t("Matchberättelser"),flode:$t("Aktivitet"),forum:$t("Forum"),mine:$t("Min fotboll"),profil:$t("Mitt konto")};
