@@ -2835,7 +2835,7 @@
  "1 match inom {1}": "1 wedstrijd binnen {1}",
  "1 match inom {1} {2}": "1 wedstrijd binnen {1} {2}",
  "Officiell sida": "Officiële site",
- "Sök lag, stad eller serie": "Zoek team, stad of competitie",
+ "Sök lag, stad eller serie": "Team, stad of competitie",
  "Sök land, klubb eller arena": "Zoek land, club of stadion",
  "Ny design": "Nieuw ontwerp",
  "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje vecka och sparas privat.": "Alles wordt opgeslagen bij Google Firebase. Google kan gegevens ook buiten de EU/EER verwerken, bijvoorbeeld in de VS, volgens de gegevensbeschermingsvoorwaarden van Google. De eigenaar van de app heeft technische toegang tot de database voor beheer en back-ups, maar gebruikt die niet om je logboek te lezen. Elke week wordt een back-up gemaakt en privé bewaard.",
@@ -3444,5 +3444,15 @@
  "Ta bort från Vill besöka": "Verwijderen uit Wil ik bezoeken",
  "Uppskjuten": "Uitgesteld",
  "Inställd": "Afgelast",
- "Resultat saknas": "Nog geen uitslag"
+ "Resultat saknas": "Nog geen uitslag",
+ "S|tabell": "Gs",
+ "V|tabell": "W",
+ "O|tabell": "G",
+ "F|tabell": "V",
+ "P|tabell": "Pt",
+ "G|kort": "G",
+ "R|kort": "R",
+ "M|spelare": "Wed",
+ "Inga träffar i {0} – visar träffar i alla länder.": "Geen resultaten in {0} – resultaten uit alle landen.",
+ "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "De wedstrijd is mogelijk verplaatst of de uitslag is er nog niet."
 }

@@ -2880,7 +2880,7 @@
  "Menyrad": "Barre de menu",
  "Mörk|menyrad": "Sombre",
  "Ljus|menyrad": "Claire",
- "Sök land, serie eller lag": "Rechercher un pays, une ligue ou une équipe",
+ "Sök land, serie eller lag": "Pays, ligue ou équipe",
  "Serier": "Ligues",
  "Inget hittades": "Aucun résultat",
  "1 serie": "1 ligue",
@@ -3444,5 +3444,15 @@
  "Ta bort från Vill besöka": "Retirer de Je veux visiter",
  "Uppskjuten": "Reporté",
  "Inställd": "Annulé",
- "Resultat saknas": "Pas encore de résultat"
+ "Resultat saknas": "Pas encore de résultat",
+ "S|tabell": "J",
+ "V|tabell": "G",
+ "O|tabell": "N",
+ "F|tabell": "D",
+ "P|tabell": "Pts",
+ "G|kort": "J",
+ "R|kort": "R",
+ "M|spelare": "M",
+ "Inga träffar i {0} – visar träffar i alla länder.": "Aucun résultat en {0} – résultats de tous les pays.",
+ "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "Le match a peut-être été déplacé, ou le résultat n’est pas encore là."
 }

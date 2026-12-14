@@ -2835,7 +2835,7 @@
  "1 match inom {1}": "1 partido a menos de {1}",
  "1 match inom {1} {2}": "1 partido a menos de {1} {2}",
  "Officiell sida": "Sitio oficial",
- "Sök lag, stad eller serie": "Busca equipo, ciudad o liga",
+ "Sök lag, stad eller serie": "Busca equipo, ciudad, liga",
  "Sök land, klubb eller arena": "Busca país, club o estadio",
  "Ny design": "Nuevo diseño",
  "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje vecka och sparas privat.": "Todo se guarda en Google Firebase. Google puede tratar datos también fuera de la UE/EEE, por ejemplo en EE. UU., según sus condiciones de protección de datos. El propietario de la app tiene acceso técnico a la base de datos para el funcionamiento y las copias de seguridad, pero no lo usa para leer tu registro. Cada semana se hace una copia de seguridad que se guarda de forma privada.",
@@ -3444,5 +3444,15 @@
  "Ta bort från Vill besöka": "Quitar de Quiero visitar",
  "Uppskjuten": "Aplazado",
  "Inställd": "Cancelado",
- "Resultat saknas": "Sin resultado aún"
+ "Resultat saknas": "Sin resultado aún",
+ "S|tabell": "PJ",
+ "V|tabell": "G",
+ "O|tabell": "E",
+ "F|tabell": "P",
+ "P|tabell": "Pts",
+ "G|kort": "A",
+ "R|kort": "R",
+ "M|spelare": "PJ",
+ "Inga träffar i {0} – visar träffar i alla länder.": "Sin resultados en {0}: mostrando resultados de todos los países.",
+ "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "Puede que el partido se haya aplazado o que el resultado aún no esté."
 }

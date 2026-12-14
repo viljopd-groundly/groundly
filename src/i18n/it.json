@@ -2835,7 +2835,7 @@
  "1 match inom {1}": "1 partita entro {1}",
  "1 match inom {1} {2}": "1 partita entro {1} {2}",
  "Officiell sida": "Sito ufficiale",
- "Sök lag, stad eller serie": "Cerca squadra, città o lega",
+ "Sök lag, stad eller serie": "Cerca squadra, città, lega",
  "Sök land, klubb eller arena": "Cerca paese, club o stadio",
  "Ny design": "Nuovo design",
  "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje vecka och sparas privat.": "Tutto è salvato su Google Firebase. Google può trattare i dati anche fuori dall'UE/SEE, ad esempio negli USA, secondo i propri termini sulla protezione dei dati. Il proprietario dell'app ha accesso tecnico al database per gestione e backup, ma non lo usa per leggere il tuo registro. Ogni settimana viene fatto un backup conservato in privato.",
@@ -3444,5 +3444,15 @@
  "Ta bort från Vill besöka": "Rimuovi da Voglio visitare",
  "Uppskjuten": "Rinviata",
  "Inställd": "Annullata",
- "Resultat saknas": "Nessun risultato ancora"
+ "Resultat saknas": "Nessun risultato ancora",
+ "S|tabell": "G",
+ "V|tabell": "V",
+ "O|tabell": "N",
+ "F|tabell": "P",
+ "P|tabell": "Pt",
+ "G|kort": "G",
+ "R|kort": "R",
+ "M|spelare": "P",
+ "Inga träffar i {0} – visar träffar i alla länder.": "Nessun risultato in {0}: risultati da tutti i paesi.",
+ "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "La partita potrebbe essere stata spostata o il risultato non è ancora arrivato."
 }

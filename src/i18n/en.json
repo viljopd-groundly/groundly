@@ -2868,7 +2868,7 @@
  "1 match inom {1}": "1 match within {1}",
  "1 match inom {1} {2}": "1 match within {1} {2}",
  "Officiell sida": "Official site",
- "Sök lag, stad eller serie": "Search team, city or league",
+ "Sök lag, stad eller serie": "Search team, city, league",
  "Sök land, klubb eller arena": "Search country, club or ground",
  "Ny design": "New design",
  "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje vecka och sparas privat.": "Everything is stored with Google Firebase. Google may process data outside the EU/EEA, for example in the US, under Google's data protection terms. The app's owner has technical access to the database for operations and backups, but does not use it to read your log. A backup is taken every week and stored privately.",
@@ -3476,5 +3476,15 @@
  "Ta bort från Vill besöka": "Remove from Want to visit",
  "Uppskjuten": "Postponed",
  "Inställd": "Cancelled",
- "Resultat saknas": "No result yet"
+ "Resultat saknas": "No result yet",
+ "S|tabell": "P",
+ "V|tabell": "W",
+ "O|tabell": "D",
+ "F|tabell": "L",
+ "P|tabell": "Pts",
+ "G|kort": "Y",
+ "R|kort": "R",
+ "M|spelare": "Apps",
+ "Inga träffar i {0} – visar träffar i alla länder.": "No results in {0} – showing results from all countries.",
+ "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "The match may have been moved, or the result isn’t in yet."
 }
