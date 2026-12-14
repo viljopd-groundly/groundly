@@ -207,15 +207,20 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
       const L=lg[key];let fx;try{fx=get(`fixtures?league=${L.id}&season=${L.season}&timezone=UTC`);}catch(e){apiStat[lname]=String(e.message).slice(0,120);continue;}
       if(!fx.length){apiStat[lname]=0;continue;}
       for(let i=rows.length-1;i>=0;i--)if(names.has(rows[i][5]))rows.splice(i,1);// API ersätter openfootball för samma serie
-      const teams=[],tix={};const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const wid=pre||(isN==="w"?natFindW(nm):isW?tid(tm,country):isN?natFind(nm):null);if(isN&&wid&&tm&&+tm.id>0)NATIDS[tm.id]=wid;const c=pre||isW||isN?(wid?[wid]:null):findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};const arc=[];let n=0;const have=new Set();
-      for(const f of fx){const st=f.fixture.status&&f.fixture.status.short;if(["PST","CANC","ABD","AWD","WO"].includes(st))continue;
+      const teams=[],tix={};const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const wid=pre||(isN==="w"?natFindW(nm):isW?tid(tm,country):isN?natFind(nm):null);if(isN&&wid&&tm&&+tm.id>0)NATIDS[tm.id]=wid;const c=pre||isW||isN?(wid?[wid]:null):findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};const arc=[],tail=[];let n=0;const have=new Set();
+      // uppskjutna, inställda och avbrutna matcher sparas i spelschemat (arkivet) med status på plats 9 men visas inte i Matcher;
+      // seriens omgång ("Regular Season - 16") sparas på plats 8 så att spelschemat grupperar rätt även när matcher flyttas
+      for(const f of fx){const st=f.fixture.status&&f.fixture.status.short;if(["AWD","WO"].includes(st))continue;const stx=["PST","CANC","ABD"].includes(st)?st:"";
+        const rn=tier==="CUP"?null:(/^Regular Season\s*-\s*(\d+)\s*$/i.exec(f.league.round||"")||[])[1];
         const hn=f.teams.home.name,an=f.teams.away.name,iso8=f.fixture.date,date=iso8.slice(0,10);const fin=["FT","AET","PEN"].includes(st);const gh=fin?f.goals.home:null,ga=fin?f.goals.away:null;const tbd=st==="TBD"||/T00:00:00/.test(iso8);
         const pen=f.score&&f.score.penalty&&f.score.penalty.home!=null?`${f.score.penalty.home}-${f.score.penalty.away}`:"";
-        arc.push([T(hn,f.teams.home),T(an,f.teams.away),date,tbd?"":iso8.slice(11,16),gh,ga,pen,tier==="CUP"?(f.league.round||""):""]);
+        // matchernas plats i listan ingår i loggade arkivmatchers id, så uppskjutna läggs sist och flyttar inte de andra
+        {const e=[T(hn,f.teams.home),T(an,f.teams.away),date,tbd?"":iso8.slice(11,16),gh,ga,pen,tier==="CUP"?(f.league.round||""):""];if(rn||stx)e.push(rn?+rn:"");if(stx){e.push(stx);tail.push(e);continue;}arc.push(e);}
         const NF=isN==="w"?natFindW:natFind;const H=isN?NF(hn):tid(f.teams.home,country),A=isN?NF(an):tid(f.teams.away,country);if(isN&&(!H||!A))continue;if(!H){unmatched[hn]=(unmatched[hn]||0)+1;}if(!A){unmatched[an]=(unmatched[an]||0)+1;}if(!H||!A)continue;
         const k=H+"|"+A+"|"+date;if(have.has(k))continue;have.add(k);
         rows.push([H,A,tbd?null:new Date(iso8).toISOString(),date,fin?`${gh}–${ga}`:"",(split&&(split[H]||split[A]))||lname,String(tier)]);n++;
         if(fin)finished.push({id:f.fixture.id,key:k,date,home:f.teams.home.id});}
+      arc.push(...tail);
       // säsongsnyckel efter API:ets säsong: kalenderårsserier (Allsvenskan m.fl.) blir "2026", höst–vår blir "2026-27"
       const y0=String(L.start||"").slice(0,4)||String(L.season),y1=String(L.end||"").slice(0,4)||y0;const SK=y0===y1?y0:`${y0}-${String((+y0+1)%100).padStart(2,"0")}`;
       fs.mkdirSync(path.join(OUT,"archive",code),{recursive:true});

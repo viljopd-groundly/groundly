@@ -778,7 +778,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .sday{font:700 calc(12px*var(--fs)) var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:12px 0 6px;border-bottom:1px solid var(--line)}.sday::first-letter{text-transform:uppercase}
 .sround .srow{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:14px;padding:10px 0;font-size:calc(15px*var(--fs));border-bottom:1px solid var(--line)}.sround .srow:last-child{border-bottom:0}.sround .srow[data-mrow]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sround .steams{display:flex;flex-direction:column;gap:6px;min-width:0}.scnone{display:inline-block;width:20px;flex:none}
-.sround .ssc{text-align:center;font:700 calc(15px*var(--fs)) var(--f-mono);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:8px;padding:8px 0;white-space:nowrap}.sround .ssc.up{font-weight:600;color:var(--fg)}
+.sround .ssc{text-align:center;font:700 calc(15px*var(--fs)) var(--f-mono);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:8px;padding:8px 0;white-space:nowrap}.sround .ssc.up{font-weight:600;color:var(--fg)}.sround .ssc.stx{font:600 calc(10.5px*var(--fs)) var(--f-body);color:var(--muted);padding:9px 2px;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
 .sround .ssc.lv{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;line-height:1.1;background:rgba(192,38,45,.14);color:var(--live-fg);border:1.5px solid #c0262d}.sround .ssc.lv small{display:flex;align-items:center;gap:4px;font:600 calc(11px*var(--fs)) var(--f-body);letter-spacing:.04em;color:var(--live-fg)}.sround .ssc.lv small:before{content:"";width:6px;height:6px;border-radius:50%;background:#e5484d;animation:livep 1.4s ease-in-out infinite}
 .sct{display:flex;align-items:center;gap:10px;min-width:0}.sct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sct.me span{font-weight:700;color:var(--accent)}
 .sct .crest.sm{top:0;margin:0;flex:none}
@@ -2874,7 +2874,8 @@ function schedRounds(d){const cup=String(d.tier)==="CUP";const ms=(d.m||[]).map(
   if(cup){ms.forEach(o=>{const k=o.x[7]||$t("Matcher");if(!R.has(k))R.set(k,[]);R.get(k).push(o.x);});return[...R.entries()].map(([k,v])=>({name:k,m:v}));}
   // lag med under hälften så många matcher som de andra (t.ex. kvalmotståndare från serien under) hamnar i en egen grupp sist
   const tot={};ms.forEach(o=>{tot[o.x[0]]=(tot[o.x[0]]||0)+1;tot[o.x[1]]=(tot[o.x[1]]||0)+1;});const M=Math.max(0,...Object.values(tot));const out=i=>tot[i]<M/2;const kv=ms.filter(o=>out(o.x[0])||out(o.x[1])).map(o=>o.x);
-  const cnt={};ms.filter(o=>!out(o.x[0])&&!out(o.x[1])).forEach(o=>{const [h,a]=o.x;const r=Math.max(cnt[h]||0,cnt[a]||0)+1;cnt[h]=(cnt[h]||0)+1;cnt[a]=(cnt[a]||0)+1;if(!R.has(r))R.set(r,[]);R.get(r).push(o.x);});
+  // omgången från källan (plats 8) när den finns – annars räknas den fram, så att uppskjutna och flyttade matcher hamnar i sin egen omgång
+  const cnt={};ms.filter(o=>!out(o.x[0])&&!out(o.x[1])).forEach(o=>{const [h,a]=o.x;const c0=Math.max(cnt[h]||0,cnt[a]||0)+1;cnt[h]=(cnt[h]||0)+1;cnt[a]=(cnt[a]||0)+1;const r=+o.x[8]>0?+o.x[8]:c0;if(!R.has(r))R.set(r,[]);R.get(r).push(o.x);});
   const L=[...R.keys()].sort((a,b)=>a-b).map(r=>({name:$t("Omgång {0}",[r]),m:R.get(r).sort((p,q)=>(p[2]+(p[3]||"")).localeCompare(q[2]+(q[3]||"")))}));if(kv.length)L.push({name:$t("Kval"),m:kv});return L;}
 // bara matcherna i den valda gruppen: grupperna möts aldrig, så gruppen är den del av matchnätet där seriens lag finns
 function schedGroup(d,lg){const T=d.t||[],ids=new Set(Object.values(C).filter(c=>c.l===lg).map(c=>c.id));const par=T.map((_,i)=>i);const f=i=>par[i]===i?i:(par[i]=f(par[i]));
@@ -2887,11 +2888,14 @@ function tblSchedPanel(){if(!TBLSCHED||mode!=="tabell")return;const box=document
   const rounds=schedRounds(d);if(!rounds.length)return;let cur=rounds.findIndex(r=>r.m.some(x=>x[4]==null&&x[2]>=today));if(cur<0)cur=rounds.length-1;
   const nm=i=>{const t=T[i]||["?",""];const id=t[1];return{id,n:C[id]?C[id].n:t[0]};};
   const dShort=s2=>{const [y,m,dd]=s2.split("-").map(Number);return`${dd} ${L_MO3[m-1]}`;};
+  const yday=new Date(Date.now()-864e5).toISOString().slice(0,10),STX={PST:$t("Uppskjuten"),CANC:$t("Inställd"),ABD:$t("Avbruten")};
   const row=x=>{const h=nm(x[0]),a=nm(x[1]);const played=x[4]!=null;const mark=id=>id&&(fav.has(id)||hl.includes(id))?" me":"";
     const side=t=>`<span class="sct${mark(t.id)}">${crest(t.id&&C[t.id]?t.id:"",t.n,20)}<span>${esc(t.n)}</span></span>`;
     const fm=h.id&&a.id?MATCHES.find(m=>m.home===h.id&&m.away===a.id&&(m.kickoff?dayKey(new Date(m.kickoff)):m.dateFrom)===x[2]):null;    // pågående match: ställning och minut (som i Matcher); nyss spelad men inte inne i arkivet än: slutresultatet
     const lv=!played&&fm&&fm.live&&!fm.live.done&&fm.score?fm.live:null,fin=!played&&!lv&&fm&&fm.score&&fm.kickoff&&Date.parse(fm.kickoff)<Date.now()?fm.score:"";
-    return`<div class="srow${lv?" slive":""}"${fm?` data-mrow="${esc(fm._id)}"`:""}>${lv?`<b class="ssc num lv" title="${$t("Pågår just nu")}">${esc(fm.score)}<small>${esc(liveMin(lv))}</small></b>`:`<b class="ssc num${played||fin?"":" up"}">${played?`${x[4]}–${x[5]}`:fin?esc(fin):(x[3]||"–")}</b>`}<span class="steams">${side(h)}${side(a)}</span></div>`;};
+    return`<div class="srow${lv?" slive":""}"${fm?` data-mrow="${esc(fm._id)}"`:""}>${lv?`<b class="ssc num lv" title="${$t("Pågår just nu")}">${esc(fm.score)}<small>${esc(liveMin(lv))}</small></b>`:(()=>{const sx=!played&&!fin&&STX[x[9]];// uppskjuten/inställd enligt källan; datumet passerat utan resultat: streck i stället för avsparkstiden
+      if(sx)return`<b class="ssc stx" title="${esc(sx)}">${esc(sx)}</b>`;const stale=!played&&!fin&&x[2]<yday;
+      return`<b class="ssc num${played||fin?"":" up"}"${stale?` title="${esc($t("Resultat saknas"))}"`:""}>${played?`${x[4]}–${x[5]}`:fin?esc(fin):stale?"–":(x[3]||"–")}</b>`;})()}<span class="steams">${side(h)}${side(a)}</span></div>`;};
   const dLong=k=>{try{return _dlF.format(new Date(k+"T12:00:00"));}catch(e){return k;}};
   const rowsByDay=ms=>{let last="",h="";ms.forEach(x=>{if(x[2]!==last){last=x[2];h+=`<div class="sday">${esc(dLong(x[2]))}</div>`;}h+=row(x);});return h;};
   const span=r=>{const ds=r.m.map(x=>x[2]).sort();return ds[0]===ds[ds.length-1]?dShort(ds[0]):`${dShort(ds[0])} – ${dShort(ds[ds.length-1])}`;};
@@ -6750,7 +6754,7 @@ function arcHtml(){if(!ARC.open)return"";const ix=ARC.index||[];
   if(ARC.err)h+=`<p class="err">${esc(ARC.err)}</p>`;
   if(ARC.loading)return h+`<p class="meta">${$t("Laddar…")}</p></div>`;
   if(!d||!ARC.team)return h+`</div>`;
-  const ti=d.t.findIndex(t=>t[0]===ARC.team);const rows=d.m.map((r,i)=>[r,i]).filter(([r])=>r[0]===ti||r[1]===ti);
+  const ti=d.t.findIndex(t=>t[0]===ARC.team);const rows=d.m.map((r,i)=>[r,i]).filter(([r])=>(r[0]===ti||r[1]===ti)&&!r[9]);
   h+=`<p class="hint">${$t("{0} matcher med {1} i {2} {3}. Tryck",[rows.length,esc(ARC.team),esc(d.l),esc(d.s)])} <b>${$t("Jag var där")}</b> ${$t("på de du sett.")}</p><div class="dlist">`;
   h+=rows.map(([r,i])=>{const H=d.t[r[0]],A=d.t[r[1]];const sc=r[4]!=null?`${r[4]}–${r[5]}${r[6]?$t(" (str {0})",[r[6].replace("-","–")]):""}`:"–";const mid=arcMid(i);
     const done=(NY&&LOG_TV?(MY.tv||[]):MY.attended).some(a=>a.mid===mid||(a.date===r[2]&&(H[1]&&C[H[1]]?sameCN(a.homeName,C[H[1]]):a.homeName===H[0])));
@@ -6768,7 +6772,7 @@ function arcTeamHtml(){const c=ARC.tid&&C[ARC.tid];
   if(missing.length){ARC.tp=ARC.tp||{};const go=missing.filter(k=>!ARC.tp[k]);go.forEach(k=>ARC.tp[k]=1);if(go.length)Promise.all(go.map(k=>arcLoad(`archive/${k}.json`).catch(()=>{ARC_CACHE[`archive/${k}.json`]={t:[],m:[],l:"",s:""};}))).then(()=>renderMine());return h+`<p class="meta">${$t("Laddar {0} {1}…",[missing.length,missing.length===1?$t("säsong"):$t("säsonger")])}</p>`;}
   h+=`<p class="hint">${$t("{0} finns i {1} {2} i arkivet. Tryck",[esc(c.n),all.length,all.length===1?$t("säsong"):$t("säsonger")])} <b>${$t("Jag var där")}</b> ${$t("på de matcher du sett.")}</p>`;
   for(const k of show){const[code,season]=k.split("/");const d=ARC_CACHE[`archive/${k}.json`];if(!d)continue;const ti=d.t.findIndex(t=>t[1]===ARC.tid);if(ti<0)continue;
-    const rows=d.m.map((r,i)=>[r,i]).filter(([r])=>r[0]===ti||r[1]===ti);
+    const rows=d.m.map((r,i)=>[r,i]).filter(([r])=>(r[0]===ti||r[1]===ti)&&!r[9]);
     ARC.topen=ARC.topen||{[show[0]]:1};const op=!!ARC.topen[k];const seen=rows.filter(([r,i])=>isAtt(`arc:${code}:${season}:${i}`)).length;
     h+=`<button class="arcsea" data-arcsea="${esc(k)}" aria-expanded="${op}"><b>${esc(d.l)} ${esc(d.s)}</b><span class="meta">${$t("{0} matcher",[rows.length])}${seen?$t(" · {0} sparade",[seen]):""}</span></button>`+(op?`<div class="dlist">`+rows.map(([r,i])=>arcRowHtml(d,code,season,r,i,ti)).join("")+`</div>`:"");}
   if(all.length>ARC.tlim)h+=`<div class="morerow"><button class="btn small" data-arcmore="1">${$t("Visa äldre säsonger ({0} till)",[all.length-ARC.tlim])}</button></div>`;

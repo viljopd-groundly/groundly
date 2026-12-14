@@ -22,6 +22,7 @@ function seasonChampion(d) {
   for (const m of M) {
     const [h, a, , , gh, ga] = m;
     if (!core.has(h) || !core.has(a)) continue;
+    if (m[9] === "CANC") continue; // inställd match (spelas aldrig); uppskjutna (PST) betyder att serien inte är färdigspelad
     const played = Number.isFinite(gh) && Number.isFinite(ga) && gh !== "" && ga !== "";
     if (!played) return { skip: "inte färdigspelad" };
     const k = h < a ? h + "|" + a : a + "|" + h;
