@@ -5,7 +5,7 @@
 //  - Firebase-biblioteken och typsnitt (versionerade): sparad kopia, hämtas bara en gång
 //  - allt annat (inloggning, databasen, API:er): går direkt till nätet, sparas aldrig
 const V = "groundly-v5";
-const SHELL = ["./", "index.html", "js/runtime.js", "js/firebase-config.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "logos/dynamisk.png", "logos/g-farten-mork.png", "logos/g-farten-vit.png", "logos/g-farten-gul.png"];
+const SHELL = ["./", "index.html", "js/runtime.js", "js/firebase-config.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "logos/dynamisk.png", "logos/g-farten-mork.png", "logos/splash-g-farten-mork.webp", "logos/splash-g-farten-vit.webp", "logos/splash-g-farten-gul.webp", "logos/g-farten-vit.png", "logos/g-farten-gul.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => caches.match("index.html")).then(r => r && r.text()).then(t => t && warm(t)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 

@@ -233,7 +233,8 @@ for (const f of fs.readdirSync(path.join(SRC, "i18n")).filter(f => /^[a-z]{2}\.j
   const i = html.indexOf("</style>", html.indexOf("<style>#splash"));
   if (m && i > 0 && m.index > i) {
     let blk = m[0];
-    try { blk = blk.replace('src="apple-touch-icon.png"', 'src="data:image/png;base64,' + fs.readFileSync(path.join(SITE, "apple-touch-icon.png")).toString("base64") + '"'); } catch (e) {}
+    // 360 px (skarp på 3x-skärm i 120 punkter); varianterna mörk/ljus/gul hämtas som logos/splash-*.webp
+    try { blk = blk.replace('src="logos/splash-dynamisk.webp"', 'src="data:image/webp;base64,' + fs.readFileSync(path.join(SITE, "logos", "splash-dynamisk.webp")).toString("base64") + '"'); } catch (e) {}
     html = html.slice(0, m.index) + html.slice(m.index + m[0].length);
     html = html.slice(0, i + 8) + "\n" + blk + html.slice(i + 8);
   } else console.warn("startskärmen kunde inte flyttas upp");
