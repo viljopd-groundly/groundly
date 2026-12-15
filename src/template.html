@@ -101,7 +101,7 @@ img.crest.logo{object-fit:contain;background:none;box-shadow:none;border-radius:
 .yr small{font-size:calc(11px*var(--fs));color:var(--muted)}
 .pills{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .pill{font-size:calc(12px*var(--fs));font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--muted)}
-.pill.t1{background:var(--pitch-soft);color:var(--pitch)}
+.pill.t1{background:var(--pitch-soft);color:var(--pitch)}.cxst{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0}.cxs{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0;min-width:0;box-sizing:border-box}.cxs.wish[aria-pressed="true"]{background:var(--surface);border-color:var(--line);color:var(--fg)}.cxs>span{min-width:0;line-height:1.15;text-align:center}span.cxs{cursor:default}.cxs .ic,.cxs svg{width:15px;height:15px;flex:none}.cxs.ok svg{color:var(--pitch)}.cxs.no svg{color:var(--bad)}.cxs.wish[aria-pressed="true"] svg{fill:currentColor}.pills .pill.t1 .ic,.pills .pill.t1 svg{width:13px;height:13px}
 .pill.t2{background:var(--two-soft);color:var(--two)}
 .pill.t3{background:var(--three-soft);color:var(--three)}
 .pill.ec{background:var(--flood-soft);color:var(--flood)}
@@ -2262,13 +2262,13 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     // till höger: arenabetyget och, inloggad, samma runda hjärta som på Matcher (Vill besöka); har man sett klubben räcker en grön bock
     const st=tog&&myState==="ready"&&C[c.id]?seenOf(c.id):null,wished=st&&isWishC(c.id);
     const seenT=st&&st.n?(st.n===1?$t("Sett 1 match"):$t("Sett {0} matcher",[st.n])):"";
-    const mark=st?(st.n?`<span class="ccok" role="img" aria-label="${esc(seenT)}" title="${esc(seenT)}">${OK}</span>`:`<button type="button" class="nyheart cch" data-wishc="${esc(c.id)}" aria-pressed="${!!wished}" aria-label="${esc(wished?$t("Ta bort från Vill besöka"):$t("Vill besöka"))}" title="${esc($t("Vill besöka"))}">${ic("heart",wished?"on":"")}</button>`):"";
+    const mark=st?(st.n?`<span class="ccok" role="img" aria-label="${esc(seenT)}" title="${esc(seenT)}">${OK}</span>`:`<button type="button" class="nyheart cch" data-wishc="${esc(c.id)}" aria-pressed="${!!wished}" aria-label="${esc(wished?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}" title="${esc($t("Vill besöka arenan"))}">${ic("heart",wished?"on":"")}</button>`):"";
     const rt=tot!=null?`<span class="crate ccrt" title="${esc($t("Arenabetyg"))}"><b>${dec(tot)}</b><small>${$t("Betyg")}</small></span>`:"";
     return`<div class="card cc${tog?" lfav":""}" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${tog?favTog(c.id):""}${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}</div></div><div class="cside ccright">${rt}${mark}${tag}</div></div></div>`;}
   const up=isAi?[]:upcomingFor(c.id),m=up[0];
   const tt=isNat(c)?null:clubTitles(c.h);
   const tiles=[c.f?[c.f,$t("Grundad")]:null,c.cap?[fmtCap(c.cap),$t("Platser")]:null,tt].filter(Boolean),showT=tiles.length>=2||!!(pr&&tiles.length);// herr och dam ser likadana ut när man växlar
-  const pills=(c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:"")+(isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:"")+(c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:"")+(isAi?"":clubMyPills(c,tog)+(tog?"":ratingPill(c)));
+  const pills=(c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:"")+(isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:"")+(c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:"")+(isAi?"":(tog?clubStatus(c):clubMyPills(c,tog)+ratingPill(c)));
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   let h=`<div class="card sel cx${tog?" lfav":""}" role="button" tabindex="0" aria-expanded="true" data-club="${esc(c.id)}">
    <div class="main crow">${tog?favTog(c.id):""}${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}</div></div>${tog&&tot!=null?`<div class="cside">${tot!=null?`<span class="crate cxr" title="${esc($t("Arenabetyg"))}"><b>${dec(tot)}</b><small>${$t("Betyg")}</small></span>`:""}</div>`:""}</div>
@@ -2290,7 +2290,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     ${isAi||m?"":row($t("Nästa match"),dbState==="ready"?$t("Inga matcher i schemat"):$t("Laddar schema…"))}
    </dl>
    ${isAi?`<div class="actions">${c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:""}</div>`:(()=>{const more=cardMore===c.id||fixOpen===c.id;const extra=`<button class="btn small" data-legends="${esc(c.id)}">${ic("star")} ${legLbl(c)}${legCount(c.id)?` (${legCount(c.id)})`:""}</button>`+(tog?"":favBtn(c))+(c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:"")+calSubBtn(c)+repBtn(c)+rateButton(c)+summaryButton(c)+fixButton(c);
-     return`<div class="actions">${logBtn(c)}${wishBtn(c)}<button class="btn small" data-cardmore="${esc(c.id)}" aria-expanded="${more}" aria-label="${$t("Fler val")}">${more?$t("Färre"):$t("⋯ Mer")}</button></div><div class="cmore"${more?"":" hidden"}>${extra}</div>`;})()}${isAi?"":fixForm(c)+summaryBox(c)+rateEditor(c)+prepBlock(c)}`;
+     return`<div class="actions">${logBtn(c)}<button class="btn small" data-cardmore="${esc(c.id)}" aria-expanded="${more}" aria-label="${$t("Fler val")}">${more?$t("Färre"):$t("⋯ Mer")}</button></div><div class="cmore"${more?"":" hidden"}>${extra}</div>`;})()}${isAi?"":fixForm(c)+summaryBox(c)+rateEditor(c)+prepBlock(c)}`;
   return h+`</div>`;}
 let ntQ="",ntView="a";
 function cupArenaClub(name){const k=arenaKey(name);return Object.values(C).find(c=>c.s&&arenaKey(c.s)===k)||null;}
@@ -3554,6 +3554,13 @@ function logBtn(c){if(myState!=="ready"||!C[c.id])return"";const nM=MY.attended.
 function favTog(id){const c=C[id];if(!c)return"";const on=isFav(id)||isFavNat(id);const l=isNat(c)?$t("Mitt landslag"):$t("Favorit");
   return`<button class="favtog" data-fav="${esc(id)}" aria-pressed="${on}" aria-label="${esc(on?$t("Ta bort som favorit"):$t("Lägg till som favorit"))}" title="${esc(l)}">${STAR(on)}</button>`;}
 function favBtn(c){if(myState!=="ready"||!C[c.id])return"";return`<button class="btn small" data-fav="${esc(c.id)}" aria-pressed="${isFav(c.id)||isFavNat(c.id)}">${isNat(c)?(isFavNat(c.id)?STAR(1)+" "+$t("Mitt landslag"):STAR()+" "+$t("Mitt landslag")):(isFav(c.id)?STAR(1)+" "+$t("Favorit"):STAR()+" "+$t("Favorit"))}</button>`;}
+// öppna klubbkortet: två lika breda knappar under namnet.
+// Vänster = arenan: "✓ Arenan besökt" (grön bock) eller "♡ Vill besöka" (hjärta, sparar arenan).
+// Höger = laget: "✓ Sett N matcher" (grön bock) eller "✗ Inte sett än" (rött kryss); ett tryck loggar en match.
+function clubStatus(c){if(myState!=="ready"||!C[c.id])return"";const w=isWishC(c.id),v=isVisited(c.id),st=seenOf(c.id);
+  const left=v?`<span class="btn small cxs ok">${OK}<span>${$t("Arenan besökt")}</span></span>`:`<button type="button" class="btn small cxs wish" data-wishc="${esc(c.id)}" aria-pressed="${w}" title="${esc(w?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}">${ic("heart",w?"on":"")}<span>${$t("Vill besöka")}</span></button>`;
+  const right=`<button type="button" class="btn small cxs ${st.n?"ok":"no"}" data-logmatch="${esc(c.id)}">${st.n?OK:NO}<span>${st.n?(st.n===1?$t("Sett 1 match"):$t("Sett {0} matcher",[st.n])):$t("Inte sett än")}</span></button>`;
+  return`<div class="cxst">${left}${right}</div>`;}
 function wishBtn(c){if(myState!=="ready"||!C[c.id])return"";return`<button class="btn small" data-wishc="${esc(c.id)}" aria-pressed="${isWishC(c.id)}">${isWishC(c.id)?$t("I Vill gå {0}",[OK]):$t("Vill besöka")}</button>`;}
 function clubMyBtns(c){return logBtn(c)+wishBtn(c)+favBtn(c);}
 let cardMore=null;
@@ -4498,7 +4505,7 @@ function tripPanel(c){const to=placeStr(c.s,c.city);
   const local=homeIsLocal(c.city);
   const far=homeTown&&!local?`<div class="tripsec"><div class="sechead"><div class="lbl">${$t("Från {0}",[esc(homeTown)])}</div><button class="link" data-homeedit="1">${$t("Byt hemort")}</button></div>
     <div class="actions">${omioLink(homeTown,c.city)}${extLink(dirUrl(homeTown,to,"driving"),$t("Bil"),"btn small")}</div></div>`:"";
-  const near=`<div class="tripsec"><div class="lbl">${$t("På plats")}</div><div class="actions">${extLink(dirUrl("",to,"walking"),$t("Gång"),"btn small")}${extLink(dirUrl("",to,"transit"),$t("Kollektivt"),"btn small")}${extLink(dirUrl("",to,"driving"),$t("Bil"),"btn small")}</div></div>`;
+  const near=`<div class="tripsec"><div class="sechead"><div class="lbl">${$t("På plats")}</div></div><div class="actions">${extLink(dirUrl("",to,"walking"),$t("Gång"),"btn small")}${extLink(dirUrl("",to,"transit"),$t("Kollektivt"),"btn small")}${extLink(dirUrl("",to,"driving"),$t("Bil"),"btn small")}</div></div>`;
   const foot=homeEdit?homeRow(c):!homeTown?`<div><button class="link" data-homeedit="1">${$t("Ange din hemort för resväg hela vägen hit")}</button></div>`:local?`<p class="meta">${$t("Du bor nära, så vi visar bara sista biten.")} <button class="link" data-homeedit="1">${$t("Byt hemort")}</button></p>`:"";
   return`<div class="trip" data-noclose="1" data-tripof="${esc(c.id)}">${far}${near}${foot}</div>`;}
 const tripLink=m=>m&&m._id&&m.city&&!mPast(m)?`<button class="mini" data-mstrip="${esc(m._id)}">${$t("Resa")}</button>`:"";
