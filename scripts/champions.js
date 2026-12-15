@@ -67,6 +67,9 @@ function champions(siteDir, fromYear = 2026, log = null) {
       let d; try { d = JSON.parse(fs.readFileSync(path.join(dir, code, f), "utf8")); } catch (e) { continue; }
       if (String(d.tier) !== "1") continue;
       if (!OK_CC.has(code.split(".")[0])) continue;
+      // höst–vår-serie sparad under kalenderår (t.ex. mk.1/2026.json bredvid 2026-27.json): hösthalvan ser färdigspelad ut vid juluppehållet
+      const start = (d.m || []).map(m => m[2]).filter(Boolean).sort()[0] || "";
+      if (/^\d{4}\.json$/.test(f) && +start.slice(5, 7) >= 7) { if (log) log(`${d.l} ${d.s}: – höst–vår-serie under kalenderår`); continue; }
       const r = seasonChampion(d);
       const st = ST[d.l];
       if (r.id && st && String(st.season) === String(y0) && st.groups && st.groups.length === 1) {

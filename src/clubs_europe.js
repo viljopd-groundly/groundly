@@ -96,7 +96,7 @@ module.exports=[
 ["cy-omonia29isma", "Omonia 29is Maiou", "omonia 29is maiou", "Cypern", "Nicosia", 2018, "First Division (Cypern)", 1, "Makareio Stadio", 16000, "", [], 1],
 // ---- Estland, Meistriliiga
 ["ee-nommekalju", "Nõmme Kalju", "nomme kalju kalju nomme", "Estland", "Tallinn", 1997, "Meistriliiga", 1, "Hiiu staadion", 2730, "", ["2 ligatitlar (senast 2018)"], 1],
-["ee-floratallinn", "Flora Tallinn", "flora tallinn", "Estland", "Tallinn", 1990, "Meistriliiga", 1, "A. Le Coq Arena", 14405, "", ["16 ligatitlar (senast 2025)"], 1],
+["ee-floratallinn", "Flora Tallinn", "flora tallinn", "Estland", "Tallinn", 1990, "Meistriliiga", 1, "A. Le Coq Arena", 14405, "", ["16 ligatitlar (senast 2025)", "9 estniska cuptitlar"], 1],
 ["ee-levadiatalli", "Levadia Tallinn", "levadia tallinn fc levadia tallinn", "Estland", "Tallinn", 1998, "Meistriliiga", 1, "A. Le Coq Arena", 14405, "", ["11 ligatitlar (senast 2024)", "11 estniska cuptitlar"], 1],
 ["ee-narvatrans", "Narva Trans", "narva trans trans narva", "Estland", "Narva", 1979, "Meistriliiga", 1, "Kalevi Staadion", 1000, "", [], 1],
 ["ee-vaprusparnu", "Vaprus Pärnu", "vaprus parnu vaprus", "Estland", "Pärnu", 1922, "Meistriliiga", 1, "Pärnu Rannastaadion", 2495, "", [], 1],
@@ -157,7 +157,7 @@ module.exports=[
 // ---- Kazakstan, Premier League (Kazakstan)
 ["kz-astana", "FK Astana", "fk astana fc astana", "Kazakstan", "Astana", 2009, "Premier League (Kazakstan)", 1, "Astana Arena", 30000, "", ["7 ligatitlar (senast 2022)"], 1],
 ["kz-kairatalmaty", "Kairat Almaty", "kairat almaty", "Kazakstan", "Almaty", 1952, "Premier League (Kazakstan)", 1, "Ortalyq stadıon", 26242, "", ["5 ligatitlar (senast 2025)"], 1],
-["kz-ordabasy", "Ordabasy", "ordabasy", "Kazakstan", "Sjymkent", 1998, "Premier League (Kazakstan)", 1, "Stadion Qajimuqan Muñaytpasov", 37000, "", ["Ligatitel 2023", "2 kazakiska cuptitlar"], 1],
+["kz-ordabasy", "Ordabasy", "ordabasy", "Kazakstan", "Sjymkent", 1998, "Premier League (Kazakstan)", 1, "Stadion Qajimuqan Muñaytpasov", 37000, "", ["Ligatitel 2023", "3 kazakiska cuptitlar"], 1],
 ["kz-tobolkostana", "Tobol Kostanaj", "tobol kostanaj fk tobol kostanay", "Kazakstan", "Kostanaj", 1967, "Premier League (Kazakstan)", 1, "Ortalyq stadıon", 8432, "", ["2 ligatitlar (senast 2021)"], 1],
 ["kz-altajsemej", "Altaj Semej", "altaj semej altay", "Kazakstan", "Semej", 2016, "Premier League (Kazakstan)", 1, "Stadion Spartak", 11000, "", [], 1],
 ["kz-kaspijaktau", "Kaspij Aktau", "kaspij aktau kaspiy", "Kazakstan", "Aktau", 1962, "Premier League (Kazakstan)", 1, "Stadion Jas kanat", 5000, "", [], 1],
@@ -189,7 +189,7 @@ module.exports=[
 ["lv-supernova", "Super Nova", "super nova", "Lettland", "Jūrmala", null, "Virslīga", 1, "Slokas Stadionā", 2800, "", [], 1],
 ["lv-tukums2000", "Tukums 2000", "tukums 2000 tukums", "Lettland", "Tukums", 2000, "Virslīga", 1, "Tukuma mākslīgā laukumā stadions", 1000, "", [], 1],
 ["lv-bfcdaugavpil", "BFC Daugavpils", "bfc daugavpils", "Lettland", "Daugavpils", 2009, "Virslīga", 1, "Stadions Celtnieks", 4070, "", [], 1],
-["lv-rfs", "RFS", "rfs rigas fs", "Lettland", "Riga", 2005, "Virslīga", 1, "LNK Sporta Parks (dabīgais)", 3000, "", ["3 ligatitlar (senast 2024)"], 1],
+["lv-rfs", "RFS", "rfs rigas fs", "Lettland", "Riga", 2005, "Virslīga", 1, "LNK Sporta Parks (dabīgais)", 3000, "", ["4 ligatitlar (senast 2026)"], 1],
 ["lv-riga", "Riga FC", "riga fc riga", "Lettland", "Riga", 2015, "Virslīga", 1, "Stadions Skonto", 8207, "", ["4 ligatitlar (senast 2025)"], 1],
 ["lv-fsjelgava", "FS Jelgava", "fs jelgava", "Lettland", "Jelgava", 2022, "Virslīga", 1, "Zemgales Olimpiskā centra", 2560, "", [], 1],
 ["lv-ogre", "Ogre United", "ogre united", "Lettland", "Ogre", 2022, "Virslīga", 1, "Ogres pilsētas ģimnāzija", 3000, "", [], 1],
@@ -201,7 +201,7 @@ module.exports=[
 ["lt-dziugastelsi", "Džiugas Telšiai", "dziugas telsiai", "Litauen", "Telšiai", 2014, "A lyga", 1, "Telšių centrinis stadionas", 2000, "", [], 1],
 ["lt-hegelmann", "Hegelmann", "hegelmann hegelmann litauen", "Litauen", "Kaunas", 2009, "A lyga", 1, "LFF Kauno treniruočių centras", 1500, "", [], 1],
 ["lt-fasiauliai", "FA Šiauliai", "fa siauliai siauliai", "Litauen", "Šiauliai", 2007, "A lyga", 1, "Šiaulių Gytarių stadionas", 1500, "", [], 1],
-["lt-kaunozalgiri", "Kauno Žalgiris", "kauno zalgiris", "Litauen", "Kaunas", 2005, "A lyga", 1, "S. Dariaus ir S. Girėno stadionas", 15315, "", ["Ligatitel 2025"], 1],
+["lt-kaunozalgiri", "Kauno Žalgiris", "kauno zalgiris", "Litauen", "Kaunas", 2005, "A lyga", 1, "S. Dariaus ir S. Girėno stadionas", 15315, "", ["2 ligatitlar (senast 2026)"], 1],
 ["lt-panevezys", "FK Panevėžys", "fk panevezys panevezys", "Litauen", "Panevėžys", 2015, "A lyga", 1, "Žemynos progimnazijos stadionas", 1000, "", ["Ligatitel 2023"], 1],
 ["lt-transinvest", "TransINVEST", "transinvest transinvest vilnius", "Litauen", "Širvintos", 2022, "A lyga", 1, "Širvintų stadionas", 1500, "", [], 1],
 // ---- Luxemburg, BGL Ligue

@@ -125,7 +125,7 @@ module.exports=[
 ["efb","Esbjerg fB","esbjerg efb","Danmark","Esbjerg",1924,"1. division (Danmark)",2,"Blue Water Arena",16942,"",["5 ligatitlar (senast 1979)"],1],
 // ---- Finland, Veikkausliiga 2026
 ["aco","AC Oulu","ac oulu uleaborg","Finland","Uleåborg",2002,"Veikkausliiga",1,"Raatti stadion",4392,"",[],1],
-["fcit","FC Inter Åbo","fc inter turku","Finland","Åbo",1990,"Veikkausliiga",1,"Veritas Stadion",9072,"",["Finsk mästare 2008"],1],
+["fcit","FC Inter Åbo","fc inter turku","Finland","Åbo",1990,"Veikkausliiga",1,"Veritas Stadion",9072,"",["2 finska mästerskap (senast 2026)"],1],
 ["lah","FC Lahti","lahti lahtis","Finland","Lahtis",1996,"Veikkausliiga",1,"Lahden stadion",7465,"",[],1],
 ["jar","FF Jaro","jaro pietarsaari jakobstad","Finland","Jakobstad",1965,"Veikkausliiga",1,"Project Liv Arena",3600,"",[],1],
 ["hjk","HJK","hjk helsinki helsingfors klubi","Finland","Helsingfors",1907,"Veikkausliiga",1,"Bolt Arena",10770,"Klubi",["33 finska mästerskap (senast 2023)"],1],
@@ -156,7 +156,7 @@ module.exports=[
 ["kr","KR","kr reykjavik","Island","Reykjavík",1899,"Besta deild",1,"Meistaravellir",null,"",["27 isländska mästerskap (senast 2019)"],1],
 ["stj","Stjarnan","stjarnan gardabaer","Island","Garðabær",1960,"Besta deild",1,"Samsung völlurinn",null,"",["Isländsk mästare 2014"],1],
 ["val","Valur","valur reykjavik","Island","Reykjavík",1911,"Besta deild",1,"N1 völlurinn Hlíðarenda",null,"",["23 isländska mästerskap (senast 2020)"],1],
-["vkr","Víkingur Reykjavík","vikingur reykjavik","Island","Reykjavík",1908,"Besta deild",1,"Víkingsvöllur",null,"",["8 isländska mästerskap (senast 2025)"],1],
+["vkr","Víkingur Reykjavík","vikingur reykjavik","Island","Reykjavík",1908,"Besta deild",1,"Víkingsvöllur",null,"",["9 isländska mästerskap (senast 2026)"],1],
 ["ia","ÍA","ia akranes","Island","Akranes",1946,"Besta deild",1,"ELKEM völlurinn",null,"",["18 isländska mästerskap (senast 2001)"],1],
 ["ibv","ÍBV","ibv vestmannaeyjar vestmannaöarna","Island","Vestmannaeyjar",1945,"Besta deild",1,"Hásteinsvöllur",null,"",["3 isländska mästerskap (senast 1998)"],1],
 ["thor","Þór Akureyri","thor akureyri","Island","Akureyri",1915,"Besta deild",1,"Þórsvöllur",null,"",[],1],

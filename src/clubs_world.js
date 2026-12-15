@@ -372,7 +372,7 @@ module.exports=[
 // ---- Irland, Premier Division (Irland)
 ["ie-dundalk", "Dundalk", "dundalk fc", "Irland", "Dundalk", 1903, "Premier Division (Irland)", 1, "Oriel Park", 4500, "The Lilywhites", ["14 ligatitlar (senast 2019)"], 1],
 ["ie-shamrock", "Shamrock Rovers", "", "Irland", "Dublin", 1899, "Premier Division (Irland)", 1, "Tallaght Stadium", 10500, "The Hoops", ["22 ligatitlar (senast 2025)", "26 irländska cuptitlar"], 1],
-["ie-derry", "Derry City", "", "Nordirland", "Derry", 1928, "Premier Division (Irland)", 1, "The Ryan McBride Brandywell Stadium", 7000, "The Candystripes", [], 1],
+["ie-derry", "Derry City", "", "Nordirland", "Derry", 1928, "Premier Division (Irland)", 1, "The Ryan McBride Brandywell Stadium", 7000, "The Candystripes", ["7 irländska cuptitlar"], 1],
 ["ie-bohemians", "Bohemians", "bohemian fc", "Irland", "Dublin", 1890, "Premier Division (Irland)", 1, "Dalymount Park", 4443, "The Gypsies", ["11 ligatitlar (senast 2009)"], 1],
 ["ie-sligorover", "Sligo Rovers", "", "Irland", "Sligo", 1928, "Premier Division (Irland)", 1, "The Showgrounds", 6100, "The Bit o' Red", ["3 ligatitlar (senast 2012)"], 1],
 ["ie-stpatricks", "St Patrick's Athletic", "st patrick s athletic st patrick s athl st pats", "Irland", "Dublin", 1929, "Premier Division (Irland)", 1, "Richmond Park", 5500, "The Saints", ["8 ligatitlar (senast 2013)"], 1],
