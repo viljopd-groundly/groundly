@@ -1504,7 +1504,7 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
 </style>
 
 <div id="splash" aria-hidden="true"><div class="sp"><img src="logos/splash-dynamisk.webp" alt=""><b>Groundly</b></div></div>
-<script>/* hemskärmsappen på iPhone: startbilden är bara färg, loggan tonas in här */try{if(navigator.standalone)document.getElementById("splash").classList.add("ios");var sl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(sl))document.querySelector("#splash img").src="logos/splash-"+sl+".webp";}catch(e){}</script>
+<script>/* hemskärmsappen på iPhone: loggan står på exakt samma plats som i iPhones startbild (skärmens mitt), utan animation – inget hoppar */window.__st=Date.now();try{var st0=+sessionStorage.getItem("gl-st");if(st0&&Date.now()-st0<20000)window.__st=st0;sessionStorage.removeItem("gl-st");}catch(e){}try{if(navigator.standalone){var spl=document.getElementById("splash");spl.classList.add("ios");if(innerHeight>innerWidth&&screen.height>innerHeight)spl.querySelector(".sp").style.top=(screen.height/2-88-(screen.height-innerHeight))+"px";}var sl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(sl))document.querySelector("#splash img").src="logos/splash-"+sl+".webp";}catch(e){}</script>
 <div class="wrap">
   <div class="modes" role="group" aria-label="Välj vy">
     <button class="mode" id="m-hem" data-mode="hem" aria-pressed="false">Hem</button>
@@ -2114,7 +2114,7 @@ try{localStorage.removeItem("fk-fokus");localStorage.removeItem("fk-fkstyle");}c
 // ---------- testversion: ny startsida, lugnare matchrader och ny meny. ?ny=1 slår på, ?ny=0 stänger av ----------
 try{if(window.Capacitor||/; wv\)/.test(navigator.userAgent))document.documentElement.classList.add("native");}catch(e){}
 // startbilden tonas bort när appen är ritad (och senast efter 6 s)
-(function(){const hide=()=>{const sp=document.getElementById("splash");document.documentElement.classList.add("gready");if(!sp||sp.classList.contains("out"))return;const wait=sp.classList.contains("ios")?Math.max(0,1100-performance.now()):0;const sl=ms=>new Promise(r=>setTimeout(r,ms));
+(function(){const hide=()=>{const sp=document.getElementById("splash");document.documentElement.classList.add("gready");if(!sp||sp.classList.contains("out"))return;const wait=sp.classList.contains("ios")?Math.max(0,1400-(Date.now()-(window.__st||0))):0;const sl=ms=>new Promise(r=>setTimeout(r,ms));
   Promise.all([sl(wait),Promise.race([window.__updStart||0,sl(Math.max(0,2500-performance.now()))])]).then(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600);});};
   const go=()=>requestAnimationFrame(()=>requestAnimationFrame(hide));if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();setTimeout(hide,6000);})();
 try{const upd=()=>{const t=document.querySelector(".topbar");if(t)document.documentElement.style.setProperty("--tbh",(t.getBoundingClientRect().height-1)+"px");};window.addEventListener("load",upd);window.addEventListener("resize",upd);setTimeout(upd,300);if(window.ResizeObserver)addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".topbar");if(t)new ResizeObserver(upd).observe(t);});}catch(e){}
@@ -3472,7 +3472,7 @@ let hiddenAt=0;
 let touchedAt=0;["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{touchedAt=touchedAt||Date.now();},{capture:true,passive:true}));
 window.__updStart=(function(){if(!("serviceWorker"in navigator)||!navigator.serviceWorker.controller)return Promise.resolve();updLast=Date.now();
   return fetch("index.html?__check=1",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.changed)return;
-    if(!touchedAt&&performance.now()<8000&&!document.querySelector("input:focus,textarea:focus")){location.reload();return new Promise(()=>{});}showUpdateBar();}).catch(()=>{});})();
+    if(!touchedAt&&performance.now()<8000&&!document.querySelector("input:focus,textarea:focus")){try{sessionStorage.setItem("gl-st",String(window.__st||Date.now()));}catch(e){}location.reload();return new Promise(()=>{});}showUpdateBar();}).catch(()=>{});})();
 addEventListener("load",()=>setTimeout(checkUpdate,2500));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hiddenAt=Date.now();return;}
   const away=hiddenAt&&Date.now()-hiddenAt>10*60000;if(away&&"serviceWorker"in navigator&&navigator.serviceWorker.controller&&!document.querySelector("input:focus,textarea:focus")){updLast=Date.now();fetch("index.html?__check=1",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.changed)location.reload();}).catch(()=>{});}else checkUpdate();});
 // "För oss som älskar fotboll." ska rymmas på en rad i alla utseenden: krymp texten tills den får plats
@@ -7614,14 +7614,17 @@ function applyTheme(){setTimeout(rememberBg,0);const r=document.documentElement;
   // fokuslägets karusellförslag: mörk variant använder appens mörka tema
   r.setAttribute("data-style",uiStyle);if(bars==="light")r.setAttribute("data-bars","light");else r.removeAttribute("data-bars");}
 // kom ihåg bakgrundsfärgen så att startskärmen nästa gång får samma färg som appen
-// iPhone sparar startbilden när appen läggs till på hemskärmen. Vi ritar den i appens egen bakgrundsfärg
-// (inte telefonens ljust/mörkt-läge), så att det inte blinkar ljust → mörkt när appen startar.
-// iPhone sparar startbilden när appen läggs till på hemskärmen. Den är bara appens bakgrundsfärg (utan logga),
-// så finns inget som kan hoppa – loggan tonas sedan in av sidan själv (#splash.ios).
-let splashC="";function iosSplash(c){try{if(navigator.standalone!==false||c===splashC)return;
-  const d=window.devicePixelRatio||1,w=screen.width,h=screen.height,cv=document.createElement("canvas");cv.width=w*d;cv.height=h*d;const x=cv.getContext("2d");x.fillStyle=c;x.fillRect(0,0,cv.width,cv.height);
+// iPhone sparar startbilden när appen läggs till på hemskärmen (i Safari). Vi ritar den här på telefonen själv, i appens
+// bakgrundsfärg och med loggan och "Groundly" på exakt samma plats, storlek och typsnitt som startskärmen i sidan (#splash):
+// loggan syns då från första stund och står still när sidan tar över.
+let splashC="";function iosSplash(c){try{if(navigator.standalone!==false)return;let lg="dynamisk";try{lg=/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(logoPick)?logoPick:"dynamisk";}catch(e){}
+  const key=c+"|"+lg;if(key===splashC)return;splashC=key;const im=new Image();im.onload=()=>{try{
+  const d=window.devicePixelRatio||1,w=screen.width,h=screen.height,cv=document.createElement("canvas");cv.width=w*d;cv.height=h*d;const x=cv.getContext("2d");x.scale(d,d);x.fillStyle=c;x.fillRect(0,0,w,h);
+  const top=h/2-88,left=(w-120)/2,r=27;x.save();x.beginPath();x.moveTo(left+r,top);x.arcTo(left+120,top,left+120,top+120,r);x.arcTo(left+120,top+120,left,top+120,r);x.arcTo(left,top+120,left,top,r);x.arcTo(left,top,left+120,top,r);x.closePath();x.clip();x.drawImage(im,left,top,120,120);x.restore();
+  const m=(c.match(/[0-9]+/g)||[0,0,0]),lum=(+m[0]*299+ +m[1]*587+ +m[2]*114)/1000;x.fillStyle=lum>150?"#0f1f14":"#fff";x.font="800 30px -apple-system,system-ui,Helvetica,sans-serif";x.textAlign="center";x.textBaseline="alphabetic";
+  const tm=x.measureText("Groundly"),asc=tm.fontBoundingBoxAscent||24,des=tm.fontBoundingBoxDescent||7;x.fillText("Groundly",w/2,top+136+(30-(asc+des))/2+asc);// som CSS: textraden 30 px hög, 16 px under loggan
   const url=cv.toDataURL("image/png");document.querySelectorAll('link[rel="apple-touch-startup-image"]').forEach(l=>l.remove());
-  const l=document.createElement("link");l.rel="apple-touch-startup-image";l.href=url;document.head.appendChild(l);splashC=c;}catch(e){}}
+  const l=document.createElement("link");l.rel="apple-touch-startup-image";l.href=url;document.head.appendChild(l);}catch(e){}};im.src="logos/splash-"+lg+".webp";}catch(e){}}
 function rememberBg(){requestAnimationFrame(()=>{try{const c=getComputedStyle(document.body).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"){store.set("gl-bg",c);iosSplash(c);document.documentElement.style.background=c;const t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c);}}catch(e){}});}
 applyTheme();
 // ---------- inställningar: logga, utseende, notiser, hemort ----------
@@ -7701,7 +7704,7 @@ function openSettings(){setOpen=true;setTimeout(fillPushBox,0);const ov=document
 function closeSettings(){setOpen=false;document.getElementById("setOv")?.remove();}
 document.addEventListener("click",e=>{const b=e.target.closest("#themeBtn,#setClose,#setOv,[data-style-pick],[data-fs-pick],[data-look-pick],[data-acc-pick],[data-logo-pick],[data-bars-pick]");if(!b)return;
   if(b.dataset.barsPick){bars=b.dataset.barsPick;store.set("fk-bars",bars);applyTheme();if(setOpen)openSettings();return;}
-  if(b.dataset.logoPick){logoPick=b.dataset.logoPick;store.set("fk-logo",logoPick);applyLogo();if(setOpen)openSettings();return;}
+  if(b.dataset.logoPick){logoPick=b.dataset.logoPick;store.set("fk-logo",logoPick);applyLogo();rememberBg();if(setOpen)openSettings();return;}
   if(b.dataset.fsPick){fsize=b.dataset.fsPick;store.set("fk-fs",fsize);applyTheme();if(setOpen)openSettings();return;}
   if(b.id==="themeBtn"){openSettings();return;}
   if(b.id==="setClose"||(b.id==="setOv"&&e.target===b)){closeSettings();return;}
