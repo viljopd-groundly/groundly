@@ -3489,5 +3489,13 @@
  "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "The match may have been moved, or the result isn’t in yet.",
  "Arenan besökt": "Ground visited",
  "Vill besöka arenan": "Want to visit the ground",
- "Inte sett än": "Not seen yet"
+ "Inte sett än": "Not seen yet",
+ " Har du loggat en hemmamatch med dem här kan du betygsätta.": " Log a home match of theirs here to rate it.",
+ "{0} delas med {1}.": "{0} is shared with {1}.",
+ "alla lag": "all teams",
+ "Från {n} besökare när {0} spelar hemma.": "From {n} visitor when {0} play at home.",
+ "Från {n} besökare när {0} spelar hemma.|pl": "From {n} visitors when {0} play at home.",
+ "Inga betyg än när {0} spelar hemma.": "No ratings yet when {0} play at home.",
+ "Per hemmalag": "By home team",
+ "Stämning, mat och dryck, matchupplevelse och pris gäller matcher när {0} spelar hemma. Arenan, tillgängligheten och resan gäller alla lag där.": "Atmosphere, food and drink, matchday experience and value apply to matches when {0} play at home. The stadium, accessibility and travel apply to all teams there."
 }

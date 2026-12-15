@@ -3457,5 +3457,13 @@
  "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "Leikurinn gæti hafa verið færður eða úrslitin eru ekki komin.",
  "Arenan besökt": "Völlur heimsóttur",
  "Vill besöka arenan": "Langar að heimsækja völlinn",
- "Inte sett än": "Ekki séð enn"
+ "Inte sett än": "Ekki séð enn",
+ " Har du loggat en hemmamatch med dem här kan du betygsätta.": " Skráðu heimaleik hjá þeim hér til að gefa einkunn.",
+ "{0} delas med {1}.": "{0} er samnýttur með {1}.",
+ "alla lag": "öll lið",
+ "Från {n} besökare när {0} spelar hemma.": "Frá {n} gesti þegar {0} spilar heima.",
+ "Från {n} besökare när {0} spelar hemma.|pl": "Frá {n} gestum þegar {0} spilar heima.",
+ "Inga betyg än när {0} spelar hemma.": "Engar einkunnir enn þegar {0} spilar heima.",
+ "Per hemmalag": "Eftir heimaliði",
+ "Stämning, mat och dryck, matchupplevelse och pris gäller matcher när {0} spelar hemma. Arenan, tillgängligheten och resan gäller alla lag där.": "Stemning, matur og drykkur, leikupplifun og verð gilda um leiki þegar {0} spilar heima. Völlurinn, aðgengi og ferðin gilda fyrir öll lið þar."
 }

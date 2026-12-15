@@ -3457,5 +3457,13 @@
  "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "Kampen kan være flyttet, eller resultatet er ikke kommet endnu.",
  "Arenan besökt": "Stadion besøgt",
  "Vill besöka arenan": "Vil besøge stadionet",
- "Inte sett än": "Ikke set endnu"
+ "Inte sett än": "Ikke set endnu",
+ " Har du loggat en hemmamatch med dem här kan du betygsätta.": " Har du logget en hjemmekamp med dem her, kan du give karakter.",
+ "{0} delas med {1}.": "{0} deles med {1}.",
+ "alla lag": "alle hold",
+ "Från {n} besökare när {0} spelar hemma.": "Fra {n} besøgende, når {0} spiller hjemme.",
+ "Från {n} besökare när {0} spelar hemma.|pl": "Fra {n} besøgende, når {0} spiller hjemme.",
+ "Inga betyg än när {0} spelar hemma.": "Ingen karakterer endnu, når {0} spiller hjemme.",
+ "Per hemmalag": "Pr. hjemmehold",
+ "Stämning, mat och dryck, matchupplevelse och pris gäller matcher när {0} spelar hemma. Arenan, tillgängligheten och resan gäller alla lag där.": "Stemning, mad og drikke, kampoplevelse og pris gælder kampe, når {0} spiller hjemme. Stadion, tilgængelighed og rejsen gælder alle hold der."
 }

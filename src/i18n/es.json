@@ -3457,5 +3457,13 @@
  "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "Puede que el partido se haya aplazado o que el resultado aún no esté.",
  "Arenan besökt": "Estadio visitado",
  "Vill besöka arenan": "Quiero visitar el estadio",
- "Inte sett än": "Aún no visto"
+ "Inte sett än": "Aún no visto",
+ " Har du loggat en hemmamatch med dem här kan du betygsätta.": " Registra un partido suyo en casa aquí para valorarlo.",
+ "{0} delas med {1}.": "{0} se comparte con {1}.",
+ "alla lag": "todos los equipos",
+ "Från {n} besökare när {0} spelar hemma.": "De {n} visitante cuando {0} juega en casa.",
+ "Från {n} besökare när {0} spelar hemma.|pl": "De {n} visitantes cuando {0} juega en casa.",
+ "Inga betyg än när {0} spelar hemma.": "Aún no hay valoraciones cuando {0} juega en casa.",
+ "Per hemmalag": "Por equipo local",
+ "Stämning, mat och dryck, matchupplevelse och pris gäller matcher när {0} spelar hemma. Arenan, tillgängligheten och resan gäller alla lag där.": "Ambiente, comida y bebida, experiencia de partido y precio valen para los partidos en que {0} juega en casa. El estadio, la accesibilidad y el viaje valen para todos los equipos de allí."
 }

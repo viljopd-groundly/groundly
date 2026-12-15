@@ -3457,5 +3457,13 @@
  "Matchen kan ha flyttats eller resultatet har inte kommit in än.": "Ottelu on ehkä siirretty, tai tulosta ei ole vielä saatu.",
  "Arenan besökt": "Stadionilla käyty",
  "Vill besöka arenan": "Haluan käydä stadionilla",
- "Inte sett än": "Ei vielä nähty"
+ "Inte sett än": "Ei vielä nähty",
+ " Har du loggat en hemmamatch med dem här kan du betygsätta.": " Kirjaa heidän kotiottelunsa täällä, niin voit arvioida.",
+ "{0} delas med {1}.": "{0} on yhteinen: {1}.",
+ "alla lag": "kaikki joukkueet",
+ "Från {n} besökare när {0} spelar hemma.": "{n} kävijältä, kun {0} pelaa kotona.",
+ "Från {n} besökare när {0} spelar hemma.|pl": "{n} kävijältä, kun {0} pelaa kotona.",
+ "Inga betyg än när {0} spelar hemma.": "Ei vielä arvioita, kun {0} pelaa kotona.",
+ "Per hemmalag": "Kotijoukkueittain",
+ "Stämning, mat och dryck, matchupplevelse och pris gäller matcher när {0} spelar hemma. Arenan, tillgängligheten och resan gäller alla lag där.": "Tunnelma, ruoka ja juoma, otteluelämys ja hinta koskevat otteluita, kun {0} pelaa kotona. Stadion, saavutettavuus ja matka koskevat kaikkia siellä pelaavia joukkueita."
 }
