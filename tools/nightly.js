@@ -220,7 +220,8 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
         const k=H+"|"+A+"|"+date;if(have.has(k))continue;have.add(k);
         rows.push([H,A,tbd?null:new Date(iso8).toISOString(),date,fin?`${gh}–${ga}`:"",(split&&(split[H]||split[A]))||lname,String(tier)]);n++;
         if(fin)finished.push({id:f.fixture.id,key:k,date,home:f.teams.home.id});}
-      arc.push(...tail);
+      // en uppskjuten match som spelats om under ett nytt matchnummer (samma hemma/borta-par inom 45 dagar) ligger kvar hos API:et som PST – den hoppas över
+      arc.push(...tail.filter(e=>!(e[9]==="PST"&&arc.some(x=>x[0]===e[0]&&x[1]===e[1]&&x[2]>e[2]&&Date.parse(x[2])-Date.parse(e[2])<=45*864e5))));
       // säsongsnyckel efter API:ets säsong: kalenderårsserier (Allsvenskan m.fl.) blir "2026", höst–vår blir "2026-27"
       const y0=String(L.start||"").slice(0,4)||String(L.season),y1=String(L.end||"").slice(0,4)||y0;const SK=y0===y1?y0:`${y0}-${String((+y0+1)%100).padStart(2,"0")}`;
       fs.mkdirSync(path.join(OUT,"archive",code),{recursive:true});
