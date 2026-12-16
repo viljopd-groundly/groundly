@@ -45,7 +45,7 @@ const BUILD = new Date().toISOString().slice(0, 16).replace("T", " ");
 const GD = {
   clubs: clubsWithTitles(), geo: R("geo.js"), tips: R("tips.js"),
   maps: Object.fromEntries(Object.entries(maps).map(([k, v]) => [k, { lon0: v.lon0, lon1: v.lon1, lat0: v.lat0, lat1: v.lat1, w: v.w, h: v.h, pts: v.pts }])),
-  pubseed: R("pubseed.js"), colors: R("colors.js"), cups: R("cups.js"), seasons: R("seasons.js"), web: webAll(),
+  pubseed: R("pubseed.js"), renamed: R("renamed.js"), colors: R("colors.js"), cups: R("cups.js"), seasons: R("seasons.js"), web: webAll(),
   wleagues: R("clubs_women.js").leagues.concat(R("clubs_x26.js").wleagues || []),
   logoids: (() => { try { return fs.readdirSync(path.join(SITE, "logos", "c")).filter(f => f.endsWith(".png")).map(f => f.slice(0, -4)).sort(); } catch (e) { return []; } })()
 };
@@ -55,6 +55,7 @@ let html = fs.readFileSync(path.join(SRC, "template.html"), "utf8")
   .replace("/*TIPS*/{derbies:[],cult:[]}", "GD.tips")
   .replace("/*MAPS*/{}", "GD.maps")
   .replace("/*PUBSEED*/[]", "GD.pubseed")
+  .replace("/*RENAMED*/{}", "GD.renamed")
   .replace("/*COLORS*/{}", "GD.colors")
   .replace("/*CUPS*/[]", "GD.cups")
   .replace('/*BUILDID*/"dev"', '(window.GBUILD||"dev")')

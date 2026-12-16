@@ -217,6 +217,14 @@ ${ar.length ? `<h2>${x.biggest}</h2><ul class="clubs">${ar.map(a => `<li><a href
   write(dir, page(lang, dir, alt, x.allTitle, x.allDesc(nc, na, list.length),
     `<h1>${x.allH1}</h1><p class="sub">${x.allSub(nc, na, list.length)}</p><ul class="clubs cols">${list.map(k => `<li><a href="${up}${D.country}/${cSlug[k.n]}/">${esc(t(k.n))}</a> <span class="meta">${x.nClubs(k.clubs)}</span></li>`).join("")}</ul>`), 0.7 - (lang === "en" ? 0.1 : 0));
 }
+// arenor som bytt namn (src/renamed.js): den gamla adressen skickar vidare till den nya och tas inte med i sitemap
+for (const [old, now] of Object.entries(require(path.join(__dirname, "..", "src", "renamed.js")))) {
+  for (const a of Object.values(arenas).filter(y => y.s === now)) {
+    const os = slug(old); if (!os || os === a.slug || Object.values(arenas).some(y => y.slug === os)) continue;
+    const d = path.join(SITE, D.arena, os); fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(now)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(now)}</a></body></html>`);
+  }
+}
 }
 // ---------- stil, sitemap, robots ----------
 fs.mkdirSync(path.join(SITE, "p"), { recursive: true });

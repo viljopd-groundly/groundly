@@ -121,7 +121,7 @@ module.exports = [
 ["ois","Örgryte IS","örgryte orgryte ois","Sverige","Göteborg",1887,"Allsvenskan",1,"Gamla Ullevi",18416,"Sällskapet",["14 SM-guld (tidiga mästerskap)"],1],
 ["gais","GAIS","gais makrillarna","Sverige","Göteborg",1894,"Allsvenskan",1,"Gamla Ullevi",18416,"Makrillarna",["4 SM-guld"],1],
 ["mff","Malmö FF","malmo mff","Sverige","Malmö",1910,"Allsvenskan",1,"Eleda Stadion",22500,"Di blåe",["Flest SM-guld i Sverige (senast 2024)","Europacupfinal 1979"],1],
-["häc","BK Häcken","hacken häcken","Sverige","Göteborg",1940,"Allsvenskan",1,"Bravida Arena",6316,"Getingarna",["SM-guld 2022","Svenska cupen 2016, 2019, 2023, 2025"],1],
+["häc","BK Häcken","hacken häcken","Sverige","Göteborg",1940,"Allsvenskan",1,"Nordic Wellness Arena",6316,"Getingarna",["SM-guld 2022","Svenska cupen 2016, 2019, 2023, 2025"],1],
 ["hbk","Halmstads BK","halmstad hbk","Sverige","Halmstad",1914,"Allsvenskan",1,"Örjans Vall",10873,"Bollklubben",["4 SM-guld"],1],
 ["ham","Hammarby IF","hammarby bajen","Sverige","Stockholm",1915,"Allsvenskan",1,"3Arena",30000,"Bajen",["SM-guld 2001","Svenska cupen 2021"],1],
 ["deg","Degerfors IF","degerfors","Sverige","Degerfors",1907,"Allsvenskan",1,"Stora Valla",6500,"Degerfors",["Svenska cupen 1993"],1],
@@ -148,7 +148,7 @@ module.exports = [
 // ---- Ettan
 ["jsö","Jönköpings Södra IF","j-södra j-sodra jönköping jonkoping","Sverige","Jönköping",1922,"Ettan Södra",3,"Stadsparksvallen",5000,"J-Södra",["Tvåa i Allsvenskan 1949/50","Vann Superettan 2015","Senast i Allsvenskan 2017"],1],
 ["tff","Trelleborgs FF","trelleborg","Sverige","Trelleborg",1926,"Ettan Södra",3,"Vångavallen",10000,"TFF",[],1],
-["utb","Utsiktens BK","utsikten","Sverige","Göteborg",1935,"Ettan Södra",3,"Bravida Arena",6316,"Utsikten",[],1],
+["utb","Utsiktens BK","utsikten","Sverige","Göteborg",1935,"Ettan Södra",3,"Nordic Wellness Arena",6316,"Utsikten",[],1],
 // ---- Övriga Europa
 ["aja","Ajax","afc ajax amsterdam","Nederländerna","Amsterdam",1900,"Eredivisie",1,"Johan Cruijff ArenA",55865,"Godenzonen",["36 ligatitlar","4 Europacup/Champions League-titlar","UEFA-cupen 1992"],1],
 ["psv","PSV Eindhoven","psv","Nederländerna","Eindhoven",1913,"Eredivisie",1,"Philips Stadion",35000,"Boeren",["27 ligatitlar (senast 2026)","Europacupen 1988","UEFA-cupen 1978"],1],

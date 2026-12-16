@@ -1875,7 +1875,7 @@ let MATCHES=[],dbState="loading",META=null;
 // säsongen 2026/27 i de stora ligorna, från öppen data (openfootball, CC0): [hemma, borta, avspark|null, datum, resultat, serie, nivå]
 let FIXTURES=[],FX_UPDATED=null,DBM=null,dbFailed=false;
 // säsongsdatan ligger i en egen fil som uppdateras varje natt
-function remergeMatches(){setTimeout(()=>{try{(window.requestIdleCallback||(f=>f()))(()=>{try{upIndex();}catch(e){}try{MATCHES.forEach(m=>{mTs(m);if(m.kickoff)koDay(m.kickoff);});}catch(e){}});}catch(e){}},50);if(DBM===null&&!dbFailed&&!FIXTURES.length)return;MATCHES=applyLocks(mergeFixtures(DBM||[]));if(MATCHES.length)setTimeout(()=>{try{if(Date.now()-LIVE_LAST>90e3)livePoll();}catch(e){}},0);dbState=MATCHES.length?"ready":(dbFailed?"none":"empty");render();}
+function remergeMatches(){setTimeout(()=>{try{(window.requestIdleCallback||(f=>f()))(()=>{try{upIndex();}catch(e){}try{MATCHES.forEach(m=>{mTs(m);if(m.kickoff)koDay(m.kickoff);});}catch(e){}});}catch(e){}},50);if(DBM===null&&!dbFailed&&!FIXTURES.length)return;(DBM||[]).forEach(m=>{if(m&&m.venue)m.venue=venueNow(m.venue);});MATCHES=applyLocks(mergeFixtures(DBM||[]));if(MATCHES.length)setTimeout(()=>{try{if(Date.now()-LIVE_LAST>90e3)livePoll();}catch(e){}},0);dbState=MATCHES.length?"ready":(dbFailed?"none":"empty");render();}
 let flagsP=null;function loadFlags(){FLAGS_ON=true;return flagsP||(flagsP=fetch("data/flags.json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;Object.assign(FLAGS0,j);Object.keys(j).forEach(k=>{if(k.startsWith("nt-")){FLAGS0["u21-"+k.slice(3)]=j[k];FLAGS0["w"+k]=j[k];}});setTimeout(()=>{try{render();}catch(e){}},0);}).catch(()=>{}));}
 let mapsP=null;function loadMaps(){return mapsP||(mapsP=fetch("data/maps.json").then(r=>r.json()).then(j=>{for(const k in j)if(MAPS[k]){MAPS[k].path=j[k].path;if(j[k].path2)MAPS[k].path2=j[k].path2;}}).catch(()=>{mapsP=null;}));}
 // kommande matcher först (mindre fil), äldre resultat när appen är igång. Faller tillbaka på hela fixtures.json.
@@ -3412,7 +3412,7 @@ function teamIdByName(nm){if(!nm)return null;const k=norm(nm);if(OLD_NAMES[k]&&C
   const f=NAME_IX.full.get(k);if(f&&f.length===1)return f[0];if(f&&f.length>1)return null;
   const kk=nameKey(nm);const g=kk.length>=4&&NAME_IX.key.get(kk);return g&&g.length===1?g[0]:null;}
 function linkNames(list){for(const x of list)for(const s of ["home","away"]){if(x[s]&&C[x[s]])continue;const id=teamIdByName(x[s+"Name"]||(x[s]&&!C[x[s]]?x[s]:""));if(id){if(!x[s+"Name"]&&x[s])x[s+"Name"]=x[s];x[s]=id;}}return list;}
-function normMy(d){const r=normMy0(d);try{linkNames(r.attended);linkNames(r.wishMatches);}catch(e){}return r;}
+function normMy(d){const r=normMy0(d);try{linkNames(r.attended);linkNames(r.wishMatches);[r.attended,r.wishMatches].forEach(l=>l.forEach(a=>{if(a.venue)a.venue=venueNow(a.venue);}));}catch(e){}return r;}
 function normMy0(d){try{d=d?JSON.parse(JSON.stringify(d)):{};}catch(e){d={};}return{attended:Array.isArray(d&&d.attended)?d.attended.filter(a=>a&&a.id):[],tv:Array.isArray(d&&d.tv)?d.tv.filter(a=>a&&a.id).slice(0,5000):[],visited:{},
   wishClubs:Array.isArray(d&&d.wishClubs)?d.wishClubs.filter(x=>typeof x==="string"):[],wishMatches:Array.isArray(d&&d.wishMatches)?d.wishMatches.filter(w=>w&&w.id):[],favs:(Array.isArray(d&&d.favs)?d.favs:d&&typeof d.fav==="string"?[d.fav]:[]).filter((x,i,a)=>typeof x==="string"&&C[x]&&!isNat(C[x])&&a.indexOf(x)===i).slice(0,MAXFAV),fav:null,favNat:d&&typeof d.favNat==="string"&&C[d.favNat]?d.favNat:null,favNats:(Array.isArray(d&&d.favNats)?d.favNats:[]).filter((x,i,a)=>typeof x==="string"&&C[x]&&isNat(C[x])&&x!==d.favNat&&a.indexOf(x)===i).slice(0,MAXNAT),favLeagues:(Array.isArray(d&&d.favLeagues)?d.favLeagues:[]).filter((x,i,a)=>typeof x==="string"&&x.length<80&&a.indexOf(x)===i).slice(0,20),pub:!!(d&&d.pub===true),onboarded:!!(d&&d.onboarded===true),savedAt:d&&typeof d.savedAt==="string"?d.savedAt:null,derbies:Array.isArray(d&&d.derbies)?d.derbies.filter(x=>typeof x==="string").slice(0,200):[],share:!!(d&&d.share===true),since:d&&typeof d.since==="string"?d.since.slice(0,10):"",shareAsk:d&&d.shareAsk&&typeof d.shareAsk==="object"?{n:Math.min(9,+d.shareAsk.n||0),c:+d.shareAsk.c||0}:{n:0,c:0},vis2:!!(d&&d.vis2===true),homeCfg:normHomeCfg(d&&d.homeCfg),calSubs:Array.isArray(d&&d.calSubs)?d.calSubs.filter(x=>typeof x==="string").slice(0,50):[],favLeagues:Array.isArray(d&&d.favLeagues)?d.favLeagues.filter(x=>typeof x==="string").slice(0,60):[],follows:Array.isArray(d&&d.follows)?d.follows.filter(x=>typeof x==="string"&&/^[A-Za-z0-9_-]{3,128}$/.test(x)).slice(0,200):[],showFo:!!(d&&d.showFo===true),cc:d&&typeof d.cc==="string"&&/^(none|nt-[a-z-]+)$/.test(d.cc)?d.cc:null,
   ...(Array.isArray(d&&d.arSel)?{arSel:d.arSel.filter(x=>typeof x==="string").slice(0,60)}:{}),missed:Array.isArray(d&&d.missed)?d.missed.filter(x=>typeof x==="string").slice(-300):[],blocked:Array.isArray(d&&d.blocked)?d.blocked.filter(x=>typeof x==="string"&&/^[A-Za-z0-9_-]{3,128}$/.test(x)).slice(0,500):[],
@@ -3935,6 +3935,11 @@ const RCATS=[["a",$t("Arenan")],["s",$t("Stämning")],["f",$t("Mat och dryck")],
 const ACC=[["wc",$t("Rullstolsplatser")],["step",$t("Stegfri väg in")],["toilet",$t("Tillgänglig toalett")],["comp",$t("Ledsagare går gratis")],["park",$t("Parkering för rörelsehindrade")],["loop",$t("Hörslinga")],["audio",$t("Syntolkning")]];
 let RATINGS={},ratingsState="loading",ratingsNs=null,rateOpen=null,rateDraft=null,rateBusy=false,rateMsg="",rateDelConfirm=false;
 const _ak=new Map();const arenaKey=s=>{if(_ak.has(s))return _ak.get(s);const k=norm(s||"").replace(/ /g,"-").slice(0,80)||null;_ak.set(s,k);return k;};
+// arenor som bytt namn (src/renamed.js): gammal nyckel/gammalt namn -> nytt
+const ARENA_RENAMED=/*RENAMED*/{};let _akRen=null,_vnRen=null;
+function renMaps(){if(_akRen)return;_akRen={};_vnRen={};Object.entries(ARENA_RENAMED).forEach(([o,n])=>{_akRen[arenaKey(o)]=arenaKey(n);_vnRen[arenaKey(o)]=n;});}
+const akNow=k=>{renMaps();return(k&&_akRen[k])||k;};
+const venueNow=v=>{if(!v)return v;renMaps();return _vnRen[arenaKey(v)]||v;};
 const dec=x=>decTxt(x);
 // ---------- betyg per hemmalag ----------
 // Arenan, tillgänglighet, underlag och resa gäller platsen och räknas på alla betyg av arenan (det senaste per person).
@@ -3947,7 +3952,7 @@ const byAt=(p,q)=>String(p.e.at||"").localeCompare(String(q.e.at||""));
 let _rix=null,_rixOf=null;
 function ratingIndex(){if(_rix&&_rixOf===RATINGS)return _rix;const ix=new Map();
   for(const uid in RATINGS){const r=RATINGS[uid]&&RATINGS[uid].r;if(!r)continue;
-    for(const k in r){const e=r[k];if(!e||typeof e!=="object")continue;const i=k.indexOf("@");const base=i>0?k.slice(0,i):k;
+    for(const k in r){const e=r[k];if(!e||typeof e!=="object")continue;const i=k.indexOf("@");const base=akNow(i>0?k.slice(0,i):k);
       let a=ix.get(base);if(!a)ix.set(base,a=[]);a.push({uid,k,e,club:i>0?k.slice(i+1):null});}}
   _rixOf=RATINGS;return _rix=ix;}
 // alla betyg av en arena (från arenas() eller en nyckel) med hemmalaget h – null när det inte går att veta
@@ -4095,6 +4100,8 @@ let rkMoved=false;function moveMyRatings(){if(rkMoved||ratingsState!=="ready"||m
   arenas().forEach(x=>{if(!x.dup||x.rk!==x.k||!mine[x.k])return;const others=arenas().filter(y=>y.k===x.k&&y!==x);
     if(x.clubs.some(c=>vis.has(c.id)))return;const hit=others.filter(y=>y.clubs.some(c=>vis.has(c.id)));
     if(hit.length===1&&!out[hit[0].rk]){out[hit[0].rk]=mine[x.k];delete out[x.k];ch=true;}});
+  // betyg sparade under en arenas gamla namn flyttas till det nya (src/renamed.js)
+  Object.keys(out).forEach(k=>{const i=k.indexOf("@"),b=i>0?k.slice(0,i):k,nb=akNow(b);if(nb===b)return;const nk=nb+(i>0?k.slice(i):"");if(!out[nk])out[nk]=out[k];delete out[k];ch=true;});
   // betyg från före dec 2026 på arenor som flera lag delar (t.ex. Bravida Arena): har jag bara sett ett av lagen spela hemma där
   // hör betyget till det laget. Har jag sett flera ligger det kvar och räknas bara för arenan.
   arenas().forEach(x=>{if(!arenaShared(x))return;const e=out[x.rk];if(!e)return;let h=e.h&&x.clubs.some(c=>c.id===e.h)?e.h:null;
@@ -4509,7 +4516,7 @@ const calLink=m=>{if(mPast(m)||!m.kickoff)return"";return calBtn({...m,city:m.ci
 const hotelLink=(m,cls="mini")=>m.city&&!mPast(m)?extLink(bookingUrl(m.venue,m.city,matchDate(m)),adLabel($t("Hotell")),cls):"";
 function pubList(c){const k=rkOf(c);if(!k)return[];const out=[];const seed=k===arenaKey(c.s)?SEEDMAP.get(k):null;
   if(seed)seed.pubs.forEach(([n,cr,w,t],i)=>out.push({key:`ed:${k}:${i}`,name:n,crowd:cr,walk:w,text:$t(t),ed:true}));
-  Object.entries(PUBS).forEach(([uid,d])=>(d&&Array.isArray(d.tips)?d.tips:[]).forEach(p=>{if(p&&p.arena===k&&p.name&&p.id)out.push({key:`${uid}:${p.id}`,name:String(p.name),crowd:p.crowd,walk:p.walk,text:p.text?String(p.text):"",uid,id:p.id});}));
+  Object.entries(PUBS).forEach(([uid,d])=>(d&&Array.isArray(d.tips)?d.tips:[]).forEach(p=>{if(p&&akNow(p.arena)===k&&p.name&&p.id)out.push({key:`${uid}:${p.id}`,name:String(p.name),crowd:p.crowd,walk:p.walk,text:p.text?String(p.text):"",uid,id:p.id});}));
   const votes={};Object.values(PUBS).forEach(d=>Object.keys((d&&d.votes)||{}).forEach(v=>{votes[v]=(votes[v]||0)+1;}));
   const myVotes=(myId&&PUBS[myId]&&PUBS[myId].votes)||{};
   return out.filter(p=>!HIDDEN.includes("pub:"+p.key)&&!blk(p.uid)).map(p=>({...p,votes:votes[p.key]||0,mine:!!myVotes[p.key]})).sort((a,b)=>b.votes-a.votes||(b.ed?1:0)-(a.ed?1:0));}
@@ -4656,7 +4663,7 @@ const SIM_MIN=2;
 let _akAlias=null;
 const canonAk=ak=>{if(!_akAlias){_akAlias={};Object.values(C).forEach(o=>{if(!o.s)return;const full=arenaKey(o.s),short=arenaKey(o.s.replace(/\s*\(.*?\)\s*/g," ").trim());if(short&&short!==full&&!_akAlias[short])_akAlias[short]=full;});}return _akAlias[ak]||ak;};
 function similarClubs(c){const k=arenaKey(c.s);if(!k)return[];const seen={};
-  const add=(uid,ak)=>{if(!ak)return;ak=canonAk(ak.split("@")[0]);(seen[uid]||(seen[uid]=new Set())).add(ak);};
+  const add=(uid,ak)=>{if(!ak)return;ak=canonAk(akNow(ak.split("@")[0]));(seen[uid]||(seen[uid]=new Set())).add(ak);};
   Object.entries(RATINGS).forEach(([uid,d])=>{const r=d&&d.r;if(r)Object.keys(r).forEach(ak=>add(uid,ak));});
   try{Object.keys(PUBLIC||{}).forEach(uid=>pubRows(uid).forEach(r=>add(uid,arenaKey(r.v))));}catch(e){}
   const co={};Object.values(seen).forEach(set=>{if(!set.has(k))return;set.forEach(ak=>{if(ak!==k)co[ak]=(co[ak]||0)+1;});});
@@ -5940,7 +5947,7 @@ function flodeEvents(){const ev=[],FC=flodeClub&&C[flodeClub]?flodeClub:null,cut
   if(forumState==="ready"){const ps=allPosts();const th=Object.fromEntries(ps.filter(p=>!p.parent&&p.title).map(p=>[p.key,p]));
     ps.forEach(p=>{if(!ok(p.uid)||!(String(p.at)>cut))return;if(!p.parent&&p.title)ev.push({t:"thr",at:String(p.at),uid:p.uid,p});else if(p.parent&&th[p.parent])ev.push({t:"rpl",at:String(p.at),uid:p.uid,p,th:th[p.parent]});});}
   const arena={};Object.values(C).forEach(c=>{const k=arenaKey(c.s);if(k&&!arena[k]&&!isNat(c))arena[k]=c;});
-  Object.entries(RATINGS||{}).forEach(([uid,d])=>{if(!ok(uid)||!d||!d.r)return;Object.entries(d.r).forEach(([k,e])=>{const base=k.split("@")[0],hc=C[k.split("@")[1]||e&&e.h];const c=hc&&hc.s?hc:arena[base]||(ARENA_RK.get(base)||{clubs:[]}).clubs[0];if(!e||!c||!(String(e.at)>cut))return;const v=RCATS.map(([x])=>+e[x]).filter(x=>x>0);ev.push({t:"rat",at:String(e.at),uid,c,h:hc?hc.id:null,sc:v.length?v.reduce((a,b)=>a+b,0)/v.length:null});});});
+  Object.entries(RATINGS||{}).forEach(([uid,d])=>{if(!ok(uid)||!d||!d.r)return;Object.entries(d.r).forEach(([k,e])=>{const base=akNow(k.split("@")[0]),hc=C[k.split("@")[1]||e&&e.h];const c=hc&&hc.s?hc:arena[base]||(ARENA_RK.get(base)||{clubs:[]}).clubs[0];if(!e||!c||!(String(e.at)>cut))return;const v=RCATS.map(([x])=>+e[x]).filter(x=>x>0);ev.push({t:"rat",at:String(e.at),uid,c,h:hc?hc.id:null,sc:v.length?v.reduce((a,b)=>a+b,0)/v.length:null});});});
   const today=new Date().toISOString().slice(0,10),dcut=cut.slice(0,10);
   Object.keys(PUBLIC||{}).forEach(uid=>{if(!ok(uid))return;pubRows(uid).forEach(r=>{if(r.d>=dcut&&r.d<=today)ev.push({t:"mat",at:r.d+"T23:59:00",uid,m:r});});});
   // Allt om en klubb: bara det som hör till klubben, oavsett hur gammalt
@@ -6056,7 +6063,7 @@ function latestHtml(){const dayN=Math.floor(Date.now()/864e5);const cards=[],use
   return`<article class="tip community"><div class="sechead"><h2 class="name">${$t("Community")}</h2><button class="link strong" data-bn="community">${$t("Till Community")}</button></div>${cards.length?`<div class="wkrow hrow hcomm">${cards.join("")}</div>${cards.length>1?`<div class="wkdots" aria-hidden="true">${cards.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`:""}`:""}
     ${writersStrip()}</article>`;}
 function topArenaHtml(){if(ratingsState!=="ready")return"";const ym=new Date().toISOString().slice(0,7);const cnt={};
-  Object.values(RATINGS).forEach(d=>{Object.entries((d&&d.r)||{}).forEach(([k,r])=>{k=k.split("@")[0];if(r&&String(r.at||"").startsWith(ym))cnt[k]=(cnt[k]||0)+1;});});
+  Object.values(RATINGS).forEach(d=>{Object.entries((d&&d.r)||{}).forEach(([k,r])=>{k=akNow(k.split("@")[0]);if(r&&String(r.at||"").startsWith(ym))cnt[k]=(cnt[k]||0)+1;});});
   const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(!best)return"";arenas();const x=ARENA_RK.get(best[0]);if(!x)return"";
   return`<article class="tip"><div class="lbl">${$t("Månadens arena")}</div><h2 class="name">${esc(x.s)}</h2><p class="meta">${esc($t(x.city))}, ${esc($t(x.c))} · ${best[1]} ${best[1]===1?$t("nytt betyg"):$t("nya betyg")} i ${new Date().toLocaleDateString(LOC,{month:"long"})}</p><div class="actions"><button class="btn small" data-open="${esc(x.clubs[0].id)}">${$t("Visa arenan")}</button></div></article>`;}
 // testversionen: du själv i communityn – vänner och det du skrivit (öppnar profilsidan)

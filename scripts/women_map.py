@@ -35,7 +35,7 @@ T = {
  15630: ("hamw", None, "ham", "Stockholm", "Hammarby IP", 3700, None),
  16004: ("bpw", None, "bp", "Stockholm", "Grimsta IP", 7350, None),
  16008: ("ifknw", None, "ifkn", "Norrköping", "PlatinumCars Arena", 17234, None),
- 16483: ("häcw", None, "häc", "Göteborg", "Bravida Arena", 7000, None),
+ 16483: ("häcw", None, "häc", "Göteborg", "Nordic Wellness Arena", 7000, None),
  21698: ("mffw", None, "mff", "Malmö", "Malmö Stadion", 27500, None),
  # ---- Elitettan ----
  10893: ("ifkgw", None, "ifkg", "Göteborg", None, None, None),
