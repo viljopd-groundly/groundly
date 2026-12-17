@@ -668,8 +668,9 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .qsug{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.qsug .chip{display:inline-flex;align-items:center;gap:8px}.qsug .chip small{color:var(--muted);font-weight:500}.qsug .ic{width:16px;height:16px}
 /* flikraden inne i Logga-rutan och arkivet hör till rutan: inte fastlåst, inte utdragen till skärmkanten */
 .ny .nyseg.nywhere{position:static!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;background:transparent!important;z-index:auto}
-/* mobil: göm bottenmenyn medan man skriver – annars lägger iPhone den mitt på skärmen ovanför tangentbordet */
-@media (max-width:760px){html:has(input:focus:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([hidden] *):not([inert] *),textarea:focus:not([hidden] *):not([inert] *),select:focus:not([hidden] *):not([inert] *)) .bnav{display:none}}
+/* mobil: göm bottenmenyn medan man skriver – annars lägger iPhone den mitt på skärmen ovanför tangentbordet.
+   Inte för rullistor (select): de öppnar en meny utan tangentbord, och Safari behåller fokus efter valet så menyn var borta tills man tryckte någon annanstans */
+@media (max-width:760px){html:has(input:focus:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([hidden] *):not([inert] *),textarea:focus:not([hidden] *):not([inert] *)) .bnav{display:none}}
 /* mobil: flikraderna ska ligga direkt under toppraden redan från start, så att de inte hoppar upp 14 px när de fastnar vid scroll */
 @media (max-width:760px){.ny .nymtabs,.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs{margin-top:-14px!important}}
 /* mobil: luftigare flikrad (bara app/mobil – datorn är oförändrad) */@media (max-width:760px){.ny .nyseg:not(.nywhere)>button,.ny .commtabs>button,.ny .resatabs>button,.ny .nymtabs>button.chip{padding-top:15px!important;padding-bottom:14px!important}.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs,.ny .nymtabs{margin-bottom:18px!important}}
