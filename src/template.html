@@ -4390,9 +4390,28 @@ async function fillScores(){if(fillBusy||fillDone||myState!=="ready"||!Array.isA
   try{
     // 1) arkivet (mid = arc:kod:säsong:i). Indexet kan ha ändrats när säsongen hämtats om, så vi matchar på datum och lag
     const files=[...new Set(miss.filter(a=>/^arc:/.test(a.mid||"")).map(a=>a.mid.split(":").slice(1,3).join("/")))];
+    const hit=(t,id,n)=>!!t&&((id&&t[1]===id)||nm(t[0])===nm(n)||(t[1]&&C[t[1]]&&(nm(C[t[1]].n)===nm(n)||(C[t[1]].n0&&nm(C[t[1]].n0)===nm(n)))));
+    const pair=(d,m,a)=>hit(d.t[m[0]],a.home,a.homeName)&&hit(d.t[m[1]],a.away,a.awayName);
     for(const k of files){let d;try{d=await arcLoad(`archive/${k}.json?r=${today()}`);}catch(e){continue;}
-      miss.filter(a=>(a.mid||"").startsWith("arc:"+k.replace("/",":")+":")).forEach(a=>{const r=d.m.find(m=>m[2]===a.date&&m[4]!=null&&(()=>{const H=d.t[m[0]],A=d.t[m[1]];const hit=(t,id,n)=>(id&&t[1]===id)||nm(t[0])===nm(n)||(t[1]&&C[t[1]]&&(nm(C[t[1]].n)===nm(n)||(C[t[1]].n0&&nm(C[t[1]].n0)===nm(n))));return hit(H,a.home,a.homeName)&&hit(A,a.away,a.awayName);})());
+      miss.filter(a=>(a.mid||"").startsWith("arc:"+k.replace("/",":")+":")).forEach(a=>{const r=d.m.find(m=>m[2]===a.date&&m[4]!=null&&pair(d,m,a));
         if(r)up[a.id]=`${r[4]}–${r[5]}`;});}
+    // 1b) matcher loggade utan arkivlänk: leta i lagens säsonger (archive/teams.json). Loggade datum stämmer inte alltid
+    // (matcher flyttas, man loggar efter schemat), så en match upp till 14 dagar bort räknas om den är den enda med de lagen –
+    // finns flera krävs att datumet skiljer högst en dag. Ena laget måste stämma exakt, det andra får stämma löst
+    // ("Husqvarna" = "Husqvarna FF", "Ariana" = AFC Malmö via klubbens alias).
+    const core=x=>nm(x).replace(/\b(if|ff|ik|aik|bk|fc|sk|fk|gif|ifk|afc|sc|is|bois)\b/g," ").replace(/\s+/g," ").trim();
+    const loose=(t,id,n)=>{if(!t||!t[0])return false;const c=id&&C[id];
+      if(c&&(" "+nm([c.n,...(Array.isArray(c.a)?c.a:[c.a||""])].join(" "))+" ").includes(" "+nm(t[0])+" "))return true;const x=core(t[0]);return!!x&&x===core(n||(c&&c.n));};
+    const pick=(d,a)=>{const c=[];d.m.forEach(m=>{if(m[4]==null||!m[2])return;const dd=Math.abs(Date.parse(m[2])-Date.parse(a.date))/864e5;if(!(dd<=14))return;
+        const H=d.t[m[0]],A=d.t[m[1]],sh=hit(H,a.home,a.homeName),sa=hit(A,a.away,a.awayName);
+        if((sh||sa)&&(sh||loose(H,a.home,a.homeName))&&(sa||loose(A,a.away,a.awayName)))c.push({m,dd});});
+      if(c.length===1)return c[0];const n1=c.filter(x=>x.dd<=1);return n1.length===1?n1[0]:null;};
+    const rest=miss.filter(a=>!up[a.id]&&(C[a.home]||C[a.away]));
+    if(rest.length){let tm=null;try{tm=await arcLoad("archive/teams.json");}catch(e){}
+      if(tm){const need=new Map(),best={};rest.forEach(a=>{const y=+a.date.slice(0,4);need.set(a.id,[...new Set([...(tm[a.home]||[]),...(tm[a.away]||[])])].filter(k=>{const se=k.split("/")[1]||"",y0=+se.slice(0,4);return y0===y||(se.length>4&&y0===y-1);}));});
+        for(const k of [...new Set([...need.values()].flat())].slice(0,60)){let d;try{d=await arcLoad(`archive/${k}.json`);}catch(e){continue;}
+          rest.filter(a=>need.get(a.id).includes(k)).forEach(a=>{const r=pick(d,a);if(r&&(!best[a.id]||r.dd<best[a.id].dd))best[a.id]=r;});}
+        Object.entries(best).forEach(([id,r])=>{up[id]=`${r.m[4]}–${r.m[5]}`;});}}
     // 2) matchschemat
     if(typeof MATCHES!=="undefined")miss.filter(a=>!up[a.id]).forEach(a=>{const m=MATCHES.find(x=>x.score&&((a.mid&&x._id===a.mid)||(x.home===a.home&&x.away===a.away&&a.home&&(x.kickoff?dayKey(new Date(x.kickoff)):x.dateFrom)===a.date)));if(m){const sc=scoreOf(m);if(sc)up[a.id]=`${sc[0]}–${sc[1]}`;}});
   }finally{fillBusy=false;}
