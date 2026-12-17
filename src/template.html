@@ -3760,6 +3760,8 @@ document.addEventListener("click",e=>{document.querySelectorAll("details.nydots[
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("argrp"))return;if(!ARGRP)ARGRP=new Set();const c=d.dataset.argrp;if(d.open)ARGRP.add(c);else ARGRP.delete(c);const el=document.getElementById("mineBody");if(el)el.__h=null;},true);
 function addClubRow(id,label){return`<form class="addclub" data-addclub="${id}"><label class="fld" for="${id}-in">${$t("Lägg till klubb eller landslag")}<input id="${id}-in" list="allClubs" maxlength="80" placeholder="${$t("Sök klubb eller landslag")}"></label><button class="btn small" type="submit">${label}</button></form>`;}
 
+// samma lilla ruta som hjärtat på en match: var det sparades och var man hittar det
+function wishToast(adding,name){toast(adding?(name?$t("{0} sparad i Vill gå – du hittar den under Min fotboll",[name]):$t("Sparad i Vill gå – du hittar den under Min fotboll")):$t("Borttagen från Vill gå"),adding?"heart":"check");}
 function myClick(t){
   if(t.dataset.stcountry!==undefined){stCountry=t.dataset.stcountry;stLeague="";stOpen=null;renderMine();return;}
   if(t.dataset.stleague!==undefined){stLeague=t.dataset.stleague;stOpen=null;renderMine();return;}
@@ -3783,9 +3785,10 @@ function myClick(t){
   if(t.dataset.wmdone){const w=MY.wishMatches.find(x=>x.id===t.dataset.wmdone);if(!w)return;
     mutate(d=>{d.wishMatches=d.wishMatches.filter(x=>x.id!==w.id);if(!d.attended.some(a=>a.mid===w.id))d.attended.push({id:newId(),mid:w.id,home:w.home,away:w.away,homeName:w.homeName,awayName:w.awayName,date:w.kickoff?dayKey(new Date(w.kickoff)):(w.dateFrom||today()),score:null,note:"",venue:w.venue,city:w.city,country:w.country,comp:w.comp});});mySub="been";{const a=MY.attended.find(x=>x.mid===w.id);if(a&&!a.score)askScore(a.id);}return;}
   if(t.dataset.visit){const id=t.dataset.visit;mutate(d=>{if(d.visited[id])delete d.visited[id];else d.visited[id]={date:today()};});return;}
-  if(t.dataset.wishc){const id=t.dataset.wishc;mutate(d=>{d.wishClubs=d.wishClubs.includes(id)?d.wishClubs.filter(x=>x!==id):[...d.wishClubs,id];});return;}
+  if(t.dataset.wishc){const id=t.dataset.wishc,c=C[id],adding=!isWishC(id);mutate(d=>{d.wishClubs=d.wishClubs.includes(id)?d.wishClubs.filter(x=>x!==id):[...d.wishClubs,id];});
+    wishToast(adding,c?(isNat(c)?c.n:c.s||c.n):"");return;}
   if(t.dataset.wisha){arenas();const x=ARENA_RK.get(t.dataset.wisha);if(!x)return;const ids=x.clubs.map(c=>c.id),on=arenaWished(x),m=arenaMain(x);
-    mutate(d=>{d.wishClubs=on?d.wishClubs.filter(id=>!ids.includes(id)):(m&&!d.wishClubs.includes(m.id)?[...d.wishClubs,m.id]:d.wishClubs);});return;}
+    mutate(d=>{d.wishClubs=on?d.wishClubs.filter(id=>!ids.includes(id)):(m&&!d.wishClubs.includes(m.id)?[...d.wishClubs,m.id]:d.wishClubs);});wishToast(!on,x.s);return;}
   if(t.dataset.mymore){const k=t.dataset.mymore;MYMORE[k]+=k==="att"?20:10;renderMine();return;}
   if(t.dataset.myless){const k=t.dataset.myless;MYMORE[k]=MYBASE[k]||3;renderMine();const hd=[...document.querySelectorAll("#mineBody h3.sec, h3.sec")].find(x=>x.textContent.startsWith(k==="att"?"Matcher jag":k==="vis"?"Klubbar och":"Landslag jag"));if(hd)hd.scrollIntoView({block:"start"});return;}
   if(t.dataset.mydel){const k=t.dataset.mydel;if(!myConfirm[k]){myConfirm[k]=1;renderMine();setTimeout(()=>{if(myConfirm[k]){delete myConfirm[k];if(mode==="mine")renderMine();}},4000);return;}
