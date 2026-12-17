@@ -3487,5 +3487,20 @@
  "Tryck på hjärtat på ett landslag under fliken Landslag.": "Napauta sydäntä maajoukkueen kohdalla Maajoukkueet-välilehdellä.",
  "Två nya frågor: Arenan och Matchupplevelse. Delar flera lag arena räknas stämning, mat, matchupplevelse och pris för varje hemmalag för sig.": "Kaksi uutta kysymystä: Stadion ja Otteluelämys. Kun usea joukkue jakaa stadionin, tunnelma, ruoka, otteluelämys ja hinta lasketaan kullekin kotijoukkueelle erikseen.",
  "under ⋯ Mer. Där kan du också rapportera tillgänglighet.": "kohdasta ⋯ Lisää. Siellä voit myös ilmoittaa saavutettavuudesta.",
- "Välj ett favoritlag under Min fotboll, eller öppna en klubb och välj ⋯ Mer → Prenumerera i kalendern.": "Valitse suosikkijoukkue kohdassa Oma jalkapallo, tai avaa seura ja valitse ⋯ Lisää → Tilaa kalenteriin."
+ "Välj ett favoritlag under Min fotboll, eller öppna en klubb och välj ⋯ Mer → Prenumerera i kalendern.": "Valitse suosikkijoukkue kohdassa Oma jalkapallo, tai avaa seura ja valitse ⋯ Lisää → Tilaa kalenteriin.",
+ "{0} datum är ändrade": "{0} päivämäärää muutettu",
+ "Arkivet har ett annat datum för {n} match – se Min fotboll → Matcher": "Arkistossa on eri päivämäärä {n} ottelulle – katso Oma jalkapallo → Ottelut",
+ "Arkivet har ett annat datum för {n} match.": "Arkistossa on eri päivämäärä {n} ottelulle.",
+ "Arkivet har ett annat datum för {n} matcher – se Min fotboll → Matcher|pl": "Arkistossa on eri päivämäärä {n} ottelulle – katso Oma jalkapallo → Ottelut",
+ "Arkivet har ett annat datum för {n} matcher.|pl": "Arkistossa on eri päivämäärä {n} ottelulle.",
+ "Behåll": "Säilytä",
+ "Byt": "Vaihda",
+ "Byt alla": "Vaihda kaikki",
+ "Datumet är ändrat": "Päivämäärä muutettu",
+ "Din logg: {0} · Arkivet: {1}": "Lokisi: {0} · Arkisto: {1}",
+ "Du har inga arenor i Vill besöka än.": "Haluan käydä -listallasi ei ole vielä stadioneita.",
+ "Kontrollera datum": "Tarkista päivämäärät",
+ "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Otteluita siirretään joskus. Vaihda arkiston päivämäärään, jos se pitää paikkansa, niin tilastot ja listat ovat oikein.",
+ "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Napauta sydäntä stadionin tai seurakortin kohdalla, niin se tulee tähän.",
+ "Visar dina sparade arenor i alla länder.": "Näytetään tallentamasi stadionit kaikista maista."
 }

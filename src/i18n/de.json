@@ -3487,5 +3487,20 @@
  "Tryck på hjärtat på ett landslag under fliken Landslag.": "Tippe auf das Herz bei einem Nationalteam unter dem Reiter Nationalteams.",
  "Två nya frågor: Arenan och Matchupplevelse. Delar flera lag arena räknas stämning, mat, matchupplevelse och pris för varje hemmalag för sig.": "Zwei neue Fragen: Stadion und Spielerlebnis. Teilen sich mehrere Teams ein Stadion, zählen Stimmung, Essen, Spielerlebnis und Preis für jedes Heimteam einzeln.",
  "under ⋯ Mer. Där kan du också rapportera tillgänglighet.": "unter ⋯ Mehr. Dort kannst du auch Barrierefreiheit melden.",
- "Välj ett favoritlag under Min fotboll, eller öppna en klubb och välj ⋯ Mer → Prenumerera i kalendern.": "Wähle ein Lieblingsteam unter Mein Fußball oder öffne einen Verein und wähle ⋯ Mehr → Im Kalender abonnieren."
+ "Välj ett favoritlag under Min fotboll, eller öppna en klubb och välj ⋯ Mer → Prenumerera i kalendern.": "Wähle ein Lieblingsteam unter Mein Fußball oder öffne einen Verein und wähle ⋯ Mehr → Im Kalender abonnieren.",
+ "{0} datum är ändrade": "{0} Daten geändert",
+ "Arkivet har ett annat datum för {n} match – se Min fotboll → Matcher": "Das Archiv hat für {n} Spiel ein anderes Datum – siehe Mein Fußball → Spiele",
+ "Arkivet har ett annat datum för {n} match.": "Das Archiv hat für {n} Spiel ein anderes Datum.",
+ "Arkivet har ett annat datum för {n} matcher – se Min fotboll → Matcher|pl": "Das Archiv hat für {n} Spiele ein anderes Datum – siehe Mein Fußball → Spiele",
+ "Arkivet har ett annat datum för {n} matcher.|pl": "Das Archiv hat für {n} Spiele ein anderes Datum.",
+ "Behåll": "Behalten",
+ "Byt": "Ändern",
+ "Byt alla": "Alle ändern",
+ "Datumet är ändrat": "Datum geändert",
+ "Din logg: {0} · Arkivet: {1}": "Dein Log: {0} · Archiv: {1}",
+ "Du har inga arenor i Vill besöka än.": "Du hast noch keine Stadien unter „Will besuchen“.",
+ "Kontrollera datum": "Daten prüfen",
+ "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Spiele werden manchmal verlegt. Übernimm das Datum aus dem Archiv, wenn es stimmt, damit Statistik und Listen passen.",
+ "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Tippe auf das Herz bei einem Stadion oder einer Vereinskarte, dann erscheint es hier.",
+ "Visar dina sparade arenor i alla länder.": "Zeigt deine gespeicherten Stadien in allen Ländern."
 }
