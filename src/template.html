@@ -3720,7 +3720,7 @@ function renderMine(){showMyTab();
     const nTrip=freeIds?MY.wishMatches.filter(inTrip).length:0;
     const wm=MY.wishMatches.filter(w=>!inTrip(w)).slice().sort((a,b)=>(a.kickoff||a.dateFrom||"").localeCompare(b.kickoff||b.dateFrom||""));const now=Date.now();
     const wcN=MY.wishClubs.filter(id=>C[id]).length;const allEmpty=NY&&!wm.length&&!wcN&&!nTrip;
-    if(allEmpty)h+=`<div class="empty"><b>${$t("Inget sparat i Vill gå än")}</b><div>${$t("Tryck på hjärtat på en kommande match eller en arena, eller Vill besöka på ett klubb- eller landslagskort. Du kan också söka fram en klubb här nedanför.")}</div></div>`;
+    if(allEmpty)h+=`<div class="empty"><b>${$t("Inget sparat i Vill gå än")}</b><div>${$t("Tryck på hjärtat på en kommande match, ett klubb- eller landslagskort eller en arena. Du kan också söka fram en klubb här nedanför.")}</div></div>`;
     if(!allEmpty&&(!NY||wm.length))h+=`<h3 class="sec">${$t("Matcher jag vill gå på")}</h3>`;
     if(nTrip)h+=`<p class="hint">${$tn(nTrip,"1 match ligger i dina resor.","{n} matcher ligger i dina resor.")} <button class="link strong" data-gomytrips="1">${$t("Visa Mina resor")}</button></p>`;
     if(!allEmpty&&(!NY||wm.length))h+=wm.length?wm.slice(0,lim("wm",W3())).map(w0=>{const mv=wishMoves().find(x=>x.w.id===w0.id);const w=mv?{...w0,kickoff:mv.m.kickoff,dateFrom:null,dateTo:null}:w0;const past=w.kickoff&&Date.parse(w.kickoff)<now;const when=w.kickoff?$t("{0} kl {1}",[dayLong(dayKey(new Date(w.kickoff))),timeOf(w.kickoff)]):w.dateFrom?$t("spelas {0}",[rangeTxt(w)]):"";
@@ -3735,8 +3735,8 @@ function renderMine(){showMyTab();
       <div class="venue">${c.s?`<b class="wcclub">${esc(c.s)}</b> · `:""}${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(" · "))}</div>
       <div class="venue">${up?$t("Nästa hemmamatch: {0} mot {1}",[esc(up.kickoff?dayLabel(dayKey(new Date(up.kickoff)))+" "+timeOf(up.kickoff):rangeTxt(up)),esc(tnm(up,"away"))]):$t("Ingen hemmamatch i det inlagda schemat")}</div>
       <div class="pactions"><button class="link strong" data-teamview="${esc(id)}">${$t("Spelschema")}</button>${delBtn("wc",id)}</div></div></div>`;}).join("")}</div>${limBtns("wc",wc.length,W3())}`
-     :`<div class="empty">${$t("Tryck")} <b>${$t("Vill besöka")}</b> ${$t("på ett klubbkort eller hjärtat på en arena under Arenor. Du kan också söka fram en klubb här nedanför.")}</div>`;
-    if(!allEmpty&&(!NY||wn.length))h+=`<h3 class="sec">${$t("Landslag jag vill se")}</h3>`+(wn.length?`<div class="clist">${wn.slice(0,lim("wn",W3())).map(id=>{const c=C[id];return`<div class="citem"><div class="mmain"><button class="cname" data-open="${esc(id)}">${crest(id,c.n,22)}<span class="cnt">${esc(c.n)}${favStar(id)}</span></button><div class="venue">${esc([c.s,c.city].filter(Boolean).join(" · "))}</div><div class="pactions">${delBtn("wc",id)}</div></div></div>`;}).join("")}</div>${limBtns("wn",wn.length,W3())}`:`<div class="empty">${$t("Tryck")} <b>${$t("Vill besöka")}</b> ${$t("på ett landslag under fliken Landslag.")}</div>`);
+     :`<div class="empty">${$t("Tryck på hjärtat på ett klubbkort eller en arena under Arenor. Du kan också söka fram en klubb här nedanför.")}</div>`;
+    if(!allEmpty&&(!NY||wn.length))h+=`<h3 class="sec">${$t("Landslag jag vill se")}</h3>`+(wn.length?`<div class="clist">${wn.slice(0,lim("wn",W3())).map(id=>{const c=C[id];return`<div class="citem"><div class="mmain"><button class="cname" data-open="${esc(id)}">${crest(id,c.n,22)}<span class="cnt">${esc(c.n)}${favStar(id)}</span></button><div class="venue">${esc([c.s,c.city].filter(Boolean).join(" · "))}</div><div class="pactions">${delBtn("wc",id)}</div></div></div>`;}).join("")}</div>${limBtns("wn",wn.length,W3())}`:`<div class="empty">${$t("Tryck på hjärtat på ett landslag under fliken Landslag.")}</div>`);
     h+=addClubRow("wishClubAdd",NY?$t("Lägg till"):$t("Lägg till i Vill gå"));
   }else{h+=(NY?`<div class="chalhead"><button class="link strong" data-minehome="1"><span aria-hidden="true">‹</span> ${$t("Översikt")}</button><h2 class="name">${$t("Utmaningar och troféer")}</h2></div>`:"")+renderChallenges();}
   // samma innehåll som redan visas: rör inte sidan (annars laddas klubbmärken och kartor om och blinkar till)
@@ -4123,7 +4123,7 @@ function startRatings(db){ratingsNs=db;if(!db){ratingsState="none";return;}
 function renderTopRated(){if(ratingsState==="loading")return`<div class="empty">${$t("Hämtar betyg…")}</div>`;
   if(ratingsState!=="ready")return`<div class="empty">${$t("Betygen kan inte visas här. Öppna sidan inloggad på claude.ai.")}</div>`;
   const rows=arenas().map(x=>({s:x.s,rk:x.rk,clubs:x.clubs,city:x.city,country:x.c,a:arenaAgg(x)})).filter(x=>x.a.n>0).sort((p,q)=>(q.a.total??-1)-(p.a.total??-1)||q.a.n-p.a.n);
-  if(!rows.length)return`<div class="empty"><b>${$t("Inga arenor har betyg än.")}</b><div>${$t("Markera en klubb du besökt och tryck")} <b>${$t("Betygsätt arenan")}</b> ${$t("på klubbkortet. Där kan du också rapportera tillgänglighet.")}</div></div>`;
+  if(!rows.length)return`<div class="empty"><b>${$t("Inga arenor har betyg än.")}</b><div>${$t("Logga en match på arenan, öppna klubben och tryck")} <b>${$t("Betygsätt och lägg till fakta")}</b> ${$t("under ⋯ Mer. Där kan du också rapportera tillgänglighet.")}</div></div>`;
   return rows.map((x,i)=>{const s=ratingSummary(x.a);return`<article class="tip"><div class="tip-head"><h2 class="name">${x.a.total!=null?i+1+". ":""}${esc(x.s)}</h2><span class="meta">${$t("{0}, {1} · {2} betyg",[esc($t(x.city)),esc($t(x.country)),x.a.n])}</span></div>
     <div class="teams">${x.clubs.map(c=>`<button data-open="${esc(c.id)}">${crest(c.id,c.n,24)}${esc(c.n)}${favStar(c.id)}</button>`).join('<span class="vs">·</span>')}</div>${s.bars}${clubSplit(x)}${accDet(x.rk,s.acc)}</article>`;}).join("");}
 
@@ -6844,13 +6844,16 @@ function pollHtml(){const wk=isoWeek(new Date());const[q,opts]=POLLS[(wk.y*53+wk
     <p class="hint">${$t("{0} {1}{2}. Ny fråga varje måndag.",[tot,tot===1?$t("röst"):$t("röster"),mine!==null?$t(" · du har röstat"):wait?$t(" · hämtar rösterna…"):can?"":$t(" · logga in för att rösta")])}</p></article>`;}
 // nytt i appen
 const NEWS=[// [datum, rubrik, text, flik]. Nyheter äldre än ett halvår visas inte längre (se newsList).
+ ["2026-12-17",$t("Klubbar och arenor du vill besöka"),$t("Tryck på hjärtat på en arena eller ett klubbkort. Du hittar dem under Min fotboll → Vill gå, med nästa hemmamatch."),"arenor"],
+ ["2026-12-17",$t("Resultat och matcher du sett"),$t("Saknade resultat i din logg hämtas från arkivet, och under Sett på klubbkortet fäller du ut matcherna du sett med laget."),"mine"],
+ ["2026-12-16",$t("Arenabetyg per lag"),$t("Två nya frågor: Arenan och Matchupplevelse. Delar flera lag arena räknas stämning, mat, matchupplevelse och pris för varje hemmalag för sig."),"arenor"],
  ["2026-12-03",$t("Sök i tabeller"),$t("Skriv ett land, en serie eller ett lag under Tabeller så hittar du rätt tabell direkt, med laget markerat."),"tabell"],
  ["2026-12-02",$t("Tabellen på matchen"),$t("Öppna en ligamatch så ser du lagens placering och poäng, med en länk till hela tabellen."),"matcher"],
  ["2026-12-02",$t("Nytt utseende"),$t("Groundly ljus har fått mörkgröna menyer och samma rubriker som Biljetten. Under Utseende väljer du logga och mörk eller ljus menyrad."),"hem"],
  ["2026-12-02",$t("Sök på land"),$t("Skriv ett land under Klubbar eller Arenor så får du upp landets klubbar, serier och arenor."),"klubbar"],
  ["2026-12-01",$t("Populära resmål"),$t("Se vilka städer andra planerar fotbollsresor till."),"resa"],
  ["2026-11-29",$t("Fler serier och cuper"),$t("Nya serier i Österrike, Danmark, Norge, Skottland och Tyskland, fler cuper och liveresultat för landslag."),"matcher"],
- ["2026-10-26",$t("Ny logga och inställningar"),$t("Groundly har fått en ny logga. Under kugghjulet uppe till höger väljer du logga, utseende, notiser och hemort."),"hem"],
+ ["2026-10-26",$t("Ny logga och inställningar"),$t("Groundly har fått en ny logga. Under menyn uppe till höger → Inställningar väljer du logga, utseende, notiser och hemort."),"hem"],
  ["2026-10-23",$t("Påminnelser och notiser"),$t("Appen frågar om du var på matcher du ville gå på, och du ser när någon kommenterar eller gillar dina matchberättelser."),"hem"],
  ["2026-10-23",$t("Historiska tabeller"),$t("Välj säsong under Tabeller och se slutställningen ända tillbaka till 2016, till exempel Allsvenskan, Superettan och Ettan."),"tabell"],
  ["2026-10-23",$t("Sök lag i arkivet och din statistik"),$t("Hitta alla gamla matcher med ett lag direkt, och se din vinstprocent, målrikaste match och längsta resa under Min fotboll."),"mine"],
@@ -8003,7 +8006,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-calsub],[d
   if(t.dataset.calcopy){e.preventDefault();try{navigator.clipboard.writeText(t.dataset.calcopy).then(()=>toast($t("Länken är kopierad."),"check"),()=>prompt("",t.dataset.calcopy));}catch(x){prompt("",t.dataset.calcopy);}}});
 function remindSecHtml(){const favs=favList().filter(hasCal);
   return`<p class="hint" style="margin:0 0 6px">${$t("Lägg in dina lags matcher i kalendern, så missar du ingen.")}</p>
-   ${favs.length?`<div class="calsubs">${favs.map(id=>isCalSub(id)?`<button class="calsub on" data-calsub="${esc(id)}"><span>${OK} <b>${esc(C[id].n)}</b></span><small>${$t("Tillagd i din kalender")}</small></button>`:`<button class="calsub" data-calsub="${esc(id)}"><span>${ic("calendar")} <b>${esc(C[id].n)}</b></span><small>${$t("Lägg till i kalendern")}</small></button>`).join("")}</div>`:`<p class="meta" style="margin:0">${$t("Välj ett favoritlag under Min fotboll, eller öppna en klubb och välj Prenumerera i kalendern.")}</p>`}
+   ${favs.length?`<div class="calsubs">${favs.map(id=>isCalSub(id)?`<button class="calsub on" data-calsub="${esc(id)}"><span>${OK} <b>${esc(C[id].n)}</b></span><small>${$t("Tillagd i din kalender")}</small></button>`:`<button class="calsub" data-calsub="${esc(id)}"><span>${ic("calendar")} <b>${esc(C[id].n)}</b></span><small>${$t("Lägg till i kalendern")}</small></button>`).join("")}</div>`:`<p class="meta" style="margin:0">${$t("Välj ett favoritlag under Min fotboll, eller öppna en klubb och välj ⋯ Mer → Prenumerera i kalendern.")}</p>`}
    <div id="pushBox"></div>`;}
 // hemorten följer med till påminnelserna (för Helgens matcher nära dig); bara stad och koordinater
 window.groundlyHome=()=>{try{const h=homeLL();return h&&h.ll?{name:h.name,lat:h.ll[0],lng:h.ll[1]}:null;}catch(e){return null;}};
@@ -8045,13 +8048,13 @@ function render(){requestAnimationFrame(segFit);if(Date.now()<QUIET_UNTIL&&mode=
    :mode==="tabell"?`<div>${$t("Officiella tabeller och spelarstatistik hämtas varje natt från API-Football. Saknas en officiell tabell räknas den fram ur resultaten i appen och märks som uträknad; då ingår inte poängavdrag eller särskilda regler.")}</div>`
    :mode==="quiz"?`<div>${$t("Flaggorna kommer från flag-icons av Panayiotis Lipiridis (MIT-licens).")}</div>`
    :mode==="landslag"?`<div>${$t("Grundår avser förbundet. Flaggor från flag-icons av Panayiotis Lipiridis (MIT-licens).")}</div>`
-   :mode==="arenor"?`<div>${$t("Kapacitet enligt klubbdatan. Betyg och tillgänglighet kommer från besökare. Arenor som delas av flera klubbar visas en gång.")}</div>`
+   :mode==="arenor"?`<div>${$t("Kapacitet enligt klubbdatan. Betyg och tillgänglighet kommer från besökare. Arenor som delas av flera klubbar visas en gång, och där räknas stämning, mat, matchupplevelse och pris per hemmalag.")}</div>`
    :mode==="tips"?`<div>${$t("Urvalet och beskrivningarna är redaktionella tips. Nästa möte hämtas från det inlagda matchschemat.")}</div>`
    :mode==="hem"?`<div>${$t("Topplistorna visar bara antal, och bara för dem som inte valt bort det. Veckans match väljs bland derbyn, dina favoritlag, matcher i ditt land och nära din hemort och matcher som många vill gå på.")}</div>`
    :mode==="reportage"?`<div>${(PH()?$t("Matchberättelserna och bilderna syns för alla som kan öppna sidan. Var och en kan bara ändra och ta bort sina egna; sidans ägare kan dölja matchberättelser. Lägg inte upp bilder på andra personer utan att de vet om det."):$t("Matchberättelserna syns för alla som kan öppna sidan. Var och en kan bara ändra och ta bort sina egna; sidans ägare kan dölja matchberättelser."))} ${$t("Ser du något som inte hör hemma här, tryck Anmäl.")}</div>`
    :mode==="flode"?`<div>${$t("Här syns det som andra har delat: matchberättelser, kommentarer, forumtrådar, arenabetyg och matcher från dem som valt att visa sina matcher.")}</div>`
-   :mode==="mine"&&NY&&mySub!=="home"?"":mode==="mine"?`<div>${$t("Matcherna och listorna här syns bara för dig och följer med ditt claude.ai-konto.")}</div>`
-   :mode==="profil"?`<div>${$t("Det du skriver i forum och matchberättelser syns för alla. Dina loggade matcher syns bara om du slår på det här.")}</div>`
+   :mode==="mine"&&NY&&mySub!=="home"?"":mode==="mine"?`<div>${myState==="ready"&&MY.share?`${$t("Dina senaste matcher syns för andra.")} ${$t("Anteckningar, sällskap och Vill gå syns bara för dig.")}`:$t("Dina matcher och listor syns bara för dig.")} ${$t("Du ändrar det under Inställningar för communityn.")}</div>`
+   :mode==="profil"?`<div>${$t("Det du skriver i forum och matchberättelser syns för alla. Här väljer du om dina loggade matcher syns för andra.")}</div>`
    :mode==="forum"?`<div class="forumrules"><b>${$t("Forumregler")}</b><br>${$t("Håll god ton och hjälp varandra. Spam, hat, olagligt innehåll och personuppgifter om andra tas bort. Ser du något som inte hör hemma här, tryck Anmäl.")}</div><div>${$t("Inläggen syns för alla som kan öppna sidan. Var och en kan bara ändra och ta bort sina egna inlägg; moderatorerna kan dölja inlägg.")}</div>`
    :NY?"":`<div>${$t("Inläggen syns för alla som kan öppna sidan. Var och en kan bara ändra och ta bort sina egna inlägg; sidans ägare kan dölja inlägg.")}</div>`;
   if(CREST.on&&LOGO_IDS.length&&(!NY||["hem","matcher","tabell","klubbar"].includes(mode)))document.getElementById("foot").insertAdjacentHTML("beforeend",`<div>${$t("Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund.")}</div>`);

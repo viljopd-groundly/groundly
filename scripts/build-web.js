@@ -95,7 +95,6 @@ const swaps = [
    `<b>Logga in för att spara.</b><div>Dina matcher och klubbar sparas på ditt Groundly-konto, så att du når dem på alla dina enheter.</div><div style="margin-top:10px">${LOGIN}</div>`],
   [`Betygen kan inte visas här. Öppna sidan inloggad på claude.ai.`, `Betygen kunde inte hämtas.`],
   [`"Logga in på claude.ai för att skicka."`, `"Logga in för att skicka."`],
-  [`följer med ditt claude.ai-konto.`, `följer med ditt Groundly-konto.`],
   [`Be ägaren bjuda in dig så att du kan använda sidan.`, `Logga in och försök igen.`],
   [`I Claude-appen på mobilen öppnar Spara bild delningsmenyn, så du kan skicka bilden direkt till Instagram eller andra appar.`,
    `Bilden laddas ner som en fil. På mobilen kan du också hålla fingret på bilden för att dela den.`]
