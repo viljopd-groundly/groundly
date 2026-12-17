@@ -5588,7 +5588,12 @@ function commRow(c){const l=commLinks(c.id);
   const ask=myId&&canPost!==false?`<button class="btn small" data-forumask="${esc(c.id)}">${ic("chat")} ${$t("Ställ en fråga")}</button>`:"";
   return`<dt>${$t("Community")}</dt><dd>${items?`<ul class="commitems">${items}</ul>`:""}${(()=>{const acts=[canWriteRep()?`<button class="btn small" data-repnewclub="${esc(c.id)}">${ic("pencil")} ${l?$t("Skriv matchberättelse"):$t("Skriv den första matchberättelsen")}</button>`:"",ask.trim()].filter(Boolean).join("");
     return(l?`<button class="link strong commall" data-commclub="${esc(c.id)}">${$t("Visa allt om {0}",[esc(c.n)])} ›</button>`:items||acts?"":`<span class="meta">${$t("Ingen har skrivit om {0} än.",[esc(c.n)])}</span>`)+(acts?`<div class="commacts">${acts}</div>`:"");})()}</dd>`;}
-function commLine(m){const id=m.home&&C[m.home]?m.home:null;const l=id&&commLinks(id);return l?`<div class="commline">${ic("chat")} ${l}</div>`:"";}
+// på en match: bara matchberättelser om just den matchen (samma dag och ett av lagen). Klubbens övriga berättelser och
+// forumtrådar finns under Community i klubbkortet, annars stod "1 matchberättelse" på alla lagets hemmamatcher.
+function commLine(m){if(repState!=="ready"||!m||!mPast(m))return"";const d=matchDate(m),ids=[m.home,m.away].filter(Boolean);if(!d||!ids.length)return"";
+  const near=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||"")&&Math.abs(Date.parse(x)-Date.parse(d))<=864e5;// datumet i berättelsen får skilja en dag (tidszoner)
+  const rs=allReps().filter(r=>!r.draft&&ids.includes(r.club)&&near(r.date));if(!rs.length)return"";
+  return`<div class="commline">${ic("chat")} ${rs.length===1?`<button class="link strong" data-homerep="${esc(rs[0].key)}">${esc(dashSp(rs[0].title)||$t("Matchberättelse"))}</button>`:`<button class="link strong" data-repclub="${esc(rs[0].club)}">${$tn(rs.length,"{n} matchberättelse","{n} matchberättelser|pl")}</button>`}</div>`;}
 function repsFor(id){return repState==="ready"?allReps().filter(r=>r.club===id).length:0;}
 const canWriteRep=()=>!!(dbNs&&myId&&canRep!==false);
 // (användes i Mer-raden i klubbkortet; matchberättelserna syns nu under Community)
