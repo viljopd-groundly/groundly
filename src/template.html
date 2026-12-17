@@ -278,7 +278,7 @@ dd{overflow-wrap:anywhere}
 .rgrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;font-size:calc(13px*var(--fs));max-width:380px}
 .rgrid b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .rbar{display:block;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;min-width:40px}
-.wcclub{color:var(--fg);font-weight:700}.rfill{display:block;margin-top:8px;text-align:left}.rgrid .rall{margin-left:6px;font-size:.85em;color:var(--muted);white-space:nowrap}
+.wcclub{color:var(--fg);font-weight:600}.rfill{display:block;margin-top:8px;text-align:left}.rgrid .rall{margin-left:6px;font-size:.85em;color:var(--muted);white-space:nowrap}
 .rsplit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}.rsplit>.meta{flex-basis:100%}
 .rsplit button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:calc(13px*var(--fs));max-width:100%}
 .rsplit button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsplit b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}.rsplit small{color:var(--muted)}
@@ -3730,8 +3730,8 @@ function renderMine(){showMyTab();
      :`<div class="empty">${$t("Tryck")} <b>${$t("Vill gå")}</b> ${$t("på en kommande match under Matcher för att spara den här.")}</div>`;
     const wc=MY.wishClubs.filter(id=>C[id]&&!isNat(C[id]));const wn=MY.wishClubs.filter(id=>C[id]&&isNat(C[id]));
     if(!allEmpty&&(!NY||wc.length))h+=`<h3 class="sec">${$t("Klubbar och arenor jag vill besöka")}</h3>`;
-    if(!allEmpty&&(!NY||wc.length))h+=wc.length?`<div class="clist">${wc.slice(0,lim("wc",W3())).map(id=>{const c=C[id];const up=dbState==="ready"?upcomingFor(id).find(m=>m.home===id):null;return`<div class="citem"><div class="mmain"><button class="cname" data-open="${esc(id)}">${crest(id,c.n,30)}<span class="cnt">${esc(c.s||c.n)}</span></button>
-      <div class="venue">${c.s?`<b class="wcclub">${esc(c.n)}</b> · `:""}${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(" · "))}</div>
+    if(!allEmpty&&(!NY||wc.length))h+=wc.length?`<div class="clist">${wc.slice(0,lim("wc",W3())).map(id=>{const c=C[id];const up=dbState==="ready"?upcomingFor(id).find(m=>m.home===id):null;return`<div class="citem"><div class="mmain"><button class="cname" data-open="${esc(id)}">${crest(id,c.n,30)}<span class="cnt">${esc(c.n)}</span></button>
+      <div class="venue">${c.s?`<b class="wcclub">${esc(c.s)}</b> · `:""}${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(" · "))}</div>
       <div class="venue">${up?$t("Nästa hemmamatch: {0} mot {1}",[esc(up.kickoff?dayLabel(dayKey(new Date(up.kickoff)))+" "+timeOf(up.kickoff):rangeTxt(up)),esc(tnm(up,"away"))]):$t("Ingen hemmamatch i det inlagda schemat")}</div>
       <div class="pactions"><button class="link strong" data-teamview="${esc(id)}">${$t("Spelschema")}</button>${delBtn("wc",id)}</div></div></div>`;}).join("")}</div>${limBtns("wc",wc.length,W3())}`
      :`<div class="empty">${$t("Tryck")} <b>${$t("Vill besöka")}</b> ${$t("på ett klubbkort eller hjärtat på en arena under Arenor. Du kan också söka fram en klubb här nedanför.")}</div>`;
