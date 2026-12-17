@@ -278,7 +278,7 @@ dd{overflow-wrap:anywhere}
 .rgrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;font-size:calc(13px*var(--fs));max-width:380px}
 .rgrid b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .rbar{display:block;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;min-width:40px}
-.rgrid .rall{margin-left:6px;font-size:.85em;color:var(--muted);white-space:nowrap}
+.rfill{display:block;margin-top:8px;text-align:left}.rgrid .rall{margin-left:6px;font-size:.85em;color:var(--muted);white-space:nowrap}
 .rsplit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}.rsplit>.meta{flex-basis:100%}
 .rsplit button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:calc(13px*var(--fs));max-width:100%}
 .rsplit button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsplit b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}.rsplit small{color:var(--muted)}
@@ -4064,13 +4064,17 @@ function accHtml(id){const c=C[id];const s=ratingSummary(arenaAgg(c));
 document.addEventListener("click",e=>{const t=e.target.closest("[data-accmore],#accClose,#accOv");if(!t)return;if(t.id==="accOv"&&e.target!==t)return;
   if(t.dataset.accmore){const o=document.getElementById("accOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",accHtml(t.dataset.accmore));return;}
   const o=document.getElementById("accOv");if(o)o.remove();});
+const listAnd=l=>{try{return new Intl.ListFormat(LANG,{type:"conjunction"}).format(l);}catch(e){return l.join(", ");}};
 // delad arena: raden Arenan räknar alla lag, stämning, mat, matchupplevelse, pris och totalen bara lagets hemmamatcher
 function sharedWith(c){const x=clubArena(c);if(!arenaShared(x))return"";const oth=x.clubs.filter(o=>o.id!==c.id).map(o=>o.n);
   return`<div class="meta">${$t("{0} delas med {1}.",[esc(c.s),esc(oth.slice(0,2).join(", ")+(oth.length>2?` +${oth.length-2}`:""))])}</div>`;}
 function ratingRow(c){if(!c.s)return"";const a=arenaAgg(c);const s=ratingSummary(a);
   const body=a.shared?`${s.bars}<div class="meta">${a.n?$tn(a.n,"Från {n} besökare när {0} spelar hemma.","Från {n} besökare när {0} spelar hemma.|pl",[esc(c.n)]):$t("Inga betyg än när {0} spelar hemma.",[esc(c.n)])+(canRate(c)?"":$t(" Har du loggat en hemmamatch med dem här kan du betygsätta."))}</div>${sharedWith(c)}`
    :s.bars?`${s.bars}<div class="meta">${$t("{0} {1} betygsatt {2}",[a.n,a.n===1?$t("besökare har"):$t("besökare har|pl"),esc(c.s)])}</div>`:`<span class="meta">${$t("Inga betyg än.")}${canRate(c)?"":$t(" Har du loggat en match här kan du betygsätta arenan.")}</span>`;
-  return`<dt>${$t("Arenabetyg")}</dt><dd>${body}</dd>
+  // mitt betyg saknar frågor (t.ex. Arenan och Matchupplevelse, som kom till i dec 2026): visa vilka och låt mig fylla i dem
+  const mine=myRating(c),gap=mine?RCATS.filter(([k])=>!(+mine[k]>=1)).map(([,l])=>l):[];
+  const fill=gap.length&&gap.length<RCATS.length?`<button type="button" class="link rfill" data-rate="${esc(c.id)}">${$t("Lägg till ditt betyg för {0}",[esc(listAnd(gap))])} ›</button>`:"";
+  return`<dt>${$t("Arenabetyg")}</dt><dd>${body}${fill}</dd>
   <dt>${$t("Tillgänglighet")}</dt><dd><div class="accs">${s.wc||`<span class="acc">${$t("Rullstolsplatser")}<small>${$t("ingen uppgift")}</small></span>`}<button class="mini" data-accmore="${esc(c.id)}">${$t("Mer tillgänglighetsinfo")}</button></div></dd>`;}
 function ratingPill(c){if(!c.s||ratingsState!=="ready")return"";const a=arenaAgg(c);return a.total!=null?`<span class="pill ec">${STAR(1)} ${dec(a.total)}</span>`:"";}
 function rateButton(c){if(!canRate(c))return"";return`<button class="btn small" data-rate="${esc(c.id)}">${myRating(c)?$t("Ändra betyg och fakta"):$t("Betygsätt och lägg till fakta")}</button>`;}
