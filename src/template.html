@@ -1180,7 +1180,7 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .card.cc .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .card.cc .ctxt{flex:1;min-width:0}
 .card.cc .cside{flex-direction:column;align-items:flex-end;justify-content:center;gap:0;margin-left:8px;align-self:stretch}
-.card.cc .favtog{width:34px;height:28px;margin-right:-4px}.card.cc .cside.ccright{flex-direction:row;align-items:center;gap:10px;align-self:center}
+.cside.ccright.cxside{display:flex;flex-direction:row;align-items:center;gap:12px;align-self:center}.cxside .nyheart.cch,.cxside .ccok{width:40px;height:40px}.cxside .nyheart.cch svg{width:18px;height:18px}.card.cc .favtog{width:34px;height:28px;margin-right:-4px}.card.cc .cside.ccright{flex-direction:row;align-items:center;gap:10px;align-self:center}
 .ccright .nyheart.cch{position:relative;top:auto;right:auto;width:34px;height:34px;border-width:1px;flex:none}.ccright .nyheart.cch svg{width:16px;height:16px}.ccright .nyheart.cch::after{content:"";position:absolute;inset:-6px}
 .ccok{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;flex:none;color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}.ccok .ic,.ccok svg{width:17px;height:17px}
 .crate.ccrt{display:flex;flex-direction:column;align-items:center;line-height:1.1;margin:0}.crate.ccrt b{font-size:calc(15px*var(--fs))}.crate.ccrt small{font-size:calc(9px*var(--fs));text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
@@ -2270,12 +2270,13 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
   const tog=!(isAi||c.user);const tot=tog&&c.s&&ratingsState==="ready"?arenaAgg(c).total:null;const rate=tot!=null?`<span class="crate" title="${esc($t("Arenabetyg"))}">${$t("Betyg")} <b>${dec(tot)}</b></span>`:"";
   const cr=crest(crestSrc(c.id)||!pr?c.id:base.id,shownName,sel?56:38);
   const stars=`${tog?"":favStar(c.id)}${pr&&!isW(c)&&isFav(pr)?favStar(pr):""}`;
+  // till höger, i både stängt och öppet kort: arenabetyget och, inloggad, samma runda hjärta som på Matcher (Vill besöka);
+  // har man sett klubben räcker en grön bock
+  const st=tog&&myState==="ready"&&C[c.id]?seenOf(c.id):null,wished=st&&isWishC(c.id);
+  const seenT=st&&st.n?(st.n===1?$t("Sett 1 match"):$t("Sett {0} matcher",[st.n])):"";
+  const mark=st?(st.n?`<span class="ccok" role="img" aria-label="${esc(seenT)}" title="${esc(seenT)}">${OK}</span>`:`<button type="button" class="nyheart cch" data-wishc="${esc(c.id)}" aria-pressed="${!!wished}" aria-label="${esc(wished?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}" title="${esc($t("Vill besöka arenan"))}">${ic("heart",wished?"on":"")}</button>`):"";
   if(!sel){const meta=(isNat(c)?[c.conf||"",cityLbl(c)]:[cityLbl(c)||$t(c.c),c.l?lgT(c.l):""]).filter(Boolean).join(" · ");
     const tag=isAi?`<span class="ccb">${$t("Svar från Claude")}</span>`:c.user?`<span class="ccb w">${$t("Föreslagen")}</span>`:"";
-    // till höger: arenabetyget och, inloggad, samma runda hjärta som på Matcher (Vill besöka); har man sett klubben räcker en grön bock
-    const st=tog&&myState==="ready"&&C[c.id]?seenOf(c.id):null,wished=st&&isWishC(c.id);
-    const seenT=st&&st.n?(st.n===1?$t("Sett 1 match"):$t("Sett {0} matcher",[st.n])):"";
-    const mark=st?(st.n?`<span class="ccok" role="img" aria-label="${esc(seenT)}" title="${esc(seenT)}">${OK}</span>`:`<button type="button" class="nyheart cch" data-wishc="${esc(c.id)}" aria-pressed="${!!wished}" aria-label="${esc(wished?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}" title="${esc($t("Vill besöka arenan"))}">${ic("heart",wished?"on":"")}</button>`):"";
     const rt=tot!=null?`<span class="crate ccrt" title="${esc($t("Arenabetyg"))}"><b>${dec(tot)}</b><small>${$t("Betyg")}</small></span>`:"";
     return`<div class="card cc${tog?" lfav":""}" role="button" tabindex="0" aria-expanded="false" data-club="${esc(c.id)}"><div class="main crow">${tog?favTog(c.id):""}${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc(meta)}</div></div><div class="cside ccright">${rt}${mark}${tag}</div></div></div>`;}
   const up=isAi?[]:upcomingFor(c.id),m=up[0];
@@ -2284,7 +2285,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
   const pills=(c.l==="U21-landslag"?`<span class="pill ec">U21</span>`:"")+(isAi?`<span class="pill ai">${$t("Svar från Claude")}</span>`:"")+(c.user?`${c.l?`<span class="pill lg">${esc(c.l)}</span>`:""}<span class="pill">${$t("Föreslagen av en användare")}</span>`:"")+(isAi?"":(tog?"":clubMyPills(c,tog)+ratingPill(c)));
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   let h=`<div class="card sel cx${tog?" lfav":""}" role="button" tabindex="0" aria-expanded="true" data-club="${esc(c.id)}">
-   <div class="main crow">${tog?favTog(c.id):""}${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}</div></div>${tog&&tot!=null?`<div class="cside">${tot!=null?`<span class="crate cxr" title="${esc($t("Arenabetyg"))}"><b>${dec(tot)}</b><small>${$t("Betyg")}</small></span>`:""}</div>`:""}</div>
+   <div class="main crow">${tog?favTog(c.id):""}${cr}<div class="ctxt"><p class="name">${esc(shownName)}${stars}</p><div class="meta">${esc([cityLbl(c),$t(c.c)].filter(Boolean).join(", "))}</div></div>${tog&&(tot!=null||mark)?`<div class="cside ccright cxside">${tot!=null?`<span class="crate cxr" title="${esc($t("Arenabetyg"))}"><b>${dec(tot)}</b><small>${$t("Betyg")}</small></span>`:""}${mark}</div>`:""}</div>
    ${pills?`<div class="pills">${pills}</div>`:""}
    ${pr?`<div class="cteams" role="group" aria-label="${$t("Lag")}"><button type="button" data-cteam="${esc(isW(c)?pr:c.id)}" aria-pressed="${!isW(c)}">${$t("Herr")}</button><button type="button" data-cteam="${esc(isW(c)?c.id:pr)}" aria-pressed="${isW(c)}">${$t("Dam")}</button></div>`:""}
    ${showT?`<div class="cxtiles" style="--n:${Math.max(2,tiles.length)}">${tiles.map(([v,l])=>`<div class="cxtile"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}${(()=>{// spelschema och tabell direkt under rutorna, lika breda, så att de alltid är nära till hands
@@ -2294,7 +2295,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
    <dl class="detail">
     ${(()=>{if(isAi||myState!=="ready"||!C[c.id])return"";const s=seenOf(c.id);return row($t("Sett"),s.n?seenList(c,s):`<button type="button" class="cxl no" data-logmatch="${esc(c.id)}">${NO}${$t("Inte sett än")}</button>`);})()}
     ${c.l?row($t("Serie"),esc(lgT(c.l))+(c.t?$t(" (nivå {0})",[c.t]):"")+(!isAi&&!c.v?` <span class="meta">${$t("– senast kända")}</span>`:"")):""}
-    ${c.s?row($t("Hemmaarena"),esc(c.s)+(!isAi&&myState==="ready"&&C[c.id]?`<span class="cxarena">${isVisited(c.id)?`<span class="cxl ok">${OK}${$t("Besökt")}</span>`:`<button type="button" class="cxl wish" data-wishc="${esc(c.id)}" aria-pressed="${isWishC(c.id)}" title="${esc(isWishC(c.id)?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}">${ic("heart",isWishC(c.id)?"on":"")}${$t("Vill besöka")}</button>`}</span>`:"")):c.l==="U21-landslag"?row($t("Hemmaarena"),$t("Varierande arenor runt om i landet")):""}
+    ${c.s?row($t("Hemmaarena"),esc(c.s)+(!isAi&&myState==="ready"&&C[c.id]&&(isVisited(c.id)||(st&&st.n))?`<span class="cxarena">${isVisited(c.id)?`<span class="cxl ok">${OK}${$t("Besökt")}</span>`:`<button type="button" class="cxl wish" data-wishc="${esc(c.id)}" aria-pressed="${isWishC(c.id)}" title="${esc(isWishC(c.id)?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}">${ic("heart",isWishC(c.id)?"on":"")}${$t("Vill besöka")}</button>`}</span>`:"")):c.l==="U21-landslag"?row($t("Hemmaarena"),$t("Varierande arenor runt om i landet")):""}
     ${c.f&&!showT?row($t("Grundad"),`<span class="num">${c.f}</span>`):""}${c.cap&&!showT?row($t("Kapacitet"),`${fmtCap(c.cap)} ${$t("platser")}`):""}
     ${c.nick?row($t("Smeknamn"),esc(c.nick)):""}
     ${c.h&&c.h.length?row($t("Meriter"),`<ul>${c.h.map(x=>`<li>${esc($tp(x))}</li>`).join("")}</ul>`):""}
