@@ -4450,7 +4450,8 @@ function featClick(t){
   if(t.dataset.wishall){const ms=t.dataset.wishall.split(",").map(matchById).filter(Boolean);if(!ms.length)return;const all=ms.every(m=>isWishM(m._id));
     mutate(d=>{d.wishMatches=all?d.wishMatches.filter(w=>!ms.some(m=>m._id===w.id)):[...d.wishMatches,...ms.filter(m=>!isWishM(m._id)).map(slim)];});return;}
   if(t.dataset.rate){const id=t.dataset.rate;const c=C[id];if(!c)return;const mine=myRating(c)||myArenaFacts(c);rateDraft=mine?JSON.parse(JSON.stringify({...mine,acc:mine.acc||{},tr:mine.tr||{},tk:mine.tk||{}})):{acc:{},tr:{},tk:{}};rateOpen=id;rateMsg="";rateDelConfirm=false;
-    openClubCard(id);if(mode!=="klubbar"){setMode("klubbar");window.scrollTo({top:0});}else renderClubs();return;}
+    // betygsrutan ligger längre ner i kortet: skrolla dit så man ser att den öppnats
+    openClubCard(id);if(mode!=="klubbar")setMode("klubbar");else renderClubs();scrollToCard(".rate-ed");return;}
   if(t.dataset.rstar){const[k,n]=t.dataset.rstar.split(":");rateDraft[k]=rateDraft[k]===+n?null:+n;
     // uppdatera bara knapparna – att rita om hela listan fick sidan att hoppa upp
     t.parentElement.querySelectorAll("[data-rstar]").forEach(b=>{const m=+b.dataset.rstar.split(":")[1];b.setAttribute("aria-checked",String(rateDraft[k]===m));b.innerHTML=STAR(m<=(rateDraft[k]||0));});return;}
