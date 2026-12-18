@@ -2871,7 +2871,6 @@
  "Sök lag, stad eller serie": "Search team, city, league",
  "Sök land, klubb eller arena": "Search country, club or ground",
  "Ny design": "New design",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje vecka och sparas privat.": "Everything is stored with Google Firebase. Google may process data outside the EU/EEA, for example in the US, under Google's data protection terms. The app's owner has technical access to the database for operations and backups, but does not use it to read your log. A backup is taken every week and stored privately.",
  "Knapparna Hotell, Resa, Arenaturer och Saker att göra går till Booking.com, Omio och GetYourGuide. En del av dem är annonslänkar: bokar du via dem kan Groundly få provision, utan att det kostar dig något extra. När du lämnar appen gäller deras villkor och integritetspolicy. Biljetter köper du alltid hos klubben.": "The Hotel, Travel, Stadium tours and Things to do buttons go to Booking.com, Omio and GetYourGuide. Some of them are affiliate links: if you book through them, Groundly may earn a commission at no extra cost to you. Once you leave the app, their terms and privacy policies apply. Tickets are always bought from the club.",
  "Felrapporter": "Error reports",
  "Om något går fel i appen skickas en anonym felrapport: vad som gick fel, vilken sida du var på, appens version och vilken webbläsare eller telefon du använder. Den kopplas inte till ditt konto.": "If something goes wrong in the app, an anonymous error report is sent: what went wrong, which page you were on, the app version and which browser or phone you use. It is not linked to your account.",
@@ -3534,5 +3533,6 @@
  "Kontrollera datum": "Check dates",
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Matches are sometimes moved. Switch to the archive's date if it's right, so your stats and lists are correct.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Tap the heart on a ground or a club card and it will show up here.",
- "Visar dina sparade arenor i alla länder.": "Showing your saved grounds in all countries."
+ "Visar dina sparade arenor i alla länder.": "Showing your saved grounds in all countries.",
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Everything is stored with Google Firebase. Google may process data outside the EU/EEA, for example in the US, under Google's data protection terms. The app's owner has technical access to the database for operations and backups, but does not use it to read your log. A backup is taken every night and stored privately."
 }

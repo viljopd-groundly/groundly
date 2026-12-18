@@ -2838,7 +2838,6 @@
  "Sök lag, stad eller serie": "Leita að liði, borg eða deild",
  "Sök land, klubb eller arena": "Leita að landi, félagi, velli",
  "Ny design": "Ný hönnun",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje vecka och sparas privat.": "Allt er geymt hjá Google Firebase. Google getur unnið með gögn utan ESB/EES, til dæmis í Bandaríkjunum, samkvæmt persónuverndarskilmálum Google. Eigandi appsins hefur tæknilegan aðgang að gagnagrunninum vegna reksturs og afrita en notar hann ekki til að lesa skráninguna þína. Afrit er tekið í hverri viku og geymt í einrúmi.",
  "Knapparna Hotell, Resa, Arenaturer och Saker att göra går till Booking.com, Omio och GetYourGuide. En del av dem är annonslänkar: bokar du via dem kan Groundly få provision, utan att det kostar dig något extra. När du lämnar appen gäller deras villkor och integritetspolicy. Biljetter köper du alltid hos klubben.": "Hnapparnir Hótel, Ferð, Vallarferðir og Afþreying vísa á Booking.com, Omio og GetYourGuide. Sumir þeirra eru auglýsingatenglar: ef þú bókar í gegnum þá getur Groundly fengið þóknun án aukakostnaðar fyrir þig. Þegar þú ferð úr appinu gilda skilmálar þeirra og persónuverndarstefna. Miða kaupir þú alltaf hjá félaginu.",
  "Felrapporter": "Villuskýrslur",
  "Om något går fel i appen skickas en anonym felrapport: vad som gick fel, vilken sida du var på, appens version och vilken webbläsare eller telefon du använder. Den kopplas inte till ditt konto.": "Ef eitthvað fer úrskeiðis í appinu er send nafnlaus villuskýrsla: hvað fór úrskeiðis, á hvaða síðu þú varst, útgáfa appsins og hvaða vafra eða síma þú notar. Hún tengist ekki aðganginum þínum.",
@@ -3502,5 +3501,6 @@
  "Kontrollera datum": "Athugaðu dagsetningar",
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Leikir eru stundum færðir. Skiptu yfir í dagsetningu safnsins ef hún er rétt, þá verða tölfræðin og listarnir réttir.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Ýttu á hjartað á velli eða klúbbspjaldi og þá birtist hann hér.",
- "Visar dina sparade arenor i alla länder.": "Sýnir vistuðu vellina þína í öllum löndum."
+ "Visar dina sparade arenor i alla länder.": "Sýnir vistuðu vellina þína í öllum löndum.",
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Allt er geymt hjá Google Firebase. Google getur unnið með gögn utan ESB/EES, til dæmis í Bandaríkjunum, samkvæmt persónuverndarskilmálum Google. Eigandi appsins hefur tæknilegan aðgang að gagnagrunninum vegna reksturs og afrita en notar hann ekki til að lesa skráninguna þína. Afrit er tekið á hverri nóttu og geymt í einrúmi."
 }
