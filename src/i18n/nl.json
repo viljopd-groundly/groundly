@@ -3502,5 +3502,12 @@
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Wedstrijden worden soms verplaatst. Neem de datum uit het archief over als die klopt, dan kloppen je statistieken en lijsten.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Tik op het hartje bij een stadion of een clubkaart, dan komt het hier.",
  "Visar dina sparade arenor i alla länder.": "Je opgeslagen stadions in alle landen.",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Alles wordt opgeslagen bij Google Firebase. Google kan gegevens ook buiten de EU/EER verwerken, bijvoorbeeld in de VS, volgens de gegevensbeschermingsvoorwaarden van Google. De eigenaar van de app heeft technische toegang tot de database voor beheer en back-ups, maar gebruikt die niet om je logboek te lezen. Elke nacht wordt een back-up gemaakt en privé bewaard."
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Alles wordt opgeslagen bij Google Firebase. Google kan gegevens ook buiten de EU/EER verwerken, bijvoorbeeld in de VS, volgens de gegevensbeschermingsvoorwaarden van Google. De eigenaar van de app heeft technische toegang tot de database voor beheer en back-ups, maar gebruikt die niet om je logboek te lezen. Elke nacht wordt een back-up gemaakt en privé bewaard.",
+ "{0} finns redan bland dina lag": "{0} staat al bij je teams",
+ "{0} är tillagt bland dina lag": "{0} toegevoegd aan je teams",
+ "Dina favoritlag": "Je favoriete teams",
+ "Lägg till ett lag till": "Nog een team toevoegen",
+ "Ta bort {0}": "{0} verwijderen",
+ "Välj dina favoritlag": "Kies je favoriete teams",
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Kies je teams en je woonplaats, dan toont de startpagina je wedstrijden en wedstrijden bij jou in de buurt. Geen account nodig."
 }

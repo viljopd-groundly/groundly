@@ -3502,5 +3502,12 @@
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Kamper flyttes av og til. Bytt til arkivets dato hvis den stemmer, så blir statistikk og lister riktige.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Trykk på hjertet på en arena eller et klubbkort, så havner den her.",
  "Visar dina sparade arenor i alla länder.": "Viser de lagrede arenaene dine i alle land.",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Alt lagres hos Google Firebase. Google kan behandle data også utenfor EU/EØS, for eksempel i USA, i henhold til Googles personvernvilkår. Appens eier har teknisk tilgang til databasen for drift og sikkerhetskopier, men bruker den ikke til å lese loggen din. Det tas en sikkerhetskopi hver natt, som lagres privat."
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Alt lagres hos Google Firebase. Google kan behandle data også utenfor EU/EØS, for eksempel i USA, i henhold til Googles personvernvilkår. Appens eier har teknisk tilgang til databasen for drift og sikkerhetskopier, men bruker den ikke til å lese loggen din. Det tas en sikkerhetskopi hver natt, som lagres privat.",
+ "{0} finns redan bland dina lag": "{0} er allerede et av lagene dine",
+ "{0} är tillagt bland dina lag": "{0} er lagt til blant lagene dine",
+ "Dina favoritlag": "Favorittlagene dine",
+ "Lägg till ett lag till": "Legg til et lag til",
+ "Ta bort {0}": "Fjern {0}",
+ "Välj dina favoritlag": "Velg favorittlagene dine",
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Velg lagene dine og hjemstedet ditt, så viser startsiden kampene dine og kamper nær deg. Du trenger ingen konto."
 }

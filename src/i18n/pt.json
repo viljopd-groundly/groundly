@@ -3502,5 +3502,12 @@
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Às vezes os jogos são remarcados. Use a data do arquivo se estiver certa, assim suas estatísticas e listas ficam corretas.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Toque no coração de um estádio ou de um cartão de clube e ele aparece aqui.",
  "Visar dina sparade arenor i alla länder.": "Mostrando seus estádios salvos em todos os países.",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Tudo é armazenado no Google Firebase. O Google pode tratar dados também fora da UE/EEE, por exemplo nos EUA, de acordo com seus termos de proteção de dados. O dono do app tem acesso técnico ao banco de dados para operação e backups, mas não o usa para ler seu registro. Toda noite é feito um backup guardado de forma privada."
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Tudo é armazenado no Google Firebase. O Google pode tratar dados também fora da UE/EEE, por exemplo nos EUA, de acordo com seus termos de proteção de dados. O dono do app tem acesso técnico ao banco de dados para operação e backups, mas não o usa para ler seu registro. Toda noite é feito um backup guardado de forma privada.",
+ "{0} finns redan bland dina lag": "{0} já está entre seus times",
+ "{0} är tillagt bland dina lag": "{0} adicionado aos seus times",
+ "Dina favoritlag": "Seus times favoritos",
+ "Lägg till ett lag till": "Adicionar outro time",
+ "Ta bort {0}": "Remover {0}",
+ "Välj dina favoritlag": "Escolha seus times favoritos",
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Escolha seus times e sua cidade, e a página inicial mostra seus jogos e jogos perto de você. Não precisa de conta."
 }

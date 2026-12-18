@@ -3534,5 +3534,12 @@
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Matches are sometimes moved. Switch to the archive's date if it's right, so your stats and lists are correct.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Tap the heart on a ground or a club card and it will show up here.",
  "Visar dina sparade arenor i alla länder.": "Showing your saved grounds in all countries.",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Everything is stored with Google Firebase. Google may process data outside the EU/EEA, for example in the US, under Google's data protection terms. The app's owner has technical access to the database for operations and backups, but does not use it to read your log. A backup is taken every night and stored privately."
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Everything is stored with Google Firebase. Google may process data outside the EU/EEA, for example in the US, under Google's data protection terms. The app's owner has technical access to the database for operations and backups, but does not use it to read your log. A backup is taken every night and stored privately.",
+ "{0} finns redan bland dina lag": "{0} is already one of your teams",
+ "{0} är tillagt bland dina lag": "{0} added to your teams",
+ "Dina favoritlag": "Your favourite teams",
+ "Lägg till ett lag till": "Add another team",
+ "Ta bort {0}": "Remove {0}",
+ "Välj dina favoritlag": "Choose your favourite teams",
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Pick your teams and your home town, and the home page shows your matches and matches near you. No account needed."
 }

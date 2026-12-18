@@ -278,7 +278,7 @@ dd{overflow-wrap:anywhere}
 .rgrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;font-size:calc(13px*var(--fs));max-width:380px}
 .rgrid b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .rbar{display:block;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;min-width:40px}
-.wcclub{color:var(--fg);font-weight:600}.datefix .dfrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.datefix .dfrow>div:first-child{flex:1;min-width:0}.datefix .dfrow small{display:block;color:var(--muted)}.datefix .dfbtns{display:flex;gap:6px;flex:none}.rfill{display:block;margin-top:8px;text-align:left}.rgrid .rall{margin-left:6px;font-size:.85em;color:var(--muted);white-space:nowrap}
+.wcclub{color:var(--fg);font-weight:600}.datefix .dfrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.datefix .dfrow>div:first-child{flex:1;min-width:0}.datefix .dfrow small{display:block;color:var(--muted)}.datefix .dfbtns{display:flex;gap:6px;flex:none}.obchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.obchip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:calc(14px*var(--fs));max-width:100%}.obchip>span:not(.crest){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.obchip button{all:unset;cursor:pointer;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--muted)}.obchip button svg{width:12px;height:12px}.obchip button:focus-visible{outline:2px solid var(--accent)}.rfill{display:block;margin-top:8px;text-align:left}.rgrid .rall{margin-left:6px;font-size:.85em;color:var(--muted);white-space:nowrap}
 .rsplit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}.rsplit>.meta{flex-basis:100%}
 .rsplit button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:calc(13px*var(--fs));max-width:100%}
 .rsplit button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsplit b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}.rsplit small{color:var(--muted)}
@@ -7132,22 +7132,27 @@ document.addEventListener("submit",e=>{if(e.target.classList&&e.target.classList
 
 // ---------- kom igång ----------
 let OBSKIP=false;try{OBSKIP=store.get("fk-obskip")==="1";}catch(e){}
+// steg 1 i Kom igång: man kan välja flera lag direkt. Valda lag visas som etiketter (× tar bort), fältet finns kvar tills det är fullt.
+let obActive=false;// har man valt lag i rutan nu stannar den kvar tills man trycker Klar, så man hinner lägga till fler
+function obFavStep(){const f=favList(),full=f.length>=MAXFAV;
+  const chips=f.length?`<div class="obchips">${f.map(id=>`<span class="obchip">${crest(id,C[id].n,20)}<span>${esc(C[id].n)}</span><button type="button" data-obunfav="${esc(id)}" aria-label="${esc($t("Ta bort {0}",[C[id].n]))}">${NO}</button></span>`).join("")}</div>`:"";
+  return chips+(full?"":`<form class="homeform" id="obFav"><label class="fld" for="obFavIn">${f.length?$t("Lägg till ett lag till"):$t("Lag")}<input id="obFavIn" list="allClubs" maxlength="80" placeholder="${$t("Sök ditt lag")}"></label><button class="btn small primary" type="submit">${f.length?$t("Lägg till"):$t("Spara")}</button></form>`);}
 function onboardHtml(){if(myState==="none")return guestObHtml();if(myState!=="ready"||MY.onboarded)return"";const s1=favList().length>0,s2=!!homeTown,s3=MY.attended.length>0;
-  const step=(n,done,title,body)=>`<div class="obstep${done?" done":""}"><span class="obn">${done?OK:n}</span><div class="mmain"><b>${title}</b>${done?"":body}</div></div>`;
+  const step=(n,done,title,body,always)=>`<div class="obstep${done?" done":""}"><span class="obn">${done?OK:n}</span><div class="mmain"><b>${title}</b>${done&&!always?"":body}</div></div>`;
   return`<article class="tip onboard"><div class="sechead"><h2 class="name">${$t("Kom igång med Groundly")}</h2><button class="link" data-obskip="1">${s1&&s2&&s3?$t("Stäng"):$t("Hoppa över")}</button></div>
     <p class="meta">${$t("Tre snabba steg så blir startsidan och Min fotboll din egen.")} <button class="link strong" data-obex="1" aria-expanded="${obEx}">${obEx?$t("Dölj exemplet"):$t("Se hur det kan se ut")}</button></p>
     ${obEx?exampleHtml():""}
-    ${step(1,s1,$t("Välj ditt favoritlag"),`<form class="homeform" id="obFav"><label class="fld" for="obFavIn">${$t("Lag")}<input id="obFavIn" list="allClubs" maxlength="80" placeholder="${$t("Sök ditt lag")}"></label><button class="btn small primary" type="submit">${$t("Spara")}</button></form>`)}
+    ${step(1,s1,s1?$t("Dina favoritlag"):$t("Välj dina favoritlag"),obFavStep(),true)}
     ${step(2,s2,$t("Ange din hemort"),`<form class="homeform" id="obHome"><label class="fld" for="obHomeIn">${$t("Ort")}<input id="obHomeIn" list="cities" maxlength="60" placeholder="${$t("t.ex. Jönköping")}"></label><button class="btn small primary" type="submit">${$t("Spara")}</button>${locBtn()}</form>`)}
     ${step(3,s3,$t("Logga matcher du har sett"),`<div class="actions"><button class="btn small primary" data-oblog="arc">${$t("Hitta i arkivet")}</button><button class="btn small" data-oblog="add">${$t("Lägg till match")}</button></div><p class="hint">${$t("Arkivet har tusentals matcher med resultat – Allsvenskan, Superettan och Ettan från 2016, Premier League ända från 1992. Sök på ditt lag.")}</p>`)}
     ${s1&&s2&&s3?`<p><b>${$t("Klart!")}</b> ${$t("Nu fylls startsidan, topplistor och Min fotboll på med dina matcher.")}</p>`:""}</article>`;}
 // Besökare utan konto: två snabba frågor (lag och hemort) så att startsidan visar ditt lag och matcher nära dig direkt.
 // Svaren sparas i telefonen; laget flyttas till kontot vid inloggning. Rutan försvinner när båda är klara eller man hoppar över.
-function guestObHtml(){if(OBSKIP)return"";const s1=favList().length>0,s2=!!homeTown;if(s1&&s2)return"";
-  const step=(n,done,title,body)=>`<div class="obstep${done?" done":""}"><span class="obn">${done?OK:n}</span><div class="mmain"><b>${title}</b>${done?"":body}</div></div>`;
-  return`<article class="tip onboard"><div class="sechead"><h2 class="name">${$t("Gör Groundly till ditt")}</h2><button class="link" data-obskip="1">${$t("Hoppa över")}</button></div>
-    <p class="meta">${$t("Välj ditt lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.")}</p>
-    ${step(1,s1,s1?$t("{0} är ditt lag",[esc(C[favList()[0]].n)]):$t("Välj ditt favoritlag"),`<form class="homeform" id="obFav"><label class="fld" for="obFavIn">${$t("Lag")}<input id="obFavIn" list="allClubs" maxlength="80" placeholder="${$t("Sök ditt lag")}"></label><button class="btn small primary" type="submit">${$t("Spara")}</button></form>`)}
+function guestObHtml(){if(OBSKIP)return"";const s1=favList().length>0,s2=!!homeTown;if(s1&&s2&&!obActive)return"";
+  const step=(n,done,title,body,always)=>`<div class="obstep${done?" done":""}"><span class="obn">${done?OK:n}</span><div class="mmain"><b>${title}</b>${done&&!always?"":body}</div></div>`;
+  return`<article class="tip onboard"><div class="sechead"><h2 class="name">${$t("Gör Groundly till ditt")}</h2><button class="link${s1&&s2?" strong":""}" data-obskip="1">${s1&&s2?$t("Klar"):$t("Hoppa över")}</button></div>
+    <p class="meta">${$t("Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.")}</p>
+    ${step(1,s1,s1?$t("Dina favoritlag"):$t("Välj dina favoritlag"),obFavStep(),true)}
     ${step(2,s2,s2?$t("Hemort: {0}",[esc(homeTown)]):$t("Ange din hemort"),`<form class="homeform" id="obHome"><label class="fld" for="obHomeIn">${$t("Ort")}<input id="obHomeIn" list="cities" maxlength="60" placeholder="${$t("t.ex. Jönköping")}"></label><button class="btn small primary" type="submit">${$t("Spara")}</button>${locBtn()}</form>`)}</article>`;}
 // exempel på hur Min fotboll ser ut efter en säsong (påhittade siffror, tydligt märkt)
 let obEx=false;
@@ -7169,13 +7174,15 @@ function mineOvExHtml(){const tile=(n,l,sub)=>`<div class="mynum"><b class="num"
     <div class="obrow"><span class="meta">${$t("Min statistik")}</span><b>${$t("52 % hemmasegrar · 3,1 mål per match")}</b><span class="meta">${$t("rest ca 4 800 km · vanligaste matchdag lördag")}</span></div>
     <div class="obrow"><span class="meta">${$t("Nästa utmaning")}</span><b>${$t("11 av 16 arenor i Ettan Södra")}</b><span class="meta">${$t("karta över alla arenor du besökt, troféer och arenapass")}</span></div></div>`;}
 function mineGuestEx(){return`<article class="tip mineex"><h2 class="name">${$t("Så här kan Min fotboll se ut")}</h2><p class="meta">${$t("Logga matcherna du ser – på plats eller på tv – så fylls statistik, arenor och utmaningar på av sig själv.")}</p>${mineOvExHtml()}<div class="actions"><button class="btn primary" data-glogin="up">${$t("Skapa konto – gratis")}</button></div></article>`;}
-const isObBtn=t=>t.dataset.obskip||t.dataset.oblog||t.dataset.obex;
-function obClick(t){if(t.dataset.obex){obEx=!obEx;render();return;}if(t.dataset.obskip){if(myState!=="ready"){OBSKIP=true;try{store.set("fk-obskip","1");}catch(e){}render();return;}mutate(d=>{d.onboarded=true;});return;}
+const isObBtn=t=>t.dataset.obskip||t.dataset.oblog||t.dataset.obex||t.dataset.obunfav;
+function obClick(t){if(t.dataset.obunfav){const id=t.dataset.obunfav;obActive=true;if(myState!=="ready"){saveLocFav(LOCFAV.filter(x=>x!==id));syncIntro();render();}else mutate(d=>{d.favs=(d.favs||[]).filter(x=>x!==id);});return;}if(t.dataset.obex){obEx=!obEx;render();return;}if(t.dataset.obskip){if(myState!=="ready"){OBSKIP=true;try{store.set("fk-obskip","1");}catch(e){}render();return;}mutate(d=>{d.onboarded=true;});return;}
   if(t.dataset.oblog==="add"){openLogMatch(null,null);return;}
   if(t.dataset.oblog==="arc"){mySub="been";setMode("mine");setTimeout(()=>document.getElementById("arcOpen")?.click(),60);return;}}
 document.addEventListener("submit",e=>{if(e.target.id==="obFav"){e.preventDefault();if(!document.getElementById("obFavIn").value.trim()){toast($t("Skriv namnet på ditt lag"));document.getElementById("obFavIn").focus();return;}const id=clubIdFromName(document.getElementById("obFavIn").value);
     if(!id||isNat(C[id])){toast($t("Hittade ingen klubb med det namnet."));return;}
-    if(myState!=="ready"){saveLocFav([...new Set([...LOCFAV,id])]);syncIntro();render();}else mutate(d=>{d.favs=[...new Set([...(d.favs||[]),id])].slice(0,MAXFAV);});toast($t("{0} är ditt favoritlag",[C[id].n]),"star");}
+    const had=favList().length;if(favList().includes(id)){toast($t("{0} finns redan bland dina lag",[C[id].n]));return;}obActive=true;
+    if(myState!=="ready"){saveLocFav([...new Set([...LOCFAV,id])]);syncIntro();render();}else mutate(d=>{d.favs=[...new Set([...(d.favs||[]),id])].slice(0,MAXFAV);});
+    toast(had?$t("{0} är tillagt bland dina lag",[C[id].n]):$t("{0} är ditt favoritlag",[C[id].n]),"star");}
   if(e.target.id==="obHome"){e.preventDefault();const v=document.getElementById("obHomeIn").value.trim().slice(0,60);if(!v){toast($t("Skriv en ort först"));document.getElementById("obHomeIn").focus();return;}homeTown=v;store.set("fk-home",v);pushHomeSync();render();}});
 
 

@@ -3502,5 +3502,12 @@
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "A veces se cambian los partidos de fecha. Usa la fecha del archivo si es correcta, así tus estadísticas y listas cuadran.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Toca el corazón de un estadio o de la ficha de un club y aparecerá aquí.",
  "Visar dina sparade arenor i alla länder.": "Mostrando tus estadios guardados de todos los países.",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Todo se guarda en Google Firebase. Google puede tratar datos también fuera de la UE/EEE, por ejemplo en EE. UU., según sus condiciones de protección de datos. El propietario de la app tiene acceso técnico a la base de datos para el funcionamiento y las copias de seguridad, pero no lo usa para leer tu registro. Cada noche se hace una copia de seguridad que se guarda de forma privada."
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Todo se guarda en Google Firebase. Google puede tratar datos también fuera de la UE/EEE, por ejemplo en EE. UU., según sus condiciones de protección de datos. El propietario de la app tiene acceso técnico a la base de datos para el funcionamiento y las copias de seguridad, pero no lo usa para leer tu registro. Cada noche se hace una copia de seguridad que se guarda de forma privada.",
+ "{0} finns redan bland dina lag": "{0} ya está entre tus equipos",
+ "{0} är tillagt bland dina lag": "{0} añadido a tus equipos",
+ "Dina favoritlag": "Tus equipos favoritos",
+ "Lägg till ett lag till": "Añadir otro equipo",
+ "Ta bort {0}": "Quitar {0}",
+ "Välj dina favoritlag": "Elige tus equipos favoritos",
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Elige tus equipos y tu ciudad, y la portada mostrará tus partidos y partidos cerca de ti. No necesitas cuenta."
 }

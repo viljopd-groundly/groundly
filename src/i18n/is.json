@@ -3502,5 +3502,12 @@
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Leikir eru stundum færðir. Skiptu yfir í dagsetningu safnsins ef hún er rétt, þá verða tölfræðin og listarnir réttir.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Ýttu á hjartað á velli eða klúbbspjaldi og þá birtist hann hér.",
  "Visar dina sparade arenor i alla länder.": "Sýnir vistuðu vellina þína í öllum löndum.",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Allt er geymt hjá Google Firebase. Google getur unnið með gögn utan ESB/EES, til dæmis í Bandaríkjunum, samkvæmt persónuverndarskilmálum Google. Eigandi appsins hefur tæknilegan aðgang að gagnagrunninum vegna reksturs og afrita en notar hann ekki til að lesa skráninguna þína. Afrit er tekið á hverri nóttu og geymt í einrúmi."
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Allt er geymt hjá Google Firebase. Google getur unnið með gögn utan ESB/EES, til dæmis í Bandaríkjunum, samkvæmt persónuverndarskilmálum Google. Eigandi appsins hefur tæknilegan aðgang að gagnagrunninum vegna reksturs og afrita en notar hann ekki til að lesa skráninguna þína. Afrit er tekið á hverri nóttu og geymt í einrúmi.",
+ "{0} finns redan bland dina lag": "{0} er nú þegar eitt af liðunum þínum",
+ "{0} är tillagt bland dina lag": "{0} bætt við liðin þín",
+ "Dina favoritlag": "Uppáhaldsliðin þín",
+ "Lägg till ett lag till": "Bæta við öðru liði",
+ "Ta bort {0}": "Fjarlægja {0}",
+ "Välj dina favoritlag": "Veldu uppáhaldsliðin þín",
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Veldu liðin þín og heimabæinn þinn, þá sýnir forsíðan leikina þína og leiki nálægt þér. Enginn aðgangur þarf."
 }

@@ -3502,5 +3502,12 @@
  "Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.": "Otteluita siirretään joskus. Vaihda arkiston päivämäärään, jos se pitää paikkansa, niin tilastot ja listat ovat oikein.",
  "Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.": "Napauta sydäntä stadionin tai seurakortin kohdalla, niin se tulee tähän.",
  "Visar dina sparade arenor i alla länder.": "Näytetään tallentamasi stadionit kaikista maista.",
- "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Kaikki tallennetaan Google Firebaseen. Google voi käsitellä tietoja myös EU:n/ETA:n ulkopuolella, esimerkiksi Yhdysvalloissa, Googlen tietosuojaehtojen mukaisesti. Sovelluksen omistajalla on tekninen pääsy tietokantaan ylläpitoa ja varmuuskopioita varten, mutta hän ei käytä sitä lokisi lukemiseen. Varmuuskopio otetaan joka yö ja säilytetään yksityisesti."
+ "Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.": "Kaikki tallennetaan Google Firebaseen. Google voi käsitellä tietoja myös EU:n/ETA:n ulkopuolella, esimerkiksi Yhdysvalloissa, Googlen tietosuojaehtojen mukaisesti. Sovelluksen omistajalla on tekninen pääsy tietokantaan ylläpitoa ja varmuuskopioita varten, mutta hän ei käytä sitä lokisi lukemiseen. Varmuuskopio otetaan joka yö ja säilytetään yksityisesti.",
+ "{0} finns redan bland dina lag": "{0} on jo joukkueidesi joukossa",
+ "{0} är tillagt bland dina lag": "{0} lisätty joukkueisiisi",
+ "Dina favoritlag": "Suosikkijoukkueesi",
+ "Lägg till ett lag till": "Lisää vielä joukkue",
+ "Ta bort {0}": "Poista {0}",
+ "Välj dina favoritlag": "Valitse suosikkijoukkueesi",
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Valitse joukkueesi ja kotipaikkasi, niin etusivu näyttää ottelusi ja lähelläsi pelattavat ottelut. Tiliä ei tarvita."
 }
