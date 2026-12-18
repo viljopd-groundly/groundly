@@ -5984,7 +5984,7 @@ function wishGoHtml(){if(myState!=="ready"||dbState!=="ready")return"";const ids
     .sort((a,b)=>(a.m?mTs(a.m):Infinity)-(b.m?mTs(b.m):Infinity)||C[a.id].n.localeCompare(C[b.id].n,LANG)).slice(0,4);
   const row=({id,m})=>{const c=C[id];const when=m?$t("Nästa: {0} {1} mot {2}",[dayLabel(dayKey(new Date(m.kickoff))),timeOf(m.kickoff),tnm(m,"away")]):$t("Ingen hemmamatch i det inlagda schemat");
     return`<button class="nyt" ${m&&m._id?`data-mopen="${esc(m._id)}"`:`data-open="${esc(id)}"`}>${crest(id,c.n,36)}<div><b>${esc(c.n)}</b><small>${esc([c.s,when].filter(Boolean).join(" · "))}</small></div><b class="nytgo" aria-hidden="true">›</b></button>`;};
-  return`<article class="tip nyteams"><div class="sechead"><h2 class="name">${$t("Vill besöka")}</h2>${ids.length>rows.length||ids.length>1?`<button class="link strong" data-gowish="1">${$t("Visa alla")}</button>`:""}</div>${rows.map(row).join("")}</article>`;}
+  return`<article class="tip nyteams nywish"><div class="sechead"><h2 class="name">${$t("Vill besöka")}</h2>${ids.length>rows.length||ids.length>1?`<button class="link strong" data-gowish="1">${$t("Visa alla")}</button>`:""}</div>${rows.map(row).join("")}</article>`;}
 // testversionen: dina lag med nästa match
 function myTeamsHtml(){if(myState==="loading")return"";const fl=favList();if(!fl.length)return"";const now=Date.now();
   const rows=fl.slice(0,4).map(id=>{const nx=dbState==="ready"?MATCHES.filter(m=>(m.home===id||m.away===id)&&m.kickoff&&Date.parse(m.kickoff)>now-2*36e5).sort(sortM)[0]:null;const opp=nx?(nx.home===id?tnm(nx,"away"):tnm(nx,"home")):"";
@@ -6235,7 +6235,7 @@ function homeMasonry(el){if(innerWidth<1024)return;const kids=[...el.children];e
     // fast plats: Veckans match till vänster, Din säsong till höger och Dina lag under den
     if(k.matches(".hero")){heroPend=false;cols[0].appendChild(k);continue;}
     if(k.matches(".season")){cols[1].appendChild(k);if(teamsPend){cols[1].appendChild(teamsPend);teamsPend=null;}continue;}
-    if(k.matches(".nyteams")&&kids.some(x=>x.matches&&x.matches(".season"))){if(kids.some(x=>x.matches&&x.matches(".season")&&!x.parentNode))teamsPend=k;else cols[1].appendChild(k);continue;}
+    if(k.matches(".nyteams:not(.nywish)")&&kids.some(x=>x.matches&&x.matches(".season"))){if(kids.some(x=>x.matches&&x.matches(".season")&&!x.parentNode))teamsPend=k;else cols[1].appendChild(k);continue;}
     const h0=cols[0].offsetHeight,h1=cols[1].offsetHeight;(h0||h1?(h0<=h1?cols[0]:cols[1]):heroPend&&!cols[1].children.length?cols[1]:(cols[0].children.length<=cols[1].children.length?cols[0]:cols[1])).appendChild(k);}
   if(teamsPend&&cols)cols[1].appendChild(teamsPend);
   // en spalt tom (t.ex. Veckans match när Din säsong inte visas i december, eller helgtipsen ensamma): rutan får hela bredden i stället för en tom halva
