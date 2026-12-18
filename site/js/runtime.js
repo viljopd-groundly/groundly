@@ -76,10 +76,10 @@ async function boot() {
     if (!F.increment || /^(localhost|127\.)/.test(location.hostname) && !window.GROUNDLY_FIREBASE_BASE) return;
     const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
     const d = {}; for (const [k, n] of Object.entries(counts)) if (Number.isInteger(n) && n > 0 && n < (k.startsWith("fs_") ? 100000 : 1000)) d[k] = F.increment(n);
-    // fs_r/fs_w skrivs för sig, så att övrig statistik inte går förlorad om databasreglerna inte har uppdaterats än
-    const fsk = {}; for (const k of ["fs_r", "fs_w"]) if (d[k]) { fsk[k] = d[k]; delete d[k]; }
-    if (Object.keys(d).length) await F.setDoc(F.doc(fs, "usage", day), d, { merge: true });
-    if (Object.keys(fsk).length) try { await M_setDoc(F.doc(fs, "usage", day), fsk, { merge: true }); } catch (e) {}
+    // allt i en skrivning (den räknas själv i fs_w vid nästa sändning); nekas den skickas resten utan fs_r/fs_w
+    if (!Object.keys(d).length) return;
+    try { await F.setDoc(F.doc(fs, "usage", day), d, { merge: true }); }
+    catch (e) { const rest = { ...d }; delete rest.fs_r; delete rest.fs_w; if (Object.keys(rest).length && Object.keys(rest).length < Object.keys(d).length) await F.setDoc(F.doc(fs, "usage", day), rest, { merge: true }); else throw e; }
   };
 
   // anonyma felrapporter: vad som gick fel, var och i vilken version – utan användar-id (se reportErr i appen)
@@ -97,7 +97,10 @@ async function boot() {
     await F.setDoc(F.doc(fs, coll, id), { [field]: F.increment(delta), ...(F.serverTimestamp ? { _u: F.serverTimestamp() } : {}) }, { merge: true });
   };
   // räknarna (Vill gå per match, resmål per månad) finns i meta/cache (byggs varannan timme); sedan läses bara de som ändrats
-  const cntBase = async () => { try { const idx = await cacheIndex(); const c = idx && idx.cnt; return c && c.at && Date.now() - Date.parse(c.at) < 8 * 36e5 ? c : null; } catch (e) { return null; } };
+  // räknarna ligger också i ett eget litet dokument (meta/cnt), så att appen slipper läsa hela kopian för dem
+  let cntP = null;
+  const cntDoc = () => cntP || (cntP = (async () => { try { const s = await F.getDoc(F.doc(fs, "meta", "cnt")); return s.exists() ? s.data() : null; } catch (e) { return null; } })());
+  const cntBase = async () => { try { let c = await cntDoc(); if (!c || !c.at) { const idx = await cacheIndex(); c = idx && idx.cnt; } return c && c.at && Date.now() - Date.parse(c.at) < 8 * 36e5 ? c : null; } catch (e) { return null; } };
   const cntDelta = async (coll, at) => (await F.getDocs(F.query(F.collection(fs, coll), F.where("_u", ">", F.Timestamp.fromMillis(Date.parse(at)))))).docs;
   window.groundlyWishTop = async n => {
     try { const c = await cntBase(); if (c && c.w) { const o = { ...c.w }; (await cntDelta("wishcnt", c.at)).forEach(d => { const v = d.data().n; if (v > 0) o[d.id] = v; else delete o[d.id]; }); return o; } } catch (e) {}
@@ -175,25 +178,90 @@ async function boot() {
     if (!e || !e.at) return null;
     try {
       let j = e.j;
-      if (!j && e.parts > 0) { const ps = await Promise.all(Array.from({ length: e.parts }, (_, i) => F.getDoc(F.doc(fs, "meta", `cache-${name}-${i}`)))); if (ps.some(p => !p.exists())) return null; j = ps.map(p => p.data().j || "").join(""); }
+      if (!j && e.parts > 0) { const ps = await Promise.all(Array.from({ length: e.parts }, (_, i) => F.getDoc(F.doc(fs, "meta", `cache-${name}-${i}`)))); if (ps.some(p => !p.exists() || (e.pat && p.data().at !== e.pat))) return null; j = ps.map(p => p.data().j || "").join(""); }
       return { at: e.at, docs: JSON.parse(j || "{}") };
     } catch (e2) { return null; }
   }
-  // senast kända innehåll sparas i webbläsaren och visas direkt vid nästa start, medan det färska hämtas (högst ~1,5 MB per samling)
-  const LKEY = n => "gl-cc-" + n;
+  // >>> sparad kopia + ändringslogg
+  // Senast kända innehåll sparas i telefonen (IndexedDB): serverns kopia med tiden då den gällde (at), och för sig
+  // de ändringar appen sett efter den tiden (<namn>#d). Båda visas direkt vid nästa start; bara serverns kopia byggs vidare på,
+  // så att resultatet alltid blir exakt detsamma som om hela kopian lästs. Är kopian högst en vecka gammal hämtar appen sedan bara ändringarna efter den tiden
+  // (litet index meta/cache2 + ändringsdokumenten meta/cs-*) i stället för hela kopian. Annars, eller om något saknas,
+  // läses hela kopian som förut. Utan IndexedDB används localStorage som förut (då alltid hela kopian).
+  const LKEY = n => "gl-cc-" + n;   // äldre format (bara innehållet); tas bort när kopian finns i IndexedDB
+  let idbP = null;
+  const idb = () => idbP || (idbP = new Promise(res => {
+    const t = setTimeout(() => res(null), 3000);
+    try { const r = indexedDB.open("groundly-cache", 1);
+      r.onupgradeneeded = () => { try { r.result.createObjectStore("c"); } catch (e) {} };
+      r.onsuccess = () => { clearTimeout(t); res(r.result); }; r.onerror = () => { clearTimeout(t); res(null); }; r.onblocked = () => { clearTimeout(t); res(null); };
+    } catch (e) { clearTimeout(t); res(null); }
+  }));
+  const applyCh = (docs, ch) => { const m = { ...docs }; for (const [id, x] of Object.entries(ch || {})) { if (x === 0) delete m[id]; else m[id] = x; } return m; };
+  async function localGet(name) {
+    const d = await idb();
+    if (d) { const [v, w] = await Promise.all([name, name + "#d"].map(k => new Promise(res => { try { const q = d.transaction("c").objectStore("c").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } })));
+      if (v && typeof v.j === "string") { try { const docs = JSON.parse(v.j); let view = docs;
+        if (w && w.at === v.at && typeof w.j === "string") view = applyCh(docs, JSON.parse(w.j));
+        return { at: v.at || null, docs, view }; } catch (e) {} } }
+    try { const raw = localStorage.getItem(LKEY(name)); if (raw) { const docs = JSON.parse(raw); return { at: null, docs, view: docs }; } } catch (e) {}
+    return null;
+  }
   const asSnap = m => { const docs = Object.entries(m).map(([id, d]) => ({ id, exists: true, data: () => JSON.parse(JSON.stringify(d)) })); return { size: docs.length, empty: !docs.length, docs }; };
-  const lsT = {};
-  function keepLocal(name, m) { clearTimeout(lsT[name]); lsT[name] = setTimeout(() => { try { const j = JSON.stringify(m); if (j.length < 1.5e6) localStorage.setItem(LKEY(name), j); else localStorage.removeItem(LKEY(name)); } catch (e) {} }, 1500); }
+  // base = { at, docs } (serverns kopia; skrivs en gång per start), ch = ändringar efter base.at ({ id: dokument | 0 })
+  const lsT = {}, baseSaved = {};
+  function keepLocal(name, base, ch) {
+    clearTimeout(lsT[name]);
+    lsT[name] = setTimeout(() => idb().then(d => {
+      try {
+        if (!d) { const j = JSON.stringify(applyCh(base.docs, ch)); if (j.length < 1.5e6) localStorage.setItem(LKEY(name), j); else localStorage.removeItem(LKEY(name)); return; }
+        const t = d.transaction("c", "readwrite"), st = t.objectStore("c");
+        if (baseSaved[name] !== base) { baseSaved[name] = base; const j = JSON.stringify(base.docs); if (j.length < 2e7) st.put({ at: base.at || null, j }, name); else st.delete(name); }
+        st.put({ at: base.at || null, j: JSON.stringify(ch || {}) }, name + "#d");
+        t.oncomplete = () => { try { localStorage.removeItem(LKEY(name)); } catch (e) {} };
+      } catch (e) {}
+    }), 1500);
+  }
+  let c2P = null;
+  const cache2 = () => c2P || (c2P = (async () => {
+    if (!CAN_DELTA || window.GROUNDLY_NOCACHE || window.GROUNDLY_NOSEG) return null;
+    try { const s = await F.getDoc(F.doc(fs, "meta", "cache2")); const x = s.exists() ? s.data() : null; return x && x.v === 1 && x.at && x.from0 && Array.isArray(x.segs) ? x : null; } catch (e) { return null; }
+  })());
+  const segP = {};
+  const segLoad = s => segP[s.k] || (segP[s.k] = (async () => {
+    const ps = await Promise.all(Array.from({ length: s.parts || 1 }, (_, i) => F.getDoc(F.doc(fs, "meta", `${s.k}-${i}`))));
+    if (ps.some(p => !p.exists() || p.data().at !== s.to)) throw new Error("ändringar saknas");
+    return JSON.parse(ps.map(p => p.data().j || "").join(""));
+  })());
+  // den sparade kopian framförd till cache2.at med ändringsloggen, eller null (då läses hela kopian)
+  async function fromLocal(name, L) {
+    if (!L || !L.at || !L.docs) return null;
+    const c2 = await cache2(); if (!c2) return null;
+    const x = Date.parse(L.at);
+    if (!(x >= Date.parse(c2.from0) && x <= Date.parse(c2.at))) return null;
+    const need = c2.segs.filter(s => Date.parse(s.to) > x);
+    // välj det billigaste: ändringarna eller hela kopian (en läsning räknas som ~7 kB nedladdning, ungefär lika stor del av gratiskvoten)
+    if (Number.isFinite(c2.fb) && Number.isFinite(c2.fp)) { const cost = (n, b) => n + b / 7000; if (cost(need.reduce((a, s) => a + (s.parts || 1), 0), need.reduce((a, s) => a + (s.b || 0), 0)) > cost(c2.fp, c2.fb)) return null; }
+    try {
+      const all = await Promise.all(need.map(segLoad));
+      let docs = L.docs; for (const ch of all) if (ch && ch[name]) docs = applyCh(docs, ch[name]);
+      return { at: c2.at, docs };
+    } catch (e) { return null; }
+  }
+  // <<< sparad kopia + ändringslogg
   function cached(name, ref, next, onErr, full) {
     let off = null, dead = false, fresh = false;
-    try { const raw = localStorage.getItem(LKEY(name)); if (raw) { const m = JSON.parse(raw); setTimeout(() => { if (!dead && !fresh) next(asSnap(m)); }, 0); } } catch (e) {}
-    const next2 = s => { fresh = true; try { const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); keepLocal(name, m); } catch (e) {} next(s); };
+    const Lp = localGet(name).catch(() => null);
+    Lp.then(L => { if (L && !dead && !fresh) next(asSnap(L.view)); });
+    const next2 = s => { fresh = true; try { const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); keepLocal(name, { at: null, docs: m }, null); } catch (e) {} next(s); };
     (async () => {
-      const base = await cacheBase(name);
+      let base = null;
+      try { base = await fromLocal(name, await Lp); } catch (e) { base = null; }
+      if (!base) base = await cacheBase(name);
       if (dead) return;
       if (!base) { off = full(next2); return; }
-      const emit = delta => { const m = { ...base.docs }; for (const [id, d] of Object.entries(delta)) { if (d && d._gone) delete m[id]; else m[id] = clean(d); }
-        fresh = true; keepLocal(name, m); next(asSnap(m)); };
+      const emit = delta => { const ch = {}; for (const [id, d] of Object.entries(delta)) ch[id] = d && d._gone ? 0 : clean(d);
+        const m = applyCh(base.docs, ch); fresh = true; keepLocal(name, base, ch); next(asSnap(m)); };
       emit({});
       const q = F.query(ref, F.where("_u", ">", F.Timestamp.fromMillis(Date.parse(base.at))));
       off = F.onSnapshot(q, s => { const delta = {}; s.docs.forEach(d => { delta[d.id] = d.data(); }); emit(delta); },

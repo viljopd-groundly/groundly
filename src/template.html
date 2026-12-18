@@ -2034,10 +2034,14 @@ try{history.scrollRestoration="manual";}catch(e){}
 const USAGE_KEYS=new Set(["fs_r","fs_w","ref_direct", "ref_search", "ref_meta", "ref_reddit", "ref_x", "ref_sf", "ref_pages", "ref_other", "src_fb", "src_ig", "src_reddit", "src_sf", "src_tt", "src_mail", "src_press", "src_club", "src_other", "s", "s_in", "s_new", "s_pwa", "dark", "look_std", "look_modern", "look_ticket", "look_atlas", "look_kit", "bar_dark", "bar_light", "logo_dynamisk", "logo_mork", "logo_vit", "logo_gul", "lang_sv", "lang_nb", "lang_da", "lang_fi", "lang_is", "lang_de", "lang_en", "lang_es", "lang_fr", "lang_it", "lang_nl", "lang_pl", "lang_pt", "v_hem", "v_matcher", "v_mine", "v_resa", "v_flode", "v_forum", "v_reportage", "v_klubbar", "v_landslag", "v_tabell", "v_arenor", "v_tips", "v_quiz", "v_profil", "m_open", "log", "wish", "trip_new", "cal", "fav", "login_click", "trip_search", "trip_share", "trip_leg", "trip_log", "trip_top", "top_city", "home_top", "plus", "plus_log", "plus_trip", "plus_rep", "plus_ask", "out_hotel", "out_travel", "out_tix", "out_ext", "c_SE", "c_NO", "c_DK", "c_FI", "c_IS", "c_DE", "c_GB", "c_IE", "c_NL", "c_BE", "c_FR", "c_ES", "c_PT", "c_IT", "c_CH", "c_AT", "c_PL", "c_CZ", "c_HU", "c_HR", "c_RS", "c_GR", "c_TR", "c_RO", "c_UA", "c_EE", "c_LV", "c_LT", "c_US", "c_CA", "c_MX", "c_BR", "c_AR", "c_AU", "c_JP", "c_TH", "c_AE", "c_ZA", "c_IN", "c_CN", "c_XX", "trip_ask", "out_tour", "tix", "out_do"]);
 const BUILD_ID=/*BUILDID*/"dev";let USE_Q={},USE_LAST=null;const BOOT_QS=location.search;// länkparametrar tas bort ur adressen direkt, så de sparas här för statistiken
 function track(k,n){if(!USAGE_KEYS.has(k))return;USE_Q[k]=(USE_Q[k]||0)+(n||1);}
-function flushUsage(){const fc=window.__fsCount;if(fc&&(fc.r||fc.w)){if(fc.r)USE_Q.fs_r=(USE_Q.fs_r||0)+fc.r;if(fc.w)USE_Q.fs_w=(USE_Q.fs_w||0)+fc.w+1;fc.r=0;fc.w=0;}const q=USE_Q;if(!Object.keys(q).length||typeof window.groundlyUsage!=="function")return;USE_Q={};try{window.groundlyUsage(q).catch(()=>{});}catch(e){}}
-setInterval(flushUsage,60000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushUsage();});
-window.addEventListener("pagehide",flushUsage);
+// Skickas efter en minut, sedan var tionde minut och när appen stängs eller läggs undan (förr varje minut).
+// Bara databasräknarna (fs_r/fs_w) skickar inget förrän appen stängs – annars blev statistikskrivningen själv
+// en ny skrivning att rapportera, varje minut så länge en flik stod öppen.
+function flushUsage(force){const fc=window.__fsCount;if(fc&&(fc.r||fc.w)){if(fc.r)USE_Q.fs_r=(USE_Q.fs_r||0)+fc.r;if(fc.w)USE_Q.fs_w=(USE_Q.fs_w||0)+fc.w;fc.r=0;fc.w=0;}const q=USE_Q,ks=Object.keys(q);if(!ks.length||typeof window.groundlyUsage!=="function")return;
+  if(force!==true&&ks.every(k=>k==="fs_r"||k==="fs_w"))return;USE_Q={};try{window.groundlyUsage(q).catch(()=>{});}catch(e){}}
+setTimeout(flushUsage,60000);setInterval(flushUsage,10*60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushUsage(true);});
+window.addEventListener("pagehide",()=>flushUsage(true));
 setTimeout(()=>{try{usageStart();}catch(e){}},1500);
 // ändringar i den egna loggen räknas som antal (inte vad)
 function usageDelta(){if(myState!=="ready")return;setTimeout(countTripCities,0);const c={a:(MY.attended||[]).length,w:(MY.wishMatches||[]).length,t:(MY.trips||[]).length};
