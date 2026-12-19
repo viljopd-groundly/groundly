@@ -5,6 +5,7 @@
 //   2. liveresultaten: live-tjänsten ska ha dagens färdigspelade matcher när schemat säger att det finns sådana
 //   3. API-Football: dagens förbrukning ska vara under 85 % av kvoten
 //   4. fel i appen: samma felmeddelande från minst tre besök det senaste dygnet (Firestore errlog, kräver FIREBASE_SA)
+//   5. den gemensamma kopian (meta/cache2): larmar en gång när den passerar 1 MB, och igen vid 2, 4, 8 MB … (kräver FIREBASE_SA)
 // Skriptet läser bara; det ändrar ingenting.
 const fs = require("fs");
 const SITE = "https://viljopd-groundly.github.io/groundly/", LIVE = "https://groundly-live.viljo-pd.workers.dev";
@@ -77,6 +78,18 @@ const check = async (name, fn) => { try { await fn(); } catch (e) { problems.pus
     if (!bad.length) notes.push(`Fel i appen: ok (${snap.size} felrapporter senaste dygnet, inget fel tre gånger eller fler)`);
   });
   else notes.push("Fel i appen: hoppades över (FIREBASE_SA saknas)");
+
+  // 5. den gemensamma kopian: det en ny telefon laddar ner vid första start. Kopiejobbet sätter lvlAt när en ny nivå nås;
+  // hälsokollen går var tolfte timme, så larmet kommer en gång per nivå.
+  if (sa && sa.private_key) await check("Gemensam kopia", async () => {
+    const admin = require("firebase-admin");
+    if (!admin.apps.length) admin.initializeApp({ credential: admin.credential.cert(sa) });
+    const s = await admin.firestore().doc("meta/cache2").get(); const c = s.exists ? s.data() : null;
+    if (!c || !Number.isFinite(c.fb)) { notes.push("Gemensam kopia: storleken finns inte än"); return; }
+    const mb = (c.fb / 1e6).toFixed(2).replace(".", ",");
+    if (c.lvl >= 1 && c.lvlAt && Date.now() - Date.parse(c.lvlAt) < 12 * 36e5) problems.push(`Den gemensamma kopian har passerat ${2 ** (c.lvl - 1)} MB (nu ${mb} MB). En ny telefon laddar ner hela kopian vid första start, så det är dags att bygga om appen så att den bara hämtar det som visas (betyg, forum, profiler). Varningen kommer en gång nu och igen vid ${2 ** c.lvl} MB.`);
+    else notes.push(`Gemensam kopia: ${mb} MB (varning vid ${c.lvl >= 1 ? 2 ** c.lvl : 1} MB)`);
+  });
 
   const out = [`## Hälsokoll ${day(Date.now())} ${new Date().toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" })}`, "",
     ...(problems.length ? ["**Problem:**", ...problems.map(p => "- " + p), ""] : ["Allt ser bra ut.", ""]), ...notes.map(n => "- " + n)].join("\n");

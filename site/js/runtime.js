@@ -248,6 +248,8 @@ async function boot() {
       return { at: c2.at, docs };
     } catch (e) { return null; }
   }
+  // storleken på hela gemensamma kopian (det en ny telefon laddar ner), för Statistik
+  window.groundlyCacheSize = async () => { const c = await cache2(); return c && Number.isFinite(c.fb) ? c.fb : null; };
   // <<< sparad kopia + ändringslogg
   function cached(name, ref, next, onErr, full) {
     let off = null, dead = false, fresh = false;
