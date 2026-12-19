@@ -3541,5 +3541,7 @@
  "Lägg till ett lag till": "Add another team",
  "Ta bort {0}": "Remove {0}",
  "Välj dina favoritlag": "Choose your favourite teams",
- "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Pick your teams and your home town, and the home page shows your matches and matches near you. No account needed."
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Pick your teams and your home town, and the home page shows your matches and matches near you. No account needed.",
+ "Poäng saknas i källan (ofta vid poängavdrag)": "Points missing in the source (often due to a points deduction)",
+ "– = poäng saknas i källan, ofta vid poängavdrag.": "– = points missing in the source, often due to a points deduction."
 }

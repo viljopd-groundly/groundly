@@ -3509,5 +3509,7 @@
  "Lägg till ett lag till": "Lisää vielä joukkue",
  "Ta bort {0}": "Poista {0}",
  "Välj dina favoritlag": "Valitse suosikkijoukkueesi",
- "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Valitse joukkueesi ja kotipaikkasi, niin etusivu näyttää ottelusi ja lähelläsi pelattavat ottelut. Tiliä ei tarvita."
+ "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Valitse joukkueesi ja kotipaikkasi, niin etusivu näyttää ottelusi ja lähelläsi pelattavat ottelut. Tiliä ei tarvita.",
+ "Poäng saknas i källan (ofta vid poängavdrag)": "Pisteet puuttuvat lähteestä (usein pistevähennyksen vuoksi)",
+ "– = poäng saknas i källan, ofta vid poängavdrag.": "– = pisteet puuttuvat lähteestä, usein pistevähennyksen vuoksi."
 }
