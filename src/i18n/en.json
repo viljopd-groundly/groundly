@@ -3543,5 +3543,8 @@
  "Välj dina favoritlag": "Choose your favourite teams",
  "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Pick your teams and your home town, and the home page shows your matches and matches near you. No account needed.",
  "Poäng saknas i källan (ofta vid poängavdrag)": "Points missing in the source (often due to a points deduction)",
- "– = poäng saknas i källan, ofta vid poängavdrag.": "– = points missing in the source, often due to a points deduction."
+ "– = poäng saknas i källan, ofta vid poängavdrag.": "– = points missing in the source, often due to a points deduction.",
+ "Visa alla {0} serier": "Show all {0} leagues",
+ "1 match saknar serie.": "1 match has no league.",
+ "{n} matcher saknar serie.": "{n} matches have no league."
 }

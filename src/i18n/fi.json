@@ -3511,5 +3511,8 @@
  "Välj dina favoritlag": "Valitse suosikkijoukkueesi",
  "Välj dina lag och din hemort, så visar startsidan dina matcher och matcher nära dig. Inget konto behövs.": "Valitse joukkueesi ja kotipaikkasi, niin etusivu näyttää ottelusi ja lähelläsi pelattavat ottelut. Tiliä ei tarvita.",
  "Poäng saknas i källan (ofta vid poängavdrag)": "Pisteet puuttuvat lähteestä (usein pistevähennyksen vuoksi)",
- "– = poäng saknas i källan, ofta vid poängavdrag.": "– = pisteet puuttuvat lähteestä, usein pistevähennyksen vuoksi."
+ "– = poäng saknas i källan, ofta vid poängavdrag.": "– = pisteet puuttuvat lähteestä, usein pistevähennyksen vuoksi.",
+ "Visa alla {0} serier": "Näytä kaikki {0} sarjaa",
+ "1 match saknar serie.": "1 ottelulta puuttuu sarja.",
+ "{n} matcher saknar serie.": "{n} ottelulta puuttuu sarja."
 }
