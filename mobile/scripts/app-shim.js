@@ -1,7 +1,7 @@
 // Körs bara i appen. Webbappen ligger inbakad, men data (matchschema, kalendrar m.m.)
 // hämtas färskt från webbplatsen så att appen inte behöver uppdateras varje dag.
 (function () {
-  var LIVE = "https://viljopd-groundly.github.io/groundly/";
+  var LIVE = "https://groundly.football/";
   var REMOTE = /^(?:\.\/)?(data|cal|archive)\//;
   window.GROUNDLY_APP = true;
   var orig = window.fetch.bind(window);

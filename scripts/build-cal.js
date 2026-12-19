@@ -2,7 +2,7 @@
 // Prenumereras med webcal:// i Apple- och Outlook-kalendern eller via Google Kalender; uppdateras vid varje bygge.
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, ".."), SITE = path.join(ROOT, "site"), OUT = path.join(SITE, "cal");
-const BASE = "https://viljopd-groundly.github.io/groundly/";
+const BASE = (() => { try { return String(JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")).url || "").replace(/\/?$/, "/"); } catch (e) { return ""; } })() || "https://groundly.football/";
 const calFile = id => String(id).replace(/[^a-z0-9-]/g, c => "_" + c.codePointAt(0).toString(16)) + ".ics";
 module.exports = { calFile };
 if (require.main !== module) return;

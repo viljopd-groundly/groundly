@@ -8,7 +8,7 @@
 //   5. den gemensamma kopian (meta/cache2): larmar en gång när den passerar 1 MB, och igen vid 2, 4, 8 MB … (kräver FIREBASE_SA)
 // Skriptet läser bara; det ändrar ingenting.
 const fs = require("fs");
-const SITE = "https://viljopd-groundly.github.io/groundly/", LIVE = "https://groundly-live.viljo-pd.workers.dev";
+const SITE = "https://groundly.football/", LIVE = "https://groundly-live.viljo-pd.workers.dev";
 const problems = [], notes = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const day = t => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });

@@ -111,7 +111,7 @@ for (let [a, b] of swaps) {
 const AUTO_LANG = false;
 const I18NV = require("crypto").createHash("md5").update(fs.readdirSync(path.join(SRC, "i18n")).sort().map(f => fs.readFileSync(path.join(SRC, "i18n", f), "utf8")).join("|")).digest("hex").slice(0, 8);
 // ---- dokumenthuvud + runtime (claude.ai lade till skelettet automatiskt) ----
-const SITE_URL = String(process.env.SITE_URL || (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")).url; } catch (e) { return ""; } })() || "https://viljopd-groundly.github.io/groundly/").replace(/\/?$/, "/");
+const SITE_URL = String(process.env.SITE_URL || (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")).url; } catch (e) { return ""; } })() || "https://groundly.football/").replace(/\/?$/, "/");
 const head = `<!doctype html>
 <html lang="sv">
 <head>
@@ -125,7 +125,7 @@ const head = `<!doctype html>
 <meta property="og:title" content="Groundly – planera fotbollsresor och logga matcherna du sett">
 <meta property="og:description" content="Matcher i 175 länder, resplanering, arenor och tabeller – för dig som åker på fotboll.">
 <meta property="og:url" content="${SITE_URL}">
-<meta property="og:image" content="${SITE_URL}og.png?v=2">
+<meta property="og:image" content="${SITE_URL}og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Groundly – planera fotbollsresor och logga matcherna du sett">

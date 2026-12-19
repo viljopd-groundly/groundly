@@ -1,7 +1,7 @@
 // Ritar förhandsbilden som visas när någon delar en länk till Groundly (site/og.png, 1200×630).
 // Kör lokalt när utseendet ändrats: node tools/make-og.js  (kräver playwright)
 const path = require("path"), fs = require("fs");
-let pw; try { pw = require("playwright"); } catch (e) { pw = require("/opt/node-tools/node_modules/playwright"); }
+let pw; try { pw = require("playwright"); } catch (e) { pw = require("/opt/npm-tools/node_modules/playwright"); }
 const ROOT = path.resolve(__dirname, "..");
 const b64 = f => fs.readFileSync(path.join(ROOT, f)).toString("base64");
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -25,7 +25,7 @@ h1{font-family:BS;font-weight:800;font-size:64px;line-height:.98;text-transform:
 </style></head><body><div class="top"><img src="data:image/png;base64,${b64("site/icon-512.png")}"><div class="wm">Groundly</div></div><div class="pitch"></div>
 <div class="card"><h1>Planera fotbollsresor och logga matcherna du sett</h1>
 <div class="chips"><b>Matcher i 175 länder</b><b>Resor</b><b>Arenor</b><b>Tabeller</b></div></div>
-<div class="foot">${process.env.OG_URL || "viljopd-groundly.github.io/groundly"}</div></body></html>`;
+<div class="foot">${process.env.OG_URL || "groundly.football"}</div></body></html>`;
 (async () => {
   const b = await pw.chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
   await p.setContent(html); await p.waitForTimeout(300);

@@ -1510,6 +1510,16 @@ html:root #updBar{background:#1b2540!important;border-color:#2e3b5c!important;co
 .nexttrip .ntempty{margin:6px 0 2px;font-size:15px}.nexttrip .topline{margin-top:10px}
 </style>
 
+<script>/* Groundly har flyttat till groundly.football. Webbläsare på den gamla adressen (viljopd-groundly.github.io/groundly/) skickas vidare direkt;
+   en app på hemskärmen med den gamla adressen får en ruta om hur man lägger till den nya (den gamla fortsätter fungera). */
+(function(){if(!/\.github\.io$/i.test(location.hostname))return;var to="https://groundly.football/"+location.pathname.replace(/^\/(groundly(\/|$))?/,"")+location.search+location.hash;
+var sa=navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);if(!sa){location.replace(to);return;}
+try{if(sessionStorage.getItem("gl-moved"))return;}catch(e){}
+document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.id="movedOv";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(6,12,9,.82);display:grid;place-items:center;padding:20px;font:16px/1.5 system-ui,-apple-system,sans-serif";
+d.innerHTML='<div style="background:#fff;color:#14231b;border-radius:18px;padding:22px;max-width:380px"><p style="font-size:20px;font-weight:800;margin:0 0 8px">Groundly har ny adress</p><p style="margin:0 0 10px">Appen finns nu på <b>groundly.football</b>. Öppna adressen i Safari, logga in och lägg till den på hemskärmen igen. Sedan kan du ta bort den här gamla genvägen.</p><p style="margin:0 0 16px;color:#5a6b60;font-size:14px">Groundly has moved to groundly.football – open it in your browser and add it to your home screen again.</p><a href="'+to+'" target="_blank" rel="noopener" style="display:block;text-align:center;background:#1d6b3b;color:#fff;border-radius:12px;padding:12px;font-weight:700;text-decoration:none">Öppna groundly.football</a><button type="button" style="all:unset;display:block;margin:12px auto 0;color:#1d6b3b;font-weight:600;cursor:pointer">Fortsätt här just nu</button></div>';
+d.querySelector("button").onclick=function(){d.remove();try{sessionStorage.setItem("gl-moved","1");}catch(e){}};document.body.appendChild(d);});})();
+</script>
 <div id="splash" aria-hidden="true"><div class="sp"><img src="logos/splash-dynamisk.webp" alt=""><b>Groundly</b></div></div>
 <script>/* hemskärmsappen på iPhone: loggan står på exakt samma plats som i iPhones startbild (skärmens mitt), utan animation – inget hoppar */window.__st=Date.now();try{var st0=+sessionStorage.getItem("gl-st");if(st0&&Date.now()-st0<20000)window.__st=st0;sessionStorage.removeItem("gl-st");}catch(e){}try{if(navigator.standalone){var spl=document.getElementById("splash");spl.classList.add("ios");if(innerHeight>innerWidth&&screen.height>innerHeight)spl.querySelector(".sp").style.top=(screen.height/2-88-(screen.height-innerHeight))+"px";}var sl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(sl))document.querySelector("#splash img").src="logos/splash-"+sl+".webp";}catch(e){}</script>
 <div class="wrap">
@@ -7856,7 +7866,7 @@ const NOTIF=[["remind",$t("Påminn mig att logga matcher jag ville gå på"),$t(
 const notifOn=k=>store.get("fk-n-"+k)!=="0";
 let setOpen=false;
 // ---------- tipsa en kompis ----------
-const APP_URL="https://viljopd-groundly.github.io/groundly/";
+const APP_URL="https://groundly.football/";
 const invUrl=src=>APP_URL+"?utm_source="+src+"&utm_medium=tipsa";
 function invText(){let t=$t("Kolla in Groundly – en app för att hitta matcher, planera fotbollsresor och logga arenorna man varit på.");
   try{if(myState==="ready"&&MY.attended.length){const n=passStamps().length;if(n>1)t=$t("Jag loggar mina fotbollsresor i Groundly – {0} arenor hittills! Hitta matcher, planera resor och samla dina egna arenor.",[n]);}}catch(e){}

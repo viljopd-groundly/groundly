@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, ".."), SITE = path.join(ROOT, "site");
 const CFG = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")); } catch (e) { return {}; } })();
-const BASE = String(process.env.SITE_URL || CFG.url || "https://viljopd-groundly.github.io/groundly/").replace(/\/?$/, "/");
+const BASE = String(process.env.SITE_URL || CFG.url || "https://groundly.football/").replace(/\/?$/, "/");
 const { calFile } = require("./build-cal.js");
 const DIRS = ["klubb", "arena", "serie", "land", "klubbar", "p", "en"];
 for (const d of DIRS) fs.rmSync(path.join(SITE, d), { recursive: true, force: true });
@@ -134,7 +134,7 @@ const page = (lang, dir, alt, title, desc, body, { ld = null, crumbs = [] } = {}
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
 ${alt ? `<link rel="alternate" hreflang="sv" href="${esc(svUrl)}"><link rel="alternate" hreflang="en" href="${esc(enUrl)}"><link rel="alternate" hreflang="x-default" href="${esc(enUrl)}">\n` : ""}<meta property="og:type" content="website"><meta property="og:site_name" content="Groundly"><meta property="og:locale" content="${x.og}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
-<meta property="og:image" content="${BASE}og.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${BASE}og.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1224"><link rel="icon" href="${up}icon-192.png"><link rel="stylesheet" href="${up}p/style.css">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}</head><body>
 <header class="top"><a class="brand" href="${up}${lang === "en" ? "?lang=en" : ""}"><img src="${up}icon-192.png" width="32" height="32" alt=""><span><b>Ground</b>ly</span></a><span class="hd">${alt ? `<a class="lang" href="${up}${lang === "sv" ? alt : alt}/" hreflang="${lang === "sv" ? "en" : "sv"}" lang="${lang === "sv" ? "en" : "sv"}">${lang === "sv" ? "English" : "Svenska"}</a>` : ""}<a class="btn" href="${up}${lang === "en" ? "?lang=en" : ""}">${x.open}</a></span></header>

@@ -64,7 +64,7 @@ const json = (body, extra = {}) => new Response(body, { headers: { ...cors, "Con
 
 // ---- nattuppdateringen: Cloudflare startar den på utsatt tid (GitHubs egen schemaläggare kan dröja i timmar) ----
 const GH = "https://api.github.com/repos/viljopd-groundly/groundly/actions";
-const SITE = "https://viljopd-groundly.github.io/groundly/";
+const SITE = "https://groundly.football/";
 async function nightly(env, dry) {
   const tok = String(env.GH_DISPATCH_TOKEN || "").trim();
   if (!tok) return { gjort: false, orsak: "GH_DISPATCH_TOKEN saknas" };
