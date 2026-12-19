@@ -137,6 +137,6 @@ jobs:
         continue-on-error: true
         run: |
           sleep 20
-          for u in https://groundly.football/__/auth/handler https://groundly.football/__/auth/iframe https://groundly.football/__/firebase/init.json; do
+          for u in https://groundly.football/__/auth/handler https://groundly.football/__/auth/iframe https://groundly.football/__/firebase/init.json https://groundly.football/favicon.ico; do
             echo "$u: $(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$u")"
           done
