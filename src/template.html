@@ -1460,7 +1460,7 @@ html:root[data-acc="green"]:not(#_):not(#_)[data-theme="dark"]{--accent:#6FD08C;
 .wkdist{display:inline-block;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:4px;vertical-align:1px}
 .wkbox>.chips .chip{padding-top:5px;padding-bottom:5px;font-size:14px}
 .wkbox .wkrow{margin-top:8px;margin-bottom:0;padding-bottom:2px}
-/* Startsidan: alla rutor har samma rubrikstil som "Din säsong" */
+/* Startsidan: alla rutor har samma rubrikstil som "Min säsong" */
 #homeBody>.tip>.lbl:first-child,#homeBody>.hmas>div>.tip>.lbl:first-child,#homeBody>.tip>.sechead:first-child>.lbl,#homeBody>.hmas>div>.tip>.sechead:first-child>.lbl{font-family:var(--f-display);font-weight:600;font-size:calc(21px*var(--fs));line-height:1.15;color:var(--fg);text-transform:none;letter-spacing:0;margin:0!important;flex:1;min-width:0}
 #homeBody>.tip>.lbl:first-child .ic,#homeBody>.hmas>div>.tip>.lbl:first-child .ic,#homeBody>.tip>.sechead:first-child>.lbl .ic,#homeBody>.hmas>div>.tip>.sechead:first-child>.lbl .ic{width:20px;height:20px;vertical-align:-3px;color:var(--accent)}
 :root[data-look="ticket"] #homeBody>.tip>.lbl:first-child,:root[data-look="ticket"] #homeBody>.hmas>div>.tip>.lbl:first-child,:root[data-look="ticket"] #homeBody>.tip>.sechead:first-child>.lbl,:root[data-look="ticket"] #homeBody>.hmas>div>.tip>.sechead:first-child>.lbl{text-transform:uppercase;font-weight:800;letter-spacing:.005em;font-size:calc(26px*var(--fs));line-height:1.1}
@@ -2919,7 +2919,7 @@ function statBoardHtml(L){const P=XD.players&&XD.players.leagues&&XD.players.lea
 function myLeagues(ls){const have=new Set(ls.map(x=>x.l));const out=[];const add=l=>{if(l&&have.has(l)&&!out.includes(l))out.push(l);};
   favList().forEach(id=>{const c=C[id];if(c)add(c.l);});if(myState==="ready")(MY.favLeagues||[]).forEach(add);return out;}
 function tblMineRow(ls){let el=document.getElementById("tblMine");if(!el){const sr=document.querySelector("#v-tabell .selrow");if(!sr)return;sr.insertAdjacentHTML("beforebegin",`<div id="tblMine"></div>`);el=document.getElementById("tblMine");}
-  const mine=myLeagues(ls);el.innerHTML=mine.length?`<div class="lbl">${$t("Dina serier")}</div><div class="chips">${mine.map(l=>`<button class="chip" data-tblpick="${esc(l)}" aria-pressed="${l===tblLeague}">${esc(lgT(l))}</button>`).join("")}</div>`:"";}
+  const mine=myLeagues(ls);el.innerHTML=mine.length?`<div class="lbl">${$t("Mina serier")}</div><div class="chips">${mine.map(l=>`<button class="chip" data-tblpick="${esc(l)}" aria-pressed="${l===tblLeague}">${esc(lgT(l))}</button>`).join("")}</div>`:"";}
 // Spelschema för serien: Matcher filtrerat på serien
 let TBLSCHED=false;
 // serier som spelas i grupper (t.ex. 2. Lig Röda gruppen) ligger som en enda fil i arkivet under seriens namn
@@ -3907,7 +3907,7 @@ function myTeamsCard(){const fl=favList(),nats=MY.favNat&&C[MY.favNat]?[MY.favNa
   if(!fl.length||favAdd)body+=favForm(false,favAdd&&fl.length>0);
   if(natEdit)body+=favForm(true,natEdit);if(natAdd)body+=favForm("x",true);
   const noNat=!nats.length&&!natEdit;
-  return`<article class="tip mylag"><div class="sechead"><h2 class="name">${$t("Dina lag")}</h2></div>${body}${favAddRow()}${noNat?`<div class="actions"><button class="btn small" data-natedit="1">${$t("+ Välj landslag")}</button></div>`:""}</article>`;}
+  return`<article class="tip mylag"><div class="sechead"><h2 class="name">${$t("Mina lag")}</h2></div>${body}${favAddRow()}${noNat?`<div class="actions"><button class="btn small" data-natedit="1">${$t("+ Välj landslag")}</button></div>`:""}</article>`;}
 // "Varit på": visa 3 i taget per lista
 const MYBASE={att:20,vis:3,nt:3};const MYMORE={...MYBASE};
 // två spalter på dator: visa ett jämnt antal så att raden blir full (4 i stället för 3, 14 i stället för 13)
@@ -5956,7 +5956,7 @@ function liveList(){if(!LIVE_URL||Date.now()-LIVE_LAST>5*6e4)return[];const now=
 // mina: favoritlag, markerade matcher och matcher i en resa som pågår i dag
 function liveMine(m){if(isFav(m.home)||isFav(m.away))return"fav";if(isWishM(m._id)||isAtt(m._id))return myTrips().some(t=>{const d=koDay(m.kickoff);return t.from<=d&&t.to>=d&&norm(t.city||"")===norm(m.city||"");})?"trip":"wish";
   return"";}
-function liveRowHtml(m,why){const sc=(m.score||"0–0").split("–");const W={fav:$t("Ditt lag"),wish:$t("Din match"),trip:$t("I din resa")};
+function liveRowHtml(m,why){const sc=(m.score||"0–0").split("–");const W={fav:$t("Mitt lag"),wish:$t("Min match"),trip:$t("I min resa")};
   return`<button class="lvrow" type="button" data-mopen="${esc(m._id)}">${liveKo(m.live)}<div class="lvt"><div><span>${esc((C[m.home]||{}).n||m.home)}</span><span>${esc(sc[0]||"")}</span></div><div><span>${esc((C[m.away]||{}).n||m.away)}</span><span>${esc(sc[1]||"")}</span></div><small>${(()=>{const g=(m.live.ev||[]).filter(e=>e[1]!=="R"&&e[2]).pop();return g?`⚽ ${esc(nameCase(g[2]))} ${esc(String(g[0]))}′ · `:"";})()}${why?esc(W[why]||"")+" · ":""}${esc(m.comp||"")}</small></div></button>`;}
 function liveHomeHtml(){if(myState!=="ready")return"";const all=liveList();if(!all.length)return"";const mine=all.map(m=>[m,liveMine(m)]).filter(x=>x[1]);if(!mine.length)return"";
   mine.sort((a,b)=>(a[1]==="fav"?0:1)-(b[1]==="fav"?0:1));
@@ -6019,12 +6019,12 @@ function wishGoHtml(){if(myState!=="ready"||dbState!=="ready")return"";const ids
 function myTeamsHtml(){if(myState==="loading")return"";const fl=favList();if(!fl.length)return"";const now=Date.now();
   const rows=fl.slice(0,4).map(id=>{const nx=dbState==="ready"?MATCHES.filter(m=>(m.home===id||m.away===id)&&m.kickoff&&Date.parse(m.kickoff)>now-2*36e5).sort(sortM)[0]:null;const opp=nx?(nx.home===id?tnm(nx,"away"):tnm(nx,"home")):"";
     return`<button class="nyt" data-teamview="${esc(id)}" aria-label="${esc($t("Spelschema"))}: ${esc(C[id].n)}">${crest(id,C[id].n,36)}<div><b>${esc(C[id].n)}</b><small>${nx?esc($t("Nästa: {0} {1} mot {2}",[dayLabel(dayKey(new Date(nx.kickoff))),timeOf(nx.kickoff),opp])):esc($t("Ingen match inlagd just nu"))}</small></div><b class="nytgo" aria-hidden="true">›</b></button>`;}).join("");
-  return`<article class="tip nyteams"><div class="sechead"><h2 class="name">${$t("Dina lag")}</h2>${fl.length===1?`<button class="link strong" data-teamview="${esc(fl[0])}">${$t("Spelschema")}</button>`:""}</div>${rows}</article>`;}
+  return`<article class="tip nyteams"><div class="sechead"><h2 class="name">${$t("Mina lag")}</h2>${fl.length===1?`<button class="link strong" data-teamview="${esc(fl[0])}">${$t("Spelschema")}</button>`:""}</div>${rows}</article>`;}
 function mineSnap(){if(myState!=="ready")return"";
   // i december visar årskortet (Ditt fotbollsår) samma siffror – då räcker det med det
   if(String(recapYear())===String(YEAR)&&yearShareHtml())return"";const s=myYearStats();if(NY&&!s.matches&&!tvYear(String(YEAR)).length)return"";const fl=favList();
   const nx=dbState==="ready"&&fl.length?MATCHES.filter(m=>(fl.includes(m.home)||fl.includes(m.away))&&m.kickoff&&Date.parse(m.kickoff)>Date.now()).sort(sortM)[0]:null;
-  return`<article class="tip season"><div class="sechead"><h2 class="name">${$t("Din säsong {0}",[YEAR])}</h2><button class="link strong" data-gomine="1">${$t("Min fotboll")}</button></div>
+  return`<article class="tip season"><div class="sechead"><h2 class="name">${$t("Min säsong {0}",[YEAR])}</h2><button class="link strong" data-gomine="1">${$t("Min fotboll")}</button></div>
     <div class="stats"><div><b>${s.matches}</b><span>${$tn(s.matches,"match","matcher")}</span></div><div><b>${s.arenas}</b><span>${$tn(s.arenas,"arena","arenor")}</span></div><div><b>${s.countries}</b><span>${$tn(s.countries,"land","länder")}</span></div><div><b>${s.nat}</b><span>${$tn(s.nat,"landskamp","landskamper")}</span></div></div>
     ${nx?`<div class="anext"><b>${fl.length===1?$t("Nästa för ditt lag:"):$t("Nästa för dina lag:")}</b> ${esc(dayLabel(dayKey(new Date(nx.kickoff))))} ${timeOf(nx.kickoff)}<br>${esc(tnm(nx,"home"))} – ${esc(tnm(nx,"away"))}</div>`:fl.length?"":`<p class="hint">${$t("Välj favoritlag under Min fotboll så visas deras nästa match här.")}</p>`}</article>`;}
 // Månadens skribenter: reportage 3 p, ny forumtråd 2 p, svar i forumet och kommentar 1 p (bara den här månaden)
@@ -6274,7 +6274,7 @@ function homeMasonry(el){if(innerWidth<1024)return;const kids=[...el.children];e
 // resans datum som visas: från första till sista valda matchen (sökperioden används bara för att hitta matcher)
 function tripSpan(t,pk){const ds=(pk||[]).map(x=>x.m.kickoff&&koDay(x.m.kickoff)).filter(Boolean).sort();return ds.length?{from:ds[0],to:ds[ds.length-1]}:{from:t.from,to:t.to};}
 // ingen planerad resa: samma ruta med en uppmaning att planera
-function noTripHtml(t){const head=`<div class="sechead"><div class="lbl"><span class="ntic" aria-hidden="true">${ic("trip")}</span>${$t("Din nästa resa")}</div></div>`;
+function noTripHtml(t){const head=`<div class="sechead"><div class="lbl"><span class="ntic" aria-hidden="true">${ic("trip")}</span>${$t("Min nästa resa")}</div></div>`;
   if(t)return`<article class="tip nexttrip">${head}<p class="ntempty">${$t("Du har sparat en resa till {0} men inte valt några matcher än.",[esc($t(tripName(t)))])}</p><div class="actions"><button class="btn primary small" data-nexttrip="${esc(t.id)}">${$t("Välj matcher")}</button></div></article>`;
   if(NY)return`<button class="nyplanrow" data-gomode="resa">${ic("trip")} <span>${$t("Planera din nästa fotbollsresa")}</span> <b class="nytgo" aria-hidden="true">›</b></button>`;
   return`<article class="tip nexttrip">${head}<p class="ntempty">${$t("Ingen resa planerad än. Var vill du se fotboll härnäst?")}</p>
@@ -6298,7 +6298,7 @@ function nextTripHtml0(){const td=today();if(myState!=="ready")return noTripHtml
   const S=[[pk.length,$tn(pk.length,"match","matcher")],[newA,$tn(newA,"ny arena","nya arenor")],[newT,$tn(newT,"nytt lag","nya lag")],[nCity,$tn(nCity,"stad","städer")]];
   const chips=comps.length?`<div class="ntcomps">${comps.slice(0,6).map(c=>`<span class="pill">${esc($t(c))}</span>`).join("")}${comps.length>6?`<span class="pill">+${comps.length-6}</span>`:""}</div>`:"";
   const bar=I&&I.total?`<div class="ntbk"><span>${$t("Att boka: {0} av {1} klart",[I.done,I.total])}</span><div class="ntbar" role="img" aria-label="${esc($t("Att boka: {0} av {1} klart",[I.done,I.total]))}"><i style="width:${Math.round(I.done/I.total*100)}%"></i></div></div>`:"";
-  const head=`<div class="sechead"><div class="lbl">${$t("Din nästa resa")}</div><button class="link" data-nexttrip="${esc(t.id)}">${$t("Visa resan")}</button></div>`;
+  const head=`<div class="sechead"><div class="lbl">${$t("Min nästa resa")}</div><button class="link" data-nexttrip="${esc(t.id)}">${$t("Visa resan")}</button></div>`;
   const city=`<span class="ntcity">${flags?`<span class="ntflags">${flags}</span>`:""}${esc(tripName(t))}</span>`;
   const range=esc(resaRange(sp.from,sp.to))+(L&&!pk.length?" · "+$t("Inga matcher valda än"):"");
   // resans matcher som pågår just nu: ställning och minut direkt i kortet
@@ -6349,7 +6349,7 @@ function introHtml(fresh){const tile=(attr,icon,t,sub)=>`<button class="itile" $
     <div class="itiles">${tile('data-gomode="matcher"',"calendar",$t("Planera & boka"),$t("Hitta matcher och planera resan"))}${tile('data-gomine="1"',"check",$t("Logga"),$t("Spara matcherna du sett och samla arenor"))}${tile('data-gomode="forum"',"chat",$t("Community"),$t("Fråga, tipsa och läs andras matchberättelser"))}</div>${myState!=="ready"?`<div class="howcta"><button class="btn primary" data-glogin="up">${$t("Skapa konto – gratis")}</button><button class="link" data-glogin="in">${$t("Har du konto? Logga in")}</button></div>`:""}</article>`;}
 // ---------- startsidan: vilka rutor som visas och i vilken ordning ----------
 // standard = kort startsida; resten slås på under Anpassa startsidan. Valen sparas på kontot (homeCfg) och i telefonen.
-const HOME_BLOCKS=[["nexttrip","Din nästa resa",true],["weekend","Tips för helgen",true],["wishgo","Klubbar och arenor du vill besöka",true],["hero","Veckans match",true],["mine","Din säsong",true],["latest","Community",true],
+const HOME_BLOCKS=[["nexttrip","Min nästa resa",true],["weekend","Tips för helgen",true],["wishgo","Klubbar och arenor jag vill besöka",true],["hero","Veckans match",true],["mine","Min säsong",true],["latest","Community",true],
   ["friends","Vänner",false],["derby","Nästa derby i varje land",false],["poll","Veckans fråga",false],["invite","Tipsa en kompis",false],["news","Nytt i appen",false]];
 // Topplistor, Månadens groundhopper, skribenter, arena och Quizledare är borttagna härifrån: de finns i Hett just nu och i Community-rutan
 // under laddningen gissar vi med förra besökets svar, så att rutan inte blinkar fram och försvinner
