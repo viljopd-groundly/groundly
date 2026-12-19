@@ -101,6 +101,20 @@ jobs:
           npx playwright install chromium
           node tests/smoke.js
 
+      # Inloggningens hjälpsida (Google) på egen domän, så att Google skriver "Fortsätt till groundly.football"
+      # i stället för firebaseapp.com, och så att inloggningen fungerar i Safari (som blockerar tredjepartslagring).
+      # Hämtas färsk från Firebase vid varje publicering. Sidorna sparas som .html, eftersom GitHub Pages
+      # serverar /__/auth/handler från handler.html. Går hämtningen inte publiceras sidan ändå (förra kopian saknas då).
+      - name: Inloggningens hjälpfiler
+        run: |
+          mkdir -p site/__/auth site/__/firebase
+          F=https://groundly-d81f0.firebaseapp.com/__
+          for f in auth/handler:auth/handler.html auth/handler.js:auth/handler.js auth/experiments.js:auth/experiments.js auth/iframe:auth/iframe.html auth/iframe.js:auth/iframe.js firebase/init.json:firebase/init.json; do
+            src=${f%%:*}; dst=${f##*:}
+            curl -fsSL --retry 3 "$F/$src" -o "site/__/$dst" || echo "::warning::Kunde inte hämta /__/$src"
+          done
+          ls -la site/__/auth site/__/firebase
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -114,3 +128,11 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # kontroll: inloggningens hjälpsida ska svara som en vanlig webbsida på den egna domänen
+      - name: Kontrollera inloggningens hjälpsida
+        continue-on-error: true
+        run: |
+          sleep 20
+          for u in https://groundly.football/__/auth/handler https://groundly.football/__/auth/iframe https://groundly.football/__/firebase/init.json; do
+            echo "$u: $(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$u")"
+          done
