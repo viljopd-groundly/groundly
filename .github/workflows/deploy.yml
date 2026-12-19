@@ -113,6 +113,10 @@ jobs:
             src=${f%%:*}; dst=${f##*:}
             curl -fsSL --retry 3 "$F/$src" -o "site/__/$dst" || echo "::warning::Kunde inte hämta /__/$src"
           done
+          # init.json finns bara om projektet har Firebase Hosting – annars byggs den av de publika inställningarna
+          if [ ! -s site/__/firebase/init.json ]; then
+            node -e 'const s=require("fs").readFileSync("site/js/firebase-config.js","utf8");const g=k=>(s.match(new RegExp(k+"\\s*:\\s*\"([^\"]*)\""))||[])[1]||"";const o={apiKey:g("apiKey"),appId:g("appId"),authDomain:g("authDomain"),databaseURL:"",messagingSenderId:g("messagingSenderId"),projectId:g("projectId"),storageBucket:g("storageBucket")};require("fs").writeFileSync("site/__/firebase/init.json",JSON.stringify(o));console.log("init.json byggd för",o.projectId,o.authDomain)'
+          fi
           ls -la site/__/auth site/__/firebase
 
       - uses: actions/upload-pages-artifact@v3
