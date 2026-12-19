@@ -33,6 +33,8 @@ self.addEventListener("fetch", e => {
   // klubb-, arena-, serie- och landsidorna (och sitemap m.m.) är vanliga sidor: hämtas från nätet, inte appens kopia
   const scope = new URL(self.registration.scope).pathname;
   const rest = url.pathname.startsWith(scope) ? url.pathname.slice(scope.length) : url.pathname;
+  // inloggningens hjälpfiler (__/auth/, __/firebase/): alltid direkt från nätet, sparas aldrig
+  if (same && rest.startsWith("__/")) return;
   if (req.mode === "navigate" && same && rest !== "" && rest !== "index.html") { e.respondWith(fetch(req).catch(() => caches.match(req))); return; }
   // appen själv: sparad kopia direkt, så att appen och startskärmens logga syns på en gång (även utan täckning).
   // Appen frågar själv vid start om det finns en nyare version (__check nedan) och laddar då in den bakom startskärmen.

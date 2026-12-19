@@ -2,7 +2,10 @@
 // Uppgifterna är publika; datan skyddas av reglerna i firebase/firestore.rules.
 export default {
   apiKey: "AIzaSyAVmr2lHnq25McH0IZvhGVsg14pUy8yFPY",
-  authDomain: "groundly-d81f0.firebaseapp.com",
+  // inloggningens hjälpsida ligger på egna domänen (groundly.football/__/auth/, hämtas vid publicering), så att Google
+  // visar "Fortsätt till groundly.football" och inloggningen fungerar i Safari. Kräver att adressen finns i Google Cloud:
+  // OAuth-klienten "Web client" → https://groundly.football och https://groundly.football/__/auth/handler
+  authDomain: "groundly.football",
   projectId: "groundly-d81f0",
   storageBucket: "groundly-d81f0.firebasestorage.app",
   messagingSenderId: "8335055376",
