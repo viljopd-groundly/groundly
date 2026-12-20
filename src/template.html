@@ -3949,12 +3949,20 @@ document.addEventListener("submit",e=>{
     mutate(d=>{if(ac==="markClub")d.visited[id]={date:today()};else if(!d.wishClubs.includes(id))d.wishClubs.push(id);});}});
 
 let myNewDone=false;
+let myWaitT=0;
 async function startMine(db,uid){
   if(!db||!uid||(MY_LS&&MY_LS.uid!==uid)){if(MY_LS){MY_LS=null;myLsDirty=false;MY=normMy({});}if(!uid)store.del(MY_SNAP_KEY);}
   if(!db||!uid){myState="none";render();return;}
   try{myRef=db.doc("data/users/"+uid+"/logg");}catch(e){myState="none";render();return;}
   myRef.onSnapshot(s=>{if(myPending>0)return;const server=s.exists?s.data():{};const pend=pendingLogg();const prevKey=myState==="ready"?JSON.stringify(MY):null;const myBefore=MY_LS&&myLsDirty?JSON.parse(JSON.stringify(MY)):null;
     const fromCache=!!(s.metadata&&s.metadata.fromCache);
+    // ny eller ominstallerad app: telefonen har ingen sparad kopia av loggen än. Visa "Hämtar dina sparade matcher…" tills
+    // servern svarat, i stället för en tom logg (0 matcher) som ser ut som att allt försvunnit. Utan nät visas den tomma
+    // loggen efter 15 s, markerad som ej hämtad, så att det man lägger till då slås ihop med det som finns på servern.
+    if(fromCache&&!s.exists&&!MY_SRV&&!MY_LS&&!pendingLogg()&&myState!=="ready"){
+      if(!myWaitT)myWaitT=setTimeout(()=>{if(myState==="ready"||MY_SRV)return;myStale=true;MY_BASE={};MY=normMy({});myState="ready";render();},15000);
+      if(myState!=="loading"){myState="loading";render();}return;}
+    if(myWaitT){clearTimeout(myWaitT);myWaitT=0;}
     if(fromCache&&!MY_SRV){if(!myStale){myStale=true;MY_BASE=JSON.parse(JSON.stringify(server));}}
     else if(!fromCache){const wasStale=myStale;myStale=false;MY_SRV=JSON.parse(JSON.stringify(server));
       // ändringar gjorda medan bara cachen visades läggs ovanpå det färska
