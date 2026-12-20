@@ -84,7 +84,7 @@ const leagueSlugEn = {}, countrySlugEn = {};
 { const u = uniq(); Object.values(countries).forEach(k => { countrySlugEn[k.n] = u(tr("en", k.n)); }); }
 const SL = { sv: { league: leagueSlug, country: countrySlug }, en: { league: leagueSlugEn, country: countrySlugEn } };
 const X = {
-  sv: { locale: "sv-SE", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen",
+  sv: { locale: "sv-SE", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
     foot1: "– planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
     foot2: "Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund.",
     tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
@@ -100,7 +100,7 @@ const X = {
     countryTitle: k => `Fotboll i ${k} – serier, klubbar och arenor | Groundly`, countryDesc: k => `Alla serier, klubbar och arenor i ${k} på Groundly: tabeller, kommande matcher och resväg för din fotbollsresa.`,
     allTitle: "Klubbar, arenor och serier i hela världen | Groundly", allDesc: (c, a, l) => `${c} klubbar och ${a} arenor i ${l} länder – med kommande matcher, tabeller och resväg.`,
     allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => `${n} klubbar` },
-  en: { locale: "en-GB", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app",
+  en: { locale: "en-GB", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
     foot1: "– plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
     foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations.",
     tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
@@ -140,7 +140,8 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 <header class="top"><a class="brand" href="${up}${lang === "en" ? "?lang=en" : ""}"><img src="${up}icon-192.png" width="32" height="32" alt=""><span><b>Ground</b>ly</span></a><span class="hd">${alt ? `<a class="lang" href="${up}${lang === "sv" ? alt : alt}/" hreflang="${lang === "sv" ? "en" : "sv"}" lang="${lang === "sv" ? "en" : "sv"}">${lang === "sv" ? "English" : "Svenska"}</a>` : ""}<a class="btn" href="${up}${lang === "en" ? "?lang=en" : ""}">${x.open}</a></span></header>
 <main>${cr}${body}</main>
 <footer><p><a href="${up}">Groundly</a> ${x.foot1}</p>
-<p>${x.foot2}</p></footer>
+<p>${x.foot2}</p>
+<p>${x.contact}: <a href="mailto:contact@groundly.football">contact@groundly.football</a></p></footer>
 <script>/* kom besökaren via en märkt länk (?src=club m.fl.) följer märkningen med in i appen, så att statistiken ser varifrån */(function(){var s=new URLSearchParams(location.search).get("src");if(!s||!/^[a-z]{1,12}$/.test(s))return;document.querySelectorAll('a[href*="?klubb="]').forEach(function(a){a.href+="&src="+s;});})();</script></body></html>`;
 };
 const out = [];

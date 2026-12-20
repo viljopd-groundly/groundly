@@ -94,7 +94,6 @@ const swaps = [
   [`<b>Logga in för att spara.</b><div>Dina matcher och klubbar sparas på ditt claude.ai-konto, så du behöver öppna sidan inloggad.</div>`,
    `<b>Logga in för att spara.</b><div>Dina matcher och klubbar sparas på ditt Groundly-konto, så att du når dem på alla dina enheter.</div><div style="margin-top:10px">${LOGIN}</div>`],
   [`Betygen kan inte visas här. Öppna sidan inloggad på claude.ai.`, `Betygen kunde inte hämtas.`],
-  [`"Logga in på claude.ai för att skicka."`, `"Logga in för att skicka."`],
   [`Be ägaren bjuda in dig så att du kan använda sidan.`, `Logga in och försök igen.`],
   [`I Claude-appen på mobilen öppnar Spara bild delningsmenyn, så du kan skicka bilden direkt till Instagram eller andra appar.`,
    `Bilden laddas ner som en fil. På mobilen kan du också hålla fingret på bilden för att dela den.`]
@@ -131,7 +130,9 @@ const head = `<!doctype html>
 <meta property="og:image:alt" content="Groundly – planera fotbollsresor och logga matcherna du sett">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${SITE_URL}">
-<link rel="manifest" href="manifest.webmanifest">
+<!-- manifestet gör sajten installerbar. Det läses bara på mobil och surfplatta (och i redan installerade appar):
+     på datorn är webbsidan bättre, så där föreslås favorit i stället för app -->
+<script>(function(){var u=navigator.userAgent||"",m=/Android|iPhone|iPad|iPod|Mobile/i.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),s=false;try{s=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){}if(m||s)document.write('<link rel="manifest" href="manifest.webmanifest">');})();</script>
 <link rel="apple-touch-icon" id="touchIcon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
