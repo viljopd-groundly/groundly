@@ -6078,7 +6078,7 @@ function renderWriters(){document.querySelectorAll(".commwriters").forEach(el=>{
 // Bygger bara på det som redan är offentligt: matchberättelser, kommentarer, forum, arenabetyg och matcher från dem som delar.
 let flodeT=0,flodeKind="alla",flodeClub=null;
 function queueFlode(){clearTimeout(flodeT);flodeT=setTimeout(()=>{if(mode==="flode")renderFlode();},60);}
-const FL_DAYS=60;
+const FL_DAYS=365;
 function flodeEvents(){const ev=[],FC=flodeClub&&C[flodeClub]?flodeClub:null,cut=FC?"0":new Date(Date.now()-FL_DAYS*864e5).toISOString();
   const ok=uid=>uid&&!blk(uid);
   let reps=[];try{reps=repState==="ready"?allReps().filter(r=>!r.draft):[];}catch(e){}
@@ -6149,7 +6149,7 @@ function renderFlode(){const el=document.getElementById("flodeList");if(!el)retu
   const chips=`<div class="chips" id="flChips" role="group" aria-label="${$t("Visa")}">${(NY?[["alla",$t("Allt")],["fr",$t("Vänner")],["mat",$t("Matcher")],["rat",$t("Arenabetyg")]]:FL_KINDS).map(([k,l])=>`<button class="chip" data-flkind="${k}" aria-pressed="${flodeKind===k}">${l}</button>`).join("")}</div>`;
   const loading=forumState==="loading"&&repState!=="ready";
   const sharing=myState==="ready"&&!MY.share?`<div class="notice">${(PH()?$t("Vill du synas här när du loggar en match? Då visas dina senaste matcher (lag, resultat, arena och datum) för andra. Anteckningar, sällskap och bilder delas aldrig."):$t("Vill du synas här när du loggar en match? Då visas dina senaste matcher (lag, resultat, arena och datum) för andra. Anteckningar och sällskap delas aldrig."))} <button class="btn small primary" data-share="1">${$t("Visa mina matcher för andra")}</button></div>`:"";
-  const empty=`<div class="empty"><b>${flodeKind==="alla"?$t("Har du varit på match nyligen?"):$t("Inget här de senaste {0} dagarna",[FL_DAYS])}</b><div>${$t("Skriv en matchberättelse, betygsätt en arena du varit på eller starta en tråd i forumet, så syns det här.")}</div><div class="actions"><button class="btn small primary" data-gomode="reportage">${$t("Skriv matchberättelse")}</button><button class="btn small" data-gomode="forum">${$t("Till forumet")}</button></div></div>`;
+  const empty=`<div class="empty"><b>${flodeKind==="alla"?$t("Har du varit på match nyligen?"):$t("Inget här det senaste året")}</b><div>${$t("Skriv en matchberättelse, betygsätt en arena du varit på eller starta en tråd i forumet, så syns det här.")}</div><div class="actions"><button class="btn small primary" data-gomode="reportage">${$t("Skriv matchberättelse")}</button><button class="btn small" data-gomode="forum">${$t("Till forumet")}</button></div></div>`;
   const sx=document.getElementById("flChips")?.scrollLeft||0;
   // dator: flödet till vänster, Hett just nu och quiz i en spalt till höger (på mobil under varandra som förut)
   const FCl=flodeClub&&C[flodeClub]?C[flodeClub]:null;const fchead=FCl?`<div class="flclub">${crest(FCl.id,FCl.n,32)}<div><b>${$t("Allt om {0}",[esc(FCl.n)])}</b><small class="meta">${$t("Matchberättelser, forumtrådar, arenabetyg och matcher")}</small><button class="link strong" data-flclubclear="1">${$t("Visa allt i Aktivitet")}</button></div></div>`:"";
