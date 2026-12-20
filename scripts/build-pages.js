@@ -236,12 +236,12 @@ fs.writeFileSync(path.join(SITE, "p", "style.css"), `@font-face{font-family:BS;s
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(11,18,36,.92);backdrop-filter:blur(8px);border-bottom:2px solid #1f6a3e;z-index:2}
 .brand{display:flex;align-items:center;gap:10px;color:var(--fg);font:800 26px BS,sans-serif;text-transform:uppercase;letter-spacing:.5px}.brand img{border-radius:8px}.brand b{color:var(--accent)}
-.hd{display:flex;align-items:center;gap:14px}.lang{color:var(--fg);font-size:14px;font-weight:600}
+.hd{display:flex;align-items:center;gap:14px}.lang{color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap}.top{gap:12px}.top .btn{white-space:nowrap}
 .btn{display:inline-block;padding:9px 16px;border-radius:99px;background:var(--accent);color:#0b1a12;font-weight:700}.btn:hover{text-decoration:none;filter:brightness(1.08)}
 .btn.big{padding:13px 22px;font-size:17px}.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
 main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
 .crumbs{font-size:14px;color:var(--muted);margin-bottom:14px}
-.hero{display:flex;align-items:center;gap:18px;margin:6px 0 18px}.hero h1{font:800 46px/1 BS,sans-serif;text-transform:uppercase;margin:0}.sub{color:var(--muted);margin:6px 0 0}
+.hero{display:flex;align-items:center;gap:18px;margin:6px 0 18px}.hero>div{min-width:0}.hero h1{font:800 46px/1 BS,sans-serif;text-transform:uppercase;margin:0;overflow-wrap:anywhere;hyphens:auto}.sub{color:var(--muted);margin:6px 0 0}
 .pin{width:64px;height:64px;border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:30px;color:var(--accent);flex:none}
 h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS,sans-serif;text-transform:uppercase;margin:30px 0 10px}h2 small{color:var(--muted);font:500 14px PS,sans-serif;text-transform:none}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0}.facts div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:2px 0 0;font-weight:600}
@@ -253,7 +253,7 @@ h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS
 .crest{object-fit:contain;flex:none}.ini{display:inline-grid;place-items:center;border-radius:50%;background:#26324d;color:var(--fg);font-size:10px;font-weight:700}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.tbl .l{text-align:left}.tbl td.l{display:flex;align-items:center;gap:7px}.tbl td.l a{color:var(--fg)}.tbl th{color:var(--muted);font-weight:600}
 footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
-@media(max-width:560px){.hero h1{font-size:36px}.ml li{grid-template-columns:1fr auto}.ml .when{grid-column:1/-1}}
+@media(max-width:560px){.hero h1{font-size:clamp(28px,8.4vw,36px)}}@media(max-width:420px){.brand{font-size:22px;gap:8px}.hd{gap:10px}.lang{font-size:13px}.top .btn{padding:8px 12px;font-size:14px}}@media(max-width:360px){.top{padding:10px 12px;gap:8px}.brand{font-size:19px;gap:6px}.brand img{width:28px;height:28px}.hd{gap:8px}.lang{font-size:12px}.top .btn{padding:7px 10px;font-size:13px}}@media(max-width:560px){.ml li{grid-template-columns:1fr auto}.ml .when{grid-column:1/-1}}
 `);
 const today = new Date().toISOString().slice(0, 10);
 const urls = [["", 1.0], ...out];

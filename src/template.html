@@ -2157,7 +2157,7 @@ if(NY){document.documentElement.classList.add("ny");
   {const dn=document.querySelector(".dnav");const dp=document.getElementById("dPlus");if(dn&&dp){dn.querySelectorAll('.dn:not(#dPlus)').forEach(b=>b.remove());
     dp.insertAdjacentHTML("beforebegin",[["hem","Hem"],["matcher","Matcher"],["resa","Resor"],["mine","Min fotboll"],["community","Community"],["klubbar","Klubbar"],["tips","Tips"]].map(([k,l])=>`<button class="dn" data-bn="${k}">${$t(l)}</button>`).join(""));
     dp.lastChild.textContent=$t("Logga");}}
-  {const sm=document.querySelector('#plusSheet [data-plus="log"] small');if(sm)sm.textContent=$t("På plats eller på tv – med resultat");}
+  {const sm=document.querySelector('#plusSheet [data-plus="log"] small');if(sm)sm.textContent=$t("På plats eller på tv, med resultat");}
   const seg=(...a)=>{const on=a.pop();return`<div class="mseg nyseg" role="group" aria-label="${$t("Visa")}">${a.map(([m,l])=>`<button data-nyseg="${m}" aria-pressed="${m===on}">${l}</button>`).join("")}</div>`;};
   const KL=[["klubbar",$t("Klubbar")],["landslag",`<span class="tl">${$t("Landslag")}</span><span class="ts">${$t("Landslag|kort")}</span>`],["arenor",$t("Arenor")]],MT=[["matcher",$t("Matcher")],["tabell",$t("Tabeller")]];
   // Tips har egna flikar (derbyn, kultklubbar, arenor) – samma flikrad som Klubbar och Matcher
@@ -2316,7 +2316,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
    ${m?`<div class="cxnext" data-noclose="1">${nextBox($t("Nästa match"),m,`${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}`)}</div>`:""}
    <dl class="detail">
     ${(()=>{if(isAi||myState!=="ready"||!C[c.id])return"";const s=seenOf(c.id);return row($t("Sett"),s.n?seenList(c,s):`<button type="button" class="cxl no" data-logmatch="${esc(c.id)}">${NO}${$t("Inte sett än")}</button>`);})()}
-    ${c.l?row($t("Serie"),esc(lgT(c.l))+(c.t?$t(" (nivå {0})",[c.t]):"")+(!isAi&&!c.v?` <span class="meta">${$t("– senast kända")}</span>`:"")):""}
+    ${c.l?row($t("Serie"),esc(lgT(c.l))+(c.t?$t(" (nivå {0})",[c.t]):"")+(!isAi&&!c.v?` <span class="meta">${$t("(senast kända)")}</span>`:"")):""}
     ${c.s?row($t("Hemmaarena"),esc(c.s)+(!isAi&&myState==="ready"&&C[c.id]&&(isVisited(c.id)||(st&&st.n))?`<span class="cxarena">${isVisited(c.id)?`<span class="cxl ok">${OK}${$t("Besökt")}</span>`:`<button type="button" class="cxl wish" data-wishc="${esc(c.id)}" aria-pressed="${isWishC(c.id)}" title="${esc(isWishC(c.id)?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}">${ic("heart",isWishC(c.id)?"on":"")}${$t("Vill besöka")}</button>`}</span>`:"")):c.l==="U21-landslag"?row($t("Hemmaarena"),$t("Varierande arenor runt om i landet")):""}
     ${c.f&&!showT?row($t("Grundad"),`<span class="num">${c.f}</span>`):""}${c.cap&&!showT?row($t("Kapacitet"),`${fmtCap(c.cap)} ${$t("platser")}`):""}
     ${c.nick?row($t("Smeknamn"),esc(c.nick)):""}
@@ -2378,7 +2378,7 @@ function renderClubs(){if(mode==="landslag")return renderNat();genderChips("gClu
   document.getElementById("clubCount").innerHTML=`<b>${list.length}</b> ${country==="landslag"?$t("landslag"):$tn(list.length,"klubb","klubbar")}${league?$t(" i {0}",[esc(lgT(league))]):q?$t(" för ”{0}”",[esc(q)]):""}${league&&hasTable(league)?` <button class="btn small" data-tbl="${esc(league)}">${ic("table")} ${$t("Visa tabell")}</button>`:""}`;
   const lk=q+"|"+country+"|"+league+"|"+gender;if(lk!==clubLimitKey){clubLimitKey=lk;clubLimit=60;}
   // söker man på ett land: föreslå att visa alla klubbar i landet (då kommer serievalet fram)
-  let h=ctrySugHtml(q,country,"qctry",$t("Visa landets klubbar och serier"))+(wide?`<p class="hint">${$t("Inga träffar i {0} – visar träffar i alla länder.",[esc($t(country))])}</p>`:"")+list.slice(0,clubLimit).map(c=>clubCard(c,false)).join("")+(list.length>clubLimit?`<button class="btn" data-cmore="1">${$t("Visa fler ({0} till)",[list.length-clubLimit])}</button>`:"");
+  let h=ctrySugHtml(q,country,"qctry",$t("Visa landets klubbar och serier"))+(wide?`<p class="hint">${$t("Inga träffar i {0}. Visar träffar i alla länder.",[esc($t(country))])}</p>`:"")+list.slice(0,clubLimit).map(c=>clubCard(c,false)).join("")+(list.length>clubLimit?`<button class="btn" data-cmore="1">${$t("Visa fler ({0} till)",[list.length-clubLimit])}</button>`:"");
   const nq=norm(q);
   if(nq.length>=3&&list.length<3){const r=ai[nq]||loadAi(nq);
     if(r&&r.state==="done"&&r.data)h+=clubCard(r.data,true);
@@ -2982,7 +2982,7 @@ function tblSchedPanel(){if(!TBLSCHED||mode!=="tabell")return;const box=document
       return(cur>0?`<details class="spast"><summary>${ic("chev")} ${$t("Visa tidigare omgångar ({0})",[cur])}</summary>${rounds.slice(0,cur).map(one).join("")}</details>`:"")+rounds.slice(cur).map((r,j)=>one(r,cur+j)).join("");})()}
     ${MATCHES.some(m=>m.comp===tblLeague)?`<button class="link strong" data-lgsched="${esc(tblLeague)}">${ic("calendar")} ${$t("Visa i Matcher")}</button>`:""}</div>`);}
 function tblStar(){if(myState!=="ready")return"";const on=(MY.favLeagues||[]).includes(tblLeague);const auto=favList().some(id=>C[id]&&C[id].l===tblLeague);
-  return` <button class="tblstar${on||auto?" on":""}" data-tblstar="1" aria-pressed="${on}" title="${auto&&!on?$t("Ditt lags serie – syns alltid bland dina serier"):on?$t("Ta bort från dina serier"):$t("Lägg till i dina serier")}" aria-label="${on?$t("Ta bort från dina serier"):$t("Lägg till i dina serier")}">${ic("star")}</button>`;}
+  return` <button class="tblstar${on||auto?" on":""}" data-tblstar="1" aria-pressed="${on}" title="${auto&&!on?$t("Ditt lags serie, syns alltid bland dina serier"):on?$t("Ta bort från dina serier"):$t("Lägg till i dina serier")}" aria-label="${on?$t("Ta bort från dina serier"):$t("Lägg till i dina serier")}">${ic("star")}</button>`;}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-tblpick],[data-tblstar]");if(!t)return;
   if(t.dataset.tblpick){tblLeague=t.dataset.tblpick;tblSeason="";renderTable();return;}
   if(myState!=="ready"){window.groundlyLogin?.("in");return;}const l=tblLeague;const on=(MY.favLeagues||[]).includes(l);
@@ -3082,7 +3082,7 @@ function legHtml(id){const c=C[id];const list=legAll(id).map(x=>({...x,v:legVote
       <label class="fld">${$t("Namn")}<input name="n" maxlength="60" required placeholder="t.ex. ${isNat(c)?"Zlatan Ibrahimović":$t("spelarens eller tränarens namn")}"></label>
       <div class="legrow"><label class="fld">${$t("Roll")}<select name="r"><option value="p">${$t("Spelare")}</option><option value="t">${$t("Tränare")}</option><option value="b">${$t("Spelare och tränare")}</option></select></label>
       <label class="fld">${isNat(c)?$t("År i landslaget"):$t("År i klubben")}<input name="y" maxlength="20" placeholder="${$t("t.ex. 1985–1994")}"></label></div>
-      <label class="lgchk"><input type="checkbox" name="k"> <span><b>${$t("Kultspelare")}</b> ${$t("– en publikfavorit med speciell status, även om hen inte var bäst")}</span></label>
+      <label class="lgchk"><input type="checkbox" name="k"> <span><b>${$t("Kultspelare")}</b> ${$t("(en publikfavorit med speciell status, även om hen inte var bäst)")}</span></label>
       <label class="fld">${$t("Varför en legend?")}<textarea name="t" maxlength="300" rows="2" placeholder="${isNat(c)?$t("Landskamper, mästerskap, ett oförglömligt mål…"):$t("Mål, titlar, en oförglömlig match…")}"></textarea></label>
       ${legMsg?`<p class="err">${esc(legMsg)}</p>`:""}<div class="actions"><button class="btn small primary" type="submit"${legBusy?" disabled":""}>${$t("Lägg till")}</button><button class="btn small" type="button" data-legadd="0">${$t("Avbryt")}</button></div></form>`
     :`<p class="meta">${$t("Logga in för att lägga till legender.")}</p><button class="btn small" data-glogin>${$t("Logga in")}</button>`;
@@ -3109,7 +3109,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-lege
   if(t.dataset.leghide&&isMod){try{await dbNs.doc("mod/hidden").set({keys:[...new Set([...HIDDEN,"leg:"+t.dataset.leghide])]});}catch(err){toast($t("Kunde inte dölja."));}legRender();return;}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="legForm")return;e.preventDefault();const f=e.target;const club=f.dataset.legfor;
   const name=f.n.value.trim().slice(0,60),role=["p","t","b"].includes(f.r.value)?f.r.value:"p",years=f.y.value.trim().slice(0,20),text=f.t.value.trim().slice(0,300),cult=!!f.k.checked;if(!name)return;
-  const dup=legAll(club).find(x=>legNorm(x.name)===legNorm(name));if(dup){legMsg=$t("{0} finns redan – tryck på Håller med i stället.",[dup.name]);legRender();return;}
+  const dup=legAll(club).find(x=>legNorm(x.name)===legNorm(name));if(dup){legMsg=$t("{0} finns redan. Tryck på Håller med i stället.",[dup.name]);legRender();return;}
   legMsg="";const ok=await legWrite(xs=>[...xs,{id:Math.random().toString(36).slice(2,10),club,name,role,years,text,...(cult?{cult:true}:{}),lang:LANG,at:new Date().toISOString()}]);
   if(ok){f.reset();legAdding=false;}legRender();});
 function openSquad(id){if(!C[id])return;const o=document.getElementById("sqOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",squadHtml(id));
@@ -3737,7 +3737,7 @@ function renderMine(){showMyTab();
       h+=`<p class="hint">${$t("{0} klubbar och arenor i {1} länder",[vis.length,vg.length])}</p>`+vg.map(([c,l])=>`<details class="argrp" data-argrp="${esc(c)}"${ARGRP.has(c)?" open":""}><summary>${c?gFlag(c):""}<b>${esc(c?$t(c):$t("Övrigt"))}</b><span class="argn">${l.length}</span></summary><div class="clist">${l.map(visItem).join("")}</div></details>`).join("");}
     else h+=vis.length?`<div class="clist">${vis.filter(([id],i)=>i<evN(MYMORE.vis)||id===visOpen).map(visItem).join("")}</div>${moreBtns("vis",vis.length)}`
      :`<div class="empty">${$t("Klubbar och arenor fylls på automatiskt när du loggar matcher, med rätt datum för varje besök.")}</div>`;
-    if(NY&&MY.attended.length)h+=`<details class="nyshare"${NY_SHARE_OPEN?" open":""}><summary>${ic("share")} ${$t("Dela kartan som bild")}</summary><p class="hint">${$t("Samma karta som ovan – välj Sverige, Europa eller Världen ovanför kartan.")}</p>${fmtChips()}${studioHtml("map",$t("Karta över besökta arenor"))}</details>`;
+    if(NY&&MY.attended.length)h+=`<details class="nyshare"${NY_SHARE_OPEN?" open":""}><summary>${ic("share")} ${$t("Dela kartan som bild")}</summary><p class="hint">${$t("Samma karta som ovan. Välj Sverige, Europa eller Världen ovanför kartan.")}</p>${fmtChips()}${studioHtml("map",$t("Karta över besökta arenor"))}</details>`;
     }
   }else if(mySub==="teams"){h+=renderSeenTeams();if(!NY&&stKind!=="klubb"&&visNT.length)
   h+=`<h3 class="sec">${$t("Landslag jag sett")}</h3>`+(visNT.length?`<div class="clist">${visNT.slice(0,evN(MYMORE.nt)).map(([id,d])=>{const c=C[id];return`<div class="citem"><div class="mmain"><button class="cname" data-open="${esc(id)}">${crest(id,c.n,22)}<span class="cnt">${esc(c.n)}${favStar(id)}</span></button><div class="venue">${esc([c.s,c.city].filter(Boolean).join(" · "))}${d.date?" · "+esc(fmtDate(d.date)):""}</div><div class="pactions">${d.via?"":delBtn("vis",id)}</div></div></div>`;}).join("")}</div>${moreBtns("nt",visNT.length)}`:`<div class="empty">${$t("Logga en landskamp du sett med")} <b>${$t("+ Logga")}</b>${$t(", så hamnar landslagen här.")}</div>`);
@@ -3790,7 +3790,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.clas
 function addClubRow(id,label){return`<form class="addclub" data-addclub="${id}"><label class="fld" for="${id}-in">${$t("Lägg till klubb eller landslag")}<input id="${id}-in" list="allClubs" maxlength="80" placeholder="${$t("Sök klubb eller landslag")}"></label><button class="btn small" type="submit">${label}</button></form>`;}
 
 // samma lilla ruta som hjärtat på en match: var det sparades och var man hittar det
-function wishToast(adding,name){toast(adding?(name?$t("{0} sparad i Vill gå – du hittar den under Min fotboll",[name]):$t("Sparad i Vill gå – du hittar den under Min fotboll")):$t("Borttagen från Vill gå"),adding?"heart":"check");}
+function wishToast(adding,name){toast(adding?(name?$t("{0} sparad i Vill gå. Du hittar den under Min fotboll",[name]):$t("Sparad i Vill gå. Du hittar den under Min fotboll")):$t("Borttagen från Vill gå"),adding?"heart":"check");}
 function myClick(t){
   if(t.dataset.dfix||t.dataset.dfixall){const ids=t.dataset.dfixall?DATEFIX.map(f=>f.id):[t.dataset.dfix];const to=Object.fromEntries(DATEFIX.filter(f=>ids.includes(f.id)).map(f=>[f.id,f.to]));
     DATEFIX=DATEFIX.filter(f=>!ids.includes(f.id));dchkAdd(ids);mutate(d=>{d.attended.forEach(a=>{if(to[a.id])a.date=to[a.id];});});
@@ -3811,8 +3811,8 @@ function myClick(t){
   if(t.dataset.tixm){const id=t.dataset.tixm;const on=!hasTix(id);mutate(d=>{d.wishMatches=d.wishMatches.map(w=>w.id===id?(on?{...w,tix:true}:(({tix,...r})=>r)(w)):w);});if(on)toast($t("Snyggt! Glöm inte hotell och resa."),"check");track("tix");return;}
   if(t.dataset.wishm){const m=matchById(t.dataset.wishm);if(!m)return;const adding=!isWishM(m._id);if(mode==="matcher"||mode==="flode"||mode==="hem"){QUIET_UNTIL=Date.now()+3000;QUIET_MODE=mode;}if(adding&&mode==="resa"&&typeof RESA_PICKED!=="undefined"){RESA_PICKED.add(m._id);if(RESA_ADDTO&&RESA_TAB==="plan")addLegToTrip(true);}const ex=(MY.wishMatches||[]).find(w=>w.id===m._id);const cnt=adding&&!mPast(m)&&myId&&MY.pub!==false&&typeof window.groundlyBump==="function";
     mutate(d=>{d.wishMatches=isWishM(m._id)?d.wishMatches.filter(w=>w.id!==m._id):[...d.wishMatches,cnt?{...slim(m),c:1}:slim(m)];});
-    try{if(cnt){window.groundlyBump("wishcnt",m._id,"n",1).catch(()=>{});WISHCNT[m._id]=(WISHCNT[m._id]||0)+1;}else if(!adding&&ex&&ex.c&&typeof window.groundlyBump==="function"){window.groundlyBump("wishcnt",m._id,"n",-1).catch(()=>{});if(WISHCNT[m._id])WISHCNT[m._id]--;}}catch(e){}toast(adding?(mode==="resa"?$t("Tillagd i resan – du hittar den under Mina resor"):$t("Sparad i Vill gå – du hittar den under Min fotboll")):(mode==="resa"?$t("Borttagen från resan"):$t("Borttagen från Vill gå")),adding?"heart":"check");if(adding)setTimeout(maybeAskPush,1800);return;}
-  if(t.dataset.tvm){const m=matchById(t.dataset.tvm);if(!m)return;const on=isTv(m._id);let added=null;mutate(d=>{d.tv=(d.tv||[]).filter(a=>a.mid!==m._id);if(!on){const a=attendFromMatch(m);added={id:a.id,mid:a.mid,home:a.home,away:a.away,homeName:a.homeName,awayName:a.awayName,date:a.date,score:a.score,comp:a.comp,country:a.country};d.tv.push(added);}});toast(on?$t("Borttagen från tv-matcher"):$t("Sparad som tv-match – räknas inte som arenabesök"),"check");return;}
+    try{if(cnt){window.groundlyBump("wishcnt",m._id,"n",1).catch(()=>{});WISHCNT[m._id]=(WISHCNT[m._id]||0)+1;}else if(!adding&&ex&&ex.c&&typeof window.groundlyBump==="function"){window.groundlyBump("wishcnt",m._id,"n",-1).catch(()=>{});if(WISHCNT[m._id])WISHCNT[m._id]--;}}catch(e){}toast(adding?(mode==="resa"?$t("Tillagd i resan. Du hittar den under Mina resor"):$t("Sparad i Vill gå. Du hittar den under Min fotboll")):(mode==="resa"?$t("Borttagen från resan"):$t("Borttagen från Vill gå")),adding?"heart":"check");if(adding)setTimeout(maybeAskPush,1800);return;}
+  if(t.dataset.tvm){const m=matchById(t.dataset.tvm);if(!m)return;const on=isTv(m._id);let added=null;mutate(d=>{d.tv=(d.tv||[]).filter(a=>a.mid!==m._id);if(!on){const a=attendFromMatch(m);added={id:a.id,mid:a.mid,home:a.home,away:a.away,homeName:a.homeName,awayName:a.awayName,date:a.date,score:a.score,comp:a.comp,country:a.country};d.tv.push(added);}});toast(on?$t("Borttagen från tv-matcher"):$t("Sparad som tv-match (räknas inte som arenabesök)"),"check");return;}
   if(t.dataset.tvdel){const id=t.dataset.tvdel;mutate(d=>{d.tv=(d.tv||[]).filter(a=>a.id!==id);});return;}
   if(t.dataset.attend){const m=matchById(t.dataset.attend);if(!m)return;let added=null;mutate(d=>{if(isAtt(m._id))d.attended=d.attended.filter(a=>a.mid!==m._id);else{added=attendFromMatch(m);d.attended=[...d.attended,added];}d.wishMatches=d.wishMatches.filter(w=>w.id!==m._id);});if(added&&!added.score)askScore(added.id);return;}
   if(t.dataset.wmdone){const w=MY.wishMatches.find(x=>x.id===t.dataset.wmdone);if(!w)return;
@@ -3941,7 +3941,7 @@ document.addEventListener("submit",e=>{
     const hn=g("amHome"),an=g("amAway"),date=g("amDate");if(!hn||!an||!date){myErr=$t("Fyll i hemmalag, bortalag och datum.");renderMine();return;}
     const scm=(document.getElementById("amScore").value||"").match(/^(\d{1,2})\s*[-–—:]\s*(\d{1,2})$/);if(!scm){myErr=$t("Fyll i resultatet, till exempel 2–1.");toast(myErr);document.getElementById("amScoreH").focus();return;}const amSc=`${+scm[1]}–${+scm[2]}`;
     const hid=clubIdFromName(hn),aid=clubIdFromName(an);const hc=hid&&C[hid];
-    if(NY&&LOG_TV){const fm=findLogMatch(hid,aid,date);mutate(d=>{d.tv=d.tv||[];d.tv.push({id:newId(),mid:fm?fm._id:null,home:hid,away:aid,homeName:hc?hc.n:hn.slice(0,80),awayName:aid?C[aid].n:an.slice(0,80),date,score:amSc,comp:fm&&fm.comp||null,country:fm&&fm.country||null});});addingMatch=false;LOG_TV=false;renderMine();toast($t("Sparad som tv-match – räknas inte som arenabesök"),"check");return;}
+    if(NY&&LOG_TV){const fm=findLogMatch(hid,aid,date);mutate(d=>{d.tv=d.tv||[];d.tv.push({id:newId(),mid:fm?fm._id:null,home:hid,away:aid,homeName:hc?hc.n:hn.slice(0,80),awayName:aid?C[aid].n:an.slice(0,80),date,score:amSc,comp:fm&&fm.comp||null,country:fm&&fm.country||null});});addingMatch=false;LOG_TV=false;renderMine();toast($t("Sparad som tv-match (räknas inte som arenabesök)"),"check");return;}
     const nid=newId();shareMatchId=nid;const fm=findLogMatch(hid,aid,date);mutate(d=>{d.attended.push({id:nid,mid:fm&&!isAtt(fm._id)?fm._id:null,home:hid,away:aid,homeName:hc?hc.n:hn.slice(0,80),awayName:aid?C[aid].n:an.slice(0,80),date,score:amSc,note:g("amNote").slice(0,500),venue:g("amVenue").slice(0,80)||(hc?hc.s:null),city:g("amCity").slice(0,60)||(hc?hc.city:null),country:g("amCountry").slice(0,40)||(hc?hc.c:null),comp:g("amComp").slice(0,60)||null});});
     addingMatch=false;renderMine();{const dd=derbyOfAtt({home:hid,away:aid});if(dd)toast($t("Derby loggat: {0}",[dd[1]]),"flame");}return;}
   const ac=e.target.dataset&&e.target.dataset.addclub;if(ac){e.preventDefault();const inp=e.target.querySelector("input");const id=clubIdFromName(inp.value);
@@ -4102,7 +4102,7 @@ function ratingSummary(a){
 // all tillgänglighetsinfo i en egen ruta
 function accHtml(id){const c=C[id];const s=ratingSummary(arenaAgg(c));
   return`<div id="accOv" class="phview on askov" role="dialog" aria-modal="true" aria-labelledby="accT"><div class="compose askbox pvbox msbox"><div class="mshead"><h2 id="accT" class="msteams">${$t("Tillgänglighet · {0}",[esc(c.s)])}</h2><button class="btn small" id="accClose">${$t("Stäng")}</button></div>
-    ${s.acc?`<div class="accs">${s.acc}</div><p class="meta">${$t("Rapporterat av besökare – siffran visar hur många. Stäm av med klubben inför besöket.")}</p>`:`<p class="meta">${$t("Ingen information än. Fråga klubbens biljettkontor eller tillgänglighetsansvarig inför besöket, och rapportera gärna här efteråt.")}</p>`}
+    ${s.acc?`<div class="accs">${s.acc}</div><p class="meta">${$t("Rapporterat av besökare (siffran visar hur många). Stäm av med klubben inför besöket.")}</p>`:`<p class="meta">${$t("Ingen information än. Fråga klubbens biljettkontor eller tillgänglighetsansvarig inför besöket, och rapportera gärna här efteråt.")}</p>`}
     ${accForum(c)}</div></div>`;}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-accmore],#accClose,#accOv");if(!t)return;if(t.id==="accOv"&&e.target!==t)return;
   if(t.dataset.accmore){const o=document.getElementById("accOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",accHtml(t.dataset.accmore));return;}
@@ -4503,7 +4503,7 @@ async function checkDates(){if(dateBusy||dateDone||myState!=="ready"||!Array.isA
     // klara: alla deras säsonger lästes och arkivet hade samma datum (eller ingen träff)
     dchkAdd(cand.filter(a=>!fix.some(f=>f.id===a.id)&&need.get(a.id).every(k=>files.includes(k))).map(a=>a.id));DATEFIX=fix;
   }finally{dateBusy=false;dateDone=true;}
-  if(DATEFIX.length){if(mode==="mine")renderMine();toast($tn(DATEFIX.length,"Arkivet har ett annat datum för {n} match – se Min fotboll → Matcher","Arkivet har ett annat datum för {n} matcher – se Min fotboll → Matcher|pl"),"calendar");}}
+  if(DATEFIX.length){if(mode==="mine")renderMine();toast($tn(DATEFIX.length,"Arkivet har ett annat datum för {n} match (se Min fotboll → Matcher)","Arkivet har ett annat datum för {n} matcher (se Min fotboll → Matcher)|pl"),"calendar");}}
 function dateFixHtml(){const l=DATEFIX.map(f=>({f,a:MY.attended.find(a=>a.id===f.id)})).filter(x=>x.a&&x.a.date!==x.f.to);if(!l.length)return"";
   const fd=d=>new Date(d+"T12:00:00").toLocaleDateString(LOC,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   return`<article class="tip datefix"><h3 class="name">${$t("Kontrollera datum")}</h3><p class="meta">${$tn(l.length,"Arkivet har ett annat datum för {n} match.","Arkivet har ett annat datum för {n} matcher.|pl")} ${$t("Matcher flyttas ibland. Byt till arkivets datum om det stämmer, så blir statistiken och listorna rätt.")}</p>
@@ -5446,7 +5446,7 @@ function renderArenas(){
   if(!list.length&&aFilt.has("wish")&&myState==="ready"&&!aq){el.innerHTML=`<div class="empty"><b>${$t("Du har inga arenor i Vill besöka än.")}</b><div>${$t("Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.")}</div></div>`;return;}
   const asug=ctrySugHtml(aq,aCountry,"aqctry",$t("Visa landets arenor"));
   if(!list.length){el.innerHTML=asug+`<div class="empty"><b>${$t("Ingen arena matchar.")}</b><div>${$t("Prova ett annat land, ta bort ett filter eller sök på stad eller klubb.")}</div></div>`;return;}
-  el.innerHTML=asug+(wide?`<p class="hint">${$t("Inga träffar i {0} – visar träffar i alla länder.",[esc($t(aCountry))])}</p>`:"")+(aFilt.has("wish")&&myState==="ready"&&aCountry!=="alla"?`<p class="hint">${$t("Visar dina sparade arenor i alla länder.")}</p>`:"")+list.slice(0,aLimit).map(arenaCard).join("")+(list.length>aLimit?`<button class="btn" data-amore="1">${$t("Visa fler ({0} till)",[list.length-aLimit])}</button>`:"");}
+  el.innerHTML=asug+(wide?`<p class="hint">${$t("Inga träffar i {0}. Visar träffar i alla länder.",[esc($t(aCountry))])}</p>`:"")+(aFilt.has("wish")&&myState==="ready"&&aCountry!=="alla"?`<p class="hint">${$t("Visar dina sparade arenor i alla länder.")}</p>`:"")+list.slice(0,aLimit).map(arenaCard).join("")+(list.length>aLimit?`<button class="btn" data-amore="1">${$t("Visa fler ({0} till)",[list.length-aLimit])}</button>`:"");}
 const isArenaBtn=t=>t.dataset.acountry||t.dataset.asort||t.dataset.afilt||t.dataset.amore;
 function arenaClick(t){
   if(t.dataset.acountry){aCountry=t.dataset.acountry;aSave();aLimit=40;}
@@ -6028,7 +6028,7 @@ function heroHtml(){const list=hypeCandidates();if(!list.length)return dbState==
   return`<article class="tip hero heroswipe"><div class="lbl">${$t("Veckans match")}</div>
     <div class="wkrow">${show.map(heroSlide).join("")}</div>${show.length>1?`<div class="wkdots" aria-hidden="true">${show.map((_,i)=>`<i${i===heroIdx?' class="on"':""}></i>`).join("")}</div>`:""}</article>`;}
 function nyHeadHtml(){let mn="";try{if(MYNAME===null&&!nyHeadHtml.p&&myId){nyHeadHtml.p=1;loadMyName().then(()=>{if(MYNAME)renderHome();});}mn=MYNAME||"";}catch(e){}const nm=String(mn||NAMES[myId]||"").split(" ")[0];const d=new Date().toLocaleDateString(LANG,{weekday:"long",day:"numeric",month:"long"});
-  return`<div class="nyhead"><span>${nm?`<b>${esc($t("Hej {0}",[nm]))}</b> · `:""}${esc(d)}</span><a href="?ny=0">${$t("Testversion – tillbaka till nuvarande")}</a></div>`;}
+  return`<div class="nyhead"><span>${nm?`<b>${esc($t("Hej {0}",[nm]))}</b> · `:""}${esc(d)}</span><a href="?ny=0">${$t("Testversion: tillbaka till nuvarande")}</a></div>`;}
 // Hem: klubbar och arenor man vill besöka, med nästa hemmamatch (närmast först); "Visa alla" går till Min fotboll → Vill gå
 function wishGoHtml(){if(myState!=="ready"||dbState!=="ready")return"";const ids=(MY.wishClubs||[]).filter(id=>C[id]&&!isNat(C[id]));if(!ids.length)return"";const now=Date.now();
   const rows=ids.map(id=>({id,m:MATCHES.filter(m=>m.home===id&&m.kickoff&&Date.parse(m.kickoff)>now-2*36e5).sort(sortM)[0]||null}))
@@ -6207,7 +6207,7 @@ function nyQuizHtml(){const td=today(),wk=isoWeek(new Date()).key;const mine=myI
   const lead=quizState==="ready"?Object.entries(QSCORES).filter(([,d])=>d&&d.week&&d.week.w===wk).sort((a,b)=>(+b[1].week.best)-(+a[1].week.best))[0]:null;
   const status=played?$t("Du fick {0} av 5 på dagens quiz.",[+mine.daily.s]):lead?$t("Veckans ledare: {0} med {1}/10",[esc(qName(lead[0])),+lead[1].week.best]):"";
   return`<article class="tip nyquiz"><h2 class="name">${$t("Quiz")}</h2><p style="margin:4px 0 0;font-weight:700">${$t("Hur mycket kan du om fotboll?")}</p>
-    <p style="margin:4px 0 8px">${$t("Dagens quiz med fem flaggor – samma för alla. Eller tio frågor om flaggor, VM och EM. Tävla mot andra i topplistan.")}</p>
+    <p style="margin:4px 0 8px">${$t("Dagens quiz med fem flaggor, samma för alla. Eller tio frågor om flaggor, VM och EM. Tävla mot andra i topplistan.")}</p>
     <div class="nyqtags">${[$t("Dagens quiz"),$t("Flaggor"),$t("VM"),$t("EM")].map(x=>`<span class="pill">${x}</span>`).join("")}</div>
     ${status?`<p class="meta" style="margin:10px 0 0">${status}</p>`:""}<div class="actions"><button class="btn primary" data-goquiz="1">${played?$t("Till quizet"):$t("Spela nu")}</button></div></article>`;}
 function quizLeadHtml(){if(quizState!=="ready")return"";const rows=Object.entries(QSCORES).filter(([,d])=>d&&+d.best>=0).sort((a,b)=>(+b[1].best)-(+a[1].best))[0];if(!rows)return"";
@@ -6408,7 +6408,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 // tre saker man gör i appen: planera och boka, logga, och communityn
 function introHtml(fresh){const tile=(attr,icon,t,sub)=>`<button class="itile" ${attr}>${ic(icon)}<b>${t}</b><small>${sub}</small></button>`;
   return`<article class="tip howto">${fresh?`<div class="howeye">${$t("Ny här?")}</div>`:""}<h2 class="name">${$t("Så funkar Groundly")}</h2><p class="howsub">${$t("Tre saker du gör i appen. Tryck för att börja.")}</p>
-    <div class="itiles">${tile('data-gomode="matcher"',"calendar",$t("Planera resan"),$t("Hitta matcher, biljetter och boende"))}${tile('data-gomine="1"',"check",$t("Logga"),$t("Spara matcherna du sett och samla arenor"))}${tile('data-gomode="forum"',"chat",$t("Community"),$t("Fråga, tipsa och läs andras matchberättelser"))}</div>${myState!=="ready"?`<div class="howcta"><button class="btn primary" data-glogin="up">${$t("Skapa konto – gratis")}</button><button class="link" data-glogin="in">${$t("Har du konto? Logga in")}</button></div>`:""}</article>`;}
+    <div class="itiles">${tile('data-gomode="matcher"',"calendar",$t("Planera resan"),$t("Hitta matcher, biljetter och boende"))}${tile('data-gomine="1"',"check",$t("Logga"),$t("Spara matcherna du sett och samla arenor"))}${tile('data-gomode="forum"',"chat",$t("Community"),$t("Fråga, tipsa och läs andras matchberättelser"))}</div>${myState!=="ready"?`<div class="howcta"><button class="btn primary" data-glogin="up">${$t("Skapa konto (gratis)")}</button><button class="link" data-glogin="in">${$t("Har du konto? Logga in")}</button></div>`:""}</article>`;}
 // ---------- startsidan: vilka rutor som visas och i vilken ordning ----------
 // standard = kort startsida; resten slås på under Anpassa startsidan. Valen sparas på kontot (homeCfg) och i telefonen.
 const HOME_BLOCKS=[["nexttrip","Min nästa resa",true],["weekend","Tips för helgen",true],["wishgo","Klubbar och arenor jag vill besöka",true],["hero","Veckans match",true],["mine","Min säsong",true],["latest","Community",true],
@@ -6713,7 +6713,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 // fråga i forumet om resans valda matcher: öppnar ett nytt inlägg med rubrik och text ifyllda (går att ändra före publicering)
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tripask]");if(!b)return;const tr=myTrips().find(x=>x.id===b.dataset.tripask);if(!tr)return;
   const pk=tripPicked(tr,tripML(tr,false)||[]);if(!pk.length)return;const line=m=>`${dayLabel(koDay(m.kickoff))} ${timeOf(m.kickoff)} ${tnm(m,"home")} – ${tnm(m,"away")}${m.venue?" ("+$t(m.venue)+")":""}`;
-  const title=pk.length===1?$t("{0} – {1}: tips inför matchen?",[tnm(pk[0].m,"home"),tnm(pk[0].m,"away")]):$t("Fotbollsresa till {0} {1} – tips?",[tripName(tr),resaRange(tr.from,tr.to)]);
+  const title=pk.length===1?$t("{0} – {1}: tips inför matchen?",[tnm(pk[0].m,"home"),tnm(pk[0].m,"away")]):$t("Fotbollsresa till {0} {1}: tips?",[tripName(tr),resaRange(tr.from,tr.to)]);
   const body=(pk.length===1?$t("Jag ska gå på {0}.",[line(pk[0].m)]):$t("Jag ska se de här matcherna:")+"\n"+pk.map(x=>"• "+line(x.m)).join("\n"))+"\n\n"+$t("Har någon tips om biljetter, var man ska sitta eller ställen nära arenan före och efter matchen?");
   composing=true;forumMsg="";composeKind="fraga";setMode("forum");window.scrollTo({top:0});const hc=C[pk[0].m.home];composeClub=pk.length===1&&hc&&!isNat(hc)?hc.n:"";topSig="";renderForum();
   setTimeout(()=>{const ti=document.getElementById("fTitle"),bo=document.getElementById("fBody");if(ti)ti.value=title.slice(0,120);if(bo){bo.value=body.slice(0,2000);bo.focus({preventScroll:true});bo.setSelectionRange(bo.value.length,bo.value.length);}},0);track("trip_ask");});
@@ -6781,7 +6781,7 @@ function nyMyTripsHtml(){const tr=myTrips();const up=tr.filter(t=>!tripIsDone(t)
   if(old.length)h+=`</div><div class="tripcolm"><h3 class="sec">${$t("Tidigare resor")}</h3><div class="triplist">${old.map(tripCardHtml).join("")}</div></div></div>`;
   return h;}
 function tripCardHtml(t){const c=cityLL(t.city);const past=tripIsDone(t);const L=tripML(t,past);const pk=L?tripPicked(t,L):[];const legs=tripLegs(t);const on=resaOpen===t.id;const exp=TRIP_X.has(t.id)||on||TRIP_DEL===t.id||pk.some(x=>WISH_DEL===x.m._id);
-    let sum;if(past){const R=myState==="ready"?tripRecap(t):null;sum=R&&R.seen.length?$tn(R.seen.length,"1 match","{n} matcher")+" · "+$tn(R.ar,"1 arena","{n} arenor"):R&&R.toLog.length?$t("Resan är slut – logga matcherna"):$t("Avslutad");}
+    let sum;if(past){const R=myState==="ready"?tripRecap(t):null;sum=R&&R.seen.length?$tn(R.seen.length,"1 match","{n} matcher")+" · "+$tn(R.ar,"1 arena","{n} arenor"):R&&R.toLog.length?$t("Resan är slut: logga matcherna"):$t("Avslutad");}
     else if(!L)sum=$t("Hämtar matchschemat…");else if(!pk.length)sum=$t("Inga matcher valda än");else{const I=tripItems(t,pk);sum=$tn(pk.length,"1 match","{n} matcher")+" · "+$t("Att boka: {0} av {1} klart",[I.done,I.total]);}
     const head=`<button class="triphead" data-tripx="${esc(t.id)}" aria-expanded="${exp}"><span class="thmain"><span class="name">${tripFlags(t,pk)}${esc(tripName(t))}</span> <span class="meta thdate">${esc(resaRange(tripSpan(t,pk).from,tripSpan(t,pk).to,true))}</span><span class="thsum">${esc(sum)}</span></span><svg class="ic thchev" aria-hidden="true"><use href="#i-chev"/></svg></button>`;
     if(!exp)return`<article class="tip trip closed${past?" past":""}">${head}</article>`;
@@ -6846,7 +6846,7 @@ function calMany(ms){const ds=ms.map(m=>calData({...m,city:m.city&&$t(m.city)}))
   closeCal();const gl=ds.map(d=>{const u=calUrls(d);return`<a class="calopt small" href="${esc(u.g)}" target="_blank" rel="noopener"><b class="gc">G</b><span>${esc(d.t)}<small>${esc(d.st.toLocaleDateString(LOC,{weekday:"short",day:"numeric",month:"short"}))}</small></span></a>`;}).join("");
   document.body.insertAdjacentHTML("beforeend",`<div id="calOv" class="calov" role="dialog" aria-modal="true" aria-label="${$t("Lägg till i kalender")}"><div class="calpanel">
     <h3>${$t("Lägg till i kalender")}</h3><p class="meta">${$tn(ds.length,"1 match","{n} matcher")}</p>
-    <a class="calopt" href="${esc(icsHref(ics))}"${IOS?"":` download="groundly-resa.ics"`}><b class="ac">${ic("calendar")}</b><span>${IOS?$t("Apple Kalender – alla på en gång"):$t("Apple, Outlook och andra – alla på en gång")}<small>${IOS?$t("Öppnar kalendern i telefonen"):$t("Laddar ner en kalenderfil (.ics)")}</small></span></a>
+    <a class="calopt" href="${esc(icsHref(ics))}"${IOS?"":` download="groundly-resa.ics"`}><b class="ac">${ic("calendar")}</b><span>${IOS?$t("Apple Kalender (alla på en gång)"):$t("Apple, Outlook och andra (alla på en gång)")}<small>${IOS?$t("Öppnar kalendern i telefonen"):$t("Laddar ner en kalenderfil (.ics)")}</small></span></a>
     <p class="meta calsub">${$t("Google Kalender, en match i taget:")}</p>${gl}
     <button class="btn" type="button" data-calclose="1">${$t("Avbryt")}</button></div></div>`);}
 document.addEventListener("submit",e=>{if(e.target.id!=="resaForm")return;e.preventDefault();const g=id=>document.getElementById(id).value.trim();
@@ -6996,7 +6996,7 @@ const NEWS=[// [datum, rubrik, text, flik]. Nyheter äldre än ett halvår visas
  ["2026-10-23",$t("Påminnelser och notiser"),$t("Appen frågar om du var på matcher du ville gå på, och du ser när någon kommenterar eller gillar dina matchberättelser."),"hem"],
  ["2026-10-23",$t("Historiska tabeller"),$t("Välj säsong under Tabeller och se slutställningen ända tillbaka till 2016, till exempel Allsvenskan, Superettan och Ettan."),"tabell"],
  ["2026-10-23",$t("Sök lag i arkivet och din statistik"),$t("Hitta alla gamla matcher med ett lag direkt, och se din vinstprocent, målrikaste match och längsta resa under Min fotboll."),"mine"],
- ["2026-10-23",$t("Kultspelare"),$t("Märk en klubblegend som kultspelare – publikfavoriten med speciell status."),"klubbar"],
+ ["2026-10-23",$t("Kultspelare"),$t("Märk en klubblegend som kultspelare (publikfavoriten med speciell status)."),"klubbar"],
  ["2026-10-22",$t("Ångra"),$t("Tog du bort något av misstag? Tryck Ångra inom 10 sekunder så kommer det tillbaka."),"reportage"],
  ["2026-10-22",$t("Längre arkiv"),$t("Allsvenskan, Superettan, Ettan, Norge och Danmark från 2016, plus kvalet till Ettan."),"mine"],
  ["2026-10-22",$t("Enklare filter"),$t("Land, serie och sortering som rullgardiner, och Fler filter under Matcher."),"matcher"],
@@ -7004,7 +7004,7 @@ const NEWS=[// [datum, rubrik, text, flik]. Nyheter äldre än ett halvår visas
  ["2026-10-21",$t("Kommentarer på matchberättelser"),$t("Kommentera varandras matchberättelser och tipsa om resan."),"reportage"],
  ["2026-10-20",$t("Damfotboll"),$t("Damallsvenskan och de största damserierna i Norden och Europa, damlandslag och filtret Herr / Dam / Landslag."),"matcher"],
  ["2026-10-20",$t("Ettan Norra och Södra"),$t("29 nya svenska klubbar med matcher och tabeller."),"klubbar"],
- ["2026-10-15",$t("Serietabeller och skytteligor"),$t("Officiella tabeller, skytte- och assistligor och målskyttar på spelade matcher – uppdateras varje natt."),"tabell"],
+ ["2026-10-15",$t("Serietabeller och skytteligor"),$t("Officiella tabeller, skytte- och assistligor och målskyttar på spelade matcher. Uppdateras varje natt."),"tabell"],
  ["2026-10-12",$t("Fler serier i England och Tyskland"),$t("League One, League Two, National League och de fem tyska Regionalligorna."),"klubbar"],
  ["2026-10-10",$t("Nytt quiz"),$t("Dagens quiz med svit, svårighetsgrad, flaggor och klubbfärger, veckans topplista och koder för att utmana en kompis."),"quiz"],
  ["2026-10-08",$t("Karta och kalender"),$t("Dina arenor på en karta och Vill gå-matcher direkt till kalendern."),"mine"],
@@ -7095,7 +7095,7 @@ function arcAddFrom(d,code,season,i){if(!d||myState!=="ready")return;const r=d.m
   // redan sparad: ett tryck till tar bort den (om man tryckte fel), med Ångra
   const mid0=`arc:${code}:${season}:${i}`,hn=hc?hc.n:H[0];const same=a=>a.mid===mid0||(a.date===r[2]&&(hc?sameCN(a.homeName,hc):a.homeName===hn));
   if(NY&&LOG_TV){if((MY.tv||[]).some(same)){mutate(x=>{x.tv=(x.tv||[]).filter(a=>!same(a));});toast($t("Borttagen från tv-matcher"),"check");return;}
-    const cup0=d.tier==="EC"||d.tier==="CUP";mutate(x=>{x.tv=x.tv||[];x.tv.push({id:newId(),mid:mid0,home:hc?H[1]:null,away:ac?A[1]:null,homeName:hn,awayName:ac?ac.n:A[0],date:r[2],score:r[4]!=null?`${r[4]}–${r[5]}`:null,comp:cup0?`${d.l}${r[7]?" · "+r[7]:""}`:d.l,country:hc?hc.c:(d.c||null)});});toast($t("Sparad som tv-match – räknas inte som arenabesök"),"check");return;}
+    const cup0=d.tier==="EC"||d.tier==="CUP";mutate(x=>{x.tv=x.tv||[];x.tv.push({id:newId(),mid:mid0,home:hc?H[1]:null,away:ac?A[1]:null,homeName:hn,awayName:ac?ac.n:A[0],date:r[2],score:r[4]!=null?`${r[4]}–${r[5]}`:null,comp:cup0?`${d.l}${r[7]?" · "+r[7]:""}`:d.l,country:hc?hc.c:(d.c||null)});});toast($t("Sparad som tv-match (räknas inte som arenabesök)"),"check");return;}
   if(MY.attended.some(same)){let gone=[];mutate(x=>{gone=x.attended.filter(same);x.attended=x.attended.filter(a=>!same(a));});
     undoToast($t("Matchen togs bort"),async()=>{mutate(x=>{x.attended=putBack(x.attended,gone);});});return;}
   const cup=d.tier==="EC"||d.tier==="CUP";const nv=arcNeutral(code,season,r);const sc=r[4]!=null?`${r[4]}–${r[5]}`:null;
@@ -7236,7 +7236,7 @@ function onboardHtml(){if(myState==="none")return guestObHtml();if(myState!=="re
     ${obEx?exampleHtml():""}
     ${step(1,s1,s1?$t("Dina favoritlag"):$t("Välj dina favoritlag"),obFavStep(),true)}
     ${step(2,s2,$t("Ange din hemort"),`<form class="homeform" id="obHome"><label class="fld" for="obHomeIn">${$t("Ort")}<input id="obHomeIn" list="cities" maxlength="60" placeholder="${$t("t.ex. Jönköping")}"></label><button class="btn small primary" type="submit">${$t("Spara")}</button>${locBtn()}</form>`)}
-    ${step(3,s3,$t("Logga matcher du har sett"),`<div class="actions"><button class="btn small primary" data-oblog="arc">${$t("Hitta i arkivet")}</button><button class="btn small" data-oblog="add">${$t("Lägg till match")}</button></div><p class="hint">${$t("Arkivet har tusentals matcher med resultat – Allsvenskan, Superettan och Ettan från 2016, Premier League ända från 1992. Sök på ditt lag.")}</p>`)}
+    ${step(3,s3,$t("Logga matcher du har sett"),`<div class="actions"><button class="btn small primary" data-oblog="arc">${$t("Hitta i arkivet")}</button><button class="btn small" data-oblog="add">${$t("Lägg till match")}</button></div><p class="hint">${$t("Arkivet har tusentals matcher med resultat: Allsvenskan, Superettan och Ettan från 2016, Premier League ända från 1992. Sök på ditt lag.")}</p>`)}
     ${s1&&s2&&s3?`<p><b>${$t("Klart!")}</b> ${$t("Nu fylls startsidan, topplistor och Min fotboll på med dina matcher.")}</p>`:""}</article>`;}
 // Besökare utan konto: två snabba frågor (lag och hemort) så att startsidan visar ditt lag och matcher nära dig direkt.
 // Svaren sparas i telefonen; laget flyttas till kontot vid inloggning. Rutan försvinner när båda är klara eller man hoppar över.
@@ -7265,7 +7265,7 @@ function mineOvExHtml(){const tile=(n,l,sub)=>`<div class="mynum"><b class="num"
     <div class="obrow"><span class="meta">${$t("Favoritlag")}</span><b>${$t("Jönköpings Södra IF")}</b><span class="meta">${$t("12 matcher · V 7 · O 3 · F 2 · längsta bortaresan Luleå, 103 mil")}</span></div>
     <div class="obrow"><span class="meta">${$t("Min statistik")}</span><b>${$t("52 % hemmasegrar · 3,1 mål per match")}</b><span class="meta">${$t("rest ca 4 800 km · vanligaste matchdag lördag")}</span></div>
     <div class="obrow"><span class="meta">${$t("Nästa utmaning")}</span><b>${$t("11 av 16 arenor i Ettan Södra")}</b><span class="meta">${$t("karta över alla arenor du besökt, troféer och arenapass")}</span></div></div>`;}
-function mineGuestEx(){return`<article class="tip mineex"><h2 class="name">${$t("Så här kan Min fotboll se ut")}</h2><p class="meta">${$t("Logga matcherna du ser (på plats eller på tv), så fylls statistik, arenor och utmaningar på av sig själv.")}</p>${mineOvExHtml()}<div class="actions"><button class="btn primary" data-glogin="up">${$t("Skapa konto – gratis")}</button></div></article>`;}
+function mineGuestEx(){return`<article class="tip mineex"><h2 class="name">${$t("Så här kan Min fotboll se ut")}</h2><p class="meta">${$t("Logga matcherna du ser (på plats eller på tv), så fylls statistik, arenor och utmaningar på av sig själv.")}</p>${mineOvExHtml()}<div class="actions"><button class="btn primary" data-glogin="up">${$t("Skapa konto (gratis)")}</button></div></article>`;}
 const isObBtn=t=>t.dataset.obskip||t.dataset.oblog||t.dataset.obex||t.dataset.obunfav;
 function obClick(t){if(t.dataset.obunfav){const id=t.dataset.obunfav;obActive=true;if(myState!=="ready"){saveLocFav(LOCFAV.filter(x=>x!==id));syncIntro();render();}else mutate(d=>{d.favs=(d.favs||[]).filter(x=>x!==id);});return;}if(t.dataset.obex){obEx=!obEx;render();return;}if(t.dataset.obskip){if(myState!=="ready"){OBSKIP=true;try{store.set("fk-obskip","1");}catch(e){}render();return;}mutate(d=>{d.onboarded=true;});return;}
   if(t.dataset.oblog==="add"){openLogMatch(null,null);return;}
@@ -7397,13 +7397,13 @@ function privacyHtml(){return`<div id="privacyOv" class="phview on askov" role="
   <h3>${$t("Det som andra ser")}</h3><p>${$t("Foruminlägg, matchberättelser, kommentarer, klubblegender, kommentarer på tips, pubtips, arenabetyg, förslag på rättelser, quizresultat, gillningar, peppningar och röster syns för alla som använder appen, tillsammans med ditt visningsnamn. Topplistorna visar bara dina antal, och bara om du inte har valt bort det.")}</p>
   <h3>${$t("Var datan lagras")}</h3><p>${$t("Allt lagras hos Google Firebase. Google kan behandla data även utanför EU/EES, till exempel i USA, enligt Googles dataskyddsvillkor. Appens ägare har teknisk åtkomst till databasen för drift och säkerhetskopior, men använder den inte för att läsa din logg. En säkerhetskopia tas varje natt och sparas privat.")}</p>
   <h3>${$t("Sparat i telefonen")}</h3><p>${$t("Inställningar, din hemort och en kopia av matchschemat sparas i telefonen så att appen öppnar snabbt, även utan täckning.")} ${$t("Groundly använder inga spårningskakor. Appen räknar anonymt hur ofta sidor och knappar används, till exempel hur många som öppnar Planera resa en viss dag. Det sparas bara som antal per dag och kopplas aldrig till dig eller din telefon.")} ${$t("På samma sätt räknas hur många besök som kommer från varje land, utifrån vald hemort eller telefonens tidszon.")}</p>
-  <h3>${$t("Vill gå och resmål")}</h3><p>${$t("Lägger du en match i Vill gå räknas den anonymt in i Communitys lista Flest vill gå – bara antal, aldrig vem – om du inte har valt bort topplistorna. På samma sätt räknas städer du planerar resor till anonymt för listan Populära resmål.")}</p>
+  <h3>${$t("Vill gå och resmål")}</h3><p>${$t("Lägger du en match i Vill gå räknas den anonymt in i Communitys lista Flest vill gå (bara antal, aldrig vem) om du inte har valt bort topplistorna. På samma sätt räknas städer du planerar resor till anonymt för listan Populära resmål.")}</p>
   <h3>${$t("Felrapporter")}</h3><p>${$t("Om något går fel i appen skickas en anonym felrapport: vad som gick fel, vilken sida du var på, appens version och vilken webbläsare eller telefon du använder. Den kopplas inte till ditt konto.")} ${$t("Felrapporterna raderas automatiskt efter 90 dagar.")}</p>
   <h3>${$t("Plats")}</h3><p>${$t("Trycker du Använd min plats frågar telefonen först om lov. Positionen används bara i telefonen för att hitta närmaste ort och skickas aldrig till Groundly.")}</p>
   <h3>${$t("Länkar till hotell och resor")}</h3><p>${$t("Knapparna Hotell, Resa, Arenaturer och Saker att göra går till Booking.com, Omio och GetYourGuide. En del av dem är annonslänkar: bokar du via dem kan Groundly få provision, utan att det kostar dig något extra. När du lämnar appen gäller deras villkor och integritetspolicy. Biljetter köper du alltid hos klubben.")}</p>
   <h3>${$t("Dina rättigheter")}</h3><p>${$t("Du kan när som helst se och spara det du har lagt in (säkerhetskopia under Min fotboll), rätta det och radera det. Uppgifterna behandlas för att appen ska fungera för dig och, för den anonyma statistiken och felrapporterna, för att vi ska kunna förbättra appen. Har du frågor skriver du via Tyck till. Du kan också vända dig till Integritetsskyddsmyndigheten (IMY).")}</p>
   <h3>${$t("Moderering")}</h3><p>${$t("Moderatorer kan dölja inlägg, matchberättelser, kommentarer och legender, godkänna rättelser av klubbfakta och läsa det du skickar via Tyck till.")}</p>
-  <h3>${$t("Ta bort")}</h3><p>${$t("Inlägg, matchberättelser, kommentarer och legender tar du bort där de ligger. Din logg kan du radera här nedan. Vill du ta bort hela kontot väljer du")} <b>${$t("Radera mitt konto")}</b> ${NY?$t("under Inställningar → Konto – då raderas kontot och allt du har sparat eller skrivit. Det går inte att ångra, så spara gärna en säkerhetskopia först under Min fotboll."):$t("under kontoknappen uppe till höger – då raderas kontot och allt du har sparat eller skrivit. Det går inte att ångra, så spara gärna en säkerhetskopia först under Min fotboll.")}</p>
+  <h3>${$t("Ta bort")}</h3><p>${$t("Inlägg, matchberättelser, kommentarer och legender tar du bort där de ligger. Din logg kan du radera här nedan. Vill du ta bort hela kontot väljer du")} <b>${$t("Radera mitt konto")}</b> ${NY?$t("under Inställningar → Konto. Då raderas kontot och allt du har sparat eller skrivit. Det går inte att ångra, så spara gärna en säkerhetskopia först under Min fotboll."):$t("under kontoknappen uppe till höger. Då raderas kontot och allt du har sparat eller skrivit. Det går inte att ångra, så spara gärna en säkerhetskopia först under Min fotboll.")}</p>
   <h3 id="pvRules">${$t("Regler för innehåll")}</h3><p>${$t("Groundly har nolltolerans mot kränkande, hatiskt, hotfullt, sexuellt eller olagligt innehåll och mot trakasserier av andra användare. Sådant tas bort, och den som bryter mot reglerna kan få sitt konto raderat.")}</p>
   <p>${$t("Ser du något som inte hör hemma här trycker du Anmäl. Moderatorerna går igenom anmälningar inom ett dygn. Vill du slippa se någons innehåll trycker du Blockera; då döljs allt den personen skriver, bara för dig.")}</p>
   <h3>${$t("Villkor i korthet")}</h3><p>${$t("Genom att skapa ett konto godkänner du de här villkoren och reglerna för innehåll.")} ${$t("Du måste vara minst 13 år för att skapa ett konto.")} ${$t("Du behåller rätten till det du skriver och laddar upp, men ger Groundly rätt att visa det i appen så länge det ligger kvar.")} ${$t("Dela bara sådant du har rätt att dela. Inga personangrepp och ingen reklam. Matchtider och klubbfakta kan innehålla fel, så kontrollera med klubben innan du reser. Appen är en beta och kan ändras. Matchdata kommer från API-Football och openfootball (CC0), flaggor från flag-icons (MIT-licens).")}</p>
@@ -7697,7 +7697,7 @@ function openTipSug(kind){if(!myId){toast($t("Logga in för att föreslå ett ti
     <label class="fld" for="tsN" data-tsonly="derby"${kind==="derby"?"":" hidden"}>${$t("Derbyts namn")}<input id="tsN" maxlength="60" autocomplete="off" placeholder="${$t("t.ex. Göteborgsderbyt")}"></label>
     <label class="fld" for="tsA"><span id="tsAL">${kind==="derby"?$t("Lag 1"):$t("Klubb")}</span><input id="tsA" list="tsAl" maxlength="80" required autocomplete="off" placeholder="${$t("Skriv och välj i listan")}"><datalist id="tsAl"></datalist></label>
     <label class="fld" for="tsB" data-tsonly="derby"${kind==="derby"?"":" hidden"}>${$t("Lag 2")}<input id="tsB" list="tsBl" maxlength="80" autocomplete="off" placeholder="${$t("Skriv och välj i listan")}"><datalist id="tsBl"></datalist></label>
-    <label class="fld" for="tsW">${$t("Varför är det värt en resa?")}<textarea id="tsW" rows="4" maxlength="400" required placeholder="${$t("Stämningen, historien, arenan – det du skulle berätta för en kompis.")}"></textarea></label>
+    <label class="fld" for="tsW">${$t("Varför är det värt en resa?")}<textarea id="tsW" rows="4" maxlength="400" required placeholder="${$t("Stämningen, historien, arenan: det du skulle berätta för en kompis.")}"></textarea></label>
     <p class="err" id="tsErr"></p>
     <div class="actions"><button class="btn primary" type="submit">${$t("Skicka förslaget")}</button><button class="btn" type="button" id="tsCancel">${$t("Avbryt")}</button></div></form></div>`);
   const ov=document.getElementById("tsOv");ov.onclick=e=>{if(e.target===ov||e.target.id==="tsCancel")ov.remove();};ov.onkeydown=e=>{if(e.key==="Escape")ov.remove();};
@@ -7712,7 +7712,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="tsForm")return;e.
   if(!a||(k==="derby"&&!b)){err.textContent=$t("Välj klubben i listan. Saknas den kan du först föreslå klubben.");return;}
   if(k==="derby"&&a===b){err.textContent=$t("Välj två olika lag.");return;}
   if(k==="arena"&&!C[a].s){err.textContent=$t("Vi vet inte vilken arena {0} spelar på än.",[esc(C[a].n)]);return;}
-  if(why.length<20){err.textContent=$t("Skriv lite mer om varför – minst en mening.");return;}
+  if(why.length<20){err.textContent=$t("Skriv lite mer om varför (minst en mening).");return;}
   const dupe=k==="derby"?TIPS.derbies.find(d=>d[2].includes(a)&&d[2].includes(b)):k==="cult"?TIPS.cult.find(r=>r[0]===a):(TIPS.arenas||[]).find(r=>r[0]===a);
   if(dupe){err.textContent=$t("Det tipset finns redan.");return;}
   if(!dbNs||!myId){err.textContent=$t("Kunde inte spara.");return;}
@@ -7928,8 +7928,8 @@ let setOpen=false;
 // ---------- tipsa en kompis ----------
 const APP_URL="https://groundly.football/";
 const invUrl=src=>APP_URL+"?utm_source="+src+"&utm_medium=tipsa";
-function invText(){let t=$t("Kolla in Groundly – en app för att hitta matcher, planera fotbollsresor och logga arenorna man varit på.");
-  try{if(myState==="ready"&&MY.attended.length){const n=passStamps().length;if(n>1)t=$t("Jag loggar mina fotbollsresor i Groundly – {0} arenor hittills! Hitta matcher, planera resor och samla dina egna arenor.",[n]);}}catch(e){}
+function invText(){let t=$t("Kolla in Groundly, en app för att hitta matcher, planera fotbollsresor och logga arenorna man varit på.");
+  try{if(myState==="ready"&&MY.attended.length){const n=passStamps().length;if(n>1)t=$t("Jag loggar mina fotbollsresor i Groundly: {0} arenor hittills! Hitta matcher, planera resor och samla dina egna arenor.",[n]);}}catch(e){}
   return t;}
 const INV_CH=[["fb","Facebook"],["wa","WhatsApp"],["mail","E-post"],["x","X"],["copy",$t("Kopiera länk")]];
 // Med telefonens/datorns Dela-meny räcker Dela, SMS (bara mobil) och Kopiera länk.
@@ -7946,7 +7946,7 @@ async function doInvite(ch){const txt=invText(),u=invUrl(ch==="native"?"dela":ch
   if(ch==="x")return open("https://twitter.com/intent/tweet?text="+e(txt)+"&url="+e(u));
   if(ch==="sms"){location.href="sms:?&body="+e(txt+" "+u);return;}
   if(ch==="mail"){location.href="mailto:?subject="+e("Tips: Groundly")+"&body="+e(txt+"\n\n"+u);return;}
-  if(ch==="copy"){try{await navigator.clipboard.writeText(txt+" "+u);toast($t("Länken är kopierad – klistra in den där du vill."));}catch(err){toast($t("Kunde inte kopiera. Länken är ")+APP_URL);}}}
+  if(ch==="copy"){try{await navigator.clipboard.writeText(txt+" "+u);toast($t("Länken är kopierad. Klistra in den där du vill."));}catch(err){toast($t("Kunde inte kopiera. Länken är ")+APP_URL);}}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-unit-pick]");if(!b)return;unitPick=b.dataset.unitPick;store.set("fk-unit",unitPick);UNIT=unitPick==="auto"?autoUnit():unitPick;openSettings();try{render();}catch(err){}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lang-pick]");if(!b)return;const k=b.dataset.langPick;if(k===LANG)return;
   store.set("fk-lang",k);const u=new URL(location.href);u.searchParams.delete("lang");location.replace(u.toString());});
@@ -8099,7 +8099,7 @@ function tlFind(el){const seen=new Set();for(let i=0,n=el;n&&i<5&&n!==document.b
     kept.forEach(h=>seen.add(h.k));if(seen.size)break;}
   return[...seen].slice(0,8);}
 function tlFixBar(){let b=document.getElementById("tlBar");if(!tlFix){if(b)b.remove();document.body.classList.remove("tlfix");return;}
-  document.body.classList.add("tlfix");if(b)return;document.body.insertAdjacentHTML("beforeend",`<div id="tlBar" role="status"><span>${ic("pencil")} ${$t("Rättningsläge – tryck på en text")}</span><span style="display:flex;gap:6px"><button class="btn small" data-tlguide="1" aria-label="${$t("Så gör du")}">?</button><button class="btn small primary" data-tlfixoff="1">${$t("Klar")}</button></span></div>`);}
+  document.body.classList.add("tlfix");if(b)return;document.body.insertAdjacentHTML("beforeend",`<div id="tlBar" role="status"><span>${ic("pencil")} ${$t("Rättningsläge: tryck på en text")}</span><span style="display:flex;gap:6px"><button class="btn small" data-tlguide="1" aria-label="${$t("Så gör du")}">?</button><button class="btn small primary" data-tlfixoff="1">${$t("Klar")}</button></span></div>`);}
 function tlPickOpen(keys){tlPick=keys;tlOpen=keys.length===1?keys[0]:null;tlQ="";tlOnly=false;openTr();}
 window.addEventListener("click",e=>{if(!tlFix)return;const t=e.target;if(t.closest("#tlBar,#trOv,#tlgOv,#fkToast,.bnav,#moreSheet,#moreBack"))return;
   e.preventDefault();e.stopPropagation();const keys=tlFind(t);if(!keys.length){toast($t("Hittade ingen översatt text här. Prova att trycka direkt på texten."));return;}tlPickOpen(keys);},true);
@@ -8115,7 +8115,7 @@ function tlGuideHtml(){const ex=$t("Nästa möte"),ok=MY.trHelp===true||isMod;
    <p class="hint" style="margin:0">${$t("Ser du en text som låter konstig, är felstavad eller inte passar? Så här gör du. Exemplet nedan visar hur det ser ut.")}</p>
    <ol class="tlgsteps">
     <li><b>${ok?$t("Slå på rättningsläget"):$t("Öppna översättningen")}</b><span>${ok?$t("Tryck på ”{0}”. En rad längst ner visar att läget är på, och du kan gå runt i appen som vanligt.",[$t("Rätta texter där de står")]):$t("Gå till {0} → {1} och tryck på ”{2}”. Sök sedan efter texten du vill ändra.",[$t("Inställningar"),$t("Språk"),$t("Förbättra översättningen")])}</span>
-     ${ok?`<div class="tlgmock"><div class="tlgbar">${ic("pencil")} ${$t("Rättningsläge – tryck på en text")}<i>${$t("Klar")}</i></div></div>`:`<div class="tlgmock"><div class="tlgsearch">🔍 ${esc(ex)}</div></div>`}</li>
+     ${ok?`<div class="tlgmock"><div class="tlgbar">${ic("pencil")} ${$t("Rättningsläge: tryck på en text")}<i>${$t("Klar")}</i></div></div>`:`<div class="tlgmock"><div class="tlgsearch">🔍 ${esc(ex)}</div></div>`}</li>
     <li><b>${ok?$t("Tryck på texten som är fel"):$t("Tryck på texten i listan")}</b><span>${$t("Då öppnas texten med originalet på svenska ovanför, så att du ser vad som menas.")}</span>
      <div class="tlgmock"><div class="tlgcard"><span class="tlgtap">${esc(ex)}<em aria-hidden="true">👆</em></span><small>Chemie Leipzig – Lokomotive Leipzig</small></div></div></li>
     <li><b>${$t("Skriv ditt förslag och skicka")}</b><span>${$t("Skriv hur texten borde låta och tryck på ”{0}”. Skriv hela texten, inte bara ordet du ändrar.",[$t("Skicka förslag")])}</span>
@@ -8195,7 +8195,7 @@ function syncHearts(){document.querySelectorAll("[data-wishm]").forEach(b=>{cons
   // Hett just nu: hjärtat och antalet uppdateras på plats (ingen omritning, så sidan står still)
   if(b.classList.contains("hypemini")){const n=hypeCount(b.dataset.wishm);b.setAttribute("aria-label",on?$t("Ta bort från Vill gå"):$t("Vill gå"));b.innerHTML=`${ic("heart",on?"on":"")}${n&&on?`<span class="hcnt">${n}</span>`:""}`;}if(b.classList.contains("nyheart")){b.setAttribute("aria-label",on?$t("Sparad i Vill gå"):$t("Vill gå"));const sv=b.querySelector("svg");if(sv)sv.setAttribute("fill",on?"currentColor":"none");}});}
 function render(){requestAnimationFrame(segFit);if(Date.now()<QUIET_UNTIL&&mode===QUIET_MODE){syncHearts();return;}
-  const SUB={tabell:$t("Serietabeller räknade från matchresultaten i appen"),hem:$t("En community för dig som reser på fotboll – fråga, tipsa och inspireras av andra i forumet"),quiz:$t("Gissa flaggan – hur många landslag känner du igen?"),resa:$t("Välj stad och datum, se alla matcher där och spara resan."),landslag:$t("Världens 211 landslag med flagga och hemmaarena, plus Europas U21-lag och kommande mästerskap"),arenor:$t("Arenor med kapacitet, betyg, tillgänglighet och nästa match"),klubbar:$t("{0} klubbar · grundår, arena, kapacitet och meriter",[clubTotal()]),matcher:$t("Matcher per ort, datum och avstånd · tider i din tidszon"),tips:$t("Derbyn värda resan och klubbar med en egen kultur"),forum:$t("Frågor och tips från andra som reser på fotboll"),reportage:(PH()?$t("Berättelser och bilder från andras fotbollsresor"):$t("Berättelser från andras fotbollsresor")),mine:$t("Matcher du varit på och arenor du vill besöka"),profil:$t("Du i communityn: namn, vänner, det du skrivit och vad andra ser")};
+  const SUB={tabell:$t("Serietabeller räknade från matchresultaten i appen"),hem:$t("En community för dig som reser på fotboll: fråga, tipsa och inspireras av andra i forumet"),quiz:$t("Gissa flaggan: hur många landslag känner du igen?"),resa:$t("Välj stad och datum, se alla matcher där och spara resan."),landslag:$t("Världens 211 landslag med flagga och hemmaarena, plus Europas U21-lag och kommande mästerskap"),arenor:$t("Arenor med kapacitet, betyg, tillgänglighet och nästa match"),klubbar:$t("{0} klubbar · grundår, arena, kapacitet och meriter",[clubTotal()]),matcher:$t("Matcher per ort, datum och avstånd · tider i din tidszon"),tips:$t("Derbyn värda resan och klubbar med en egen kultur"),forum:$t("Frågor och tips från andra som reser på fotboll"),reportage:(PH()?$t("Berättelser och bilder från andras fotbollsresor"):$t("Berättelser från andras fotbollsresor")),mine:$t("Matcher du varit på och arenor du vill besöka"),profil:$t("Du i communityn: namn, vänner, det du skrivit och vad andra ser")};
   {const sb=document.getElementById("sub");{const it=document.getElementById("intro");if(it)it.style.display="";}if(mode==="hem"){sb.textContent=$t("Hitta matcher över hela världen, planera din nästa fotbollsresa, samla allt du har sett och dela upplevelserna med andra som älskar fotboll.");const kk=document.getElementById("kicker");if(kk)kk.textContent=$t("Möt. Upptäck. Upplev.");}else sb.textContent=SUB[mode];}
   {const TT={hem:"",tabell:$t("Tabeller"),klubbar:$t("Klubbar"),landslag:$t("Landslag"),arenor:$t("Arenor"),matcher:$t("Matcher"),tips:$t("Tips"),quiz:$t("Quiz"),resa:$t("Planera resa"),reportage:$t("Matchberättelser"),flode:$t("Aktivitet"),forum:$t("Forum"),mine:$t("Min fotboll"),profil:$t("Mitt konto")};const tt=document.getElementById("tbTitle");if(tt)tt.textContent=TT[mode]||"";
    syncIntro();}
