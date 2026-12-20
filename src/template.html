@@ -6191,7 +6191,7 @@ function latestHtml(){const dayN=Math.floor(Date.now()/864e5);const cards=[],use
    else if(unans){used.add(unans.key);const c=unans.club&&C[unans.club];cards.push(card(`data-homethread="${esc(unans.key)}"`,`${ic("chat")} ${$t("Kan du svara?")}`,esc(unans.title),esc([KIND_L[unans.kind],ago(unans.at)].filter(Boolean).join(" · ")),c?crestT(c.id):""));}
    else{const A=(TIPS.arenas||[]).filter(a=>C[a[0]]&&C[a[0]].s);if(A.length){const a=A[(dayN+3)%A.length],c=C[a[0]];cards.push(card(`data-open="${esc(c.id)}"`,`${ic("stadium")} ${$t("Dagens arena")}`,esc(c.s),esc($t(a[1]).slice(0,90))+($t(a[1]).length>90?"…":""),crestT(c.id)));}}}
   // 3) från vänner → senast från någon i communityn → dagens kultklubb
-  {let ev=[];try{ev=flodeEvents().filter(e=>e.uid!==myId&&!used.has((e.r||e.th||e.p||{}).key));}catch(e){}const fr=new Set(follows());const e=ev.find(x=>fr.has(x.uid))||ev[0];
+  {let ev=[];try{ev=flodeEvents().filter(e=>e.uid!==myId&&!used.has((e.r||e.th||e.p||{}).key));}catch(e){}const fr=new Set(follows()),fcut=new Date(Date.now()-30*864e5).toISOString();const e=ev.find(x=>fr.has(x.uid)&&String(x.at)>fcut)||ev[0];// vänner först om det är från senaste månaden, annars det senaste från någon
    if(e){const fromFr=fr.has(e.uid);const u=esc(who(e.uid)),when=esc(e.t==="mat"?fmtDate(e.m.d):ago(e.at));let attr="",txt="",th="";
      if(e.t==="rep"){attr=`data-homerep="${esc(e.r.key)}"`;txt=$t("{0} skrev {1}",[u,`”${esc(dashSp(e.r.title))}”`]);th=e.r.club&&C[e.r.club]?crestT(e.r.club):"";}
      else if(e.t==="com"){attr=`data-homerep="${esc(e.r.key)}"`;txt=$t("{0} kommenterade {1}",[u,`”${esc(dashSp(e.r.title))}”`]);}
