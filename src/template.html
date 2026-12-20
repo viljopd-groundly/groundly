@@ -3306,7 +3306,10 @@ const ago=iso=>{const s=(Date.now()-Date.parse(iso))/1000;if(!(s>=0))return"";if
 async function resolveNames(ids){if(!userNs||!ids.length)return;try{const ps=await userNs.profiles(ids);let changed=false;
   ids.forEach(id=>{const n=(ps[id]&&ps[id].name)||"";if(NAMES[id]!==n){NAMES[id]=n;changed=true;}if(ps[id])PROF[id]={fav:ps[id].fav||null,cc:ps[id].cc||null,ini:ps[id].ini||null};});if(changed&&mode==="forum")renderForum(true);}catch(e){}}
 const PROF={};
-const who=uid=>uid===myId?$t("Du"):(NAMES[uid]||$t("Medlem"));
+// Namnet som visas: personens eget namn, och om hen inte valt något (heter Supporter) det namn du själv gett hen (syns bara för dig)
+const aliasOf=uid=>{try{const a=myState==="ready"&&MY&&MY.alias;return a&&typeof a[uid]==="string"?a[uid]:"";}catch(e){return"";}};
+const nameOf=(uid,n0,fb)=>{const n=n0||NAMES[uid]||"";if(n&&!/^(supporter|medlem|member)$/i.test(n))return n;return aliasOf(uid)||n||(fb===undefined?$t("Medlem"):fb);};
+const who=uid=>uid===myId?$t("Du"):nameOf(uid);
 function postHtml(p,isReply){const mine=p.uid===myId;const c=p.club&&C[p.club];
   return`<div class="post${isReply?" reply":""}">${cornerFlag(p.uid)}
     <div class="by"><b>${byAvatar(p.uid,p.lang)}${userLink(p.uid)}</b><span>${esc(ago(p.at))}</span></div>
@@ -3410,7 +3413,7 @@ async function forumClick(t){
 (async()=>{try{userNs=await window.claude?.use?.("user")??null;}catch(e){userNs=null}
   // can("data.write") gäller den låsta roten, inte det egna forumdokumentet – ett nekat skrivförsök avgör i stället
   if(userNs){try{myId=await userNs.id();isMod=await userNs.canEdit();}catch(e){}}
-  let db=null;try{db=await window.claude?.use?.("db")??null;}catch(e){db=null}dbNs=db;startMine(db,myId);startRatings(db);startPubs(db);startQuiz(db);startReports(db);startHome(db);startTipNotes(db);startFixes(db);startTl(db);startSocial(db);startFeedback(db);startClubSug(db);startTipSug(db);startCrests(db);loadMyName();
+  let db=null;try{db=await window.claude?.use?.("db")??null;}catch(e){db=null}dbNs=db;startMine(db,myId);startRatings(db);startPubs(db);startQuiz(db);startReports(db);startHome(db);startTipNotes(db);startFixes(db);startTl(db);startSocial(db);startFeedback(db);if(myId&&db)askNameSoon();startClubSug(db);startTipSug(db);startCrests(db);loadMyName();
   if(!db){forumState="none";if(mode==="forum")renderForum();return;}
   // forumet läses utan inloggning; misslyckas hämtningen (t.ex. tillfälligt nätfel) görs tre nya försök innan felrutan visas
   let fOff=null;const subForum=n=>{try{fOff&&fOff();}catch(e){}fOff=db.collection("forum").onSnapshot(s=>{queueFlode();const f={};s.docs.forEach(d=>{f[d.id]=d.data();});FORUM=f;forumState="ready";try{actBadge();}catch(e){}if(mode==="forum")renderForum();else if(mode==="hem")renderHome();else if(mode==="profil")renderProfil();},()=>{if(n<3){setTimeout(()=>subForum(n+1),[2000,5000,10000][n]);return;}forumState="none";if(mode==="forum")renderForum();});};
@@ -3442,7 +3445,7 @@ function normMy(d){const r=normMy0(d);try{linkNames(r.attended);linkNames(r.wish
 function normMy0(d){try{d=d?JSON.parse(JSON.stringify(d)):{};}catch(e){d={};}return{attended:Array.isArray(d&&d.attended)?d.attended.filter(a=>a&&a.id):[],tv:Array.isArray(d&&d.tv)?d.tv.filter(a=>a&&a.id).slice(0,5000):[],visited:{},
   wishClubs:Array.isArray(d&&d.wishClubs)?d.wishClubs.filter(x=>typeof x==="string"):[],wishMatches:Array.isArray(d&&d.wishMatches)?d.wishMatches.filter(w=>w&&w.id):[],favs:(Array.isArray(d&&d.favs)?d.favs:d&&typeof d.fav==="string"?[d.fav]:[]).filter((x,i,a)=>typeof x==="string"&&C[x]&&!isNat(C[x])&&a.indexOf(x)===i).slice(0,MAXFAV),fav:null,favNat:d&&typeof d.favNat==="string"&&C[d.favNat]?d.favNat:null,favNats:(Array.isArray(d&&d.favNats)?d.favNats:[]).filter((x,i,a)=>typeof x==="string"&&C[x]&&isNat(C[x])&&x!==d.favNat&&a.indexOf(x)===i).slice(0,MAXNAT),favLeagues:(Array.isArray(d&&d.favLeagues)?d.favLeagues:[]).filter((x,i,a)=>typeof x==="string"&&x.length<80&&a.indexOf(x)===i).slice(0,20),pub:!!(d&&d.pub===true),onboarded:!!(d&&d.onboarded===true),savedAt:d&&typeof d.savedAt==="string"?d.savedAt:null,derbies:Array.isArray(d&&d.derbies)?d.derbies.filter(x=>typeof x==="string").slice(0,200):[],share:!!(d&&d.share===true),since:d&&typeof d.since==="string"?d.since.slice(0,10):"",shareAsk:d&&d.shareAsk&&typeof d.shareAsk==="object"?{n:Math.min(9,+d.shareAsk.n||0),c:+d.shareAsk.c||0}:{n:0,c:0},vis2:!!(d&&d.vis2===true),homeCfg:normHomeCfg(d&&d.homeCfg),calSubs:Array.isArray(d&&d.calSubs)?d.calSubs.filter(x=>typeof x==="string").slice(0,50):[],favLeagues:Array.isArray(d&&d.favLeagues)?d.favLeagues.filter(x=>typeof x==="string").slice(0,60):[],follows:Array.isArray(d&&d.follows)?d.follows.filter(x=>typeof x==="string"&&/^[A-Za-z0-9_-]{3,128}$/.test(x)).slice(0,200):[],showFo:!!(d&&d.showFo===true),cc:d&&typeof d.cc==="string"&&/^(none|nt-[a-z-]+)$/.test(d.cc)?d.cc:null,
   ...(Array.isArray(d&&d.arSel)?{arSel:d.arSel.filter(x=>typeof x==="string").slice(0,60)}:{}),missed:Array.isArray(d&&d.missed)?d.missed.filter(x=>typeof x==="string").slice(-300):[],blocked:Array.isArray(d&&d.blocked)?d.blocked.filter(x=>typeof x==="string"&&/^[A-Za-z0-9_-]{3,128}$/.test(x)).slice(0,500):[],
-  ...(d&&typeof d.ini==="string"&&d.ini?{ini:d.ini.slice(0,3)}:{}),trips:(Array.isArray(d&&d.trips)?d.trips:[]).filter(t=>t&&typeof t.id==="string"&&typeof t.city==="string"&&/^\d{4}-\d\d-\d\d$/.test(t.from||"")&&/^\d{4}-\d\d-\d\d$/.test(t.to||"")).map(t=>{const rr=r=>Number.isFinite(r)&&r>=1&&r<=1000?Math.round(r):50;const legs=Array.isArray(t.legs)?t.legs.filter(l=>l&&typeof l.city==="string"&&/^\d{4}-\d\d-\d\d$/.test(l.from||"")&&/^\d{4}-\d\d-\d\d$/.test(l.to||"")).slice(0,6).map(l=>({city:l.city.slice(0,60),from:l.from,to:l.to,r:rr(l.r)})):[];const bk=t.bk&&typeof t.bk==="object"?Object.fromEntries(["h","r","t"].filter(k=>t.bk[k]===true).map(k=>[k,true])):{};return{id:t.id.slice(0,20),city:t.city.slice(0,60),from:t.from,to:t.to,r:rr(t.r),...(legs.length>1?{legs}:{}),...(Object.keys(bk).length?{bk}:{})};}).slice(0,20),...(d&&(d.trHelp===true||d.trHelp===false)?{trHelp:d.trHelp}:{})};}
+  ...(d&&typeof d.ini==="string"&&d.ini?{ini:d.ini.slice(0,3)}:{}),...(d&&d.alias&&typeof d.alias==="object"&&!Array.isArray(d.alias)?{alias:Object.fromEntries(Object.entries(d.alias).filter(([k,v])=>/^[A-Za-z0-9_-]{3,128}$/.test(k)&&typeof v==="string"&&v.trim()).slice(0,200).map(([k,v])=>[k,v.trim().slice(0,40)]))}:{}),trips:(Array.isArray(d&&d.trips)?d.trips:[]).filter(t=>t&&typeof t.id==="string"&&typeof t.city==="string"&&/^\d{4}-\d\d-\d\d$/.test(t.from||"")&&/^\d{4}-\d\d-\d\d$/.test(t.to||"")).map(t=>{const rr=r=>Number.isFinite(r)&&r>=1&&r<=1000?Math.round(r):50;const legs=Array.isArray(t.legs)?t.legs.filter(l=>l&&typeof l.city==="string"&&/^\d{4}-\d\d-\d\d$/.test(l.from||"")&&/^\d{4}-\d\d-\d\d$/.test(l.to||"")).slice(0,6).map(l=>({city:l.city.slice(0,60),from:l.from,to:l.to,r:rr(l.r)})):[];const bk=t.bk&&typeof t.bk==="object"?Object.fromEntries(["h","r","t"].filter(k=>t.bk[k]===true).map(k=>[k,true])):{};return{id:t.id.slice(0,20),city:t.city.slice(0,60),from:t.from,to:t.to,r:rr(t.r),...(legs.length>1?{legs}:{}),...(Object.keys(bk).length?{bk}:{})};}).slice(0,20),...(d&&(d.trHelp===true||d.trHelp===false)?{trHelp:d.trHelp}:{})};}
 const MAXFAV=6,MAXNAT=5;
 const natExtra=()=>myState==="ready"&&MY&&Array.isArray(MY.favNats)?MY.favNats.filter(id=>C[id]&&id!==MY.favNat):[];
 const isFavNat=id=>myState==="ready"&&!!MY&&(MY.favNat===id||natExtra().includes(id));
@@ -5264,7 +5267,7 @@ let qGender="h";try{const g=store.get("fk-qgen");if(g==="h"||g==="d"||g==="a")qG
 function newQuiz(){const m=qMode();startNormal(m==="flagga"||qGender==="h"?m:m+"_"+qGender,quizLevel);}
 function renderQuizTab(){const el=document.getElementById("quizList");if(el)el.innerHTML=renderQuiz();}
 function rerenderQuizHost(){if(mode==="quiz")renderQuizTab();else if(mode==="tips")renderTips();}
-const qName=uid=>uid===myId?"Du":(QNAMES[uid]||(typeof NAMES!=="undefined"&&NAMES[uid])||$t("Spelare"));
+const qName=uid=>uid===myId?"Du":nameOf(uid,QNAMES[uid],$t("Spelare"));
 function quizBoard(){if(quizState!=="ready")return"";const wk=isoWeek(new Date()).key,td=today();
   const tabs=`<div class="chips wrapchips" role="group" aria-label="${$t("Topplista")}">${[["week",$t("Veckan")],["today",$t("Dagens quiz")],["all",$t("Genom tiderna")]].map(([k,l])=>`<button class="chip" data-qboard="${k}" aria-pressed="${qBoardTab===k}">${l}</button>`).join("")}</div>`;
   let rows,max=10,sub;
@@ -5917,7 +5920,7 @@ function boardHtml(){const b=BOARDS.find(x=>x[0]===boardTab)||BOARDS[0];
   const bi=BOARDS.findIndex(x=>x[0]===boardTab);const showAll=homeMore.board||bi>=3;const shown=(showAll?BOARDS:BOARDS.filter(x=>["matches","arenas","countries"].includes(x[0])));
   const chips=`<div class="chips wrapchips" role="group" aria-label="${$t("Topplista")}">${shown.map(([k,l])=>`<button class="chip" data-board="${k}" aria-pressed="${boardTab===k}">${l}</button>`).join("")}${bi<3||homeMore.board?`<button class="chip" data-homemore="board">${homeMore.board?$t("Färre"):$t("Fler")}</button>`:""}</div>`;
   const body=statsState!=="ready"?`<p class="meta">${$t("Topplistorna visas när du är inloggad.")}</p>`:!rows.length?`<p class="meta">${$t("Ingen på listan än{0}.",[b[0]==="home"||b[0]==="away"?$t(". Hemma och borta räknas mot dina favoritlag"):""])}</p>`
-    :`<ol class="board">${rows.map(([uid,d])=>`<li class="${uid===myId?"me":""}"><span>${esc(uid===myId?"Du":(NAMES[uid]||$t("Medlem")))}</span><b>${+d[b[0]]}</b><small>${b[2]}</small></li>`).join("")}</ol>`;
+    :`<ol class="board">${rows.map(([uid,d])=>`<li class="${uid===myId?"me":""}"><span>${esc(uid===myId?"Du":nameOf(uid))}</span><b>${+d[b[0]]}</b><small>${b[2]}</small></li>`).join("")}</ol>`;
   const join=myState==="ready"&&dbNs&&myId?(MY.pub?`<p class="hint">${$t("Du syns i topplistorna.")} <button class="link" data-pub="0">${$t("Sluta synas")}</button></p>`
     :`<div class="place"><span>${$t("Vill du synas i topplistorna? Bara antal matcher, arenor och länder i år delas, inte vilka matcher.")}</span><button class="btn small primary" data-pub="1">${$t("Gå med")}</button></div>`):"";
   return`<article class="tip"><div class="sechead"><h2 class="name">${$t("Topplistor {0}",[YEAR])}</h2></div>${chips}${body}${join}${b[0]==="home"||b[0]==="away"?`<p class="hint">${$t("Hemma och borta räknas mot respektive användares favoritlag.")}</p>`:""}</article>`;}
@@ -6219,7 +6222,7 @@ function nyQuizHtml(){const td=today(),wk=isoWeek(new Date()).key;const mine=myI
     <div class="nyqtags">${[$t("Dagens quiz"),$t("Flaggor"),$t("VM"),$t("EM")].map(x=>`<span class="pill">${x}</span>`).join("")}</div>
     ${status?`<p class="meta" style="margin:10px 0 0">${status}</p>`:""}<div class="actions"><button class="btn primary" data-goquiz="1">${played?$t("Till quizet"):$t("Spela nu")}</button></div></article>`;}
 function quizLeadHtml(){if(quizState!=="ready")return"";const rows=Object.entries(QSCORES).filter(([,d])=>d&&+d.best>=0).sort((a,b)=>(+b[1].best)-(+a[1].best))[0];if(!rows)return"";
-  const[uid,d]=rows;return`<article class="tip"><div class="sechead"><div><div class="lbl">${$t("Quizledare")}</div><h2 class="name">${esc(uid===myId?"Du":(QNAMES[uid]||NAMES[uid]||$t("Medlem")))} · ${+d.best}/10</h2></div><button class="btn small primary" data-goquiz="1">${$t("Utmana")}</button></div></article>`;}
+  const[uid,d]=rows;return`<article class="tip"><div class="sechead"><div><div class="lbl">${$t("Quizledare")}</div><h2 class="name">${esc(uid===myId?"Du":nameOf(uid,QNAMES[uid]))} · ${+d.best}/10</h2></div><button class="btn small primary" data-goquiz="1">${$t("Utmana")}</button></div></article>`;}
 function toneHome(el){el.querySelectorAll(":scope > article, :scope > .tip").forEach(a=>{if(a.classList.contains("hero"))return;a.dataset.tone="1";const l=a.querySelector(":scope > .lbl, :scope > .sechead > .lbl");if(l)l.classList.add("lbl-lg");});}
 // påminnelse: matcher på "Vill gå" som har spelats (2 tim–14 dagar sedan) och inte loggats
 // ---------- Ny tid: matcher i Vill gå vars avspark flyttats i schemat ----------
@@ -6504,7 +6507,7 @@ function hopperHtml(){if(statsState!=="ready")return"";const m=ym();
   const rows=Object.entries(STATS).filter(([,d])=>d&&d.month===m&&+d.newMonth>0).sort((a,b)=>(+b[1].newMonth)-(+a[1].newMonth)).slice(0,5);
   const mon=new Date().toLocaleDateString(LOC,{month:"long"});
   return`<article class="tip"><div class="lbl">${$t("Månadens groundhopper")}</div>${rows.length?`<h2 class="name">${ic("stadium")} ${$t("{0} · {1} nya arenor",[esc(rows[0][0]===myId?$t("Du"):(NAMES[rows[0][0]]||$t("Medlem"))),+rows[0][1].newMonth])}</h2>
-    ${rows.length>1?`<ol class="board" start="2">${rows.slice(1).map(([uid,d])=>`<li class="${uid===myId?"me":""}"><span>${esc(uid===myId?"Du":(NAMES[uid]||$t("Medlem")))}</span><b>${+d.newMonth}</b><small>${$t("nya arenor")}</small></li>`).join("")}</ol>`:""}`
+    ${rows.length>1?`<ol class="board" start="2">${rows.slice(1).map(([uid,d])=>`<li class="${uid===myId?"me":""}"><span>${esc(uid===myId?"Du":nameOf(uid))}</span><b>${+d.newMonth}</b><small>${$t("nya arenor")}</small></li>`).join("")}</ol>`:""}`
     :`<h2 class="name">${$t("Ledig plats i {0}",[esc(mon)])}</h2><p class="meta">${$t("Ingen har loggat en ny arena den här månaden än{0}.",[myState==="ready"&&!MY.pub?$t(". Gå med i topplistorna för att tävla"):""])}</p>`}
     <p class="hint">${$t("Räknar arenor man besökt för första gången under {0}.",[esc(mon)])}</p></article>`;}
 // nästa derby per land
@@ -7596,7 +7599,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-block],[da
   if(t.dataset.unblock){const u=t.dataset.unblock;mutate(d=>{d.blocked=(Array.isArray(d.blocked)?d.blocked:[]).filter(x=>x!==u);});toast($t("Blockeringen är borttagen."),"check");if(setOpen)openSettings();return;}
   if(t.dataset.blockno||(t.id==="blockOv"&&e.target===t))document.getElementById("blockOv").remove();},true);
 function blockedHtml(){const b=typeof MY!=="undefined"&&Array.isArray(MY.blocked)?MY.blocked:[];
-  return b.length?`<div class="plist">${b.map(u=>`<div class="blrow"><span>${esc(NAMES[u]||$t("Medlem"))}</span><button class="btn small" data-unblock="${esc(u)}">${$t("Ta bort blockering")}</button></div>`).join("")}</div>`:`<p class="hint" style="margin:0">${$t("Du har inte blockerat någon. Tryck på Blockera vid ett inlägg eller en kommentar för att sluta se den personens innehåll.")}</p>`;}
+  return b.length?`<div class="plist">${b.map(u=>`<div class="blrow"><span>${esc(nameOf(u))}</span><button class="btn small" data-unblock="${esc(u)}">${$t("Ta bort blockering")}</button></div>`).join("")}</div>`:`<p class="hint" style="margin:0">${$t("Du har inte blockerat någon. Tryck på Blockera vid ett inlägg eller en kommentar för att sluta se den personens innehåll.")}</p>`;}
 function openFlag(key,txt){const o=document.getElementById("flagOv");if(o)o.remove();
   document.body.insertAdjacentHTML("beforeend",`<div id="flagOv" class="phview on askov" role="dialog" aria-modal="true" aria-labelledby="flT"><form class="compose askbox" id="flagForm" data-key="${esc(key)}" data-txt="${esc(txt)}">
     <h2 id="flT">${$t("Anmäl innehåll")}</h2>${txt?`<p class="meta flagq">”${esc(txt)}${txt.length>=160?"…":""}”</p>`:""}
@@ -7751,7 +7754,7 @@ async function syncProfile(){if(!userNs||!userNs.setProfile||!myId||myState!=="r
 // profilbild: egna initialer (1–3 bokstäver, annars första bokstaven i namnet) i favoritlagets färg. Flaggan visas vid namnet i stället.
 const iniOk=v=>{const t=String(v||"").replace(/[^\p{L}\p{N}]/gu,"").slice(0,3).toUpperCase();return t||null;};
 const myIni=()=>myState==="ready"&&MY?iniOk(MY.ini):null;
-function avatar(uid,size){size=size||24;const me=uid===myId;const p=me?{fav:favList()[0]||null,ini:myIni()}:(PROF[uid]||{});const nm=me?(MYNAME||""):(NAMES[uid]||"");
+function avatar(uid,size){size=size||24;const me=uid===myId;const p=me?{fav:favList()[0]||null,ini:myIni()}:(PROF[uid]||{});const nm=me?(MYNAME||""):nameOf(uid,null,"");
   const fav=p.fav&&C[p.fav]?C[p.fav]:null;const col=fav&&COLORS[fav.id]&&COLORS[fav.id][0];
   const ini=iniOk(p.ini)||((nm.trim()[0]||"?").toUpperCase());const fs=ini.length>2?.36:ini.length>1?.42:.5;
   const st=col?`background:${col};color:${/^#[0-9a-f]{6}$/i.test(col)&&lum(col)>.45?"#18213D":"#fff"};box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)`:"";
@@ -7766,27 +7769,48 @@ function byAsHtml(){if(!myId)return"";const n=MYNAME;
   return weakName(n)?`<div class="notice byas">${$t("Andra ser dig som ”{0}”. Välj ett namn som andra känner igen dig på.",[esc(n||$t("Medlem"))])} <button type="button" class="btn small primary" data-myname="1">${$t("Välj namn")}</button></div>`
     :`<p class="meta byas">${$t("Du skriver som {0}",[`<b>${esc(n)}</b>`])} · <button type="button" class="link" data-myname="1">${$t("Ändra namn")}</button></p>`;}
 function userLink(uid){if(!uid)return esc($t("Medlem"));return`<button type="button" class="ulink" data-user="${esc(uid)}">${esc(who(uid))}</button>`;}
-function openNameDlg(){const o=document.getElementById("nameOv");if(o)o.remove();
+function openNameDlg(ask){const o=document.getElementById("nameOv");if(o)o.remove();
   document.body.insertAdjacentHTML("beforeend",`<div id="nameOv" class="phview on askov" role="dialog" aria-modal="true" aria-labelledby="nmT"><form class="compose askbox" id="nameForm">
-    <h2 id="nmT">${$t("Ditt namn i communityn")}</h2><p class="meta">${$t("Namnet visas vid dina inlägg, matchberättelser och kommentarer. Förnamn, smeknamn eller ditt groundhoppernamn går bra.")}</p>
+    <h2 id="nmT">${ask?$t("Vad vill du kallas?"):$t("Ditt namn i communityn")}</h2><p class="meta">${ask?$t("Namnet syns för andra i Aktivitet, vid dina matchberättelser och i forumet, så att vännerna känner igen dig. Förnamn eller smeknamn går bra."):$t("Namnet visas vid dina inlägg, matchberättelser och kommentarer. Förnamn, smeknamn eller ditt groundhoppernamn går bra.")}</p>
     <label class="fld" for="nmIn">${$t("Namn")}<input id="nmIn" maxlength="40" required value="${esc(weakName(MYNAME)?"":MYNAME||"")}" autocomplete="nickname"></label>
-    <label class="fld" for="nmIni">${$t("Initialer i profilbilden (1–3 bokstäver)")}<input id="nmIni" maxlength="3" value="${esc(myIni()||"")}" placeholder="${esc(((MYNAME||"").trim()[0]||"").toUpperCase())}" autocapitalize="characters" autocomplete="off" style="max-width:120px;text-transform:uppercase"></label>
+    <label class="fld" for="nmIni">${$t("Initialer i profilbilden (1–3 bokstäver)")}<input id="nmIni" maxlength="3" value="${esc(myIni()||"")}" placeholder="${esc(weakName(MYNAME)?"":((MYNAME||"").trim()[0]||"").toUpperCase())}" autocapitalize="characters" autocomplete="off" style="max-width:120px;text-transform:uppercase"></label>
     <p class="hint">${$t("Profilbilden får ditt favoritlags färg. Lämna tomt för att använda första bokstaven i namnet.")}</p><p class="err" id="nmErr"></p>
-    <div class="actions"><button class="btn primary" type="submit">${$t("Spara")}</button><button class="btn" type="button" id="nmCancel">${$t("Avbryt")}</button></div></form></div>`);
+    <div class="actions"><button class="btn primary" type="submit">${$t("Spara")}</button><button class="btn" type="button" id="nmCancel">${ask?$t("Inte nu"):$t("Avbryt")}</button></div></form></div>`);
   setTimeout(()=>document.getElementById("nmIn")?.focus(),30);}
-function profileHtml(uid){const me=uid===myId;const name=me?(MYNAME||$t("Du")):(NAMES[uid]||$t("Medlem"));const pd=PUBLIC[uid];
+// En gång per enhet: den som inte valt namn (heter Supporter) får frågan, så att vännerna känner igen en
+function askNameSoon(){let n=0;const tick=async()=>{if(++n>40||!myId||!userNs)return;
+  try{if(localStorage.getItem("gl-nameask"))return;}catch(e){return;}
+  if(myState!=="ready"||document.hidden||document.querySelector(".phview.on,dialog[open],#splash")){setTimeout(tick,3000);return;}
+  if(MYNAME===null)await loadMyName();if(!myId||!weakName(MYNAME))return;
+  try{localStorage.setItem("gl-nameask","1");}catch(e){}openNameDlg(true);};
+  setTimeout(tick,4000);}
+// Namn som bara du ser, för den du följer som inte valt något namn
+function openAliasDlg(uid){document.getElementById("aliasOv")?.remove();const cur=aliasOf(uid);
+  document.body.insertAdjacentHTML("beforeend",`<div id="aliasOv" class="phview on askov" role="dialog" aria-modal="true" aria-labelledby="alT"><form class="compose askbox" id="aliasForm" data-uid="${esc(uid)}">
+    <h2 id="alT">${$t("Namn som bara du ser")}</h2><p class="meta">${$t("Namnet syns bara för dig, och bara tills hen väljer ett eget namn.")}</p>
+    <label class="fld" for="alIn">${$t("Namn")}<input id="alIn" maxlength="40" value="${esc(cur)}" autocomplete="off"></label>
+    <div class="actions"><button class="btn primary" type="submit">${$t("Spara")}</button>${cur?`<button class="btn" type="button" id="alDel">${$t("Ta bort")}</button>`:""}<button class="btn" type="button" id="alCancel">${$t("Avbryt")}</button></div></form></div>`);
+  setTimeout(()=>document.getElementById("alIn")?.focus(),30);}
+function setAlias(uid,v){if(myState!=="ready")return;mutate(d=>{const a={...(d.alias&&typeof d.alias==="object"?d.alias:{})};if(v)a[uid]=v;else delete a[uid];d.alias=a;});document.getElementById("aliasOv")?.remove();if(document.getElementById("profOv"))openProfile(uid);}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-alias],#alDel,#alCancel,#aliasOv");if(!t)return;
+  if(t.dataset.alias){e.preventDefault();e.stopPropagation();openAliasDlg(t.dataset.alias);return;}
+  const f=document.getElementById("aliasForm");if(!f)return;
+  if(t.id==="alDel"){setAlias(f.dataset.uid,"");return;}
+  if(t.id==="alCancel"||(t.id==="aliasOv"&&e.target===t))document.getElementById("aliasOv").remove();},true);
+document.addEventListener("submit",e=>{if(e.target.id!=="aliasForm")return;e.preventDefault();setAlias(e.target.dataset.uid,document.getElementById("alIn").value.trim().slice(0,40));});
+function profileHtml(uid){const me=uid===myId;const name=me?(MYNAME||$t("Du")):nameOf(uid);const weakO=!me&&weakName(NAMES[uid]),al=weakO&&aliasOf(uid);const pd=PUBLIC[uid];
   const reps=repState==="ready"?allReps().filter(r=>r.uid===uid&&!r.draft&&!HIDDEN.includes("rep:"+r.key)).sort((a,b)=>String(b.at).localeCompare(String(a.at))):[];
   const ths=forumState==="ready"?allPosts().filter(p=>p.uid===uid&&!p.parent&&p.title&&!HIDDEN.includes(p.key)).sort((a,b)=>String(b.at).localeCompare(String(a.at))):[];
   const nrep=forumState==="ready"?allPosts().filter(p=>p.uid===uid&&p.parent).length:0;
   const fav=pd&&pd.fav&&C[pd.fav];const recent=pubRows(uid).slice(0,4);
   const stats=[reps.length?$tn(reps.length,"{n} matchberättelse","{n} matchberättelser|pl"):"",ths.length+nrep?$tn(ths.length+nrep,"{n} inlägg","{n} inlägg|pl"):"",pd&&+pd.n>0?$t("{0} {1} · {2} arenor",[+pd.n,+pd.n===1?$t("match"):$t("matcher"),+pd.ar||0]):""].filter(Boolean).join(" · ");
-  return`<div class="compose askbox profbox"><div class="profhead">${avatar(uid,52)}<div><h2 id="prT">${esc(name)}</h2>${me?`<span class="meta">${$t("Det här är du")}</span>`:""}${fav?`<div class="meta">${crest(fav.id,fav.n,18)} ${$t("Håller på {0}",[esc(fav.n)])}</div>`:""}</div></div>
+  return`<div class="compose askbox profbox"><div class="profhead">${avatar(uid,52)}<div><h2 id="prT">${esc(name)}</h2>${me?`<span class="meta">${$t("Det här är du")}</span>`:al?`<span class="meta">${$t("Namnet syns bara för dig")}</span>`:""}${fav?`<div class="meta">${crest(fav.id,fav.n,18)} ${$t("Håller på {0}",[esc(fav.n)])}</div>`:""}</div></div>
     ${stats?`<p class="meta">${stats}</p>`:""}
     ${reps.length?`<h3 class="sec">${$t("Matchberättelser")}</h3><div class="proflist">${reps.slice(0,5).map(r=>`<button class="plink" data-uprep="${esc(r.key)}"><b>${esc(dashSp(r.title))}</b><span class="meta">${esc(ago(r.at))}</span></button>`).join("")}</div>`:""}
     ${ths.length?`<h3 class="sec">${$t("Forumtrådar")}</h3><div class="proflist">${ths.slice(0,5).map(t=>`<button class="plink" data-upthread="${esc(t.key)}"><b>${esc(t.title)}</b><span class="meta">${esc(ago(t.at))}</span></button>`).join("")}</div>`:""}
     ${recent.length?`<h3 class="sec">${$t("Senaste matcherna")}</h3><div class="proflist">${recent.map(r=>`<div class="plink static"><b>${esc(r.h)}${r.sc?` ${esc(r.sc)} `:" – "}${esc(r.a)}</b><span class="meta">${esc([r.v,fmtDate(r.d)].filter(Boolean).join(" · "))}</span></div>`).join("")}</div>`:""}
     ${!reps.length&&!ths.length&&!recent.length?`<p class="meta">${me?$t("Du har inte skrivit något än."):$t("Har inte skrivit något än.")}</p>`:""}
-    <div class="actions">${me?`<button class="btn small" data-myname="1">${$t("Ändra namn")}</button>`:myState==="ready"&&myId?`<button class="btn small${isFollow(uid)?"":" primary"}" data-follow="${esc(uid)}" data-profrefresh="${esc(uid)}" aria-pressed="${isFollow(uid)}">${isFollow(uid)?$t("{0} Följer",[ic("check")]):$t("Följ")}</button>`:""}<button class="btn small" type="button" id="prClose">${$t("Stäng")}</button></div></div>`;}
+    <div class="actions">${me?`<button class="btn small" data-myname="1">${$t("Ändra namn")}</button>`:myState==="ready"&&myId?`<button class="btn small${isFollow(uid)?"":" primary"}" data-follow="${esc(uid)}" data-profrefresh="${esc(uid)}" aria-pressed="${isFollow(uid)}">${isFollow(uid)?$t("{0} Följer",[ic("check")]):$t("Följ")}</button>${weakO?`<button class="btn small" data-alias="${esc(uid)}">${al?$t("Ändra namn"):$t("Ge namn")}</button>`:""}`:""}<button class="btn small" type="button" id="prClose">${$t("Stäng")}</button></div></div>`;}
 function openProfile(uid){const o=document.getElementById("profOv");if(o)o.remove();if(!(uid in NAMES)&&uid!==myId)resolveNames([uid]).then(()=>{if(document.getElementById("profOv"))openProfile(uid);});
   document.body.insertAdjacentHTML("beforeend",`<div id="profOv" class="phview on askov" role="dialog" aria-modal="true" aria-labelledby="prT" data-uid="${esc(uid)}">${profileHtml(uid)}</div>`);}
 function goItem(kind,key){document.getElementById("profOv")?.remove();
@@ -7821,7 +7845,7 @@ function renderProfil(){const el=document.getElementById("profilBody");if(!el)re
   const posts=forumState==="ready"?allPosts().filter(p=>p.uid===myId):[];const ths=posts.filter(p=>!p.parent&&p.title).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const fl=follows(),fw=followersOf(myId);{const miss=[...fl,...fw].filter(u=>!(u in NAMES));if(miss.length)resolveNames(miss).then(()=>{if(mode==="profil")renderProfil();});}
   const stats=[myState==="ready"?$t("{0} {1} · {2} arenor",[MY.attended.length,MY.attended.length===1?$t("match"):$t("matcher"),visitedPins().length]):"",reps.filter(r=>!r.draft).length?$tn(reps.filter(r=>!r.draft).length,"{n} matchberättelse","{n} matchberättelser|pl"):"",posts.length?$tn(posts.length,"{n} inlägg","{n} inlägg|pl"):""].filter(Boolean).join(" · ");
-  const ppl=(ids,empty,back)=>ids.length?`<div class="pplist">${ids.map(u=>`<div class="pprow">${avatar(u,30)}${userLink(u)}${back&&!isFollow(u)?`<button class="btn small primary" data-follow="${esc(u)}">${$t("Följ tillbaka")}</button>`:!back?`<button class="link" data-follow="${esc(u)}">${$t("Sluta följa")}</button>`:`<span class="meta">${$t("Ni följer varandra")}</span>`}</div>`).join("")}</div>`:`<p class="meta">${empty}</p>`;
+  const ppl=(ids,empty,back)=>ids.length?`<div class="pplist">${ids.map(u=>`<div class="pprow">${avatar(u,30)}${userLink(u)}${weakName(NAMES[u])&&u in NAMES?`<button class="link" data-alias="${esc(u)}">${aliasOf(u)?$t("Ändra namn"):$t("Ge namn")}</button>`:""}${back&&!isFollow(u)?`<button class="btn small primary" data-follow="${esc(u)}">${$t("Följ tillbaka")}</button>`:!back?`<button class="link" data-follow="${esc(u)}">${$t("Sluta följa")}</button>`:`<span class="meta">${$t("Ni följer varandra")}</span>`}</div>`).join("")}</div>`:`<p class="meta">${empty}</p>`;
   el.innerHTML=`${NY?"":`<article class="tip profcard"><div class="profhead">${avatar(myId,56)}<div><h2 class="name">${esc(weakName(name)?$t("Inget namn valt"):name)}</h2>${fav?`<div class="meta">${crest(fav.id,fav.n,18)} ${$t("Håller på {0}",[esc(fav.n)])}</div>`:""}</div></div>
       ${stats&&!NY?`<p class="meta" style="margin:0">${stats}</p>`:""}
       ${weakName(name)?`<div class="notice">${$t("Andra ser dig som ”{0}”. Välj ett namn som andra känner igen dig på.",[esc(name||$t("Medlem"))])}</div>`:""}

@@ -3583,5 +3583,11 @@
  "{0} sparad i Vill gå. Du hittar den under Min fotboll": "{0} saved to Want to go. Find it under My football",
  "Arkivet har ett annat datum för {n} match (se Min fotboll → Matcher)": "The archive has a different date for {n} match (see My football → Matches)",
  "Arkivet har ett annat datum för {n} matcher (se Min fotboll → Matcher)|pl": "The archive has a different date for {n} matches (see My football → Matches)",
- "Inget här det senaste året": "Nothing here in the last year"
+ "Inget här det senaste året": "Nothing here in the last year",
+ "Ge namn": "Add name",
+ "Namn som bara du ser": "A name only you see",
+ "Namnet syns bara för dig, och bara tills hen väljer ett eget namn.": "Only you see this name, and only until they choose a name of their own.",
+ "Namnet syns bara för dig": "Only you see this name",
+ "Vad vill du kallas?": "What should we call you?",
+ "Namnet syns för andra i Aktivitet, vid dina matchberättelser och i forumet, så att vännerna känner igen dig. Förnamn eller smeknamn går bra.": "Others see the name in Activity, on your match stories and in the forum, so your friends recognise you. A first name or nickname is fine."
 }
