@@ -2471,7 +2471,8 @@ async function locateWithClaude(){const nq=norm(cityQ);if(!sampleFn||!nq)return;
   renderMatches();}
 // ---------- kalender i Matcher ----------
 // Veckorad med antal matcher per dag (efter sökning och filter). Tryck på månaden för hela månaden; där väljer två tryck en period.
-let CALW=null,CAL_MONTH=false,CALM=null,RANGE_PICK=null,CALC=null;
+// hela månaden från start på mobilen (veckovyn finns kvar som val); på bred skärm veckan som förut
+let CALW=null,CAL_MONTH=innerWidth<1024,CALM=null,RANGE_PICK=null,CALC=null;
 const monOf=k=>{const d=new Date(k+"T12:00:00");const w=(d.getDay()+6)%7;return addDays(k,-w);};
 const calWeek=k=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+3-((d.getDay()+6)%7));const y=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-y)/864e5-3+((y.getDay()+6)%7))/7);};
 function mPass(m,place){if(!gOkM(m))return false;if(tiers.size&&!tiers.has(tierOf(m)))return false;if(MQ&&!mqOk(m))return false;if(MQK&&!mqkOk(m))return false;
@@ -2521,7 +2522,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   // första trycket väljer dagen, ett tryck till på samma eller en senare dag gör en period (även över flera veckor); en tidigare dag börjar om
   if(t.dataset.cday){const d=t.dataset.cday;if(RANGE_PICK&&d>=RANGE_PICK){dFrom=RANGE_PICK;dTo=d;RANGE_PICK=null;}else{RANGE_PICK=d;dFrom=dTo=d;}}
   else if(t.dataset.calnav){const n=+t.dataset.calnav;if(CAL_MONTH){const d=new Date((CALM||dFrom.slice(0,7)+"-01")+"T12:00:00");d.setMonth(d.getMonth()+n);CALM=dayKey(d).slice(0,7)+"-01";renderMatches();return;}CALW=addDays(CALW||monOf(dFrom),7*n);renderMatches();return;}
-  else if(t.dataset.caltoday){dFrom=dTo=today();CALW=monOf(dFrom);CAL_MONTH=false;RANGE_PICK=null;CALM=null;}
+  else if(t.dataset.caltoday){dFrom=dTo=today();CALW=monOf(dFrom);RANGE_PICK=null;CALM=null;}
   else if(t.dataset.calm){CAL_MONTH=t.dataset.calm==="1";CALM=dFrom.slice(0,7)+"-01";if(!CAL_MONTH)CALW=monOf(dFrom);renderMatches();
     // när kalendern krymper eller växer: se till att hela kalendern syns
     requestAnimationFrame(()=>{const c=document.getElementById("datePresets");if(!c)return;const tb=document.querySelector(".topbar");const off=(tb&&getComputedStyle(tb).position!=="static"?tb.getBoundingClientRect().bottom:0)+10;const r=c.getBoundingClientRect();
