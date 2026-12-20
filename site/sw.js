@@ -4,8 +4,8 @@
 //  - appens filer och data (js, data/*.json, archive/*.json, ikoner): sparad kopia direkt, uppdateras i bakgrunden
 //  - Firebase-biblioteken och typsnitt (versionerade): sparad kopia, hämtas bara en gång
 //  - allt annat (inloggning, databasen, API:er): går direkt till nätet, sparas aldrig
-const V = "groundly-v5";
-const SHELL = ["./", "index.html", "js/runtime.js", "js/firebase-config.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "logos/dynamisk.png", "logos/g-farten-mork.png", "logos/splash-g-farten-mork.webp", "logos/splash-g-farten-vit.webp", "logos/splash-g-farten-gul.webp", "logos/g-farten-vit.png", "logos/g-farten-gul.png"];
+const V = "groundly-v6";
+const SHELL = ["./", "index.html", "js/runtime.js", "js/firebase-config.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "logos/dynamisk.png", "logos/g-farten-mork.png", "logos/splash-g-farten-mork.webp", "logos/splash-g-farten-vit.webp", "logos/splash-g-farten-gul.webp", "logos/g-farten-vit.png", "logos/g-farten-gul.png", "fonts/BigShoulders.woff", "fonts/PublicSans.woff"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => caches.match("index.html")).then(r => r && r.text()).then(t => t && warm(t)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 
@@ -77,7 +77,7 @@ self.addEventListener("fetch", e => {
   // versionerade filer: sparad kopia, hämtas bara en gång
   if (same && HASHED.test(url.pathname)) { e.respondWith(fromCache(req).then(r => r || fetch(req).then(x => put(req, x)))); return; }
   // egna filer och data: sparad kopia direkt + uppdatera i bakgrunden
-  if (same && /\.(js|json|png|webmanifest|svg)$/.test(url.pathname) && !url.pathname.endsWith("/sw.js")) {
+  if (same && /\.(js|json|png|webmanifest|svg|woff2?)$/.test(url.pathname) && !url.pathname.endsWith("/sw.js")) {
     e.respondWith(fromCache(req).then(hit => {
       const net = fetch(req).then(x => put(req, x)).catch(() => hit);
       if (hit) { e.waitUntil(net); return hit; }

@@ -112,9 +112,12 @@ const I18NV = require("crypto").createHash("md5").update(fs.readdirSync(path.joi
 // ---- dokumenthuvud + runtime (claude.ai lade till skelettet automatiskt) ----
 const SITE_URL = String(process.env.SITE_URL || (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")).url; } catch (e) { return ""; } })() || "https://groundly.football/").replace(/\/?$/, "/");
 const head = `<!doctype html>
-<html lang="sv">
+<html lang="sv" class="ny">
 <head>
 <meta charset="utf-8">
+<!-- typsnitten hämtas direkt, så att loggan och rubrikerna ritas i rätt typsnitt från början (inget hopp vid start) -->
+<link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/PublicSans.woff" as="font" type="font/woff" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Groundly – planera fotbollsresor och logga matcherna du sett. Matcher i 175 länder, arenor, serietabeller, forum och matchberättelser.">
 <meta name="theme-color" content="#1d6b3b">
