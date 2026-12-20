@@ -6107,7 +6107,7 @@ function flodeItem(e){const u=`<b>${userLink(e.uid)}</b>`,when=e.t==="mat"?fmtDa
   if(e.t==="mat"){const r=e.m,k=e.uid+":"+r.id,n=cheerCount(k),mine=myCheers().includes(k);
     const tm=(id,nm)=>id&&C[id]?`<button class="link strong" data-open="${esc(id)}">${esc(C[id].n)}</button>`:`<b>${esc(nm)}</b>`;
     return row("ball",`${u} ${$t("var på")} ${tm(r.hi,r.h)}${r.sc?` ${esc(r.sc)} `:" – "}${tm(r.ai,r.a)}`,esc([r.v,$t(r.c)].filter(Boolean).join(", "))+(r.v||r.c?" · ":"")+esc(when),
-      myState==="ready"&&e.uid!==myId?`<button class="btn small${mine?" on":""}" data-cheer="${esc(k)}" aria-pressed="${mine}" aria-label="${$t("Snyggt")}"${cheerBusy?" disabled":""}>${ic("heart",mine?"on":"")}${n?` ${n}`:""}</button>`:(n?`<span class="meta">${ic("heart")} ${n}</span>`:""));}
+      myState==="ready"&&e.uid!==myId?`<button class="btn small${mine?" on":""}" data-cheer="${esc(k)}" aria-pressed="${mine}" aria-label="${$t("Snyggt")}">${ic("heart",mine?"on":"")}${n?` ${n}`:""}</button>`:(n?`<span class="meta">${ic("heart")} ${n}</span>`:""));}
   return"";}
 // ---------- Hett just nu: topplistor för de senaste 30 dagarna, ur matcherna som delas ----------
 // Hett just nu: fyra topplistor som kort man bläddrar mellan (som Tips för helgen)
@@ -7486,7 +7486,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[da
 
 // ---------- följ andra groundhoppers ----------
 // Den som vill delar sina senaste matcher i public/{uid}. Följningar sparas privat i loggen.
-let PUBLIC={},CHEERS={},pubSig="",pubBusy=false,cheerBusy=false,hopAll=false;
+let PUBLIC={},CHEERS={},pubSig="",pubBusy=false,cheerBusy=0,hopAll=false;
 const PUB_N=40;
 function myPublicDoc(){const rec=MY.attended.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,PUB_N).map(a=>({id:a.id,d:a.date,h:a.homeName,a:a.awayName,hi:a.home||null,ai:a.away||null,sc:a.score||null,v:a.venue||null,c:a.city||null}));
   return{n:MY.attended.length,ar:visitedPins().length,fav:favList()[0]||null,recent:rec};}
@@ -7529,7 +7529,7 @@ function friendsHtml(){if(myState!=="ready"||!dbNs||!myId)return"";
     :`<div class="notice">${(PH()?$t("Dina matcher syns bara för dig. Vill du att vänner ska kunna följa dig? Då visas dina {0} senaste matcher (lag, resultat, arena och datum) för alla som kan öppna appen. Anteckningar, sällskap och bilder delas aldrig.",[PUB_N]):$t("Dina matcher syns bara för dig. Vill du att vänner ska kunna följa dig? Då visas dina {0} senaste matcher (lag, resultat, arena och datum) för alla som kan öppna appen. Anteckningar och sällskap delas aldrig.",[PUB_N]))} <button class="btn small primary" data-share="1">${$t("Visa mina matcher för andra")}</button></div>`;
   const feedH=feed.length?`<div class="hscroll">${feed.map(r=>{const k=r.uid+":"+r.id,n=cheerCount(k),mine=myCheers().includes(k);
       return`<div class="fitem"><div class="mmain"><div><b>${esc(who(r.uid))}</b> ${$t("var på")} <b>${esc(r.h)}${r.sc?` ${esc(r.sc)} `:" – "}${esc(r.a)}</b></div><div class="venue">${esc([r.v,$t(r.c)].filter(Boolean).join(", "))}${r.v||r.c?" · ":""}${esc(fmtDate(r.d))}</div></div>
-        <button class="btn small${mine?" on":""}" data-cheer="${esc(k)}" aria-pressed="${mine}"${cheerBusy?" disabled":""}>${ic("heart",mine?"on":"")} ${mine?"Snyggt!":$t("Snyggt")}${n?` · ${n}`:""}</button></div>`;}).join("")}</div>`
+        <button class="btn small${mine?" on":""}" data-cheer="${esc(k)}" aria-pressed="${mine}">${ic("heart",mine?"on":"")} ${mine?"Snyggt!":$t("Snyggt")}${n?` · ${n}`:""}</button></div>`;}).join("")}</div>`
     :(()=>{let ev=[];try{ev=flodeEvents().filter(e=>e.uid!==myId).slice(0,4);}catch(e){}
       const top=`<p class="meta">${fl.length?$t("De du följer har inte loggat några matcher än."):$t("Följ andra groundhoppers så ser du deras matcher här.")}</p>`;
       return ev.length?`${top}<h3 class="sec">${$t("Senast i communityn")}</h3><div class="frecent">${ev.map(flodeItem).join("")}</div>`:`${top}<p><button class="link strong" data-bn="community">${$t("Till Community")} ›</button></p>`;})();
@@ -7542,8 +7542,9 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-shar
   if(t.dataset.share!==undefined){const on=t.dataset.share==="1";mutate(d=>{d.share=on;});setTimeout(syncPublic,50);toast(on?$t("Dina matcher syns nu för andra."):$t("Dina matcher syns inte längre för andra."));return;}
   if(t.dataset.hopall){hopAll=!hopAll;renderHome();return;}
   if(t.dataset.follow){const u=t.dataset.follow;mutate(d=>{d.follows=Array.isArray(d.follows)?d.follows:[];d.follows=d.follows.includes(u)?d.follows.filter(x=>x!==u):[...d.follows,u].slice(-200);});setTimeout(syncPublic,50);if(mode==="profil")renderProfil();return;}
-  if(t.dataset.cheer&&dbNs&&myId&&!cheerBusy){const k=t.dataset.cheer;const cur=myCheers();const next=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k].slice(-300);
-    cheerBusy=true;CHEERS={...CHEERS,[myId]:{k:next}};const rr=()=>mode==="flode"?renderFlode():renderHome();rr();try{await dbNs.doc("cheers/"+myId).set({k:next});}catch(err){toast($t("Det gick inte att spara."));}finally{cheerBusy=false;rr();}}});
+  // flera hjärtan kan tryckas i rad: varje tryck sparar hela den senaste listan, och Firestore skickar skrivningarna i ordning
+  if(t.dataset.cheer&&dbNs&&myId){const k=t.dataset.cheer;const cur=myCheers();const next=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k].slice(-300);
+    CHEERS={...CHEERS,[myId]:{k:next}};const rr=()=>mode==="flode"?renderFlode():renderHome();rr();cheerBusy++;try{await dbNs.doc("cheers/"+myId).set({k:next});}catch(err){toast($t("Det gick inte att spara."));}finally{if(!--cheerBusy)rr();}}});
 
 // ---------- tyck till ----------
 let FEEDBACK={},MYFB=null,fbDone=[],fbBusy=false;

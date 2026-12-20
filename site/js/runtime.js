@@ -251,6 +251,19 @@ async function boot() {
   // storleken på hela gemensamma kopian (det en ny telefon laddar ner), för Statistik
   window.groundlyCacheSize = async () => { const c = await cache2(); return c && Number.isFinite(c.fb) ? c.fb : null; };
   // <<< sparad kopia + ändringslogg
+  // Egna skrivningar som väntar på servern. Ett dokument med väntande serverTimestamp faller ur frågan (_u > base.at)
+  // tills servern svarat, och då skulle den gamla kopian visas en stund (en gillning hoppar tillbaka). Därför läggs den
+  // senaste egna versionen ovanpå tills servern bekräftat den.
+  const PEND = {}, PSUB = {};
+  const pendFire = n => (PSUB[n] || []).forEach(f => { try { f(); } catch (e) {} });
+  function pendStart(path, x) {
+    const s = String(path).split("/"); if (s.length !== 2 || !CAN_DELTA) return () => {};
+    const [n, id] = s, P = PEND[n] || (PEND[n] = {}), e = P[id] || (P[id] = { n: 0, x: null, t: 0 });
+    e.n++; e.x = x; clearTimeout(e.t); pendFire(n);
+    return ok => { e.n--; if (e.n > 0 || P[id] !== e) return;
+      if (!ok) { delete P[id]; pendFire(n); return; }
+      e.t = setTimeout(() => { if (P[id] === e && !e.n) { delete P[id]; pendFire(n); } }, 8000); };
+  }
   function cached(name, ref, next, onErr, full) {
     let off = null, dead = false, fresh = false;
     const Lp = localGet(name).catch(() => null);
@@ -262,12 +275,19 @@ async function boot() {
       if (!base) base = await cacheBase(name);
       if (dead) return;
       if (!base) { off = full(next2); return; }
-      const emit = delta => { const ch = {}; for (const [id, d] of Object.entries(delta)) ch[id] = d && d._gone ? 0 : clean(d);
-        const m = applyCh(base.docs, ch); fresh = true; keepLocal(name, base, ch); next(asSnap(m)); };
+      let last = {}, live = true;
+      const emit = delta => { last = delta; const ch = {}; for (const [id, d] of Object.entries(delta)) ch[id] = d && d._gone ? 0 : clean(d);
+        const P = PEND[name], vis = { ...ch };
+        if (P) for (const [id, e] of Object.entries(P)) { if (!e.n && id in delta) { clearTimeout(e.t); delete P[id]; continue; } vis[id] = e.x === 0 ? 0 : clean(e.x); }
+        const m = applyCh(base.docs, vis); fresh = true; keepLocal(name, base, ch); next(asSnap(m)); };
+      const re = () => { if (!dead && live) emit(last); };
+      (PSUB[name] || (PSUB[name] = [])).push(re);
+      const unsub = () => { live = false; const L = PSUB[name]; if (L) { const i = L.indexOf(re); if (i >= 0) L.splice(i, 1); } };
       emit({});
       const q = F.query(ref, F.where("_u", ">", F.Timestamp.fromMillis(Date.parse(base.at))));
       off = F.onSnapshot(q, s => { const delta = {}; s.docs.forEach(d => { delta[d.id] = d.data(); }); emit(delta); },
-        () => { if (!dead) { try { off && off(); } catch (e) {} off = full(next2); } });
+        () => { unsub(); if (!dead) { try { off && off(); } catch (e) {} off = full(next2); } });
+      const off0 = off; off = () => { unsub(); off0(); };
     })();
     return () => { dead = true; if (off) off(); };
   }
@@ -277,10 +297,11 @@ async function boot() {
       const ref = F.doc(fs, mapPath(path));
       return {
         id: ref.id,
-        async set(data) { try { await F.setDoc(ref, stamp(data)); } catch (e) { throw mapErr(e); } },
+        async set(data) { const done = pendStart(path, data); try { await F.setDoc(ref, stamp(data)); done(true); } catch (e) { done(false); throw mapErr(e); } },
         async update(data) { try { await F.updateDoc(ref, stamp(data)); } catch (e) { throw mapErr(e); } },
         // gemensamma dokument tas inte bort direkt utan töms och märks, så att cachade kopior också försvinner
-        async delete() { try { if (CAN_DELTA && !/^(users|mod|meta|config)\//.test(ref.path)) await F.setDoc(ref, { _gone: true, _u: F.serverTimestamp() }); else await F.deleteDoc(ref); } catch (e) { throw mapErr(e); } },
+        async delete() { const soft = CAN_DELTA && !/^(users|mod|meta|config)\//.test(ref.path), done = soft ? pendStart(path, 0) : () => {};
+          try { if (soft) await F.setDoc(ref, { _gone: true, _u: F.serverTimestamp() }); else await F.deleteDoc(ref); done(true); } catch (e) { done(false); throw mapErr(e); } },
         async get() { try { return docSnap(await F.getDoc(ref)); } catch (e) { throw mapErr(e); } },
         onSnapshot(next, onErr) { return F.onSnapshot(ref, { includeMetadataChanges: true }, s => next(docSnap(s)), e => onErr && onErr(mapErr(e))); }
       };
