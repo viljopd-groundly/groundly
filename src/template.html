@@ -2470,8 +2470,8 @@ async function locateWithClaude(){const nq=norm(cityQ);if(!sampleFn||!nq)return;
   renderMatches();}
 // ---------- kalender i Matcher ----------
 // Veckorad med antal matcher per dag (efter sökning och filter). Tryck på månaden för hela månaden; där väljer två tryck en period.
-// hela månaden från start på mobilen (veckovyn finns kvar som val); på bred skärm veckan som förut
-let CALW=null,CAL_MONTH=innerWidth<1024,CALM=null,RANGE_PICK=null,CALC=null;
+// hela månaden från start, både på mobilen och datorn (veckovyn finns kvar som val)
+let CALW=null,CAL_MONTH=true,CALM=null,RANGE_PICK=null,CALC=null;
 const monOf=k=>{const d=new Date(k+"T12:00:00");const w=(d.getDay()+6)%7;return addDays(k,-w);};
 const calWeek=k=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+3-((d.getDay()+6)%7));const y=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-y)/864e5-3+((y.getDay()+6)%7))/7);};
 function mPass(m,place){if(!gOkM(m))return false;if(tiers.size&&!tiers.has(tierOf(m)))return false;if(MQ&&!mqOk(m))return false;if(MQK&&!mqkOk(m))return false;

@@ -99,7 +99,7 @@ const X = {
     football: k => `Fotboll i ${k}`, nClubsLeagues: (c, l) => `${c} klubbar · ${l} serier`, leagues: "Serier", biggest: "Största arenorna",
     countryTitle: k => `Fotboll i ${k} – serier, klubbar och arenor | Groundly`, countryDesc: k => `Alla serier, klubbar och arenor i ${k} på Groundly: tabeller, kommande matcher och resväg för din fotbollsresa.`,
     allTitle: "Klubbar, arenor och serier i hela världen | Groundly", allDesc: (c, a, l) => `${c} klubbar och ${a} arenor i ${l} länder – med kommande matcher, tabeller och resväg.`,
-    allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => `${n} klubbar` },
+    allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => n === 1 ? "1 klubb" : `${n} klubbar` },
   en: { locale: "en-GB", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
     foot1: "– plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
     foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations.",
@@ -115,7 +115,7 @@ const X = {
     football: k => `Football in ${k}`, nClubsLeagues: (c, l) => `${c} clubs · ${l} leagues`, leagues: "Leagues", biggest: "Biggest stadiums",
     countryTitle: k => `Football in ${k} – leagues, clubs and stadiums | Groundly`, countryDesc: k => `All leagues, clubs and stadiums in ${k} on Groundly: tables, upcoming fixtures and directions for your football trip.`,
     allTitle: "Clubs, stadiums and leagues around the world | Groundly", allDesc: (c, a, l) => `${c} clubs and ${a} stadiums in ${l} countries – with upcoming fixtures, tables and directions.`,
-    allH1: "Clubs and stadiums", allSub: (c, a, l) => `${c} clubs · ${a} stadiums · ${l} countries`, nClubs: n => `${n} clubs` },
+    allH1: "Clubs and stadiums", allSub: (c, a, l) => `${c} clubs · ${a} stadiums · ${l} countries`, nClubs: n => n === 1 ? "1 club" : `${n} clubs` },
 };
 const fmtKoL = (r, lang) => {
   if (lang === "sv") return fmtKo(r);
@@ -249,7 +249,7 @@ h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS
 .ml,.clubs{list-style:none;padding:0;margin:0;display:grid;gap:6px}.ml li{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .when{color:var(--muted);font-size:14px}.who{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600}.who a{color:var(--fg)}.meta{color:var(--muted);font-size:13px}
 .res{font-weight:800;padding:2px 9px;border-radius:8px}.rV{background:#1f6a3e}.rF{background:#6a1f2a}.rO{background:#3a4560}
-.clubs li{display:flex;align-items:center;gap:9px;padding:6px 2px;border-bottom:1px solid var(--line)}.clubs a{font-weight:600}.cols{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:20px}
+.clubs li{display:flex;align-items:center;gap:9px;padding:6px 2px;border-bottom:1px solid var(--line)}.clubs a{font-weight:600}.clubs li .meta{white-space:nowrap}.clubs.cols li:not(:has(img)){flex-wrap:wrap;row-gap:2px}.cols{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:20px}
 .crest{object-fit:contain;flex:none}.ini{display:inline-grid;place-items:center;border-radius:50%;background:#26324d;color:var(--fg);font-size:10px;font-weight:700}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.tbl .l{text-align:left}.tbl td.l{display:flex;align-items:center;gap:7px}.tbl td.l a{color:var(--fg)}.tbl th{color:var(--muted);font-weight:600}
 footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
