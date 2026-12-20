@@ -6316,17 +6316,20 @@ function reuseImgs(el,m){if(!m.size)return;el.querySelectorAll("img[src]").forEa
 const HOME_WIDE=e=>e.matches(".howto,.community,.homecust,.wide,.intro,.hometag")||!e.matches(".tip,article");
 function homeMasonry(el){if(innerWidth<1024)return;const kids=[...el.children];el.textContent="";
   // december: Din säsong visas inte (årskortet har samma siffror), så årskortet tar dess plats bredvid Veckans match
-  {const yr=kids.find(k=>k.matches&&k.matches(".yrcard")),hero=kids.find(k=>k.matches&&k.matches(".hero"));if(yr&&hero&&!kids.some(k=>k.matches&&k.matches(".season")&&k!==yr)){kids.splice(kids.indexOf(yr),1);kids.splice(kids.indexOf(hero)+1,0,yr);}}let cols=null;let heroPend=kids.some(k=>k.matches&&k.matches(".hero"));let teamsPend=null;
+  {const yr=kids.find(k=>k.matches&&k.matches(".yrcard")),hero=kids.find(k=>k.matches&&k.matches(".hero"));if(yr&&hero&&!kids.some(k=>k.matches&&k.matches(".season")&&k!==yr)){kids.splice(kids.indexOf(yr),1);kids.splice(kids.indexOf(hero)+1,0,yr);}}let cols=null;let heroPend=kids.some(k=>k.matches&&k.matches(".hero"));
   // ligger Veckans match längre ned i samma grupp (inte efter en bred ruta) hålls vänsterspalten ledig åt den
   const heroAhead=i=>{for(let j=i;j<kids.length;j++){if(kids[j].matches&&kids[j].matches(".hero"))return true;if(HOME_WIDE(kids[j]))return false;}return false;};
   for(const[i,k]of kids.entries()){if(HOME_WIDE(k)){el.appendChild(k);cols=null;continue;}
     if(!cols){heroPend=heroAhead(i);const w=document.createElement("div");w.className="hmas hbuild";cols=[document.createElement("div"),document.createElement("div")];cols.forEach(c=>w.appendChild(c));el.appendChild(w);}
-    // fast plats: Veckans match till vänster, Din säsong till höger och Dina lag under den
+    k._hi=i;
+    // fast plats: bara Veckans match (överst till vänster). Resten hamnar i den kortaste spalten och jämnas ut nedan
     if(k.matches(".hero")){heroPend=false;cols[0].appendChild(k);continue;}
-    if(k.matches(".season")){cols[1].appendChild(k);if(teamsPend){cols[1].appendChild(teamsPend);teamsPend=null;}continue;}
-    if(k.matches(".nyteams:not(.nywish)")&&kids.some(x=>x.matches&&x.matches(".season"))){if(kids.some(x=>x.matches&&x.matches(".season")&&!x.parentNode))teamsPend=k;else cols[1].appendChild(k);continue;}
     const h0=cols[0].offsetHeight,h1=cols[1].offsetHeight;(h0||h1?(h0<=h1?cols[0]:cols[1]):heroPend&&!cols[1].children.length?cols[1]:(cols[0].children.length<=cols[1].children.length?cols[0]:cols[1])).appendChild(k);}
-  if(teamsPend&&cols)cols[1].appendChild(teamsPend);
+  // jämna ut: flytta den ruta som gör spalterna mest lika långa (i ursprunglig ordning), tills det inte blir bättre
+  el.querySelectorAll(".hbuild").forEach(w=>{const[c0,c1]=w.children;if(!c0||!c1)return;
+    for(let n=0;n<8;n++){const h0=c0.offsetHeight,h1=c1.offsetHeight,d=Math.abs(h0-h1);const[tall,short]=h0>h1?[c0,c1]:[c1,c0];let best=null,bd=d;
+      for(const k of tall.children){if(k.matches(".hero")||tall.children.length<2)continue;const nd=Math.abs(d-2*(k.offsetHeight+14));if(nd<bd-24){bd=nd;best=k;}}
+      if(!best)break;short.insertBefore(best,[...short.children].find(x=>(x._hi||0)>(best._hi||0))||null);}});
   // en spalt tom (t.ex. Veckans match när Din säsong inte visas i december, eller helgtipsen ensamma): rutan får hela bredden i stället för en tom halva
   el.querySelectorAll(".hbuild").forEach(w=>{w.classList.remove("hbuild");const[c0,c1]=w.children;if(c0&&c1&&(!c0.children.length||!c1.children.length)){const solo=[...(c0.children.length?c0:c1).children];solo.forEach(k=>k.classList.add("hsolo"));w.replaceWith(...solo);}});}
 {let wide=innerWidth>=1024;addEventListener("resize",()=>{const w=innerWidth>=1024;if(w!==wide){wide=w;if(typeof mode!=="undefined"&&mode==="hem")renderHome();}});}
@@ -6386,13 +6389,13 @@ document.addEventListener("click",e=>{const bh=e.target.closest&&e.target.closes
   RESA_TAB="plan";RESA_ADDTO=null;if(NY){NY_RT_SET=true;NY_RT_MINE=true;}TRIP_X.add(id);goTop("resa");TRIP_FROMHOME={hy};renderResa();
   const go=()=>{const el=document.querySelector(`[data-tripx="${CSS.escape(id)}"]`);if(!el)return;const tb=document.querySelector(".topbar");window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-stickyOff(tb))});};
   requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,350);});
-// ---------- Ditt fotbollsår: i december (och till 15 januari för förra året) lyfts säsongskortet fram på startsidan ----------
+// ---------- Mitt fotbollsår: i december (och till 15 januari för förra året) lyfts säsongskortet fram på startsidan ----------
 // Bara för den som loggat matcher det året. "Inte nu" eller "Dela" döljer rutan för det året (sparas i telefonen).
 function recapYear(){const d=new Date(),m=d.getMonth();return m===11?d.getFullYear():m===0&&d.getDate()<=15?d.getFullYear()-1:null;}
 function yearShareHtml(){const y=recapYear();if(!y||myState!=="ready")return"";try{if(store.get("fk-yr")===String(y))return"";}catch(e){}
   const att=(MY.attended||[]).filter(a=>String(a.date||"").startsWith(String(y)));if(!att.length)return"";
   const ar=new Set(),ct=new Set();att.forEach(a=>{const hc=a.home&&C[a.home];const v=a.venue||(hc&&hc.s)||a.homeName;if(v)ar.add(arenaKey(v));const c=a.country||(hc&&hc.c);if(c)ct.add(c);});
-  return`<article class="tip season yrcard"><div class="sechead"><h2 class="name">${$t("Ditt fotbollsår {0}",[y])}</h2></div>
+  return`<article class="tip season yrcard"><div class="sechead"><h2 class="name">${$t("Mitt fotbollsår {0}",[y])}</h2></div>
     <div class="stats yrstats"><div><b>${att.length}</b><span>${$tn(att.length,"match","matcher")}</span></div><div><b>${ar.size}</b><span>${$tn(ar.size,"arena","arenor")}</span></div><div><b>${ct.size}</b><span>${$tn(ct.size,"land","länder")}</span></div></div>
     <p class="meta">${$t("Gör en bild av årets matcher och dela den med vänner och familj.")}</p>
     <div class="actions"><button class="btn primary small" data-yrshare="${y}">${ic("share")} ${$t("Dela säsongskortet")}</button><button class="btn small" data-yrno="${y}">${$t("Inte nu")}</button></div></article>`;}
