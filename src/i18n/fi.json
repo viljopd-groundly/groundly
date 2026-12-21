@@ -3567,5 +3567,19 @@
  "Andra inloggade kan söka fram dig på ditt visningsnamn under Hitta vänner. Har du inte valt något namn går du inte att hitta.": "Muut kirjautuneet voivat löytää sinut näyttönimelläsi kohdasta Etsi ystäviä. Jos et ole valinnut nimeä, sinua ei löydy.",
  "Följ mig på Groundly, där loggar jag matcherna jag ser.": "Seuraa minua Groundlyssä, siellä kirjaan näkemäni ottelut.",
  "Följ mig på Groundly, där loggar jag matcherna jag ser. /{0}": "Seuraa minua Groundlyssä, siellä kirjaan näkemäni ottelut. /{0}",
- "Du följer nu {0}.": "Seuraat nyt käyttäjää {0}."
+ "Du följer nu {0}.": "Seuraat nyt käyttäjää {0}.",
+ "Tryck på {0} längst ner i Safari. Syns den inte, tryck först på {1}.": "Napauta {0} Safarin alareunassa. Jos et näe sitä, napauta ensin {1}.",
+ "Välj {0}. Du kan behöva skrolla ner i listan.": "Valitse {0}. Voit joutua vierittämään luetteloa alaspäin.",
+ "Tryck på {0} uppe till höger.": "Napauta {0} oikeassa yläkulmassa.",
+ "Tryck på {0} uppe till höger i Chrome.": "Napauta {0} Chromen oikeassa yläkulmassa.",
+ "Välj {0} eller {1}.": "Valitse {0} tai {1}.",
+ "Lägg till på startskärmen": "Lisää aloitusnäyttöön",
+ "Välj {0}.": "Valitse {0}.",
+ "Öppna i Safari": "Avaa Safarissa",
+ "Öppna i Chrome": "Avaa Chromessa",
+ "Följ sedan stegen som visas där.": "Seuraa sitten siellä näkyviä ohjeita.",
+ "Du har öppnat länken inne i en annan app. Öppna den i webbläsaren först:": "Avasit linkin toisessa sovelluksessa. Avaa se ensin selaimessa:",
+ "Appen läggs till från mobilen. Öppna den här länken på telefonen och följ stegen:": "Sovellus lisätään puhelimesta. Avaa tämä linkki puhelimella ja seuraa ohjeita:",
+ "Groundly ligger redan på din hemskärm. Du kan också alltid använda den som hemsida på groundly.football.": "Groundly on jo aloitusnäytölläsi. Voit myös aina käyttää sitä verkkosivuna osoitteessa groundly.football.",
+ "Groundly fungerar både som hemsida, direkt i webbläsaren på groundly.football, och som app på mobilen. Som app startar den snabbare, i helskärm, och kan påminna dig om matcher.": "Groundly toimii sekä verkkosivuna, suoraan selaimessa osoitteessa groundly.football, että sovelluksena puhelimessa. Sovelluksena se käynnistyy nopeammin, koko näytössä, ja voi muistuttaa otteluista."
 }
