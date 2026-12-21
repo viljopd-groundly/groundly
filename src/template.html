@@ -7953,8 +7953,10 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-shar
   try{await navigator.clipboard.writeText(url);toast($t("Länken är kopierad."),"check");}catch(err){window.prompt($t("Kopiera länken:"),url);}},true);
 let deepJump=null;
 // länk från en klubb- eller arenasida (site/klubb/…): ?klubb=<id> öppnar klubbens kort i appen
-{const k=new URLSearchParams(location.search).get("klubb");if(k){setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.delete("klubb");history.replaceState(null,"",u.toString());}catch(e){}
-  if(!C[k])return;const b=document.createElement("button");b.dataset.open=k;b.hidden=true;document.body.appendChild(b);b.click();b.remove();},300);}}
+// Sidan är dold (html.dl) tills kortet är öppnat och på plats, så att man inte ser Hem först och sedan ett hopp.
+{const k=new URLSearchParams(location.search).get("klubb");const show=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("dl")));
+  if(k){setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.delete("klubb");history.replaceState(null,"",u.toString());}catch(e){}
+  if(!C[k]){show();return;}try{const b=document.createElement("button");b.dataset.open=k;b.hidden=true;document.body.appendChild(b);b.click();b.remove();}catch(e){}setTimeout(show,120);},60);}}
 // delad match: ?m=hemmalag~bortalag~datum öppnar matchkortet (lagen och dagen hittar matchen även om id:t ändrats, t.ex. ny dag)
 const matchLink=m=>APP_URL+"?m="+encodeURIComponent([m.home,m.away,m.kickoff?dayKey(new Date(m.kickoff)):(m.dateFrom||"")].join("~"));
 function matchFromLink(v){const[h,a,d]=String(v||"").split("~");if(!h||!a)return null;const t0=Date.parse((d||"")+"T12:00:00Z")||Date.now();

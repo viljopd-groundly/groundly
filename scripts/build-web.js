@@ -206,9 +206,11 @@ const head = `<!doctype html>
 // hemskärmsappen på iPhone: startskärmens logga ska stå exakt där iPhones startbild har den. Läget räknas ut här, före all ritning,
 // så att loggan aldrig hinner ritas på ett annat ställe först (förut flyttades den ett ögonblick efter start)
 try{if(navigator.standalone&&innerHeight>innerWidth&&screen.height>innerHeight)r.style.setProperty("--sptop",(screen.height/2-88-(screen.height-innerHeight))+"px")}catch(e){}
+// länk till en klubb (?klubb=…): sidan hålls dold tills klubbkortet är öppet, så att Hem inte hinner synas först (släpps senast efter 3 s)
+try{if(/[?&]klubb=/.test(location.search)){r.classList.add("dl");setTimeout(function(){r.classList.remove("dl")},3000)}}catch(e){}
 try{var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c)}catch(e){}try{if(localStorage.getItem("fk-bars")==="light")r.setAttribute("data-bars","light")}catch(e){}})();
 </script>
-<style>#splash{position:fixed;inset:0;z-index:99999;background:var(--gbg,#0b1224);transition:opacity .3s}#splash .sp{position:absolute;left:0;right:0;top:var(--sptop,calc(50% - 88px));text-align:center}#splash img{display:block;margin:0 auto;width:120px;height:120px;border-radius:27px}#splash b{display:block;margin-top:16px;line-height:30px;height:30px;color:var(--gfg,#fff);font:800 30px/30px -apple-system,system-ui,Helvetica,sans-serif;white-space:nowrap}#splash.ios{transition:opacity .45s ease}#splash.out{opacity:0;pointer-events:none}</style>
+<style>html.dl .wrap{visibility:hidden}#splash{position:fixed;inset:0;z-index:99999;background:var(--gbg,#0b1224);transition:opacity .3s}#splash .sp{position:absolute;left:0;right:0;top:var(--sptop,calc(50% - 88px));text-align:center}#splash img{display:block;margin:0 auto;width:120px;height:120px;border-radius:27px}#splash b{display:block;margin-top:16px;line-height:30px;height:30px;color:var(--gfg,#fff);font:800 30px/30px -apple-system,system-ui,Helvetica,sans-serif;white-space:nowrap}#splash.ios{transition:opacity .45s ease}#splash.out{opacity:0;pointer-events:none}</style>
 <script>
 // språk: ?lang=xx, sparat val (fk-lang) eller telefonens språk; okänt språk ger engelska. Översättningen laddas före appen.
 (function(){var ok={sv:1,en:1,nb:1,da:1,de:1,es:1,fr:1,it:1,nl:1,pl:1,pt:1,fi:1,is:1},L=null; // språk som är färdigöversatta
