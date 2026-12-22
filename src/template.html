@@ -1938,10 +1938,13 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   // Ett fält kan ha kvar fokus fast tangentbordet är stängt, t.ex. sifferrutan i en filterruta som har stängts (Safari släpper inte
   // fokus på dolda fält). Då döljs bottenmenyn (den göms medan man skriver), och förskjutningen nedan läks aldrig, så toppraden och
   // menyn försvinner när man skrollar. Sådant fokus släpps: fältet syns inte, eller (iPhone) tangentbordet har varit stängt en stund.
-  const IPH=/iPhone|iPod/.test(navigator.userAgent),TYPED=/^(text|search|number|email|tel|url|password)$/;let focAt=0;
+  const IPH=/iPhone|iPod/.test(navigator.userAgent),AND=/Android/i.test(navigator.userAgent),TYPED=/^(text|search|number|email|tel|url|password)$/;let focAt=0;
+  // Android krymper hela sidan när tangentbordet är uppe: största höjden per bredd (utan fokus i fält) visar när det är stängt igen
+  const maxH={};const seeMax=()=>{if(!isField(document.activeElement))maxH[innerWidth]=Math.max(maxH[innerWidth]||0,innerHeight);};seeMax();addEventListener("resize",seeMax);
   document.addEventListener("focusin",e=>{if(isField(e.target))focAt=Date.now();},true);
   function stale(){const el=document.activeElement;if(!isField(el))return false;if(!el.getClientRects().length||el.closest("[hidden],[inert]"))return true;
     const typed=el.tagName==="TEXTAREA"||el.isContentEditable||el.tagName==="INPUT"&&TYPED.test(el.type||"text");const vv=window.visualViewport;
+    if(AND)return typed&&Date.now()-focAt>1500&&!!maxH[innerWidth]&&innerHeight>=maxH[innerWidth]-80;
     return IPH&&typed&&!!vv&&Date.now()-focAt>1500&&vv.height>innerHeight-120;}
   function dropStale(){if(!stale())return false;try{document.activeElement.blur();}catch(e){}return true;}
   // kraftigare knuff: menyn tas ur flödet en bildruta och sätts tillbaka, och sidan skrollas en pixel fram och tillbaka
@@ -1957,6 +1960,7 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   let sc=0;addEventListener("scroll",()=>{if(sc)return;sc=setTimeout(()=>{sc=0;if(dropStale())return;if(!isField(document.activeElement)&&off())nudge();},250);},{passive:true});
   addEventListener("touchend",()=>{setTimeout(()=>{if(dropStale())return;if(!isField(document.activeElement)&&off())nudge();},60);},{passive:true});
   document.addEventListener("focusout",e=>{if(isField(e.target))heal();},true);
+  if(AND)addEventListener("resize",()=>{if(isField(document.activeElement))setTimeout(()=>{if(dropStale())heal();},1600);});
   if(window.visualViewport){visualViewport.addEventListener("resize",heal);visualViewport.addEventListener("scroll",()=>{if(!isField(document.activeElement)&&visualViewport.offsetTop>1)heal();});}
   addEventListener("pageshow",heal);document.addEventListener("visibilitychange",()=>{if(!document.hidden)heal();});
   // iOS 26 (WebKit-fel 297779): när tangentbordet stängts ligger det synliga fönstret kvar förskjutet mot sidan (åt endera hållet:
@@ -1985,6 +1989,7 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   function navGone(){const n=document.querySelector(".bnav"),vv=window.visualViewport;if(!n||innerWidth>760||document.hidden||vv&&vv.scale>1.01)return null;
     const a=document.activeElement,af=isField(a),avis=af&&!!a.getClientRects().length&&!a.closest("[hidden],[inert]");
     if(avis&&vv&&vv.height<innerHeight-120)return null;// tangentbordet är uppe: då ska menyn vara gömd
+    if(avis&&((fullH[innerWidth]||0)-innerHeight>150||Date.now()-focAt<2500))return null;// Android krymper hela sidan för tangentbordet; nyss fått fokus
     const cs=getComputedStyle(n),r=n.getBoundingClientRect(),vb=vv?vv.offsetTop+vv.height:innerHeight;
     const why=cs.display==="none"?"dold":r.top>=vb-4?"under kanten":r.bottom<vb-12?"över kanten":"";if(!why)return null;
     return{why,d:dState,ih:innerHeight,vh:vv&&Math.round(vv.height),vt:vv&&Math.round(vv.offsetTop),nt:Math.round(r.top),nb:Math.round(r.bottom),full:fullH[innerWidth]||0,
