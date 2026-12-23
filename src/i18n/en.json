@@ -3613,5 +3613,14 @@
  "Du har öppnat länken inne i en annan app. Öppna den i webbläsaren först:": "You opened the link inside another app. Open it in your browser first:",
  "Appen läggs till från mobilen. Öppna den här länken på telefonen och följ stegen:": "The app is added from your phone. Open this link on your phone and follow the steps:",
  "Groundly ligger redan på din hemskärm. Du kan också alltid använda den som hemsida på groundly.football.": "Groundly is already on your home screen. You can also always use it as a website at groundly.football.",
- "Groundly fungerar både som hemsida, direkt i webbläsaren på groundly.football, och som app på mobilen. Som app startar den snabbare, i helskärm, och kan påminna dig om matcher.": "Groundly works both as a website, right in your browser at groundly.football, and as an app on your phone. As an app it starts faster, in full screen, and can remind you about matches."
+ "Groundly fungerar både som hemsida, direkt i webbläsaren på groundly.football, och som app på mobilen. Som app startar den snabbare, i helskärm, och kan påminna dig om matcher.": "Groundly works both as a website, right in your browser at groundly.football, and as an app on your phone. As an app it starts faster, in full screen, and can remind you about matches.",
+ "Lägg till tidigare resa": "Add a past trip",
+ "Stad och datum räcker. Matcher du har loggat där de dagarna kopplas till resan automatiskt.": "City and dates are enough. Matches you logged there on those days are linked to the trip automatically.",
+ "Välj en stad i listan.": "Choose a city from the list.",
+ "Fyll i stad och datum.": "Enter a city and dates.",
+ "Resan måste vara avslutad. Kommande resor lägger du till under Planera.": "The trip must be over. Add upcoming trips under Plan.",
+ "Resan finns redan.": "You already have this trip.",
+ "Du kan spara högst {0} resor.": "You can save up to {0} trips.",
+ "Logga en match från resan": "Log a match from the trip",
+ "Resan tas bort från ditt konto. Matcher du har loggat ligger kvar i Min fotboll.": "The trip is removed from your account. Matches you have logged stay in My football."
 }

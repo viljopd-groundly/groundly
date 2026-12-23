@@ -3581,5 +3581,14 @@
  "Du har öppnat länken inne i en annan app. Öppna den i webbläsaren först:": "Tu as ouvert le lien dans une autre app. Ouvre-le d'abord dans ton navigateur :",
  "Appen läggs till från mobilen. Öppna den här länken på telefonen och följ stegen:": "L'app s'ajoute depuis le téléphone. Ouvre ce lien sur ton téléphone et suis les étapes :",
  "Groundly ligger redan på din hemskärm. Du kan också alltid använda den som hemsida på groundly.football.": "Groundly est déjà sur ton écran d'accueil. Tu peux aussi toujours l'utiliser comme site sur groundly.football.",
- "Groundly fungerar både som hemsida, direkt i webbläsaren på groundly.football, och som app på mobilen. Som app startar den snabbare, i helskärm, och kan påminna dig om matcher.": "Groundly fonctionne à la fois comme site, directement dans le navigateur sur groundly.football, et comme app sur ton téléphone. En app, il démarre plus vite, en plein écran, et peut te rappeler les matchs."
+ "Groundly fungerar både som hemsida, direkt i webbläsaren på groundly.football, och som app på mobilen. Som app startar den snabbare, i helskärm, och kan påminna dig om matcher.": "Groundly fonctionne à la fois comme site, directement dans le navigateur sur groundly.football, et comme app sur ton téléphone. En app, il démarre plus vite, en plein écran, et peut te rappeler les matchs.",
+ "Lägg till tidigare resa": "Ajouter un voyage passé",
+ "Stad och datum räcker. Matcher du har loggat där de dagarna kopplas till resan automatiskt.": "La ville et les dates suffisent. Les matchs que tu y as enregistrés ces jours-là sont liés au voyage automatiquement.",
+ "Välj en stad i listan.": "Choisis une ville dans la liste.",
+ "Fyll i stad och datum.": "Indique la ville et les dates.",
+ "Resan måste vara avslutad. Kommande resor lägger du till under Planera.": "Le voyage doit être terminé. Ajoute les prochains voyages sous Planifier.",
+ "Resan finns redan.": "Ce voyage existe déjà.",
+ "Du kan spara högst {0} resor.": "Tu peux enregistrer {0} voyages au maximum.",
+ "Logga en match från resan": "Enregistrer un match du voyage",
+ "Resan tas bort från ditt konto. Matcher du har loggat ligger kvar i Min fotboll.": "Le voyage est supprimé de ton compte. Les matchs enregistrés sont conservés."
 }

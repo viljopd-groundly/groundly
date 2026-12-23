@@ -3581,5 +3581,14 @@
  "Du har öppnat länken inne i en annan app. Öppna den i webbläsaren först:": "Avasit linkin toisessa sovelluksessa. Avaa se ensin selaimessa:",
  "Appen läggs till från mobilen. Öppna den här länken på telefonen och följ stegen:": "Sovellus lisätään puhelimesta. Avaa tämä linkki puhelimella ja seuraa ohjeita:",
  "Groundly ligger redan på din hemskärm. Du kan också alltid använda den som hemsida på groundly.football.": "Groundly on jo aloitusnäytölläsi. Voit myös aina käyttää sitä verkkosivuna osoitteessa groundly.football.",
- "Groundly fungerar både som hemsida, direkt i webbläsaren på groundly.football, och som app på mobilen. Som app startar den snabbare, i helskärm, och kan påminna dig om matcher.": "Groundly toimii sekä verkkosivuna, suoraan selaimessa osoitteessa groundly.football, että sovelluksena puhelimessa. Sovelluksena se käynnistyy nopeammin, koko näytössä, ja voi muistuttaa otteluista."
+ "Groundly fungerar både som hemsida, direkt i webbläsaren på groundly.football, och som app på mobilen. Som app startar den snabbare, i helskärm, och kan påminna dig om matcher.": "Groundly toimii sekä verkkosivuna, suoraan selaimessa osoitteessa groundly.football, että sovelluksena puhelimessa. Sovelluksena se käynnistyy nopeammin, koko näytössä, ja voi muistuttaa otteluista.",
+ "Lägg till tidigare resa": "Lisää aiempi matka",
+ "Stad och datum räcker. Matcher du har loggat där de dagarna kopplas till resan automatiskt.": "Kaupunki ja päivät riittävät. Siellä noina päivinä kirjaamasi ottelut liitetään matkaan automaattisesti.",
+ "Välj en stad i listan.": "Valitse kaupunki luettelosta.",
+ "Fyll i stad och datum.": "Täytä kaupunki ja päivät.",
+ "Resan måste vara avslutad. Kommande resor lägger du till under Planera.": "Matkan on oltava päättynyt. Tulevat matkat lisätään kohdassa Suunnittele.",
+ "Resan finns redan.": "Matka on jo tallennettu.",
+ "Du kan spara högst {0} resor.": "Voit tallentaa enintään {0} matkaa.",
+ "Logga en match från resan": "Kirjaa ottelu matkalta",
+ "Resan tas bort från ditt konto. Matcher du har loggat ligger kvar i Min fotboll.": "Matka poistetaan tililtäsi. Kirjaamasi ottelut säilyvät."
 }
