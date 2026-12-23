@@ -3590,5 +3590,9 @@
  "Resan finns redan.": "Matka on jo tallennettu.",
  "Du kan spara högst {0} resor.": "Voit tallentaa enintään {0} matkaa.",
  "Logga en match från resan": "Kirjaa ottelu matkalta",
- "Resan tas bort från ditt konto. Matcher du har loggat ligger kvar i Min fotboll.": "Matka poistetaan tililtäsi. Kirjaamasi ottelut säilyvät."
+ "Resan tas bort från ditt konto. Matcher du har loggat ligger kvar i Min fotboll.": "Matka poistetaan tililtäsi. Kirjaamasi ottelut säilyvät.",
+ "Förslag från din logg": "Ehdotuksia kirjauksistasi",
+ "Matcher du sett utomlands som inte hör till någon resa. Datumen är matchdagarna.": "Ulkomailla näkemäsi ottelut, jotka eivät kuulu mihinkään matkaan. Päivät ovat ottelupäiviä.",
+ "Spara alla {0}": "Tallenna kaikki {0}",
+ "{0} resor är sparade": "{0} matkaa tallennettu"
 }
