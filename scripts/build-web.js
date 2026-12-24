@@ -115,6 +115,7 @@ const head = `<!doctype html>
 <html lang="sv" class="ny">
 <head>
 <meta charset="utf-8">
+<!-- Hello Travelpayouts -->
 <!-- typsnitten hämtas direkt, så att loggan och rubrikerna ritas i rätt typsnitt från början (inget hopp vid start) -->
 <link rel="preload" href="fonts/BigShoulders.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/PublicSans.woff" as="font" type="font/woff" crossorigin>
