@@ -171,7 +171,7 @@ for (const c of Object.values(C)) {
     [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>` : esc(c.s)], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(c.nick || "")]].filter(v => v[1]);
   const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([t(c.city), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
 <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-<p class="cta"><a class="btn big" href="${app(up, c.id)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${calFile(c.id)}">${x.cal}</a>` : ""}</p>
+<p class="cta"><a class="btn big" rel="nofollow" href="${app(up, c.id)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${calFile(c.id)}">${x.cal}</a>` : ""}</p>
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, c.id)}` : `<p class="meta">${x.none}</p>`}
 ${last.length ? `<h2>${x.latest}</h2>${resList(last, up, c.id)}` : ""}
 ${c.l && ST[c.l] ? table(c.l, up) : ""}`;
@@ -187,7 +187,7 @@ for (const a of Object.values(arenas)) {
   const desc = x.arenaDesc(a, next.length ? fmtKoL(next[0], lang) : "", next[0]);
   const body = `<section class="hero"><div class="pin">⌖</div><div><h1>${esc(a.s)}</h1><p class="sub">${esc([t(a.city), t(a.country)].filter(Boolean).join(", "))}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
 <h2>${x.homeTeams}</h2><ul class="clubs">${a.clubs.map(c => `<li>${crestImg(c.id, up, 28)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(c.l) || "")}</span></li>`).join("")}</ul>
-<p class="cta"><a class="btn big" href="${app(up, a.clubs[0].id)}">${x.planHere}</a></p>
+<p class="cta"><a class="btn big" rel="nofollow" href="${app(up, a.clubs[0].id)}">${x.planHere}</a></p>
 ${next.length ? `<h2>${esc(x.upcomingAt(a.s))}</h2>${matchList(next, up, null)}` : `<p class="meta">${x.none}</p>`}`;
   const ld = { "@context": "https://schema.org", "@type": "StadiumOrArena", name: a.s, url: BASE + dir + "/", address: { "@type": "PostalAddress", addressLocality: t(a.city), addressCountry: t(a.country) }, ...(a.cap ? { maximumAttendeeCapacity: a.cap } : {}) };
   write(dir, page(lang, dir, alt, x.arenaTitle(a, t(a.city) || t(a.country)), desc, body, { ld, crumbs: [[t(a.country), countries[a.country] ? `${D.country}/${cSlug[a.country]}/` : ""], [a.s]] }), ((a.cap || 0) > 20000 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
