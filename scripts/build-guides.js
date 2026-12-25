@@ -14,12 +14,17 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crest
     for (const r of upcoming) { if (!w[r[0]] || !r[2] || !C[r[0]] || !C[r[1]]) continue; const t = Date.parse(r[2]); if (t < Date.now() || t > Date.now() + 70 * DAY) continue;
       const d = loc(r), wd = new Date(d + "T12:00:00Z").getUTCDay(); if (wd >= 1 && wd <= 4) continue;
       const fri = iso(Date.parse(d + "T12:00:00Z") - ((wd + 2) % 7) * DAY); (by[fri] = by[fri] || []).push(r); }
-    return Object.entries(by).map(([fri, rs]) => { const pick = [];
+    const all = Object.entries(by).map(([fri, rs]) => { const pick = [];
       for (const r of rs.sort((a, b) => w[b[0]] - w[a[0]] || (a[2] < b[2] ? -1 : 1))) if (pick.length < 3 && pick.every(p => Math.abs(Date.parse(p[2]) - Date.parse(r[2])) >= 3.5 * 36e5)) pick.push(r);
       pick.sort((a, b) => a[2] < b[2] ? -1 : 1);
       const ds = pick.flatMap(r => [loc(r), r[7]]).sort(); // planeraren får med även källans datum, så att matchen syns där
       return { from: loc(pick[0]), to: loc(pick[pick.length - 1]), p0: ds[0], p1: ds[ds.length - 1], pick, s: pick.reduce((s, r) => s + w[r[0]], 0) };
-    }).filter(x => x.pick.length > 1).sort((a, b) => b.s - a.s || (a.from < b.from ? -1 : 1)).slice(0, 3).sort((a, b) => a.from < b.from ? -1 : 1);
+    }).filter(x => x.pick.length > (g.single ? 0 : 1)).sort((a, b) => b.s - a.s || (a.from < b.from ? -1 : 1));
+    // de tre bästa, men varje huvudlag (vikt 3) ska finnas med i minst en av dem om det har en helg
+    const top = all.slice(0, 3), has = (x, id) => x.pick.some(r => r[0] === id), big = Object.keys(g.main).filter(id => g.main[id] === 3);
+    for (const id of big) if (!top.some(x => has(x, id))) { const alt = all.find(x => has(x, id)); if (!alt) continue;
+      for (let k = top.length - 1; k >= 0; k--) if (!big.some(o => has(top[k], o) && top.filter(x => has(x, o)).length === 1)) { top[k] = alt; break; } }
+    return top.sort((a, b) => a.from < b.from ? -1 : 1);
   };
   const live = G.filter(g => !g.draft);
   for (const g of G) {
@@ -32,11 +37,13 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crest
     const route = a => `<ol class="rt">${a.route.map(([n, t, k]) => `<li class="${k}"><b>${esc(n)}</b>${t ? `<span>${esc(t)}</span>` : ""}</li>`).join("")}</ol>`;
     const body = `<nav class="crumbs" aria-label="Brödsmulor">${live.length ? `<a href="../">Guider</a>` : "Guider"} › ${esc(g.city)}</nav>
 <section class="gh"><div class="gt"><p>Fotbollsguide</p><h1>${esc(g.city)}</h1><p class="gl">${esc(g.lead)}</p></div>${svg}</section>
-${wk.length ? `<h2 id="helger">Helger med flera matcher</h2><p class="gi">Räknas om varje dag efter spelschemat. Välj en helg och öppna den i reseplaneraren. Prel. betyder att dag och tid inte är fastställda.</p><div class="wk">${wk.map(w => `<section><h3>${esc(span(w.from, w.to))}</h3><ul>${w.pick.map(tick).join("")}</ul><a class="btn" rel="nofollow" href="${plan(w)}">Planera helgen</a></section>`).join("")}</div>` : ""}
+${wk.length ? `<h2 id="helger">${g.single ? "Hemmamatcher att resa till" : "Helger med flera matcher"}</h2><p class="gi">${g.single ? "Uppdateras varje dag efter spelschemat." : "Räknas om varje dag efter spelschemat."} Välj en helg och öppna den i reseplaneraren. Prel. betyder att dag och tid inte är fastställda.</p><div class="wk">${wk.map(w => `<section><h3>${esc(span(w.from, w.to))}</h3><ul>${w.pick.map(tick).join("")}</ul><a class="btn" rel="nofollow" href="${plan(w)}">Planera helgen</a></section>`).join("")}</div>` : ""}
+${(g.extra || []).map(e => `<h2>${esc(e.h)}</h2>${e.p.map(t => `<p class="gp">${esc(t)}</p>`).join("")}`).join("")}
 ${g.arenas.map(a => `<section class="ar"><div><h2>${esc(a.name)}</h2>${a.text.map(t => `<p>${esc(t)}</p>`).join("")}<p class="al"><a href="${esc(a.tickets[1])}" rel="noopener" target="_blank">${esc(a.tickets[0])}</a><a href="${up}klubb/${clubSlug[a.club]}/">Mer om ${esc(C[a.club].n)}</a></p></div><div class="rb"><h3>Så tar du dig dit</h3>${route(a)}<p><b>${esc(a.fare[0])}</b> ${esc(a.fare[1])}</p></div></section>`).join("\n")}
 ${g.quote ? `<figure class="qt"><h2>${esc(g.quote.h)}</h2><blockquote>${esc(g.quote.t)}</blockquote><figcaption><b>${esc(g.quote.by)}</b><br>${esc(g.quote.m)}</figcaption></figure>` : ""}
-<h2>Hinner du en match till?</h2><p class="gi">Mindre arenor i ${esc(g.city)} med omnejd.</p>
-<ul class="sm">${g.smallShow.filter(id => C[id]).map(id => { const n = upcoming.find(r => r[0] === id && C[r[1]]); return `<li>${crestImg(id, up, 30)}<div><b>${clubA(id, up)}</b><span>${esc(C[id].s)}. ${esc(g.smallNote[id] || "")}</span>${n ? `<span>Nästa hemmamatch: ${esc(fmtKo(n))} mot ${esc(C[n[1]].n)}</span>` : ""}</div></li>`; }).join("")}</ul>
+${(g.after ? [g.after] : []).map(e => `<h2>${esc(e.h)}</h2>${e.p.map(t => `<p class="gp">${esc(t)}</p>`).join("")}`).join("")}
+${g.smallShow.length ? `<h2>Hinner du en match till?</h2><p class="gi">${esc(g.smallIntro || `Mindre arenor i ${g.city} med omnejd.`)}</p>` : ""}
+<ul class="sm">${g.smallShow.filter(id => C[id]).map(id => { const n = upcoming.find(r => r[0] === id && C[r[1]]); return `<li>${crestImg(id, up, 30)}<div><b>${clubA(id, up)}</b><span>${C[id].s ? esc(C[id].s) + ". " : ""}${esc(g.smallNote[id] || "")}</span>${n ? `<span>Nästa hemmamatch: ${esc(fmtKo(n))} mot ${esc(C[n[1]].n)}</span>` : ""}</div></li>`; }).join("")}</ul>
 ${more.length ? `<h2>Kommande hemmamatcher</h2><ul class="ml">${more.map(r => `<li><span class="when">${esc(fmtKo(r))}</span><span class="who">${crestImg(r[0], up, 22)}${clubA(r[0], up)} – ${crestImg(r[1], up, 22)}${clubA(r[1], up)}</span><span class="meta">${esc(r[5] || "")}${r[8] ? " · prel. tid" : ""}</span></li>`).join("")}</ul>` : ""}
 <p class="gi">Matcherna uppdateras av sig själva, men tider kan flyttas. Kontrollera alltid hos klubben innan du bokar.</p>
 <p class="gi">Texten uppdaterad ${esc(svDay(g.updated, { day: "numeric", month: "long", year: "numeric" }))}. Groundly är fristående och samarbetar inte med klubbarna. Ser du något fel? <a href="mailto:contact@groundly.football?subject=${encodeURIComponent("Guiden till " + g.city)}">Skriv till oss</a>.</p>`;
@@ -51,7 +58,7 @@ ${more.length ? `<h2>Kommande hemmamatcher</h2><ul class="ml">${more.map(r => `<
   // stil (egen fil, så att klubbsidornas stil inte växer)
   fs.writeFileSync(path.join(SITE, "p", "guide.css"), `.guide main{max-width:1000px}.guide h1{margin:14px 0 6px}.guide .sub{margin:0}.guide h2{font:800 34px/1.1 BS,sans-serif;text-transform:none;margin:52px 0 8px}.guide h3{font:700 19px/1.3 PS,sans-serif;margin:0 0 12px}.guide main p{line-height:1.6}
 .gh{background:#01381f;border-radius:20px;overflow:hidden;display:grid;align-items:end}.gt{padding:26px 22px 8px}.gt p{margin:0}.gt>p:first-child{color:#f39015;font-weight:700}.gh h1{font-size:clamp(76px,23vw,150px);line-height:.95;margin:4px 0 12px}.gt .gl{font-size:18px;max-width:34em}.sil{display:block;width:100%;height:auto;overflow:visible}.guide footer{max-width:1000px}
-.gi{color:#b4bed0;margin:0 0 16px}.guide h2+.ml{margin-top:14px}.ml+.gi{margin-top:18px}
+.gp{max-width:42em;margin:0 0 14px}.gi{color:#b4bed0;margin:0 0 16px}.guide h2+.ml{margin-top:14px}.ml+.gi{margin-top:18px}
 .wk{display:grid;gap:26px}.wk h3{font:700 24px/1.2 BS,sans-serif}.wk ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
 .tk{display:flex;background:#e9f3ec;color:#0f2418;border-radius:14px;overflow:hidden}.td{flex:0 0 78px;display:grid;align-content:center;justify-items:center;padding:12px 4px;border-right:2px dashed #9dbba7;font-size:14px;font-weight:700;line-height:1.3}.td i{font-size:12px;font-style:normal;font-weight:500;color:#35523f}.td b{font:800 38px/1 BS,sans-serif}.tm{padding:12px 14px;display:grid;gap:5px;align-content:center;min-width:0}.tm div{display:flex;gap:8px;align-items:center;line-height:1.25}.tm a{color:#0f2418;font-weight:700}.guide .tm p{margin:2px 0 0;font-size:14px;line-height:1.35;color:#35523f}.tm .ini{color:#e8edf5}
 .ar{display:grid;gap:8px 44px}.ar h2{margin-bottom:4px}.al{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:600}.rb{background:var(--surface);border-radius:16px;padding:20px;align-self:end}.rb>p{margin:14px 0 0;padding-top:14px;border-top:1px solid #2f3d5e}

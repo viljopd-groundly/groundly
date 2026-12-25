@@ -21,7 +21,8 @@ const read = f => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "dat
 const KOFIX = require("../src/kofix.js"), PREL = require("../src/prel.js"), allRows = (read("fixtures.json") || {}).rows || [];
 const isPrel = PREL.prelim(allRows, PREL.together(allRows));
 // r[7] = källans datum (matchens id i appen), r[8] = preliminär tid
-const fx = ((read("fixtures-next.json") || {}).rows || []).map(r => { const k = r[2] && KOFIX[`${r[0]}|${r[1]}|${r[2]}`], q = r.slice(0, 7); q[7] = r[3]; q[8] = !k && isPrel(r); if (k) { q[2] = k; q[3] = k.slice(0, 10); } return q; });
+const fixRow = r => { const k = r[2] && KOFIX[`${r[0]}|${r[1]}|${r[2]}`], q = r.slice(0, 7); q[7] = r[3]; q[8] = !k && isPrel(r); if (k) { q[2] = k; q[3] = k.slice(0, 10); } return q; };
+const fx = ((read("fixtures-next.json") || {}).rows || []).map(fixRow);
 const past = (read("fixtures-past.json") || {}).rows || [];
 const ST = (read("standings.json") || {}).leagues || {};
 const now = Date.now();
@@ -150,7 +151,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 };
 // "Läs guiden till …" på svenska klubb- och arenasidor i guidens stad
 const GUIDE = {}; for (const g of require("../src/guides.js")) if (!g.draft) for (const id of [...Object.keys(g.main), ...g.small, ...(g.also || [])]) GUIDE[id] = g;
-const guideLine = (lang, ids, up) => { const g = lang === "sv" && ids.map(i => GUIDE[i]).find(Boolean); return g ? `<p class="gline"><a href="${up}guide/${g.slug}/">Läs fotbollsguiden till ${esc(g.city)}</a><span class="meta">Resväg, biljetter och helger med flera matcher</span></p>` : ""; };
+const guideLine = (lang, ids, up) => { const g = lang === "sv" && ids.map(i => GUIDE[i]).find(Boolean); return g ? `<p class="gline"><a href="${up}guide/${g.slug}/">Läs fotbollsguiden till ${esc(g.name || g.city)}</a><span class="meta">Resväg, biljetter och helger med flera matcher</span></p>` : ""; };
 const out = [];
 const write = (dir, html, prio = 0.5, hidden = false) => { const d = path.join(SITE, dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), html); if (!hidden) out.push([dir + "/", prio]); };
 const crestImg = (id0, up, sz = 28) => { const id = crestOf(id0); return logos.has(id) ? `<img class="crest" src="${up}logos/c/${encodeURIComponent(id)}.png" width="${sz}" height="${sz}" alt="" loading="lazy">` : `<span class="crest ini" style="width:${sz}px;height:${sz}px">${esc((C[id] ? C[id].n : "?").replace(/[^A-Za-zÅÄÖåäö0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</span>`; };
@@ -267,7 +268,7 @@ footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);f
 @media(max-width:560px){.hero h1{font-size:clamp(28px,8.4vw,36px)}}@media(max-width:420px){.brand{font-size:22px;gap:8px}.hd{gap:10px}.lang{font-size:13px}.top .btn{padding:8px 12px;font-size:14px}}@media(max-width:360px){.top{padding:10px 12px;gap:8px}.brand{font-size:19px;gap:6px}.brand img{width:28px;height:28px}.hd{gap:8px}.lang{font-size:12px}.top .btn{padding:7px 10px;font-size:13px}}@media(max-width:560px){.ml li{grid-template-columns:1fr auto}.ml .when{grid-column:1/-1}}
 `);
 // ---------- reseguider ----------
-require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crestImg, fmtKo, page, write });
+require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: allRows.map(fixRow).filter(r => r[2] ? Date.parse(r[2]) > now - 2 * 36e5 : r[3] >= new Date().toISOString().slice(0, 10)).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3]))), esc, crestImg, fmtKo, page, write });
 const today = new Date().toISOString().slice(0, 10);
 const urls = [["", 1.0], ...out];
 fs.writeFileSync(path.join(SITE, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(BASE + u.split("/").map(encodeURIComponent).join("/"))}</loc><lastmod>${today}</lastmod><priority>${p.toFixed(1)}</priority></url>`).join("\n")}\n</urlset>\n`);
