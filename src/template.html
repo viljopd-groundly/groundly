@@ -8059,7 +8059,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 // ?go=season (påminnelsen om Ditt fotbollsår) öppnar säsongskortet när kontot har laddats
 {const g=new URLSearchParams(location.search).get("go");if(g==="season"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}
   let n=0;const t=()=>{if(myState==="ready"){openSeasonShare(recapYear()||new Date().getFullYear());return;}if(myState==="none"){setMode("mine");return;}if(++n<40)setTimeout(t,500);};setTimeout(t,300);}}
-{const g=new URLSearchParams(location.search).get("go");if(g==="mine"||g==="hem"||g==="resa"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}setTimeout(()=>{try{setMode(g);window.scrollTo({top:0});}catch(e){}},0);}}
+{const g=new URLSearchParams(location.search).get("go");if(g==="inspiration"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}NY_RT_SET=true;NY_RT_MINE=false;RESA_TAB="top";setTimeout(()=>{try{setMode("resa");window.scrollTo({top:0});}catch(e){}},0);}
+  if(g==="mine"||g==="hem"||g==="resa"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}setTimeout(()=>{try{setMode(g);window.scrollTo({top:0});}catch(e){}},0);}}
 // quizlänk från en kompis: ?q=KOD startar samma frågor, ?q=dagens öppnar quizet
 {const q=new URLSearchParams(location.search).get("q");if(q){try{const u=new URL(location.href);u.searchParams.delete("q");history.replaceState(null,"",u.toString());}catch(e){}setTimeout(()=>{if(q==="dagens"){setMode("quiz");return;}const pc=parseCode(q);if(pc){startNormal(pc.cat,pc.lvl,pc.seed,true);}setMode("quiz");try{rerenderQuizHost();}catch(e){}},0);}}
 {const sp=new URLSearchParams(location.search);const r=sp.get("r"),th=sp.get("t");

@@ -22,7 +22,7 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crest
     }).filter(x => x.pick.length > (g.single ? 0 : 1)).sort((a, b) => b.s - a.s || (a.from < b.from ? -1 : 1));
     // de tre bästa, men varje huvudlag (vikt 3) ska finnas med i minst en av dem om det har en helg
     const top = all.slice(0, 3), has = (x, id) => x.pick.some(r => r[0] === id), big = Object.keys(g.main).filter(id => g.main[id] === 3);
-    for (const id of big) if (!top.some(x => has(x, id))) { const alt = all.find(x => has(x, id)); if (!alt) continue;
+    for (const id of big) if (!top.some(x => has(x, id))) { const alt = all.filter(x => has(x, id)).sort((a, b) => a.from < b.from ? -1 : 1)[0]; if (!alt) continue;
       for (let k = top.length - 1; k >= 0; k--) if (!big.some(o => has(top[k], o) && top.filter(x => has(x, o)).length === 1)) { top[k] = alt; break; } }
     return top.sort((a, b) => a.from < b.from ? -1 : 1);
   };
