@@ -17,6 +17,10 @@ for (const r of rows) {
   if (/^nt-/.test(r[0]) || r[6] === "Landslag" || r[7] == null) continue; // landslag har egna vyer i appen
   C[r[0]] = { id: r[0], n: r[1], country: r[3], city: r[4], f: r[5], l: r[6], t: r[7], s: r[8], cap: r[9], nick: r[10] };
 }
+// damlag har klubbens stad; c.city är orten där arenan ligger och styr resvägen
+const WPAR = require("../src/clubs_women.js").parents || {};
+const homeCity = c => (C[WPAR[c.id]] || {}).city || c.city;
+const arenaIn = (c, t) => c.s && c.city && homeCity(c) !== c.city && !c.s.includes(c.city) ? ` (${t(c.city)})` : "";
 const read = f => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "data", f), "utf8")); } catch (e) { return null; } };
 const KOFIX = require("../src/kofix.js"), PREL = require("../src/prel.js"), allRows = (read("fixtures.json") || {}).rows || [];
 const isPrel = PREL.prelim(allRows, PREL.together(allRows));
@@ -88,11 +92,11 @@ const leagueSlugEn = {}, countrySlugEn = {};
 { const u = uniq(); Object.values(countries).forEach(k => { countrySlugEn[k.n] = u(tr("en", k.n)); }); }
 const SL = { sv: { league: leagueSlug, country: countrySlug }, en: { league: leagueSlugEn, country: countrySlugEn } };
 const X = {
-  sv: { locale: "sv-SE", prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
+  sv: { locale: "sv-SE", ha: ["Hemma", "Borta"], prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
     foot1: "– planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
     foot2: "Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund. Tyska avsparkstider delvis från OpenLigaDB (ODbL).",
     tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
-    clubDesc: (c, home, hk) => `${c.n} från ${c.city || c.country}${c.s ? ` spelar på ${c.s}` : ""}${c.l ? ` (${c.l})` : ""}.${home ? ` Nästa hemmamatch: ${hk} mot ${(C[home[1]] || {}).n || home[1]}.` : ""} Se arenan, kommande matcher och planera din fotbollsresa.`,
+    clubDesc: (c, home, hk) => `${c.n} från ${homeCity(c) || c.country}${c.s ? ` spelar på ${c.s}${arenaIn(c, v => v)}` : ""}${c.l ? ` (${c.l})` : ""}.${home ? ` Nästa hemmamatch: ${hk} mot ${(C[home[1]] || {}).n || home[1]}.` : ""} Se arenan, kommande matcher och planera din fotbollsresa.`,
     f: { country: "Land", city: "Stad", league: "Serie", arena: "Arena", cap: "Publikkapacitet", founded: "Grundad", nick: "Smeknamn" },
     planTo: n => `Planera en resa till ${n}`, cal: "Matcherna i din kalender", upcoming: "Kommande matcher", none: "Inga kommande matcher i schemat just nu.", latest: "Senaste resultat",
     clubTitle: n => `${n} – arena, matcher och resa | Groundly`,
@@ -104,11 +108,11 @@ const X = {
     countryTitle: k => `Fotboll i ${k} – serier, klubbar och arenor | Groundly`, countryDesc: k => `Alla serier, klubbar och arenor i ${k} på Groundly: tabeller, kommande matcher och resväg för din fotbollsresa.`,
     allTitle: "Klubbar, arenor och serier i hela världen | Groundly", allDesc: (c, a, l) => `${c} klubbar och ${a} arenor i ${l} länder – med kommande matcher, tabeller och resväg.`,
     allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => n === 1 ? "1 klubb" : `${n} klubbar` },
-  en: { locale: "en-GB", prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
+  en: { locale: "en-GB", ha: ["Home", "Away"], prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
     foot1: "– plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
     foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations. German kick-off times partly from OpenLigaDB (ODbL).",
     tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
-    clubDesc: (c, home, hk) => `${c.n} from ${tr("en", c.city) || tr("en", c.country)}${c.s ? ` play at ${c.s}` : ""}${c.l ? ` (${tr("en", c.l)})` : ""}.${home ? ` Next home match: ${hk} against ${(C[home[1]] || {}).n || home[1]}.` : ""} See the stadium, upcoming fixtures and plan your football trip.`,
+    clubDesc: (c, home, hk) => `${c.n} from ${tr("en", homeCity(c)) || tr("en", c.country)}${c.s ? ` play at ${c.s}${arenaIn(c, v => tr("en", v))}` : ""}${c.l ? ` (${tr("en", c.l)})` : ""}.${home ? ` Next home match: ${hk} against ${(C[home[1]] || {}).n || home[1]}.` : ""} See the stadium, upcoming fixtures and plan your football trip.`,
     f: { country: "Country", city: "City", league: "League", arena: "Stadium", cap: "Capacity", founded: "Founded", nick: "Nickname" },
     planTo: n => `Plan a trip to ${n}`, cal: "Fixtures in your calendar", upcoming: "Upcoming fixtures", none: "No upcoming fixtures in the schedule right now.", latest: "Latest results",
     clubTitle: n => `${n} – stadium, fixtures and travel | Groundly`,
@@ -164,10 +168,10 @@ const app = (up, id) => `${up}?klubb=${encodeURIComponent(id)}${lang === "en" ? 
 const clubLink = (id, up) => C[id] ? `<a href="${up}${D.club}/${clubSlug[id]}/">${esc(C[id].n)}</a>` : esc(id);
 const matchList = (list, up, me) => `<ul class="ml">${list.map(r => {
   const home = r[0] === me, opp = home ? r[1] : r[0], o = C[opp];
-  return `<li><span class="when">${esc(fmtKoL(r, lang))}</span><span class="who">${me ? `${crestImg(opp, up, 22)}<span>${home ? "" : "@ "}${o ? clubLink(opp, up) : esc(opp)}</span>` : `<span class="lag">${crestImg(r[0], up, 22)}${clubLink(r[0], up)}</span><i class="mot">–</i><span class="lag">${crestImg(r[1], up, 22)}${clubLink(r[1], up)}</span>`}</span><span class="meta">${esc(t(r[5]) || "")}${r[4] ? " · " + esc(r[4]) : ""}${r[8] ? " · " + x.prel : ""}</span></li>`;
+  return `<li><span class="when">${esc(fmtKoL(r, lang))}${me ? " · " + x.ha[home ? 0 : 1] : ""}</span><span class="who">${me ? `<span class="lag">${crestImg(opp, up, 22)}${o ? clubLink(opp, up) : esc(opp)}</span>` : `<span class="lag">${crestImg(r[0], up, 22)}${clubLink(r[0], up)}</span><i class="mot">–</i><span class="lag">${crestImg(r[1], up, 22)}${clubLink(r[1], up)}</span>`}</span><span class="meta">${esc(t(r[5]) || "")}${r[4] ? " · " + esc(r[4]) : ""}${r[8] ? " · " + x.prel : ""}</span></li>`;
 }).join("")}</ul>`;
 const resList = (list, up, me) => `<ul class="ml">${list.map(r => { const [gh, ga] = String(r[4]).split(/[–-]/).map(Number); const home = r[0] === me, opp = home ? r[1] : r[0]; const my = home ? gh : ga, th = home ? ga : gh; const res = my > th ? x.res.W : my < th ? x.res.L : x.res.D, rc = my > th ? "V" : my < th ? "F" : "O";
-  return `<li><span class="when">${esc(new Date((r[3] || "") + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" }))}</span><span class="who">${crestImg(opp, up, 22)}<span>${home ? "" : "@ "}${clubLink(opp, up)}</span></span><span class="res r${rc}" title="${res}">${esc(r[4])}</span></li>`; }).join("")}</ul>`;
+  return `<li><span class="when">${esc(new Date((r[3] || "") + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" }))} · ${x.ha[home ? 0 : 1]}</span><span class="who"><span class="lag">${crestImg(opp, up, 22)}${clubLink(opp, up)}</span></span><span class="res r${rc}" title="${res}">${esc(r[4])}</span></li>`; }).join("")}</ul>`;
 const table = (lname, up) => { const s = ST[lname]; if (!s || !s.groups || !s.groups.length) return ""; return s.groups.slice(0, 3).map(g => `<h2>${x.table}${s.groups.length > 1 && g.name ? " – " + esc(g.name) : ""} ${s.season ? `<small>${esc(s.season)}</small>` : ""}</h2><table class="tbl"><thead><tr><th>#</th><th class="l">${x.team}</th><th>${x.mp}</th><th>+/-</th><th>${x.pts}</th></tr></thead><tbody>${g.rows.map(r => `<tr><td>${r[2]}</td><td class="l">${C[r[0]] ? crestImg(r[0], up, 18) + clubLink(r[0], up) : esc(r[1])}</td><td>${r[3]}</td><td>${r[7] - r[8] > 0 ? "+" : ""}${r[7] - r[8]}</td><td><b>${r[9] == null ? "–" : r[9]}</b></td></tr>`).join("")}</tbody></table>`).join(""); };
 const ctryLink = (n, up) => countries[n] ? `<a href="${up}${D.country}/${cSlug[n]}/">${esc(t(n))}</a>` : esc(t(n));
 
@@ -176,9 +180,9 @@ for (const c of Object.values(C)) {
   const dir = D.club + "/" + clubSlug[c.id], alt = OD.club + "/" + clubSlug[c.id], up = "../".repeat(dir.split("/").length), a = arenaOf(c), L = leagues[c.l];
   const next = (byTeam[c.id] || []).slice(0, 8), home = (byTeam[c.id] || []).find(r => r[0] === c.id), last = lastByTeam[c.id] || [];
   const desc = x.clubDesc(c, home, home ? fmtKoL(home, lang) : "");
-  const facts = [[x.f.country, ctryLink(c.country, up)], [x.f.city, esc(t(c.city))], [x.f.league, L ? `<a href="${up}${D.league}/${lSlug[c.l]}/">${esc(t(c.l))}</a>${c.t ? ` <span class="meta">(${x.tier(c.t)})</span>` : ""}` : esc(t(c.l) || "")],
-    [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>` : esc(c.s)], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(c.nick || "")]].filter(v => v[1]);
-  const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([t(c.city), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
+  const facts = [[x.f.country, ctryLink(c.country, up)], [x.f.city, esc(t(homeCity(c)))], [x.f.league, L ? `<a href="${up}${D.league}/${lSlug[c.l]}/">${esc(t(c.l))}</a>${c.t ? ` <span class="meta">(${x.tier(c.t)})</span>` : ""}` : esc(t(c.l) || "")],
+    [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>${esc(arenaIn(c, t))}` : esc((c.s || "") + arenaIn(c, t))], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(c.nick || "")]].filter(v => v[1]);
+  const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([t(homeCity(c)), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
 <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
 <p class="cta"><a class="btn big" rel="nofollow" href="${app(up, c.id)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, c.id)}` : `<p class="meta">${x.none}</p>`}
@@ -211,7 +215,7 @@ for (const L of Object.values(leagues)) {
   const body = `<section class="hero"><div class="pin">🏆</div><div><h1>${esc(t(L.l))}</h1><p class="sub">${esc(t(L.country))}${L.t ? " · " + x.tier(L.t) : ""} · ${x.nTeams(L.clubs.length)}</p></div></section>
 ${table(L.l, up)}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, null)}` : ""}
-<h2>${x.teams}</h2><ul class="clubs">${L.clubs.slice().sort((a, b) => a.n.localeCompare(b.n, "sv")).map(c => `<li>${crestImg(c.id, up, 24)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(c.city) || "")}</span></li>`).join("")}</ul>`;
+<h2>${x.teams}</h2><ul class="clubs">${L.clubs.slice().sort((a, b) => a.n.localeCompare(b.n, "sv")).map(c => `<li>${crestImg(c.id, up, 24)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(homeCity(c)) || "")}</span></li>`).join("")}</ul>`;
   write(dir, page(lang, dir, alt, x.leagueTitle(t(L.l)), x.leagueDesc(L, L.clubs.length, !!ST[L.l]), body, { crumbs: [[t(L.country), countries[L.country] ? `${D.country}/${cSlug[L.country]}/` : ""], [t(L.l)]] }), (L.t === 1 ? 0.8 : 0.6) - (lang === "en" ? 0.1 : 0));
 }
 // ---------- landsidor + översikt ----------
@@ -260,7 +264,7 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
 h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS,sans-serif;text-transform:uppercase;margin:30px 0 10px}h2 small{color:var(--muted);font:500 14px PS,sans-serif;text-transform:none}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0}.facts div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:2px 0 0;font-weight:600}
 .cta{margin:22px 0;display:flex;gap:10px;flex-wrap:wrap}
-.ml,.clubs{list-style:none;padding:0;margin:0;display:grid;gap:6px}.ml li{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.ml,.clubs{list-style:none;padding:0;margin:0;display:grid;gap:6px}.ml li{display:grid;grid-template-columns:185px 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .when{color:var(--muted);font-size:14px}.who{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600}.who a{color:var(--fg)}.lag{display:flex;align-items:center;gap:8px;min-width:0}.lag .crest{width:22px;height:22px}.mot{font-style:normal}.meta{color:var(--muted);font-size:13px}
 .res{color:#fff;font-weight:800;padding:2px 9px;border-radius:8px}.rV{background:#1f6a3e}.rF{background:#6a1f2a}.rO{background:#3a4560}
 .clubs li{display:flex;align-items:center;gap:9px;padding:6px 2px;border-bottom:1px solid var(--line)}.clubs a{font-weight:600}.clubs li .meta{white-space:nowrap}.clubs.cols li:not(:has(img)){flex-wrap:wrap;row-gap:2px}.cols{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:20px}
