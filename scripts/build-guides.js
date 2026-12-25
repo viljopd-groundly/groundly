@@ -1,7 +1,7 @@
 // Bygger reseguiderna (src/guides.js). Får hjälpfunktionerna från build-pages.js så att matcher, länkar och märken blir likadana.
 const fs = require("fs"), path = require("path");
-module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: raw, esc, crestImg, fmtKo, page, write }) => {
-  const G = require(path.join(ROOT, "src", "guides.js")); let upcoming = raw;
+module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crestImg, fmtKo, page, write }) => {
+  const G = require(path.join(ROOT, "src", "guides.js"));
   const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10);
   const loc = r => new Date(r[2]).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" }); // yyyy-mm-dd
   const svDay = (d, o) => new Date(d + "T12:00:00Z").toLocaleDateString("sv-SE", { timeZone: "UTC", ...o });
@@ -21,12 +21,8 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: raw, esc, 
       return { from: loc(pick[0]), to: loc(pick[pick.length - 1]), p0: ds[0], p1: ds[ds.length - 1], pick, s: pick.reduce((s, r) => s + w[r[0]], 0) };
     }).filter(x => x.pick.length > 1).sort((a, b) => b.s - a.s || (a.from < b.from ? -1 : 1)).slice(0, 3).sort((a, b) => a.from < b.from ? -1 : 1);
   };
-  // preliminär tid: källan ger hela omgången (minst 7 matcher) samma avspark mer än två veckor i förväg
-  const same = {}; for (const r of raw) if (r[2]) { const k = r[5] + r[2]; same[k] = (same[k] || 0) + 1; }
   const live = G.filter(g => !g.draft);
   for (const g of G) {
-    // r[7] = källans datum (matchens id i appen), r[8] = preliminär tid
-    upcoming = raw.map(r => { const k = g.ko && g.ko[`${r[0]}|${r[1]}|${r[2]}`], q = r.slice(0, 7); q[7] = r[3]; q[8] = !k && !!r[2] && same[r[5] + r[2]] >= 7 && Date.parse(r[2]) > Date.now() + 14 * DAY; if (k) { q[2] = k; q[3] = k.slice(0, 10); } return q; }).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3])));
     const dir = "guide/" + g.slug, up = "../../", svg = fs.readFileSync(path.join(ROOT, "src", "guidebild", g.slug + ".svg"), "utf8");
     // samma format som delade resor i appen (stad|från|till|avstånd|matcher); matchens id är of-<datum>-<hemma>-<borta>
     const plan = w => `${up}?resa=${encodeURIComponent([g.city, w.p0, w.p1, 50, w.pick.map(r => `of-${r[7]}-${r[0]}-${r[1]}`).join(",")].join("|"))}`;

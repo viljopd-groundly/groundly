@@ -9,7 +9,8 @@ if (require.main !== module) return;
 const clubs = require(path.join(ROOT, "src", "clubs.js")); const C = {}; clubs.forEach(r => { C[r[0]] = { n: r[1], city: r[4], s: r[8] }; });
 const read = f => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "data", f), "utf8")); } catch (e) { return null; } };
 const ms = [];
-for (const f of ["fixtures-next.json", "fixtures.json"]) { const d = read(f); (d && d.rows || []).forEach(r => ms.push({ id: `${r[3]}-${r[0]}-${r[1]}`, home: r[0], away: r[1], ko: r[2], date: r[3], comp: r[5] })); }
+const KOFIX = require("../src/kofix.js"), PREL = require("../src/prel.js"), allRows = (read("fixtures.json") || {}).rows || [], isPrel = PREL.prelim(allRows, PREL.together(allRows));
+for (const f of ["fixtures-next.json", "fixtures.json"]) { const d = read(f); (d && d.rows || []).forEach(r => { const k = r[2] && KOFIX[`${r[0]}|${r[1]}|${r[2]}`]; ms.push({ id: `${r[3]}-${r[0]}-${r[1]}`, home: r[0], away: r[1], ko: k || r[2], date: r[3], comp: r[5], prel: !k && isPrel(r) }); }); }
 const db = read("dbmatches.json"); (db && db.docs || []).forEach(x => { const m = x.data || {}; if (m.home || m.away) ms.push({ id: x.id, home: m.home, away: m.away, hn: m.homeName, an: m.awayName, ko: m.kickoff, date: m.kickoff ? m.kickoff.slice(0, 10) : m.dateFrom, comp: m.comp, venue: m.venue, city: m.city }); });
 const from = Date.now() - 14 * 864e5, seen = new Set(), by = {};
 for (const m of ms) { const t = Date.parse(m.ko || m.date); if (!(t >= from) || seen.has(m.id)) continue; seen.add(m.id); [m.home, m.away].forEach(id => { if (id && C[id]) (by[id] = by[id] || []).push(m); }); }
@@ -28,7 +29,7 @@ for (const [id, list] of Object.entries(by)) {
     L.push("BEGIN:VEVENT", `UID:${esc(m.id)}@groundly`, `DTSTAMP:${stamp}`);
     if (m.ko) { L.push(`DTSTART:${ut(m.ko)}`, `DTEND:${ut(Date.parse(m.ko) + 2 * 36e5)}`); }
     else { const d = String(m.date).replace(/-/g, ""); const nx = new Date(Date.parse(m.date) + 864e5).toISOString().slice(0, 10).replace(/-/g, ""); L.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${nx}`); }
-    L.push(fold(`SUMMARY:${esc(hn + " – " + an)}`), fold(`LOCATION:${esc([venue, city].filter(Boolean).join(", "))}`), fold(`DESCRIPTION:${esc((m.comp || "") + "\nGroundly: " + BASE)}`), `URL:${BASE}`, "END:VEVENT");
+    L.push(fold(`SUMMARY:${esc(hn + " – " + an + (m.prel ? " (prel. tid)" : ""))}`), fold(`LOCATION:${esc([venue, city].filter(Boolean).join(", "))}`), fold(`DESCRIPTION:${esc((m.comp || "") + "\nGroundly: " + BASE)}`), `URL:${BASE}`, "END:VEVENT");
   }
   L.push("END:VCALENDAR"); fs.writeFileSync(path.join(OUT, calFile(id)), L.join("\r\n") + "\r\n"); n++;
 }

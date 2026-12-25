@@ -3626,5 +3626,8 @@
  "Förslag från din logg": "Suggestions from your log",
  "Matcher du sett utomlands som inte hör till någon resa. Datumen är matchdagarna.": "Matches you've seen abroad that don't belong to a trip. The dates are the match days.",
  "Spara alla {0}": "Save all {0}",
- "{0} resor är sparade": "{0} trips saved"
+ "{0} resor är sparade": "{0} trips saved",
+ "prel.": "TBC",
+ "Preliminär dag och tid. Ligan bestämmer oftast den riktiga avsparken några veckor före match, så vänta med att boka.": "Provisional day and time. The league usually sets the real kick-off a few weeks before the match, so wait before you book.",
+ "Matcher märkta prel. har inte fått dag och tid än. Vänta med att boka tills de är klara.": "Matches marked TBC don't have a confirmed day and time yet. Wait to book until they are set."
 }

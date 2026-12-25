@@ -3594,5 +3594,8 @@
  "Förslag från din logg": "Suggerimenti dal tuo registro",
  "Matcher du sett utomlands som inte hör till någon resa. Datumen är matchdagarna.": "Partite viste all'estero che non fanno parte di un viaggio. Le date sono i giorni delle partite.",
  "Spara alla {0}": "Salva tutti i {0}",
- "{0} resor är sparade": "{0} viaggi salvati"
+ "{0} resor är sparade": "{0} viaggi salvati",
+ "prel.": "provv.",
+ "Preliminär dag och tid. Ligan bestämmer oftast den riktiga avsparken några veckor före match, så vänta med att boka.": "Giorno e ora provvisori. La lega di solito fissa l'orario definitivo qualche settimana prima della partita, quindi aspetta a prenotare.",
+ "Matcher märkta prel. har inte fått dag och tid än. Vänta med att boka tills de är klara.": "Le partite contrassegnate con provv. non hanno ancora giorno e ora confermati. Aspetta a prenotare finché non sono definiti."
 }

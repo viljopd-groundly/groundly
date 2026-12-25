@@ -3594,5 +3594,8 @@
  "Förslag från din logg": "Ehdotuksia kirjauksistasi",
  "Matcher du sett utomlands som inte hör till någon resa. Datumen är matchdagarna.": "Ulkomailla näkemäsi ottelut, jotka eivät kuulu mihinkään matkaan. Päivät ovat ottelupäiviä.",
  "Spara alla {0}": "Tallenna kaikki {0}",
- "{0} resor är sparade": "{0} matkaa tallennettu"
+ "{0} resor är sparade": "{0} matkaa tallennettu",
+ "prel.": "alust.",
+ "Preliminär dag och tid. Ligan bestämmer oftast den riktiga avsparken några veckor före match, så vänta med att boka.": "Alustava päivä ja aika. Liiga vahvistaa lopullisen alkamisajan yleensä muutamaa viikkoa ennen ottelua, joten odota vielä varaamista.",
+ "Matcher märkta prel. har inte fått dag och tid än. Vänta med att boka tills de är klara.": "Otteluilla, joissa lukee alust., ei ole vielä vahvistettua päivää ja aikaa. Odota varaamista, kunnes ne on vahvistettu."
 }

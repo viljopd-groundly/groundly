@@ -3594,5 +3594,8 @@
  "Förslag från din logg": "Forslag fra loggen din",
  "Matcher du sett utomlands som inte hör till någon resa. Datumen är matchdagarna.": "Kamper du har sett i utlandet som ikke hører til en reise. Datoene er kampdagene.",
  "Spara alla {0}": "Lagre alle {0}",
- "{0} resor är sparade": "{0} reiser er lagret"
+ "{0} resor är sparade": "{0} reiser er lagret",
+ "prel.": "forel.",
+ "Preliminär dag och tid. Ligan bestämmer oftast den riktiga avsparken några veckor före match, så vänta med att boka.": "Foreløpig dag og tid. Ligaen bestemmer som regel den endelige avsparktiden noen uker før kampen, så vent med å bestille.",
+ "Matcher märkta prel. har inte fått dag och tid än. Vänta med att boka tills de är klara.": "Kamper merket forel. har ikke fått dag og tid ennå. Vent med å bestille til de er klare."
 }

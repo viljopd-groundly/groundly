@@ -8,8 +8,6 @@ module.exports = [{
   lead: "Två stora klubbar som är varandras motsatser. Båda arenorna når du lätt med tunnelbana eller pendeltåg.",
   main: { hsv: 3, stp: 3, hsvw: 2 },          // klubbar som helgtipsen byggs kring (vikt)
   small: ["a93", "de5-victoriahamb", "eintr", "eimsb", "de5-hebc"], // mindre klubbar, vikt 1
-  // avspark som klubben har bekräftat men källan inte hunnit få: "hemma|borta|källans tid" → rätt tid. Slutar gälla när källan ändras.
-  ko: { "stp|ksv|2027-01-31T12:30:00.000Z": "2027-01-30T19:30:00.000Z" }, // fcstpauli.com 2026-12-22
   smallShow: ["a93", "de5-victoriahamb", "eintr"],
   smallNote: { a93: "Klassisk gammal arena i Oberliga Hamburg.", "de5-victoriahamb": "Också Oberliga, med plats för omkring 5 000.", eintr: "Regionalliga, strax norr om stan." },
   arenas: [{

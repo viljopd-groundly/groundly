@@ -3594,5 +3594,8 @@
  "Förslag från din logg": "Tillögur úr skránni þinni",
  "Matcher du sett utomlands som inte hör till någon resa. Datumen är matchdagarna.": "Leikir sem þú sást erlendis og tilheyra engri ferð. Dagsetningarnar eru leikdagarnir.",
  "Spara alla {0}": "Vista allar {0}",
- "{0} resor är sparade": "{0} ferðir vistaðar"
+ "{0} resor är sparade": "{0} ferðir vistaðar",
+ "prel.": "óstaðf.",
+ "Preliminär dag och tid. Ligan bestämmer oftast den riktiga avsparken några veckor före match, så vänta med att boka.": "Óstaðfestur dagur og tími. Deildin ákveður yfirleitt endanlegan leiktíma nokkrum vikum fyrir leik, svo bíddu með að bóka.",
+ "Matcher märkta prel. har inte fått dag och tid än. Vänta med att boka tills de är klara.": "Leikir merktir óstaðf. eru ekki enn með staðfestan dag og tíma. Bíddu með að bóka þar til það er komið á hreint."
 }

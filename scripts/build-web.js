@@ -63,7 +63,9 @@ let html = fs.readFileSync(path.join(SRC, "template.html"), "utf8")
   .replace("/*WEB*/{}", "GD.web")
   .replace("/*WLEAGUES*/[]", "GD.wleagues")
   .replace('/*LIVEURL*/""', JSON.stringify((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")).live || ""; } catch (e) { return ""; } })()))
-  .replace("/*LOGOIDS*/[]", "GD.logoids");
+  .replace("/*LOGOIDS*/[]", "GD.logoids")
+  .replace("/*KOFIX*/{}", JSON.stringify(require("../src/kofix.js")))
+  .replace("/*PRELSKIP*/[]", JSON.stringify((() => { try { return require("../src/prel.js").together(JSON.parse(fs.readFileSync(path.join(ROOT, "site", "data", "fixtures.json"), "utf8")).rows); } catch (e) { return []; } })()));
 
 // ---- AI på/av: på bara om firebase-config.js har en aiEndpoint ----
 const cfg = fs.readFileSync(path.join(SITE, "js", "firebase-config.js"), "utf8");

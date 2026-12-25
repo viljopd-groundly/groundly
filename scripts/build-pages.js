@@ -18,7 +18,10 @@ for (const r of rows) {
   C[r[0]] = { id: r[0], n: r[1], country: r[3], city: r[4], f: r[5], l: r[6], t: r[7], s: r[8], cap: r[9], nick: r[10] };
 }
 const read = f => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "data", f), "utf8")); } catch (e) { return null; } };
-const fx = (read("fixtures-next.json") || {}).rows || [];
+const KOFIX = require("../src/kofix.js"), PREL = require("../src/prel.js"), allRows = (read("fixtures.json") || {}).rows || [];
+const isPrel = PREL.prelim(allRows, PREL.together(allRows));
+// r[7] = källans datum (matchens id i appen), r[8] = preliminär tid
+const fx = ((read("fixtures-next.json") || {}).rows || []).map(r => { const k = r[2] && KOFIX[`${r[0]}|${r[1]}|${r[2]}`], q = r.slice(0, 7); q[7] = r[3]; q[8] = !k && isPrel(r); if (k) { q[2] = k; q[3] = k.slice(0, 10); } return q; });
 const past = (read("fixtures-past.json") || {}).rows || [];
 const ST = (read("standings.json") || {}).leagues || {};
 const now = Date.now();
@@ -84,7 +87,7 @@ const leagueSlugEn = {}, countrySlugEn = {};
 { const u = uniq(); Object.values(countries).forEach(k => { countrySlugEn[k.n] = u(tr("en", k.n)); }); }
 const SL = { sv: { league: leagueSlug, country: countrySlug }, en: { league: leagueSlugEn, country: countrySlugEn } };
 const X = {
-  sv: { locale: "sv-SE", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
+  sv: { locale: "sv-SE", prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
     foot1: "– planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
     foot2: "Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund.",
     tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
@@ -100,7 +103,7 @@ const X = {
     countryTitle: k => `Fotboll i ${k} – serier, klubbar och arenor | Groundly`, countryDesc: k => `Alla serier, klubbar och arenor i ${k} på Groundly: tabeller, kommande matcher och resväg för din fotbollsresa.`,
     allTitle: "Klubbar, arenor och serier i hela världen | Groundly", allDesc: (c, a, l) => `${c} klubbar och ${a} arenor i ${l} länder – med kommande matcher, tabeller och resväg.`,
     allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => n === 1 ? "1 klubb" : `${n} klubbar` },
-  en: { locale: "en-GB", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
+  en: { locale: "en-GB", prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
     foot1: "– plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
     foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations.",
     tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
@@ -155,7 +158,7 @@ const app = (up, id) => `${up}?klubb=${encodeURIComponent(id)}${lang === "en" ? 
 const clubLink = (id, up) => C[id] ? `<a href="${up}${D.club}/${clubSlug[id]}/">${esc(C[id].n)}</a>` : esc(id);
 const matchList = (list, up, me) => `<ul class="ml">${list.map(r => {
   const home = r[0] === me, opp = home ? r[1] : r[0], o = C[opp];
-  return `<li><span class="when">${esc(fmtKoL(r, lang))}</span><span class="who">${me ? `${crestImg(opp, up, 22)}<span>${home ? "" : "@ "}${o ? clubLink(opp, up) : esc(opp)}</span>` : `${crestImg(r[0], up, 22)}${clubLink(r[0], up)} – ${crestImg(r[1], up, 22)}${clubLink(r[1], up)}`}</span><span class="meta">${esc(t(r[5]) || "")}${r[4] ? " · " + esc(r[4]) : ""}</span></li>`;
+  return `<li><span class="when">${esc(fmtKoL(r, lang))}</span><span class="who">${me ? `${crestImg(opp, up, 22)}<span>${home ? "" : "@ "}${o ? clubLink(opp, up) : esc(opp)}</span>` : `${crestImg(r[0], up, 22)}${clubLink(r[0], up)} – ${crestImg(r[1], up, 22)}${clubLink(r[1], up)}`}</span><span class="meta">${esc(t(r[5]) || "")}${r[4] ? " · " + esc(r[4]) : ""}${r[8] ? " · " + x.prel : ""}</span></li>`;
 }).join("")}</ul>`;
 const resList = (list, up, me) => `<ul class="ml">${list.map(r => { const [gh, ga] = String(r[4]).split(/[–-]/).map(Number); const home = r[0] === me, opp = home ? r[1] : r[0]; const my = home ? gh : ga, th = home ? ga : gh; const res = my > th ? x.res.W : my < th ? x.res.L : x.res.D, rc = my > th ? "V" : my < th ? "F" : "O";
   return `<li><span class="when">${esc(new Date((r[3] || "") + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" }))}</span><span class="who">${crestImg(opp, up, 22)}<span>${home ? "" : "@ "}${clubLink(opp, up)}</span></span><span class="res r${rc}" title="${res}">${esc(r[4])}</span></li>`; }).join("")}</ul>`;
