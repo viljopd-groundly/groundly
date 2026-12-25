@@ -89,7 +89,7 @@ const SL = { sv: { league: leagueSlug, country: countrySlug }, en: { league: lea
 const X = {
   sv: { locale: "sv-SE", prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
     foot1: "– planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
-    foot2: "Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund.",
+    foot2: "Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund. Tyska avsparkstider delvis från OpenLigaDB (ODbL).",
     tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
     clubDesc: (c, home, hk) => `${c.n} från ${c.city || c.country}${c.s ? ` spelar på ${c.s}` : ""}${c.l ? ` (${c.l})` : ""}.${home ? ` Nästa hemmamatch: ${hk} mot ${(C[home[1]] || {}).n || home[1]}.` : ""} Se arenan, kommande matcher och planera din fotbollsresa.`,
     f: { country: "Land", city: "Stad", league: "Serie", arena: "Arena", cap: "Publikkapacitet", founded: "Grundad", nick: "Smeknamn" },
@@ -105,7 +105,7 @@ const X = {
     allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => n === 1 ? "1 klubb" : `${n} klubbar` },
   en: { locale: "en-GB", prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
     foot1: "– plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
-    foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations.",
+    foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations. German kick-off times partly from OpenLigaDB (ODbL).",
     tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
     clubDesc: (c, home, hk) => `${c.n} from ${tr("en", c.city) || tr("en", c.country)}${c.s ? ` play at ${c.s}` : ""}${c.l ? ` (${tr("en", c.l)})` : ""}.${home ? ` Next home match: ${hk} against ${(C[home[1]] || {}).n || home[1]}.` : ""} See the stadium, upcoming fixtures and plan your football trip.`,
     f: { country: "Country", city: "City", league: "League", arena: "Stadium", cap: "Capacity", founded: "Founded", nick: "Nickname" },

@@ -1922,10 +1922,10 @@ const mTs=m=>m._t!==undefined?m._t:(m._t=m.kickoff?Date.parse(m.kickoff):Date.pa
 const _dk=new Map();const koDay=iso=>{let v=_dk.get(iso);if(v===undefined){v=dayKey(new Date(iso));_dk.set(iso,v);}return v;};
 const today=()=>dayKey(new Date());
 // Preliminär avspark: källan ger ofta hela omgången samma tid tills ligan har satt schemat. Samma regel som src/prel.js
-// (minst 80 % av omgången samtidigt, mer än två veckor kvar, inte sista omgången, inte serier som brukar spela så).
+// (minst 80 % av omgången samtidigt, mer än två dagar kvar, inte sista omgången, inte serier som brukar spela så).
 const KOFIX=/*KOFIX*/{},PRELSKIP=new Set(/*PRELSKIP*/[]);let PREL=new Set();
 function prelSet(rows){const G={};for(const r of rows){const x=G[r[5]]=G[r[5]]||{t:new Set(),g:{},l:""};x.t.add(r[0]);x.t.add(r[1]);if(r[2]){x.g[r[2]]=(x.g[r[2]]||0)+1;if(r[2]>x.l)x.l=r[2];}}
-  const s=new Set(),lim=Date.now()+14*864e5;for(const l in G)if(!PRELSKIP.has(l)){const x=G[l],n=Math.max(5,Math.ceil(x.t.size/2*.8));for(const k in x.g)if(x.g[k]>=n&&k!==x.l&&Date.parse(k)>lim)s.add(l+"|"+k);}PREL=s;}
+  const s=new Set(),lim=Date.now()+2*864e5;for(const l in G)if(!PRELSKIP.has(l)){const x=G[l],n=Math.max(5,Math.ceil(x.t.size/2*.8));for(const k in x.g)if(x.g[k]>=n&&k!==x.l&&Date.parse(k)>lim)s.add(l+"|"+k);}PREL=s;}
 const isPrel=m=>!!(m&&m.kickoff&&!m.score&&PREL.has(m.comp+"|"+m.kickoff));
 const koT=m=>timeOf(m.kickoff)+(isPrel(m)?` (${$t("prel.")})`:"");const prelTag=m=>isPrel(m)?`<small class="prel">${$t("prel.")}</small>`:"";
 function nextDays(n){const out=[];const d=new Date();d.setHours(12,0,0,0);for(let i=0;i<n;i++){out.push(new Date(d));d.setDate(d.getDate()+1);}return out;}
@@ -8382,7 +8382,7 @@ function render(){requestAnimationFrame(segFit);if(Date.now()<QUIET_UNTIL&&mode=
    syncIntro();}
   document.getElementById("foot").innerHTML=mode==="klubbar"
    ?`<div>${$t("Serie anges för säsongen 2026/27 där den är kontrollerad mot aktuella spelscheman; övriga visas som senast kända.")}</div>${AI_ON?`<div>${$t("Klubbar utanför listan slås upp av Claude och kan innehålla fel.")}</div>`:""}<div>${$t("Flaggor från flag-icons av Panayiotis Lipiridis (MIT-licens).")}</div>`
-   :mode==="matcher"?`<div>${$t("Matcher, tider och resultat hämtas varje natt från API-Football och openfootball (CC0)")}${FX_UPDATED?$t(", senast {0}",[esc(fmtDate(FX_UPDATED.slice(0,10)))]):""}${$t(". Avsparkstider kan flyttas, så kontrollera med klubben innan du reser.")}</div><div>${$t("Avstånd räknas fågelvägen mellan orterna.")}</div>`
+   :mode==="matcher"?`<div>${$t("Matcher, tider och resultat hämtas varje natt från API-Football och openfootball (CC0)")} · <a class="link" href="https://www.openligadb.de" target="_blank" rel="noopener">OpenLigaDB</a> (ODbL)${FX_UPDATED?$t(", senast {0}",[esc(fmtDate(FX_UPDATED.slice(0,10)))]):""}${$t(". Avsparkstider kan flyttas, så kontrollera med klubben innan du reser.")}</div><div>${$t("Avstånd räknas fågelvägen mellan orterna.")}</div>`
    :mode==="tabell"?`<div>${$t("Officiella tabeller och spelarstatistik hämtas varje natt från API-Football. Saknas en officiell tabell räknas den fram ur resultaten i appen och märks som uträknad; då ingår inte poängavdrag eller särskilda regler.")}</div>`
    :mode==="quiz"?`<div>${$t("Flaggorna kommer från flag-icons av Panayiotis Lipiridis (MIT-licens).")}</div>`
    :mode==="landslag"?`<div>${$t("Grundår avser förbundet. Flaggor från flag-icons av Panayiotis Lipiridis (MIT-licens).")}</div>`

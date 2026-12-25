@@ -206,6 +206,7 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
     for(const[lname,country,ac,tier,code,re,isW,isN,split] of API){const names=new Set([lname,...Object.values(split||{})]);const key=Object.keys(lg).find(k=>k.startsWith(ac+"|")&&re.test(k.split("|")[1]));if(!key){apiStat[lname]="saknas i API";continue;}
       const L=lg[key];let fx;try{fx=get(`fixtures?league=${L.id}&season=${L.season}&timezone=UTC`);}catch(e){apiStat[lname]=String(e.message).slice(0,120);continue;}
       if(!fx.length){apiStat[lname]=0;continue;}
+      {const o=require(path.join(TOOLS,"openliga.js")).fix(code,L.season,fx,t=>tid(t,country),nm=>(find(nm,country)||[])[0]);if(o)(apiStat.openliga=apiStat.openliga||{})[lname]=o;}
       for(let i=rows.length-1;i>=0;i--)if(names.has(rows[i][5]))rows.splice(i,1);// API ersätter openfootball för samma serie
       const teams=[],tix={};const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const wid=pre||(isN==="w"?natFindW(nm):isW?tid(tm,country):isN?natFind(nm):null);if(isN&&wid&&tm&&+tm.id>0)NATIDS[tm.id]=wid;const c=pre||isW||isN?(wid?[wid]:null):findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};const arc=[],tail=[];let n=0;const have=new Set();
       // uppskjutna, inställda och avbrutna matcher sparas i spelschemat (arkivet) med status på plats 9 men visas inte i Matcher;
