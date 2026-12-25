@@ -2,9 +2,10 @@
 // draft:true = sidan byggs på sin adress för granskning, men med noindex, utanför sitemap och utan länkar från andra sidor.
 // Matcher, helgtips och klubbar hämtas ur appens data vid varje publicering. Siluetten ligger i src/guidebild/<slug>.svg.
 module.exports = [{
-  slug: "hamburg", draft: true, city: "Hamburg", country: "Tyskland", updated: "2026-12-25",
+  slug: "hamburg", city: "Hamburg", country: "Tyskland", updated: "2026-12-25",
   title: "Fotbollsresa till Hamburg: HSV, St. Pauli och mindre arenor",
   desc: "Guide till en fotbollshelg i Hamburg: resväg till Volksparkstadion och Millerntor, biljetter, mindre arenor och helger med flera matcher.",
+  short: "HSV, St. Pauli och mindre arenor",
   lead: "Två stora klubbar som är varandras motsatser. Båda arenorna når du lätt med tunnelbana eller pendeltåg.",
   main: { hsv: 3, stp: 3, hsvw: 2 },          // klubbar som helgtipsen byggs kring (vikt)
   small: ["a93", "de5-victoriahamb", "eintr", "eimsb", "de5-hebc"], // mindre klubbar, vikt 1

@@ -128,6 +128,7 @@ img.crest.logo{object-fit:contain;background:none;box-shadow:none;border-radius:
 .day span{font:500 calc(12px*var(--fs)) var(--f-body);color:var(--muted)}
 .match{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 12px;align-items:start}
 .ko{grid-row:span 3;font-family:var(--f-mono);font-weight:700;font-size:calc(18px*var(--fs));text-align:center;background:var(--fg);color:var(--bg);border-radius:8px;padding:7px 0 6px;line-height:1;font-variant-numeric:tabular-nums}
+.guides{margin:0 0 22px}.guides .sec{margin:4px 0 10px}.gdrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.gdcard{flex:0 0 min(100%,340px);scroll-snap-align:start;background:#01381f;color:#fff!important;border-radius:var(--r);overflow:hidden;text-decoration:none!important;display:flex;align-items:center}.gdcard img{flex:0 0 44%;width:44%;height:auto;display:block;align-self:flex-end;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.gdcard span{order:-1;flex:1;min-width:0;padding:14px 6px 14px 16px;display:grid;gap:4px}.gdcard b{font:800 30px/1 var(--f-display,"Big Shoulders"),sans-serif;text-transform:uppercase}.gdcard small{font-size:14px;line-height:1.35;color:#cfe3d6}.gdcard:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .prel{display:block;font-size:11px;font-weight:500;opacity:.75;white-space:nowrap}.prelnote{margin-top:8px}.prelnote .ic{vertical-align:-.15em}
 .ko small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.06em;margin-top:4px;opacity:.75;text-transform:uppercase}
 .ko.tbd{background:var(--bg);color:var(--muted);font-size:calc(12px*var(--fs));border:1px dashed var(--muted);padding:9px 2px}
@@ -6721,6 +6722,9 @@ let TOP_CTRY=null;function topCountries(){if(TOP_CTRY&&TOP_CTRY.n===MATCHES.leng
 function topLine(){if(dbState!=="ready")return"";let R;try{R=topCities({p:"helg",s:"world"});}catch(e){return"";}const L=R.list.slice(0,3);if(L.length<2)return"";
   return`<div class="topline"><span class="toplbl">${$t("Mest fotboll i helgen:")}</span> ${L.map(c=>`<button class="link strong" data-topcity="${esc(c.city)}" data-tophome="1">${esc($t(c.city))}</button>`).join('<span class="dotsep"> · </span>')} <button class="link strong topgo" data-gotop="1" aria-label="${$t("Vart ska jag åka?")}">${ic("chev")}</button></div>`;}
 
+// reseguiderna (src/guides.js) är på svenska och visas därför bara i den svenska appen
+const GUIDES=/*GUIDES*/[];
+function guideHtml(){if(LANG!=="sv"||!GUIDES.length)return"";return`<section class="guides"><h3 class="sec">Fotbollsguider</h3><div class="gdrow">${GUIDES.map(g=>`<a class="gdcard" href="guide/${esc(g.slug)}/"><img src="guide/${esc(g.slug)}/bild.svg" width="1080" height="830" alt="" loading="lazy"><span><b>${esc(g.city)}</b><small>${esc(g.short)}</small></span></a>`).join("")}</div></section>`;}
 function topHtml(){if(dbState!=="ready")return`<p class="meta">${$t("Hämtar matchschemat…")}</p>`;const R=topCities();const hl=homeLL();
   const chip=(k,v,l)=>`<button type="button" class="chip" data-topq="${k}:${v}" aria-pressed="${(k==="p"?TOPQ.p:TOPQ.s)===v}">${l}</button>`;
   let h=`<article class="tip topform"><p class="meta">${$t("Städerna med mest fotboll under perioden. Derbyn, högsta serien och arenor du inte besökt väger tyngre.")}</p>
@@ -6873,7 +6877,7 @@ function renderResa0(){const el=document.getElementById("resaList");if(!el)retur
   let NYRT=NY_RT_MINE&&RESA_TAB==="plan"?"mine":RESA_TAB;if(NY){if(!NY_RT_SET&&RESA_TAB==="plan"&&!RESA_DRAFT&&!RESA_ADDTO&&!(RESA&&RESA.city)&&myTrips().length)NYRT="mine";}
   const tabsNY=`<div class="seg resatabs" role="tablist">${[["mine",$t("Mina resor")+(myTrips().length?` <span class="tabn">${myTrips().length}</span>`:"")],["plan",$t("Planera")],["top",$t("Inspiration")]].map(([k,l])=>`<button role="tab" data-resatab="${k}" aria-selected="${NYRT===k}">${l}</button>`).join("")}</div>`;
   if(NY&&NYRT==="mine"){el.innerHTML=tabsNY+nyMyTripsHtml();return;}
-  if(NY&&RESA_TAB==="top"){el.innerHTML=tabsNY+topHtml();return;}
+  if(NY&&RESA_TAB==="top"){el.innerHTML=tabsNY+guideHtml()+topHtml();return;}
   if(RESA_TAB==="top"){el.innerHTML=(NY?tabsNY:tabs)+topHtml();return;}
   const act=document.activeElement,fid=act&&["rCity","rFrom","rTo"].includes(act.id)?act.id:null,sel=fid==="rCity"?[act.selectionStart,act.selectionEnd]:null;
   // alla sparade resor visas; en resa utan valda matcher får en uppmaning att välja matcher
