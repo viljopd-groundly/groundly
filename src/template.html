@@ -6589,12 +6589,13 @@ function derbyHtml(){const all=derbyNext();const list=all;if(!list.length)return
     <div class="wkrow">${list.slice(0,8).map(slide).join("")}</div>${list.length>1?`<div class="wkdots" aria-hidden="true">${list.slice(0,8).map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`:""}${list.length>8?`<button class="link strong" data-tipgo="" data-tiptab="derby" style="margin-top:6px">${$t("Alla heta derbyn")}</button>`:""}</article>`;}
 // helgens matcher nära hemorten
 // ---------- Planera en fotbollsresa: stad + datum → alla matcher i närheten, spara resan på kontot ----------
+const GUIDES=/*GUIDES*/[];
 let RESA=null,resaOpen=null,RESA_SH=null;
 // delade resor: ?resa=stad|från|till|avstånd|matchid,matchid&av=namn
 {try{const u=new URL(location.href);const r=u.searchParams.get("resa");if(r){const [city,from,to,rr,ids]=r.split("|");const ok=d=>/^\d{4}-\d\d-\d\d$/.test(d||"");
-  if(city&&ok(from)&&ok(to)){const td=dayKey(new Date());RESA={city:city.slice(0,60),from:from<td?td:from,to:to<td?td:to,r:+rr>=1&&+rr<=1000?Math.round(+rr):50};RESA.rc=![50,150].includes(RESA.r);RESA_SH={city:RESA.city,from:RESA.from,to:RESA.to,ids:(ids||"").split(",").filter(x=>/^[^|,\s<>"]{1,60}$/.test(x)).slice(0,20),by:(u.searchParams.get("av")||"").slice(0,40)};
+  if(city&&ok(from)&&ok(to)){const td=dayKey(new Date());RESA={city:city.slice(0,60),from:from<td?td:from,to:to<td?td:to,r:+rr>=1&&+rr<=1000?Math.round(+rr):50};RESA.rc=![50,150].includes(RESA.r);RESA_SH={city:RESA.city,from:RESA.from,to:RESA.to,ids:(ids||"").split(",").filter(x=>/^[^|,\s<>"]{1,60}$/.test(x)).slice(0,20),by:(u.searchParams.get("av")||"").slice(0,40),guide:GUIDES.find(g=>g.slug===u.searchParams.get("guide"))||null};
     setTimeout(()=>{try{goTop("resa");window.scrollTo({top:0});}catch(e){}},0);}
-  u.searchParams.delete("resa");u.searchParams.delete("av");history.replaceState(history.state,"",u.toString());}}catch(e){}}
+  u.searchParams.delete("resa");u.searchParams.delete("av");u.searchParams.delete("guide");history.replaceState(history.state,"",u.toString());}}catch(e){}}
 function tripShareUrl(t){const L=resaMatches(t)||[];const ids=tripPicked(t,L).map(x=>x.m._id);const first=(MYNAME&&!weakName(MYNAME)?MYNAME.split(" ")[0]:"");
   return APP_URL+"?resa="+encodeURIComponent([t.city,t.from,t.to,t.r,ids.join(",")].join("|"))+(first?"&av="+encodeURIComponent(first):"");}
 function resaDefault(){const[f,t]=weekendRange();return{city:"",from:f,to:t,r:50};}
@@ -6723,7 +6724,6 @@ function topLine(){if(dbState!=="ready")return"";let R;try{R=topCities({p:"helg"
   return`<div class="topline"><span class="toplbl">${$t("Mest fotboll i helgen:")}</span> ${L.map(c=>`<button class="link strong" data-topcity="${esc(c.city)}" data-tophome="1">${esc($t(c.city))}</button>`).join('<span class="dotsep"> · </span>')} <button class="link strong topgo" data-gotop="1" aria-label="${$t("Vart ska jag åka?")}">${ic("chev")}</button></div>`;}
 
 // reseguiderna (src/guides.js) är på svenska och visas därför bara i den svenska appen
-const GUIDES=/*GUIDES*/[];
 function guideHtml(){if(LANG!=="sv"||!GUIDES.length)return"";return`<section class="guides"><h3 class="sec">Fotbollsguider</h3><div class="gdrow">${GUIDES.map(g=>`<a class="gdcard" href="guide/${esc(g.slug)}/"><img src="guide/${esc(g.slug)}/bild.svg" width="1080" height="830" alt="" loading="lazy"><span><b>${esc(g.city)}</b><small>${esc(g.short)}</small></span></a>`).join("")}</div></section>`;}
 function topHtml(){if(dbState!=="ready")return`<p class="meta">${$t("Hämtar matchschemat…")}</p>`;const R=topCities();const hl=homeLL();
   const chip=(k,v,l)=>`<button type="button" class="chip" data-topq="${k}:${v}" aria-pressed="${(k==="p"?TOPQ.p:TOPQ.s)===v}">${l}</button>`;
@@ -6900,8 +6900,8 @@ function renderResa0(){const el=document.getElementById("resaList");if(!el)retur
     else if(!L)h+=`<p class="meta">${$t("Hämtar matchschemat…")}</p>`;
     else{const name=$t(c.name);const saved=myTrips().find(t=>norm(t.city)===norm(c.name)&&t.from===q.from&&t.to===q.to)||(resaOpen&&myTrips().find(t=>t.id===resaOpen&&tripLegs(t).some(l=>norm(l.city)===norm(c.name))));
       if(RESA_SH&&norm(RESA_SH.city)===norm(c.name)&&RESA_SH.from===q.from&&RESA_SH.to===q.to){const sm=RESA_SH.ids.map(id=>MATCHES.find(m=>m._id===id)).filter(m=>m&&!mPast(m));
-        shH=`<article class="tip tripshared"><div class="lbl">${ic("share")} ${RESA_SH.by?$t("{0} har delat en fotbollsresa med dig",[esc(RESA_SH.by)]):$t("En fotbollsresa har delats med dig")}</div><h2 class="name">${esc(name)} <span class="meta">${esc(resaRange(q.from,q.to))}</span></h2>
-          ${sm.length?`<ul class="tripm">${sm.map(m=>`<li class="mrow"${mrowAttr(m)}><b class="tripwhen"><span>${esc(dayLabel(koDay(m.kickoff)))}</span><span>${timeOf(m.kickoff)}${prelTag(m)}</span></b> ${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}</li>`).join("")}</ul>`:`<p class="meta">${$t("Inga matcher valda i resan, men här är alla matcher i området.")}</p>`}
+        shH=`<article class="tip tripshared"><div class="lbl">${ic(RESA_SH.guide?"trip":"share")} ${RESA_SH.guide?"Förslag ur "+esc(RESA_SH.guide.city)+"-guiden":RESA_SH.by?$t("{0} har delat en fotbollsresa med dig",[esc(RESA_SH.by)]):$t("En fotbollsresa har delats med dig")}</div><h2 class="name">${esc(name)} <span class="meta">${esc(resaRange(q.from,q.to))}</span></h2>
+          ${sm.length?`<ul class="tripm">${sm.map(m=>`<li class="mrow"${mrowAttr(m)}><b class="tripwhen"><span>${esc(dayLabel(koDay(m.kickoff)))}</span><span>${timeOf(m.kickoff)}${prelTag(m)}</span></b><span class="tmteams"><span class="tmt">${crest(m.home,m.homeName,22)}<span>${esc(tnm(m,"home"))}</span></span><span class="tmt">${crest(m.away,m.awayName,22)}<span>${esc(tnm(m,"away"))}</span></span></span><button type="button" class="wdel" data-shdel="${esc(m._id)}" aria-label="${$t("Ta bort {0} från resan",[esc(tnm(m,"home")+" – "+tnm(m,"away"))])}">×</button></li>`).join("")}</ul>`:`<p class="meta">${$t("Inga matcher valda i resan, men här är alla matcher i området.")}</p>`}
           <div class="actions">${myState==="ready"?`<button class="btn primary small" data-tripadopt="1">${ic("plus")} ${sm.length?$t("Spara resan och matcherna"):$t("Spara resan")}</button>`:`<button class="btn primary small" data-glogin="up">${$t("Logga in för att spara resan")}</button>`}</div></article>`;}
       if(RESA_FROMTOP)RESA_BACK={a:"backtop",l:RESA_FROMTOP.home?$t("Tillbaka till startsidan"):$t("Tillbaka till topplistan")};
       h+=`<div class="sechead reshead"><div class="lbl">${addT?$t("Ny stad i resan {0}",[esc(tripName(addT))]):$t("Matcher på din resa")}</div><h2 class="name">${esc(name)} <span class="meta">${esc(resaRange(q.from,q.to))}</span></h2><p class="rhsum">${$tn(L.length,"1 match","{n} matcher")} · ${$t("inom {0}",[esc(milTxt(q.r).replace(/^\S+\s/,""))])}</p>${L.some(x=>isPrel(x.m||x))?`<p class="meta prelnote">${ic("calendar")} ${$t("Matcher märkta prel. har inte fått dag och tid än. Vänta med att boka tills de är klara.")}</p>`:""}</div>`;
@@ -6935,6 +6935,8 @@ document.addEventListener("submit",e=>{if(e.target.id!=="resaForm")return;e.prev
   if(resaOpen&&!RESA_ADDTO&&myState==="ready"&&myTrips().some(x=>x.id===resaOpen))RESA_ADDTO=resaOpen;
   RESA={...RESA,city:g("rCity").slice(0,60),from:f,to:t};RESA_DRAFT=null;resaOpen=null;RESA_FROMTOP=null;renderResa();
   document.querySelector(".tripact,#resaList .empty")?.scrollIntoView({behavior:"smooth",block:"start"});});
+// kryss på en föreslagen eller delad match: tas bort ur förslaget innan resan sparas (raden öppnar annars matchkortet)
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-shdel]");if(!t||!RESA_SH)return;e.stopPropagation();e.preventDefault();RESA_SH.ids=RESA_SH.ids.filter(x=>x!==t.dataset.shdel);renderResa();},true);
 document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-tripshare],[data-tripadopt]");if(!t)return;
   if(t.dataset.tripshare){const tr=myTrips().find(x=>x.id===t.dataset.tripshare);if(!tr)return;const c=cityLL(tr.city);const name=tripName(tr);const done=tr.to<today();const L=tripML(tr,done)||[];const pk=tripPicked(tr,L);
     let title=$t("Fotbollsresa till {0}, {1}",[name,resaRange(tr.from,tr.to)]);let text=pk.length?title+": "+pk.map(x=>`${dayLabel(koDay(x.m.kickoff))} ${koT(x.m)} ${tnm(x.m,"home")} – ${tnm(x.m,"away")}`).join(", "):title;let url=tripShareUrl(tr);

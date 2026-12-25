@@ -25,7 +25,7 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crest
   for (const g of G) {
     const dir = "guide/" + g.slug, up = "../../", svg = fs.readFileSync(path.join(ROOT, "src", "guidebild", g.slug + ".svg"), "utf8");
     // samma format som delade resor i appen (stad|från|till|avstånd|matcher); matchens id är of-<datum>-<hemma>-<borta>
-    const plan = w => `${up}?resa=${encodeURIComponent([g.city, w.p0, w.p1, 50, w.pick.map(r => `of-${r[7]}-${r[0]}-${r[1]}`).join(",")].join("|"))}`;
+    const plan = w => `${up}?resa=${encodeURIComponent([g.city, w.p0, w.p1, 50, w.pick.map(r => `of-${r[7]}-${r[0]}-${r[1]}`).join(",")].join("|"))}&guide=${g.slug}`;
     const wk = weekends(g), mains = Object.keys(g.main);
     const more = upcoming.filter(r => mains.includes(r[0]) && C[r[1]]).slice(0, 8);
     const tick = r => { const d = loc(r), c = C[r[0]], a = arenaOf(c); return `<li class="tk"><div class="td"><span>${esc(svDay(d, { weekday: "short" }).replace(".", ""))}</span><b>${+d.slice(8)}</b><span>${new Date(r[2]).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" })}</span>${r[8] ? "<i>prel.</i>" : ""}</div><div class="tm"><div>${crestImg(r[0], up, 22)}${clubA(r[0], up)}</div><div>${crestImg(r[1], up, 22)}${clubA(r[1], up)}</div><p>${esc([a && a.s, r[5]].filter(Boolean).join(" · "))}</p></div></li>`; };
