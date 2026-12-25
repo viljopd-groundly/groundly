@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, ".."), SITE = path.join(ROOT, "site");
 const CFG = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")); } catch (e) { return {}; } })();
 const BASE = String(process.env.SITE_URL || CFG.url || "https://groundly.football/").replace(/\/?$/, "/");
 const { calFile } = require("./build-cal.js");
-const DIRS = ["klubb", "arena", "serie", "land", "klubbar", "p", "en"];
+const DIRS = ["klubb", "arena", "serie", "land", "klubbar", "guide", "p", "en"];
 for (const d of DIRS) fs.rmSync(path.join(SITE, d), { recursive: true, force: true });
 
 // ---------- data ----------
@@ -126,17 +126,17 @@ const fmtKoL = (r, lang) => {
 
 // ---------- sidmall ----------
 // alt: samma sida på det andra språket (hreflang), så att Google visar rätt språk
-const page = (lang, dir, alt, title, desc, body, { ld = null, crumbs = [] } = {}) => {
+const page = (lang, dir, alt, title, desc, body, { ld = null, crumbs = [], cls = "", img = null, noindex = false } = {}) => {
   const x = X[lang], depth = dir.split("/").filter(Boolean).length, up = "../".repeat(depth), url = BASE + dir + (dir ? "/" : "");
   const svUrl = BASE + (lang === "sv" ? dir : alt) + "/", enUrl = BASE + (lang === "en" ? dir : alt) + "/";
   const cr = crumbs.length ? `<nav class="crumbs" aria-label="${x.crumbs}"><a href="${up}${DIR[lang].all}/">${x.clubs}</a>${crumbs.map(([t, h]) => ` › ${h ? `<a href="${up}${h}">${esc(t)}</a>` : esc(t)}`).join("")}</nav>` : "";
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">${noindex ? `<meta name="robots" content="noindex">` : ""}
 ${alt ? `<link rel="alternate" hreflang="sv" href="${esc(svUrl)}"><link rel="alternate" hreflang="en" href="${esc(enUrl)}"><link rel="alternate" hreflang="x-default" href="${esc(enUrl)}">\n` : ""}<meta property="og:type" content="website"><meta property="og:site_name" content="Groundly"><meta property="og:locale" content="${x.og}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
-<meta property="og:image" content="${BASE}og.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1224"><link rel="icon" href="${up}favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="96x96" href="${up}favicon-96.png"><link rel="apple-touch-icon" href="${up}apple-touch-icon.png"><link rel="stylesheet" href="${up}p/style.css">
-${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}</head><body>
+<meta property="og:image" content="${BASE}${img || "og.png?v=3"}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1224"><link rel="icon" href="${up}favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="96x96" href="${up}favicon-96.png"><link rel="apple-touch-icon" href="${up}apple-touch-icon.png"><link rel="stylesheet" href="${up}p/style.css">${cls === "guide" ? `<link rel="stylesheet" href="${up}p/guide.css">` : ""}
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}</head><body${cls ? ` class="${cls}"` : ""}>
 <header class="top"><a class="brand" href="${up}${lang === "en" ? "?lang=en" : ""}"><img src="${up}icon-192.png" width="32" height="32" alt=""><span><b>Ground</b>ly</span></a><span class="hd">${alt ? `<a class="lang" href="${up}${lang === "sv" ? alt : alt}/" hreflang="${lang === "sv" ? "en" : "sv"}" lang="${lang === "sv" ? "en" : "sv"}">${lang === "sv" ? "English" : "Svenska"}</a>` : ""}<a class="btn" href="${up}${lang === "en" ? "?lang=en" : ""}">${x.open}</a></span></header>
 <main>${cr}${body}</main>
 <footer><p><a href="${up}">Groundly</a> ${x.foot1}</p>
@@ -145,7 +145,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 <script>/* kom besökaren via en märkt länk (?src=club m.fl.) följer märkningen med in i appen, så att statistiken ser varifrån */(function(){var s=new URLSearchParams(location.search).get("src");if(!s||!/^[a-z]{1,12}$/.test(s))return;document.querySelectorAll('a[href*="?klubb="]').forEach(function(a){a.href+="&src="+s;});})();</script></body></html>`;
 };
 const out = [];
-const write = (dir, html, prio = 0.5) => { const d = path.join(SITE, dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), html); out.push([dir + "/", prio]); };
+const write = (dir, html, prio = 0.5, hidden = false) => { const d = path.join(SITE, dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), html); if (!hidden) out.push([dir + "/", prio]); };
 const crestImg = (id0, up, sz = 28) => { const id = crestOf(id0); return logos.has(id) ? `<img class="crest" src="${up}logos/c/${encodeURIComponent(id)}.png" width="${sz}" height="${sz}" alt="" loading="lazy">` : `<span class="crest ini" style="width:${sz}px;height:${sz}px">${esc((C[id] ? C[id].n : "?").replace(/[^A-Za-zÅÄÖåäö0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</span>`; };
 
 for (const lang of ["sv", "en"]) {
@@ -255,6 +255,8 @@ h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS
 footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:560px){.hero h1{font-size:clamp(28px,8.4vw,36px)}}@media(max-width:420px){.brand{font-size:22px;gap:8px}.hd{gap:10px}.lang{font-size:13px}.top .btn{padding:8px 12px;font-size:14px}}@media(max-width:360px){.top{padding:10px 12px;gap:8px}.brand{font-size:19px;gap:6px}.brand img{width:28px;height:28px}.hd{gap:8px}.lang{font-size:12px}.top .btn{padding:7px 10px;font-size:13px}}@media(max-width:560px){.ml li{grid-template-columns:1fr auto}.ml .when{grid-column:1/-1}}
 `);
+// ---------- reseguider ----------
+require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crestImg, fmtKo, page, write });
 const today = new Date().toISOString().slice(0, 10);
 const urls = [["", 1.0], ...out];
 fs.writeFileSync(path.join(SITE, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(BASE + u.split("/").map(encodeURIComponent).join("/"))}</loc><lastmod>${today}</lastmod><priority>${p.toFixed(1)}</priority></url>`).join("\n")}\n</urlset>\n`);
