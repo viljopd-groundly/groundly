@@ -14,7 +14,7 @@ module.exports = [{
   arenas: [{
     club: "hsv", name: "Volksparkstadion",
     text: ["HSV:s arena tar 57 000 åskådare och ligger vid Altonaer Volkspark, en bit utanför centrum.",
-      "Köp bara via klubben. Biljetter från Viagogo och liknande sajter är ogiltiga och släpps inte in."],
+      "Köp biljetten direkt av klubben. Enligt HSV gäller inte biljetter från andrahandssajter, och du riskerar att inte bli insläppt."],
     tickets: ["Biljetter hos HSV", "https://www.hsv.de/en/tickets/single-tickets/ticket-information"],
     route: [["Hamburg Hauptbahnhof", "Pendeltåg S3 eller S5", "line"], ["Stellingen", "Ungefär 15 minuter till fots, eller gratis buss från två timmar före avspark", "walk"], ["Arenan", "", "end"]],
     fare: ["Kollektivtrafiken ingår", "i matchbiljetten, både dit och hem på matchdagen."],
@@ -22,7 +22,7 @@ module.exports = [{
     club: "stp", name: "Millerntor",
     text: ["FC St. Pauli spelar mitt i stan, ett stenkast från Reeperbahn. Arenan tar 29 546 åskådare.",
       "Biljetterna är svåra att få. De säljs i första hand till medlemmar som har varit med i minst tre månader, högst två var, och oftast planeras ingen försäljning till andra. Tänk ut resan i god tid, eller välj HSV eller en mindre arena.",
-      "Köp inte via Viagogo eller Kleinanzeigen. Klubben spärrar de biljetterna och du blir inte insläppt."],
+      "Köp inte från andrahandssajter. Klubben spärrar sådana biljetter, och då blir du inte insläppt. Medlemmar kan köpa via klubbens egen andrahandsmarknad."],
     tickets: ["Biljetter hos FC St. Pauli", "https://www.fcstpauli.com/"],
     route: [["Hamburg Hauptbahnhof", "Tunnelbana U3 mot Barmbek, ungefär 9 minuter", "line"], ["St. Pauli", "Ungefär 3 minuter till fots. Bortafans går av vid Feldstraße i stället.", "walk"], ["Arenan", "", "end"]],
     fare: ["Kollektivtrafiken ingår inte", "i matchbiljetten. Köp en egen resebiljett före resan."],

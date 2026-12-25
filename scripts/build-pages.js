@@ -187,6 +187,9 @@ ${c.l && ST[c.l] ? table(c.l, up) : ""}`;
     ...(c.l ? { memberOf: { "@type": "SportsOrganization", name: t(c.l) } } : {}) };
   write(dir, page(lang, dir, alt, x.clubTitle(c.n), desc, body, { ld, crumbs: [[t(c.country), countries[c.country] ? `${D.country}/${cSlug[c.country]}/` : ""], ...(L ? [[t(c.l), `${D.league}/${lSlug[c.l]}/`]] : []), [c.n]] }), (c.t === 1 ? 0.8 : c.t === 2 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
 }
+// klubbar som bytt namn: den gamla adressen skickar vidare
+for (const [old, id] of [["if-sylvia", "sylvia"]]) if (C[id] && clubSlug[id] !== old) { const d = path.join(SITE, D.club, old); fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(C[id].n)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.club}/${clubSlug[id]}/"><meta http-equiv="refresh" content="0; url=../${clubSlug[id]}/"></head><body><a href="../${clubSlug[id]}/">${esc(C[id].n)}</a></body></html>`); }
 // ---------- arenasidor ----------
 for (const a of Object.values(arenas)) {
   const dir = D.arena + "/" + a.slug, alt = OD.arena + "/" + a.slug, up = "../".repeat(dir.split("/").length), ids = new Set(a.clubs.map(c => c.id));
