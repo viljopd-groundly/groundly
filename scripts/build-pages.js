@@ -64,7 +64,9 @@ for (const c of Object.values(C)) if (c.s) { const k = slug(c.s) + "|" + slug(c.
 { const u = uniq(); Object.entries(arenas).sort((a, b) => (b[1].cap || 0) - (a[1].cap || 0)).forEach(([k, a]) => { arenaSlug[k] = u(a.s, a.city); a.slug = arenaSlug[k]; }); }
 const arenaOf = c => c.s ? arenas[slug(c.s) + "|" + slug(c.city)] : null;
 const leagues = {};
-for (const c of Object.values(C)) if (c.l) { const k = c.l; (leagues[k] = leagues[k] || { l: c.l, t: c.t, countries: {}, clubs: [] }).clubs.push(c); leagues[k].countries[c.country] = (leagues[k].countries[c.country] || 0) + 1; }
+// klubbar som gått i konkurs eller bytt namn: serien står kvar på klubbsidan men de räknas inte till seriens lag
+const GONE = new Set(["kifw", "iksuw", "lskw", "no-lysekloste"]);
+for (const c of Object.values(C)) if (c.l && !GONE.has(c.id)) { const k = c.l; (leagues[k] = leagues[k] || { l: c.l, t: c.t, countries: {}, clubs: [] }).clubs.push(c); leagues[k].countries[c.country] = (leagues[k].countries[c.country] || 0) + 1; }
 for (const L of Object.values(leagues)) L.country = Object.entries(L.countries).sort((a, b) => b[1] - a[1])[0][0];
 { const u = uniq(); Object.values(leagues).sort((a, b) => (a.t || 9) - (b.t || 9)).forEach(L => { L.slug = u(L.l, L.country); leagueSlug[L.l] = L.slug; }); }
 const countries = {};

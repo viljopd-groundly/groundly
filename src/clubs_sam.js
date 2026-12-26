@@ -21,7 +21,7 @@ module.exports=[
 ["pe-cajamarca", "FC Cajamarca", "fc cajamarca", "Peru", "Cajamarca", 2023, "Liga 1 (Peru)", 1, "Estadio Héroes de San Ramón", 18000, "", [], 1],
 // ---- Ecuador, LigaPro (Ecuador)
 ["ec-emelec", "Emelec", "emelec", "Ecuador", "Guayaquil", 1929, "LigaPro (Ecuador)", 1, "Estadio George Capwell", 36007, "", [], 1],
-["ec-delfin", "Delfín", "delfin delfin sc", "Ecuador", "Manta", 1989, "LigaPro (Ecuador)", 1, "Estadio Jocay", 17834, "", [], 1],
+["ec-delfin", "Delfín", "delfin delfin sc", "Ecuador", "Manta", 1989, "Serie B (Ecuador)", 2, "Estadio Jocay", 17834, "", [], 0],
 ["ec-tecnicounive", "Técnico Universitario", "tecnico universitario", "Ecuador", "Ambato", 1971, "LigaPro (Ecuador)", 1, "Estadio Bellavista de Ambato", 16467, "", [], 1],
 ["ec-barcelona", "Barcelona SC", "barcelona sc", "Ecuador", "Guayaquil", 1925, "LigaPro (Ecuador)", 1, "Estadio Monumental Banco Pichincha", 59283, "", [], 1],
 ["ec-independient", "Independiente del Valle", "independiente del valle", "Ecuador", "Quito", 1958, "LigaPro (Ecuador)", 1, "Estadio Banco Guayaquil", 12600, "", [], 1],
@@ -32,7 +32,7 @@ module.exports=[
 ["ec-lduquito", "LDU Quito", "ldu quito ldu de quito", "Ecuador", "Quito", 1930, "LigaPro (Ecuador)", 1, "Estadio Rodrigo Paz Delgado", 55104, "", [], 1],
 ["ec-guayaquil", "Guayaquil City", "guayaquil city guayaquil city fc", "Ecuador", "Guayaquil", 2007, "LigaPro (Ecuador)", 1, "Estadio Christian Benítez Betancourt", 10152, "", [], 1],
 ["ec-mushucruna", "Mushuc Runa", "mushuc runa mushuc runa sc", "Ecuador", "Ambato", 2003, "LigaPro (Ecuador)", 1, "Estadio Cooperativa de Ahorro y Crédito Mushuc Runa", 10000, "", [], 1],
-["ec-manta", "Manta FC", "manta fc", "Ecuador", "Manta", 1998, "LigaPro (Ecuador)", 1, "Estadio Jocay", 21000, "", [], 1],
+["ec-manta", "Manta FC", "manta fc", "Ecuador", "Manta", 1998, "Serie B (Ecuador)", 2, "Estadio Jocay", 21000, "", [], 0],
 ["ec-orense", "Orense", "orense orense sc", "Ecuador", "Machala", null, "LigaPro (Ecuador)", 1, "Estadio 9 de Mayo", 16456, "", [], 1],
 ["ec-libertadloja", "Libertad FC (Loja)", "libertad fc loja libertad", "Ecuador", "Loja", 2017, "LigaPro (Ecuador)", 1, "Estadio Federativo Reina del Cisne", 15281, "", [], 1],
 ["ec-leonesdelnor", "Leones del Norte", "leones del norte", "Ecuador", "Ibarra", 2017, "LigaPro (Ecuador)", 1, "Estadio Olímpico de Ibarra", 17260, "", [], 1],
