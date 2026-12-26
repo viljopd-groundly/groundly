@@ -34,9 +34,15 @@ module.exports = [{
   desc: "Guide till en fotbollsresa till Rostock: färjan från Trelleborg, vägen till Ostseestadion, biljetter och Hansa Rostocks hemmamatcher.",
   short: "Hansa Rostock och färjan från Trelleborg",
   lead: "Färjan från Trelleborg går hela vägen till en stad som lever för sitt lag, oavsett vilken serie det spelar i.",
-  main: { fcha: 3, greif: 1 }, small: ["de5-hansarostock"], smallShow: ["de5-hansarostock", "greif"], single: true, km: 150,
-  smallIntro: "Hansa spelar oftast på lördagar och Greifswald på söndagar, så vissa helger hinner du med båda. Andralaget spelar oftast hemma när Hansa är borta.",
-  smallNote: { "de5-hansarostock": "Hansas andralag, i Oberliga på femte nivån. Arenan ligger inne i Rostock.", greif: "Regionalliga, fjärde nivån. Tåget från Rostock tar ungefär en och en halv timme, oftast med byte i Stralsund. Kontrollera tiderna, det går inte så många tåg." },
+  main: { fcha: 3 }, small: ["de5-hansarostock"], near: { "de5-ankerwismar": 2, "de5-mecklenburgs": 2, greif: 1 }, single: true, km: 150, days: 100,
+  smallShow: ["de5-hansarostock", "de5-ankerwismar", "de5-mecklenburgs", "greif"],
+  smallIntro: "Hansa spelar oftast på lördagar, lagen runt om ofta på söndagar. Vissa helger hinner du med två matcher.",
+  smallNote: {
+    "de5-hansarostock": "Hansas andralag, i Oberliga på femte nivån. Arenan ligger inne i Rostock, och de spelar oftast hemma när Hansa är borta.",
+    "de5-ankerwismar": "Oberliga, i hamnstaden Wismar. Direkttåg från Rostock på ungefär 70 minuter.",
+    "de5-mecklenburgs": "Oberliga, i delstatens huvudstad. Tåget från Rostock tar ungefär en timme.",
+    greif: "Regionalliga, fjärde nivån. Tåget från Rostock tar ungefär en och en halv timme, oftast med byte i Stralsund.",
+  },
   extra: [{ h: "Färjan från Trelleborg", p: ["TT-Line och Stena Line kör mellan Trelleborg och Rostock flera gånger om dagen, och det går bra att åka utan bil. Dagturerna tar ungefär sex timmar. Nattfärjorna tar något längre, och då är du framme tidigt på matchdagens morgon.",
     "Hamnen ligger en bit utanför centrum, så räkna in tid för att ta dig in till stan. Kontrollera avgång och incheckning hos rederiet."] }],
   arenas: [{

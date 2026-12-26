@@ -9,9 +9,9 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crest
   const clubA = (id, up) => C[id] ? `<a href="${up}klubb/${clubSlug[id]}/">${esc(C[id].n)}</a>` : esc(id);
   // helger (fre–sön) med flest och tyngst matcher de närmaste tio veckorna, utan krockar (minst 3,5 timmar mellan avspark)
   const weekends = g => {
-    const w = { ...g.main }; g.small.forEach(id => w[id] = 1);
+    const w = { ...g.near, ...g.main }; g.small.forEach(id => w[id] = 1);
     const by = {};
-    for (const r of upcoming) { if (!w[r[0]] || !r[2] || !C[r[0]] || !C[r[1]]) continue; const t = Date.parse(r[2]); if (t < Date.now() || t > Date.now() + 70 * DAY) continue;
+    for (const r of upcoming) { if (!w[r[0]] || !r[2] || !C[r[0]] || !C[r[1]]) continue; const t = Date.parse(r[2]); if (t < Date.now() || t > Date.now() + (g.days || 70) * DAY) continue;
       const d = loc(r), wd = new Date(d + "T12:00:00Z").getUTCDay(); if (wd >= 1 && wd <= 4) continue;
       const fri = iso(Date.parse(d + "T12:00:00Z") - ((wd + 2) % 7) * DAY); (by[fri] = by[fri] || []).push(r); }
     const all = Object.entries(by).map(([fri, rs]) => { const pick = [];

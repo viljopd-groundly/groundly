@@ -156,7 +156,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 <script>/* kom besökaren via en märkt länk (?src=club m.fl.) följer märkningen med in i appen, så att statistiken ser varifrån */(function(){var s=new URLSearchParams(location.search).get("src");if(!s||!/^[a-z]{1,12}$/.test(s))return;document.querySelectorAll('a[href*="?klubb="]').forEach(function(a){a.href+="&src="+s;});})();</script></body></html>`;
 };
 // "Läs guiden till …" på svenska klubb- och arenasidor i guidens stad
-const GUIDE = {}; for (const g of require("../src/guides.js")) if (!g.draft) for (const id of [...Object.keys(g.main), ...g.small, ...(g.also || [])]) GUIDE[id] = g;
+const GUIDE = {}; for (const g of require("../src/guides.js")) if (!g.draft) for (const id of [...Object.keys(g.main), ...g.small, ...Object.keys(g.near || {}), ...(g.also || [])]) GUIDE[id] = g;
 const guideLine = (lang, ids, up) => { const g = lang === "sv" && ids.map(i => GUIDE[i]).find(Boolean); return g ? `<p class="gline"><a href="${up}guide/${g.slug}/">Läs fotbollsguiden till ${esc(g.name || g.city)}</a><span class="meta">Resväg, biljetter och helger med flera matcher</span></p>` : ""; };
 const out = [];
 const write = (dir, html, prio = 0.5, hidden = false) => { const d = path.join(SITE, dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), html); if (!hidden) out.push([dir + "/", prio]); };
