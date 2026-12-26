@@ -987,7 +987,7 @@ module.exports=[
 ["de5-tsgneustreli", "TSG Neustrelitz", "tsg neustrelitz neustrelitz", "Tyskland", "Neustrelitz", null, "Oberliga Nordost-Nord", 5, "Parkstadion", 7000, "", [], 1],
 ["de5-spartalichte", "Sparta Lichtenberg", "sparta lichtenberg berlin", "Tyskland", "Berlin", 1911, "Oberliga Nordost-Nord", 5, "Rasenplatz Fischerstraße", 1000, "", [], 1],
 ["de5-tennisboruss", "Tennis Borussia Berlin", "tennis borussia berlin tennis borussia berlin", "Tyskland", "Berlin", 1902, "Oberliga Nordost-Nord", 5, "Mommsenstadion", 15005, "", [], 1],
-["de5-ankerwismar", "Anker Wismar", "anker wismar wismar", "Tyskland", "Wismar", 1997, "Oberliga Nordost-Nord", 5, "Jahnsportplatz", 2000, "", [], 1],
+["de5-ankerwismar", "Anker Wismar", "anker wismar wismar", "Tyskland", "Wismar", 1997, "Oberliga Nordost-Nord", 5, "Kurt-Bürger-Stadion", 4000, "", [], 1],
 ["de5-tusmakkabibe", "TuS Makkabi Berlin", "tus makkabi berlin makkabi berlin", "Tyskland", "Berlin", 1970, "Oberliga Nordost-Nord", 5, "Julius-Hirsch-Sportanlage 1", 2000, "", [], 1],
 ["de5-mecklenburgs", "FC Mecklenburg Schwerin", "fc mecklenburg schwerin mecklenburg schwerin schwerin", "Tyskland", "Schwerin", 2012, "Oberliga Nordost-Nord", 5, "Sportpark Lankow", 1500, "", [], 1],
 ["de5-hansarostock", "Hansa Rostock II", "hansa rostock ii rostock", "Tyskland", "Rostock", 1965, "Oberliga Nordost-Nord", 5, "Volksstadion", 5000, "", [], 1],
