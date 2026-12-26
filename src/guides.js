@@ -34,9 +34,9 @@ module.exports = [{
   desc: "Guide till en fotbollsresa till Rostock: färjan från Trelleborg, vägen till Ostseestadion, biljetter och Hansa Rostocks hemmamatcher.",
   short: "Hansa Rostock och färjan från Trelleborg",
   lead: "Färjan från Trelleborg går hela vägen till en stad som lever för sitt lag, oavsett vilken serie det spelar i.",
-  main: { fcha: 3, greif: 1 }, small: [], smallShow: ["greif"], single: true, km: 150,
-  smallIntro: "Hansa spelar oftast på lördagar och Greifswald på söndagar, så vissa helger hinner du med båda.",
-  smallNote: { greif: "Regionalliga, fjärde nivån. Tåget från Rostock tar ungefär en och en halv timme, oftast med byte i Stralsund. Kontrollera tiderna, det går inte så många tåg." },
+  main: { fcha: 3, greif: 1 }, small: ["de5-hansarostock"], smallShow: ["de5-hansarostock", "greif"], single: true, km: 150,
+  smallIntro: "Hansa spelar oftast på lördagar. Andralaget och Greifswald spelar ofta på söndagar, så vissa helger hinner du med två matcher.",
+  smallNote: { "de5-hansarostock": "Hansas andralag, i Oberliga på femte nivån. Arenan ligger inne i Rostock.", greif: "Regionalliga, fjärde nivån. Tåget från Rostock tar ungefär en och en halv timme, oftast med byte i Stralsund. Kontrollera tiderna, det går inte så många tåg." },
   extra: [{ h: "Färjan från Trelleborg", p: ["TT-Line och Stena Line kör mellan Trelleborg och Rostock flera gånger om dagen, och det går bra att åka utan bil. Dagturerna tar ungefär sex timmar. Nattfärjorna tar något längre, och då är du framme tidigt på matchdagens morgon.",
     "Hamnen ligger en bit utanför centrum, så räkna in tid för att ta dig in till stan. Kontrollera avgång och incheckning hos rederiet."] }],
   arenas: [{
@@ -47,7 +47,7 @@ module.exports = [{
     route: [["Rostock Hauptbahnhof", "Pendeltåg mot Warnemünde", "line"], ["Holbeinplatz", "Ungefär 8 minuter till fots", "walk"], ["Arenan", "", "end"]],
     fare: ["Kollektivtrafiken ingår inte", "i matchbiljetten. Bussarna 25 och 28 stannar vid arenan, men vägarna runt den kan vara avstängda på matchdagar."],
   }],
-  after: { h: "Stanna en dag till", p: ["Hansas andralag spelar på Volksstadion i Rostock, i Oberliga på femte nivån. Deras matcher finns inte i Groundly än, så titta i klubbens schema om du vill ha en match till i stan.", "Samma pendeltåg som går till arenan fortsätter till Warnemünde, med sandstrand, fyr och hamn. Det är en enkel tur före eller efter matchen."] },
+  after: { h: "Stanna en dag till", p: ["Samma pendeltåg som går till arenan fortsätter till Warnemünde, med sandstrand, fyr och hamn. Det är en enkel tur före eller efter matchen."] },
   quote: { h: "Jag var där", t: "På plats är det väldigt tydligt att Hansa är stadens lag, klistermärkena sitter överallt i Rostock. Det är också fantastiskt att se vilket publiktryck de har, oavsett vilken serie de ligger i.", by: "Viljo, på Ostseestadion", m: "Hansa Rostock – TSG Hoffenheim II 0–1, 30 augusti 2025" },
 }, {
   slug: "berlin", draft: true, city: "Berlin", name: "Berlin och Potsdam", country: "Tyskland", updated: "2026-12-25",
@@ -55,7 +55,7 @@ module.exports = [{
   desc: "Guide till en fotbollshelg i Berlin och Potsdam: Babelsberg på Karl-Liebknecht-Stadion, Hertha på Olympiastadion, biljetter och resväg.",
   short: "Hertha, Union och utflykten till Babelsberg",
   lead: "Bo i Berlin, se en stor match och ta pendeltåget till Babelsberg i Potsdam för helgens mest personliga arena.",
-  main: { bsc: 3, bab: 3, fcu: 2, turw: 2 }, small: ["fcuw", "bscw", "vikbw", "dynam", "vsgal", "tasma", "preus"],
+  main: { bsc: 3, bab: 3, fcu: 2, turw: 2 }, small: ["fcuw", "bscw", "vikbw", "dynam", "vsgal", "tasma", "preus", "de5-tennisboruss", "de5-berlinerak07", "de5-svlichtenber", "de5-herthazehlen", "de5-tusmakkabibe", "de5-reinickendor", "de5-eintrachtmah", "de5-spartalichte"],
   smallShow: ["fcu", "turw", "dynam"], smallIntro: "Fler lag i Berlin och Potsdam.",
   smallNote: { fcu: "Bundesliga och 22 012 platser. Svårt att få biljett, var ute tidigt.", turw: "Klassiskt damlag, vinnare av Champions League 2010. Delar arena med Babelsberg.", dynam: "Regionalliga, i norra Berlin." },
   arenas: [{
