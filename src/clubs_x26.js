@@ -130,7 +130,7 @@ module.exports=[
 ["dk3-vskarhus", "VSK Århus", "vsk arhus aarhus", "Danmark", "Aarhus", null, "2. division (Danmark)", 3, "Ceres Park Vejlby", 12000, "", [], 1],
 ["dk3-fa2000", "FA 2000", "fa 2000 frederiksberg", "Danmark", "Frederiksberg", null, "2. division (Danmark)", 3, "Frederiksberg IP", 5000, "", [], 1],
 // ---- Danmark, 3. division (Danmark)
-["dk4-helsingor", "FC Helsingor", "fc helsingor helsingr", "Danmark", "Helsingør", 2005, "3. division (Danmark)", 4, "Helsingør Ny Stadion OPV", 6733, "", [], 1],
+["dk4-helsingor", "FC Helsingør", "fc helsingor helsingr", "Danmark", "Helsingør", 2005, "3. division (Danmark)", 4, "Helsingør Ny Stadion OPV", 6733, "", [], 1],
 ["dk4-brnshj", "Brønshøj", "brnshj", "Danmark", "Brønshøj", 1919, "3. division (Danmark)", 4, "Tingbjerg Idrætspark", 3000, "", [], 1],
 ["dk4-frem", "Frem", "frem kbenhavn", "Danmark", "Köpenhamn", 1886, "3. division (Danmark)", 4, "Valby Idrætspark", 11966, "", [], 1],
 ["dk4-holbkbi", "Holbæk B&I", "holbk b i holbk", "Danmark", "Holbæk", null, "3. division (Danmark)", 4, "Holbæk Sportsby", 1000, "", [], 1],
