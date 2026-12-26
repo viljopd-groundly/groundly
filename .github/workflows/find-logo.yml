@@ -1,21 +1,16 @@
-# Letar upp bildadresser på en klubbs hemsida (även sidor som byggs med JavaScript). Resultatet syns i loggen.
+# Letar upp bildadresser på klubbars hemsidor (även sidor som byggs med JavaScript). Resultatet syns i loggen.
 name: Hitta märke
 on:
   workflow_dispatch:
     inputs:
-      url: { description: "Klubbens hemsida", required: true }
+      url: { description: "Klubbarnas hemsidor, mellanslag emellan", required: true }
 permissions:
   contents: read
 jobs:
   find:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - env:
-          URL: ${{ inputs.url }}
-        run: |
-          curl -sSL -m 30 -A "Mozilla/5.0" "$URL" -o p.html
-          base=$(python3 -c 'import os,urllib.parse as u;p=u.urlsplit(os.environ["URL"]);print(p.scheme+"://"+p.netloc)')
-          echo "BAS $base"
-          grep -oiE '(href|src|content)="[^"]+\.(png|svg|ico|webp|jpe?g)[^"]*"' p.html | sort -u | sed 's/^/HTML /'
-          grep -oE 'src="[^"]+\.js[^"]*"' p.html | sed 's/src="//;s/"$//' | sort -u | while read -r s; do case "$s" in http*) j="$s";; /*) j="$base$s";; *) j="$base/$s";; esac; case "$j" in "$base"/*) curl -sSL -m 30 "$j" >> all.js; echo "JS $j";; esac; done
-          [ -f all.js ] && grep -oE '["`'"'"'][^"`'"'"' ]{1,200}\.(png|svg|webp|jpe?g)["`'"'"'?]' all.js | sort -u | head -150 | sed 's/^/BILD /' || true
+          URLS: ${{ inputs.url }}
+        run: python3 tools/find-logo.py $URLS
