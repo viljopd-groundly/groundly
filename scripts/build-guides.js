@@ -30,7 +30,7 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crest
   for (const g of G) {
     const dir = "guide/" + g.slug, up = "../../", svg = fs.readFileSync(path.join(ROOT, "src", "guidebild", g.slug + ".svg"), "utf8");
     // samma format som delade resor i appen (stad|från|till|avstånd|matcher); matchens id är of-<datum>-<hemma>-<borta>
-    const plan = w => `${up}?resa=${encodeURIComponent([g.city, w.p0, w.p1, 50, w.pick.map(r => `of-${r[7]}-${r[0]}-${r[1]}`).join(",")].join("|"))}&guide=${g.slug}`;
+    const plan = w => `${up}?resa=${encodeURIComponent([g.city, w.p0, w.p1, g.km || 50, w.pick.map(r => `of-${r[7]}-${r[0]}-${r[1]}`).join(",")].join("|"))}&guide=${g.slug}`;
     const wk = weekends(g), mains = Object.keys(g.main);
     const more = upcoming.filter(r => mains.includes(r[0]) && C[r[1]]).slice(0, 8);
     // hela matchen går att trycka på och öppnar matchkortet i appen; stänger man det kommer man tillbaka hit
