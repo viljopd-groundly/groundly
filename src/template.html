@@ -3196,19 +3196,22 @@ function matchSheetHtml(m){const H=C[m.home],A=C[m.away];const now=Date.now();co
  document.addEventListener("pointerup",up,{passive:true});}
 let msId=null;
 function openMatchSheet(id){const m=matchById(id);if(!m)return;msId=id;window.__msAt=Date.now();factsLoad(refreshMatchSheet);if(!XD.events&&m.score)loadXD("events").then(refreshMatchSheet);const o=document.getElementById("msOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",matchSheetHtml(m));const b=document.getElementById("msClose");if(b)b.focus({preventScroll:true});}
+// matchkortet öppnat från en guide: när man stänger det kommer man tillbaka till guiden, på samma ställe
+let MS_GUIDE=null;function closeMsUser(){const g=MS_GUIDE,same=g&&g.id===msId;closeMatchSheet();MS_GUIDE=null;if(!same)return;
+  if(history.length===g.len&&document.referrer.includes("/guide/"+g.slug+"/"))history.back();else location.href="guide/"+g.slug+"/";}
 function closeMatchSheet(){const o=document.getElementById("msOv");if(o)o.remove();msId=null;}
 function refreshMatchSheet(){if(!msId)return;const o=document.getElementById("msOv");const m=matchById(msId);if(!o||!m)return;const sc=o.querySelector(".msbox").scrollTop;o.outerHTML=matchSheetHtml(m);const n=document.querySelector("#msOv .msbox");if(n)n.scrollTop=sc;}
 document.addEventListener("click",e=>{const ov=document.getElementById("msOv");
   if(ov&&ov.contains(e.target)){if(e.target.closest("[data-tbl]")){NAV_MS=msId;NAV_Y=window.scrollY;closeMatchSheet();return;}const t=e.target.closest("#msClose,[data-msopen]");
-    if(t&&t.id==="msClose"){closeMatchSheet();return;}
+    if(t&&t.id==="msClose"){closeMsUser();return;}
     if(t&&t.dataset.msopen){const id=t.dataset.msopen;NAV_MS=msId;NAV_Y=window.scrollY;closeMatchSheet();const b=document.createElement("button");b.dataset.open=id;b.hidden=true;document.body.appendChild(b);b.click();b.remove();return;}
-    if(e.target===ov){if(Date.now()-(window.__msAt||0)>450)closeMatchSheet();return;}
+    if(e.target===ov){if(Date.now()-(window.__msAt||0)>450)closeMsUser();return;}
     if(e.target.closest("[data-wishm],[data-attend]"))setTimeout(refreshMatchSheet,60);return;}
   const bt=e.target.closest("[data-mopen]");if(bt){openMatchSheet(bt.dataset.mopen);return;}
   const tb=e.target.closest("[data-mstrip]");if(tb){openMatchSheet(tb.dataset.mstrip);requestAnimationFrame(()=>document.getElementById("msResa")?.scrollIntoView({block:"start"}));return;}
   const row=e.target.closest("[data-mrow]");if(!row||e.target.closest("button,a,input,select,label,summary"))return;if(Date.now()-(window.__mrowTap||0)<600||document.getElementById("msOv"))return;
   if(window.getSelection&&String(window.getSelection()).length)return;openMatchSheet(row.dataset.mrow);});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("msOv"))closeMatchSheet();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("msOv"))closeMsUser();});
 
 // ---------- tips ----------
 const TIPS=/*TIPS*/{derbies:[],cult:[]};
@@ -8048,8 +8051,8 @@ let deepJump=null;
 const matchLink=m=>APP_URL+"?m="+encodeURIComponent([m.home,m.away,m.kickoff?dayKey(new Date(m.kickoff)):(m.dateFrom||"")].join("~"));
 function matchFromLink(v){const[h,a,d]=String(v||"").split("~");if(!h||!a)return null;const t0=Date.parse((d||"")+"T12:00:00Z")||Date.now();
   return MATCHES.filter(m=>m.home===h&&m.away===a).sort((x,y)=>Math.abs((Date.parse(x.kickoff||x.dateFrom||"")||0)-t0)-Math.abs((Date.parse(y.kickoff||y.dateFrom||"")||0)-t0))[0]||null;}
-{const v=new URLSearchParams(location.search).get("m");if(v){try{const u=new URL(location.href);u.searchParams.delete("m");history.replaceState(null,"",u.toString());}catch(e){}
-  let n=0;const tryOpen=()=>{if(dbState!=="ready"){if(++n<60)setTimeout(tryOpen,500);return;}const m=matchFromLink(v);if(m)openMatchSheet(m._id);else toast($t("Hittade inte matchen. Den kan ha flyttats eller tagits bort."));};setTimeout(tryOpen,300);}}
+{const v=new URLSearchParams(location.search).get("m"),gs=new URLSearchParams(location.search).get("guide");if(v){const len=history.length;try{const u=new URL(location.href);u.searchParams.delete("m");u.searchParams.delete("guide");history.replaceState(null,"",u.toString());}catch(e){}
+  let n=0;const tryOpen=()=>{if(dbState!=="ready"){if(++n<60)setTimeout(tryOpen,500);return;}const m=matchFromLink(v);if(m){openMatchSheet(m._id);if(gs&&/^[a-z0-9-]{2,40}$/.test(gs))MS_GUIDE={id:m._id,slug:gs,len};}else toast($t("Hittade inte matchen. Den kan ha flyttats eller tagits bort."));};setTimeout(tryOpen,300);}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-msshare]");if(!b)return;const m=matchById(b.dataset.msshare);if(!m)return;
   const url=matchLink(m),title=`${tnm(m,"home")} – ${tnm(m,"away")}`,when=m.kickoff?`${dayLabel(dayKey(new Date(m.kickoff)))} ${koT(m)}`:rangeTxt(m);
   const text=[title,[when,m.venue].filter(Boolean).join(" · ")].join("\n");
