@@ -24,6 +24,18 @@ for (const [id, aid] of Object.entries(ids)) {
   execFileSync("sleep", ["0.25"]);
 }
 (async () => {
+// märken som källan saknar men som klubben har på sin egen sida (tools/logo_url.json: vårt id -> adress). SVG och andra format görs om till PNG
+let urls = {}; try { urls = JSON.parse(fs.readFileSync(path.join(__dirname, "logo_url.json"), "utf8")); } catch (e) {}
+let sharp = null; try { sharp = require("sharp"); } catch (e) {}
+const egna = {};
+if (sharp) for (const [id, url] of Object.entries(urls)) {
+  const f = path.join(DIR, id + ".png"); if (fs.existsSync(f) || !/^https:\/\//.test(url)) continue;
+  try {
+    const buf = execFileSync("curl", ["-sSfL", "-m", "30", "-A", "Mozilla/5.0 (compatible; Groundly)", url], { maxBuffer: 16 << 20 });
+    const png = await sharp(buf, /\.svg(\?|$)/.test(url) ? { density: 300 } : {}).resize(400, 400, { fit: "inside" }).png().toBuffer();
+    fs.writeFileSync(f, png); fresh.push(f); delete bad[id]; egna[id] = "ok";
+  } catch (e) { egna[id] = String(e.message).slice(0, 120); }
+}
 // nya märken görs små direkt (samma behandling som resten av mappen, så att platshållarna nedan fortfarande blir lika)
 const opt = require("./crest-opt.js"); const trimmed = opt.available() && fresh.length ? await opt.trimFiles(fresh) : 0; const small = opt.available() && fresh.length ? await opt.optimizeFiles(fresh) : null;
 // platshållare ("image not available", "official logo soon", tom sköld): samma bild hos många olika klubbar tas bort
@@ -31,5 +43,5 @@ const crypto = require("crypto"), byHash = {};
 for (const f of fs.readdirSync(DIR)) { if (!f.endsWith(".png")) continue; const h = crypto.createHash("md5").update(fs.readFileSync(path.join(DIR, f))).digest("hex"); (byHash[h] = byHash[h] || []).push(f); }
 let ph = 0; for (const fl of Object.values(byHash)) if (fl.length >= 5) for (const f of fl) { fs.unlinkSync(path.join(DIR, f)); bad[f.slice(0, -4)] = now; ph++; }
 fs.writeFileSync(BADF, JSON.stringify(bad));
-console.log(JSON.stringify({ klubbmärken: { hämtade: got, misslyckade: fail, platshållare: ph, totalt: fs.readdirSync(DIR).length, komprimerade: small, beskurna: trimmed } }));
+console.log(JSON.stringify({ klubbmärken: { hämtade: got, misslyckade: fail, platshållare: ph, från_klubben: egna, totalt: fs.readdirSync(DIR).length, komprimerade: small, beskurna: trimmed } }));
 })();
