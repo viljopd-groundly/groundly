@@ -176,7 +176,7 @@ module.exports = [
 ["rbk","Rosenborg","rosenborg bk","Norge","Trondheim",1917,"Eliteserien",1,"Lerkendal Stadion",21405,"Troillongan",["26 ligatitlar"],1],
 ["mol","Molde","molde fk","Norge","Molde",1911,"Eliteserien",1,"Aker Stadion",11249,"MFK",["5 ligatitlar"],1],
 ["bog","Bodø/Glimt","bodo glimt","Norge","Bodø",1916,"Eliteserien",1,"Aspmyra Stadion",8270,"Glimt",["4 ligatitlar (2020, 2021, 2023, 2024)","3 norska cuptitlar"],1],
-["bab","SV Babelsberg 03","babelsberg nulldrei potsdam","Tyskland","Potsdam",1903,"Regionalliga Nordost",4,"Karl-Liebknecht-Stadion",10500,"Nulldrei",[],0],
+["bab","SV Babelsberg 03","babelsberg nulldrei potsdam","Tyskland","Potsdam",1903,"Regionalliga Nordost",4,"Karl-Liebknecht-Stadion",10787,"Nulldrei",[],0],
 ["boh","Bohemians Praha 1905","bohemians prague bohemka","Tjeckien","Prag",1905,"Chance Liga",1,"Ďolíček",6300,"Klokani",["Tjeckoslovakisk mästare 1983"],1],
 ["dul","Dulwich Hamlet","dulwich","England","London",1893,"National League South",6,"Champion Hill",3000,"The Hamlet",["4 FA Amateur Cup"],0],
 ["fcum","FC United of Manchester","fc united fcum","England","Manchester",2005,"Northern Premier League",7,"Broadhurst Park",4400,"FCUM",[],0],
