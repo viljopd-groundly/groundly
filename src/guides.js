@@ -2,7 +2,7 @@
 // draft:true = sidan byggs på sin adress för granskning, men med noindex, utanför sitemap och utan länkar från andra sidor.
 // Matcher, helgtips och klubbar hämtas ur appens data vid varje publicering. Siluetten ligger i src/guidebild/<slug>.svg.
 module.exports = [{
-  slug: "hamburg", city: "Hamburg", country: "Tyskland", updated: "2026-12-25",
+  slug: "hamburg", pub: "2026-12-25", city: "Hamburg", country: "Tyskland", updated: "2026-12-25",
   title: "Fotbollsresa till Hamburg: HSV, St. Pauli och mindre arenor",
   desc: "Guide till en fotbollshelg i Hamburg: resväg till Volksparkstadion och Millerntor, biljetter, mindre arenor och helger med flera matcher.",
   short: "HSV, St. Pauli och mindre arenor",
@@ -29,7 +29,7 @@ module.exports = [{
   }],
   quote: { h: "Jag var där", t: "Inramningen på Millerntor är fantastisk. Hells Bells med AC/DC dånar ur högtalarna när lagen går in, och de klassiska dödskalleflaggorna vajar över läktaren. Det här måste du uppleva på plats!", by: "Martin, på Millerntor", m: "FC St. Pauli – Karlsruher SC 1–1, 28 maj 2023" },
 }, {
-  slug: "rostock", city: "Rostock", country: "Tyskland", updated: "2026-12-26",
+  slug: "rostock", pub: "2026-12-26", city: "Rostock", country: "Tyskland", updated: "2026-12-26",
   title: "Fotbollsresa till Rostock: Hansa och färjan från Trelleborg",
   desc: "Guide till en fotbollsresa till Rostock: färjan från Trelleborg, vägen till Ostseestadion, biljetter och Hansa Rostocks hemmamatcher.",
   short: "Hansa Rostock och färjan från Trelleborg",
@@ -55,7 +55,7 @@ module.exports = [{
   after: { h: "Stanna en dag till", p: ["Samma pendeltåg som går till arenan fortsätter till Warnemünde, med sandstrand, fyr och hamn. Det är en enkel tur före eller efter matchen."] },
   quote: { h: "Jag var där", t: "På plats är det väldigt tydligt att Hansa är stadens lag, klistermärkena sitter överallt i Rostock. Det är också fantastiskt att se vilket publiktryck de har, oavsett vilken serie de ligger i.", by: "Viljo, på Ostseestadion", m: "Hansa Rostock – TSG Hoffenheim II 0–1, 30 augusti 2025" },
 }, {
-  slug: "berlin", city: "Berlin", name: "Berlin och Potsdam", country: "Tyskland", updated: "2026-12-26",
+  slug: "berlin", pub: "2026-12-26", city: "Berlin", name: "Berlin och Potsdam", country: "Tyskland", updated: "2026-12-26",
   title: "Fotbollsresa till Berlin och Potsdam: Hertha, Union och Babelsberg",
   desc: "Guide till en fotbollshelg i Berlin och Potsdam: Babelsberg på Karl-Liebknecht-Stadion, Hertha på Olympiastadion, biljetter och resväg.",
   short: "Hertha, Union och utflykten till Babelsberg",
