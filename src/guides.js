@@ -34,9 +34,9 @@ module.exports = [{
   desc: "Guide till en fotbollsresa till Rostock: färjan från Trelleborg, vägen till Ostseestadion, biljetter och Hansa Rostocks hemmamatcher.",
   short: "Hansa Rostock och färjan från Trelleborg",
   lead: "Färjan från Trelleborg går hela vägen till en stad som lever för sitt lag, oavsett vilken serie det spelar i.",
-  main: { fcha: 3 }, small: ["de5-hansarostock"], near: { "de5-ankerwismar": 2, "de5-mecklenburgs": 2 }, single: true, km: 100, days: 100,
+  main: { fcha: 3 }, small: ["de5-hansarostock"], near: { "de5-ankerwismar": 2, "de5-mecklenburgs": 2 }, single: true, km: 100, days: 120,
   smallShow: ["de5-hansarostock", "de5-ankerwismar", "de5-mecklenburgs"],
-  smallIntro: "Alla ligger inom tio mil. Hansa spelar oftast på lördagar, lagen runt om ofta på söndagar. Vissa helger hinner du med två matcher.",
+  smallIntro: "Alla ligger inom tio mil. Hansa spelar oftast på lördagar, lagen runt om ofta på söndagar. Vissa helger hinner du med två matcher. De lägre serierna har vinteruppehåll till mitten av februari.",
   smallNote: {
     "de5-hansarostock": "Hansas andralag, i Oberliga på femte nivån. Arenan ligger inne i Rostock, och de spelar oftast hemma när Hansa är borta.",
     "de5-ankerwismar": "Oberliga, i hamnstaden Wismar. Direkttåg från Rostock på ungefär 70 minuter.",
