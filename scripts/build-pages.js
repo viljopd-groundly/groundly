@@ -153,7 +153,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 <p>${x.foot2}</p>
 <p>${x.contact}: <a href="mailto:contact@groundly.football">contact@groundly.football</a></p></footer>
 <script>/* tillbaka: från en annan Groundly-sida går pilen ett steg bakåt, annars till appen (hemskärmsappen har ingen egen bakåtknapp) */(function(){var b=document.querySelector(".back"),r=document.referrer,root=new URL(b.getAttribute("href"),location.href);root.search="";if(location.hash==="#hem")b.href=root.href+"?go=hem";if(document.documentElement.classList.contains("inapp"))b.hidden=false;if(!r||r.indexOf(root.href)!==0)return;b.hidden=false;if(new URL(r).pathname!==root.pathname)b.addEventListener("click",function(e){if(history.length>1){e.preventDefault();history.back();}});})();</script>
-${lang === "en" ? `<script>/* har man redan valt språk i appen behålls det när man går in i den */try{if(localStorage.getItem("fk-lang"))document.querySelectorAll('a[href*="lang=en"]').forEach(function(a){a.href=a.getAttribute("href").replace(/([?&])lang=en&?/,"$1").replace(/[?&]$/,"")})}catch(e){}</script>` : ""}<script>/* kom besökaren via en märkt länk (?src=club m.fl.) följer märkningen med in i appen, så att statistiken ser varifrån */(function(){var s=new URLSearchParams(location.search).get("src");if(!s||!/^[a-z]{1,12}$/.test(s))return;document.querySelectorAll('a[href*="?klubb="]').forEach(function(a){a.href+="&src="+s;});})();</script></body></html>`;
+${lang === "en" ? `<script>/* har man redan valt språk i appen behålls det när man går in i den */try{if(localStorage.getItem("fk-lang"))document.querySelectorAll('a[href*="lang=en"]').forEach(function(a){a.href=a.getAttribute("href").replace(/([?&])lang=en&?/,"$1").replace(/[?&]$/,"")})}catch(e){}</script>` : ""}<script>/* kom besökaren via en märkt länk (?src=club m.fl.) följer märkningen med in i appen, så att statistiken ser varifrån */(function(){var s=new URLSearchParams(location.search).get("src");if(!s||!/^[a-z]{1,12}$/.test(s))return;document.querySelectorAll('a[href*="?klubb="],a[href*="?resa="]').forEach(function(a){a.href+="&src="+s;});})();</script></body></html>`;
 };
 // "Läs guiden till …" på svenska klubb- och arenasidor i guidens stad
 const GUIDE = {}; for (const g of require("../src/guides.js")) if (!g.draft) for (const id of [...Object.keys(g.main), ...g.small, ...Object.keys(g.near || {}), ...(g.also || [])]) GUIDE[id] = g;
@@ -167,6 +167,11 @@ for (const lang of ["sv", "en"]) {
 const x = X[lang], D = DIR[lang], other = lang === "sv" ? "en" : "sv", OD = DIR[other], t = v => tr(lang, v);
 const lSlug = SL[lang].league, cSlug = SL[lang].country;
 const app = (up, id) => `${up}?klubb=${encodeURIComponent(id)}${lang === "en" ? "&lang=en" : ""}`; // engelska sidor öppnar appen på engelska
+// "Planera en resa": reseplaneraren med klubbens nästa hemmamatch vald, dagen före till dagen efter. Utan hemmamatch: staden två veckor framåt
+const GEOC = require("../src/geo.js"), dayPlus = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+const planApp = (up, id, r) => { const c = C[r ? r[0] : id]; if (!c || !c.city || !GEOC[c.city]) return app(up, id); const t0 = new Date().toISOString().slice(0, 10);
+  const p = r ? [c.city, dayPlus(r[3], -1), dayPlus(r[3], 1), 50, `of-${r[7]}-${r[0]}-${r[1]}`] : [c.city, t0, dayPlus(t0, 13), 50, ""];
+  return `${up}?resa=${encodeURIComponent(p.join("|"))}&till=${encodeURIComponent(c.id)}${lang === "en" ? "&lang=en" : ""}`; };
 const clubLink = (id, up) => C[id] ? `<a href="${up}${D.club}/${clubSlug[id]}/">${esc(C[id].n)}</a>` : esc(id);
 const matchList = (list, up, me) => `<ul class="ml">${list.map(r => {
   const home = r[0] === me, opp = home ? r[1] : r[0], o = C[opp];
@@ -186,7 +191,7 @@ for (const c of Object.values(C)) {
     [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>${esc(arenaIn(c, t))}` : esc((c.s || "") + arenaIn(c, t))], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(c.nick || "")]].filter(v => v[1]);
   const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([t(homeCity(c)), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
 <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-<p class="cta"><a class="btn big" rel="nofollow" href="${app(up, c.id)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
+<p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, c.id, home)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, c.id)}` : `<p class="meta">${x.none}</p>`}
 ${last.length ? `<h2>${x.latest}</h2>${resList(last, up, c.id)}` : ""}
 ${c.l && ST[c.l] ? table(c.l, up) : ""}`;
@@ -205,7 +210,7 @@ for (const a of Object.values(arenas)) {
   const desc = x.arenaDesc(a, next.length ? fmtKoL(next[0], lang) : "", next[0]);
   const body = `<section class="hero"><div class="pin">⌖</div><div><h1>${esc(a.s)}</h1><p class="sub">${esc([t(a.city), t(a.country)].filter(Boolean).join(", "))}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
 <h2>${x.homeTeams}</h2><ul class="clubs">${a.clubs.map(c => `<li>${crestImg(c.id, up, 28)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(c.l) || "")}</span></li>`).join("")}</ul>
-<p class="cta"><a class="btn big" rel="nofollow" href="${app(up, a.clubs[0].id)}">${x.planHere}</a></p>${guideLine(lang, a.clubs.map(c => c.id), up)}
+<p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, a.clubs[0].id, next[0])}">${x.planHere}</a></p>${guideLine(lang, a.clubs.map(c => c.id), up)}
 ${next.length ? `<h2>${esc(x.upcomingAt(a.s))}</h2>${matchList(next, up, null)}` : `<p class="meta">${x.none}</p>`}`;
   const ld = { "@context": "https://schema.org", "@type": "StadiumOrArena", name: a.s, url: BASE + dir + "/", address: { "@type": "PostalAddress", addressLocality: t(a.city), addressCountry: t(a.country) }, ...(a.cap ? { maximumAttendeeCapacity: a.cap } : {}) };
   write(dir, page(lang, dir, alt, x.arenaTitle(a, t(a.city) || t(a.country)), desc, body, { ld, crumbs: [[t(a.country), countries[a.country] ? `${D.country}/${cSlug[a.country]}/` : ""], [a.s]] }), ((a.cap || 0) > 20000 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
