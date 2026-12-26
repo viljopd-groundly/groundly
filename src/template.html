@@ -3198,7 +3198,7 @@ let msId=null;
 function openMatchSheet(id){const m=matchById(id);if(!m)return;msId=id;window.__msAt=Date.now();factsLoad(refreshMatchSheet);if(!XD.events&&m.score)loadXD("events").then(refreshMatchSheet);const o=document.getElementById("msOv");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",matchSheetHtml(m));const b=document.getElementById("msClose");if(b)b.focus({preventScroll:true});}
 // matchkortet öppnat från en guide: när man stänger det kommer man tillbaka till guiden, på samma ställe
 let MS_GUIDE=null;function closeMsUser(){const g=MS_GUIDE,same=g&&g.id===msId;closeMatchSheet();MS_GUIDE=null;if(!same)return;
-  if(history.length===g.len&&document.referrer.includes("/guide/"+g.slug+"/"))history.back();else location.href="guide/"+g.slug+"/";}
+  if(history.length===g.len&&document.referrer.includes("/guide/"+g.slug+"/"))history.back();else location.href=GD_BASE+g.slug+"/";}
 function closeMatchSheet(){const o=document.getElementById("msOv");if(o)o.remove();msId=null;}
 function refreshMatchSheet(){if(!msId)return;const o=document.getElementById("msOv");const m=matchById(msId);if(!o||!m)return;const sc=o.querySelector(".msbox").scrollTop;o.outerHTML=matchSheetHtml(m);const n=document.querySelector("#msOv .msbox");if(n)n.scrollTop=sc;}
 document.addEventListener("click",e=>{const ov=document.getElementById("msOv");
@@ -6369,7 +6369,7 @@ function renderHome0(){const el=document.getElementById("homeBody");if(!el)retur
   const nyIn=NY&&myState==="ready";document.documentElement.classList.toggle("nyin",nyIn);
   // testversionen: inloggade får ingen välkomsttext; överst nästa resa, dina lag och helgens tips
   const hasTrip=myTrips().some(t=>!tripIsDone(t));const ord=nyIn?(hasTrip?["nexttrip","myteams","weekend"]:["myteams","weekend","nexttrip"]).concat(["wishgo"],homeOrder().filter(k=>!["nexttrip","weekend","intro","wishgo"].includes(k))):(myState==="none"&&favList().length?["myteams"]:[]).concat(homeOrder());
-  const html=installHtml()+(fresh&&!nyIn?introHtml(true):"")+modAlertHtml()+moveHtml()+ob+yearShareHtml()+tlAskHtml()+remindHtml()+activityHtml()+ord.flatMap(k=>k==="weekend"?[k,"guides"]:[k]).filter(k=>k==="myteams"||k==="guides"||!(fresh&&k==="intro")&&homeOn(k,!!ob)).map(k=>{try{return HOME_FN[k]();}catch(e){return"";}}).join("")+homeCustBar();
+  const html=installHtml()+(fresh&&!nyIn?introHtml(true):"")+modAlertHtml()+moveHtml()+ob+yearShareHtml()+tlAskHtml()+remindHtml()+activityHtml()+ord.filter(k=>k==="myteams"||!(fresh&&k==="intro")&&homeOn(k,!!ob)).map(k=>{try{return HOME_FN[k]();}catch(e){return"";}}).join("")+homeCustBar();
   // ritas bara om när innehållet faktiskt ändrats (under laddningen anropas detta många gånger med samma innehåll; varje omritning fick sidan att hacka)
   const wide=innerWidth>=1024;if(el._html===html&&el._wide===wide&&el.childElementCount)return;el._html=html;el._wide=wide;
   const sx=[...el.querySelectorAll(".wkrow,.hscroll")].map(r=>r.scrollLeft);const oldImg=keepImgs(el);
@@ -6479,7 +6479,7 @@ function introHtml(fresh){const tile=(attr,icon,t,sub)=>`<button class="itile" $
     <div class="itiles">${tile('data-gomode="matcher"',"calendar",$t("Planera resan"),$t("Hitta matcher, biljetter och boende"))}${tile('data-gomine="1"',"check",$t("Logga"),$t("Spara matcherna du sett och samla arenor"))}${tile('data-gomode="forum"',"chat",$t("Community"),$t("Fråga, tipsa och läs andras matchberättelser"))}</div>${myState!=="ready"?`<div class="howcta"><button class="btn primary" data-glogin="up">${$t("Skapa konto (gratis)")}</button><button class="link" data-glogin="in">${$t("Har du konto? Logga in")}</button></div>`:""}</article>`;}
 // ---------- startsidan: vilka rutor som visas och i vilken ordning ----------
 // standard = kort startsida; resten slås på under Anpassa startsidan. Valen sparas på kontot (homeCfg) och i telefonen.
-const HOME_BLOCKS=[["nexttrip","Min nästa resa",true],["weekend","Tips för helgen",true],["wishgo","Klubbar och arenor jag vill besöka",true],["hero","Veckans match",true],["mine","Min säsong",true],["latest","Community",true],
+const HOME_BLOCKS=[["nexttrip","Min nästa resa",true],["weekend","Tips för helgen",true],["guides","Fotbollsguider",true],["wishgo","Klubbar och arenor jag vill besöka",true],["hero","Veckans match",true],["mine","Min säsong",true],["latest","Community",true],
   ["friends","Vänner",false],["derby","Nästa derby i varje land",false],["poll","Veckans fråga",false],["invite","Tipsa en kompis",false],["news","Nytt i appen",false]];
 // Topplistor, Månadens groundhopper, skribenter, arena och Quizledare är borttagna härifrån: de finns i Hett just nu och i Community-rutan
 // under laddningen gissar vi med förra besökets svar, så att rutan inte blinkar fram och försvinner
@@ -6496,9 +6496,10 @@ function homeCfg(){if(myState==="ready"&&MY.homeCfg)return MY.homeCfg;try{return
 function homeOrder(){const c=homeCfg();const keys=HOME_BLOCKS.map(x=>x[0]);const o=[...c.order.filter(k=>keys.includes(k)),...keys.filter(k=>!c.order.includes(k))];
   const w=o.indexOf("weekend"),h=o.indexOf("hero");if(w>h&&h>=0){o.splice(w,1);o.splice(h,0,"weekend");}
   // Din nästa resa (ny nov 2026) hamnar först i äldre sparade ordningar
+  if(c.order.length&&!c.order.includes("guides")){const i=o.indexOf("guides");o.splice(i,1);o.splice(o.indexOf("weekend")+1,0,"guides");}// ny dec 2026: direkt efter helgtipsen i äldre ordningar
   if(!c.order.includes("nexttrip")){const i=o.indexOf("nexttrip");if(i>0){o.splice(i,1);o.unshift("nexttrip");}}return o;}
 function homeDefault(k){const b=HOME_BLOCKS.find(x=>x[0]===k);return!!(b&&b[2]);}
-function homeOn(k,onboarding){const c=homeCfg();const on=typeof c.on[k]==="boolean"?c.on[k]:homeDefault(k);
+function homeOn(k,onboarding){const c=homeCfg();if(k==="guides")return gdHomeOn(c.on.guides);const on=typeof c.on[k]==="boolean"?c.on[k]:homeDefault(k);
   // ny användare: Kom igång visar redan det som Din säsong skulle visa
   if(k==="mine"&&onboarding&&typeof c.on[k]!=="boolean"&&!(MY.attended||[]).length)return false;return on;}
 function saveHomeCfg(c){c={...c,nl:true};store.set("fk-homecfg",JSON.stringify(c));if(myState==="ready")mutate(d=>{d.homeCfg=c;});else{renderHome();}}
@@ -6516,7 +6517,7 @@ function openHomeCust(){let ov=document.getElementById("hcOv");const y=ov?ov.que
 document.addEventListener("click",e=>{const t=e.target.closest("[data-homecust],#hcClose,[data-hcmv],[data-hcreset],#hcOv");if(!t)return;
   if(t.dataset.homecust){closeSettings&&setOpen&&closeSettings();openHomeCust();return;}
   if(t.id==="hcClose"||(t.id==="hcOv"&&e.target===t)){document.getElementById("hcOv")?.remove();if(mode==="hem")renderHome();return;}
-  if(t.dataset.hcreset){saveHomeCfg({order:[],on:{}});openHomeCust();return;}
+  if(t.dataset.hcreset){store.set("gl-gdseen","");saveHomeCfg({order:[],on:{}});openHomeCust();return;}
   if(t.dataset.hcmv){const k=t.dataset.hcmv,dir=+t.dataset.dir;const o=homeOrder();const i=o.indexOf(k),j=i+dir;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];const c=homeCfg();saveHomeCfg({order:o,on:{...c.on}});openHomeCust();}});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.hcon)return;const c=homeCfg();saveHomeCfg({order:homeOrder(),on:{...c.on,[t.dataset.hcon]:t.checked}});openHomeCust();});
 const isHomeBtn=t=>t.dataset.wmno||t.dataset.gomyrep||t.dataset.gothread||t.dataset.actseen||t.dataset.vote!==undefined||t.dataset.wkr||t.dataset.gomode||(t.dataset.homeedit&&mode==="hem")||t.dataset.board||t.dataset.pub!==undefined||t.dataset.hype||t.dataset.homerep||t.dataset.homethread||t.dataset.gomine||t.dataset.gowish||t.dataset.goquiz||t.dataset.gorep;
@@ -6731,12 +6732,19 @@ let TOP_CTRY=null;function topCountries(){if(TOP_CTRY&&TOP_CTRY.n===MATCHES.leng
 function topLine(){if(dbState!=="ready")return"";let R;try{R=topCities({p:"helg",s:"world"});}catch(e){return"";}const L=R.list.slice(0,3);if(L.length<2)return"";
   return`<div class="topline"><span class="toplbl">${$t("Mest fotboll i helgen:")}</span> ${L.map(c=>`<button class="link strong" data-topcity="${esc(c.city)}" data-tophome="1">${esc($t(c.city))}</button>`).join('<span class="dotsep"> · </span>')} <button class="link strong topgo" data-gotop="1" aria-label="${$t("Vart ska jag åka?")}">${ic("chev")}</button></div>`;}
 
-// reseguiderna (src/guides.js) är på svenska och visas därför bara i den svenska appen
-// kort på Hem när det kommit nya guider: visas i 30 dagar efter den senaste, eller tills man stänger det (en ny guide visar det igen)
-function guideHomeHtml(){if(LANG!=="sv"||!GUIDES.length)return"";const G=GUIDES.slice().sort((a,b)=>String(b.pub).localeCompare(String(a.pub))),k=G[0].pub;if(!k||addDays(k,30)<today()||(store.get("gl-gdseen")||"")===G.map(g=>g.slug).sort().join(","))return"";
-  return`<article class="tip gdhome"><div class="sechead"><div class="lbl">${G.length>1?"Nya fotbollsguider":"Ny fotbollsguide"}</div><button type="button" class="gdx" data-gdx="1" aria-label="${$t("Stäng")}">${NO}</button></div><div class="gdtiles">${G.slice(0,3).map(g=>`<a href="guide/${esc(g.slug)}/#hem"><img src="guide/${esc(g.slug)}/bild.svg" width="1080" height="830" alt=""><b>${esc(g.city)}</b></a>`).join("")}</div><p class="meta">Resväg, biljetter och helger med flera matcher.</p></article>`;}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gdx]");if(!b)return;store.set("gl-gdseen",GUIDES.map(g=>g.slug).sort().join(","));renderHome();});
-function guideHtml(){if(LANG!=="sv"||!GUIDES.length)return"";return`<section class="guides"><h3 class="sec">Fotbollsguider</h3><div class="gdrow">${GUIDES.map(g=>`<a class="gdcard" href="guide/${esc(g.slug)}/"><img src="guide/${esc(g.slug)}/bild.svg" width="1080" height="830" alt="" loading="lazy"><span><b>${esc(g.city)}</b><small>${esc(g.short)}</small></span></a>`).join("")}</div></section>`;}
+// reseguiderna (src/guides.js, engelska i src/guides_en.js): svenska appen länkar till de svenska, alla andra språk till de engelska
+const GD_BASE=LANG==="sv"?"guide/":"en/guide/";const gdList=()=>LANG==="sv"?GUIDES:GUIDES.filter(g=>g.en);const gdEnNote=()=>LANG==="sv"||LANG==="en"?"":" "+$t("Guiderna är på engelska.");
+// kortet på Hem: visas i 30 dagar efter den senaste guiden, tills man tar bort det (en ny guide visar det igen). Slås man på det under Anpassa startsidan visas det alltid.
+const gdSig=()=>gdList().map(g=>g.slug).sort().join(",");let GD_ASK=false;
+function gdFresh(){const p=gdList().map(g=>g.pub||"").sort().pop();return!!p&&addDays(p,30)>=today();}
+function gdHomeOn(on){return gdList().length>0&&(on===true||(on!==false&&gdFresh()&&(store.get("gl-gdseen")||"")!==gdSig()));}
+function guideHomeHtml(){const G=gdList().slice().sort((a,b)=>String(b.pub).localeCompare(String(a.pub)));if(!G.length)return"";
+  if(GD_ASK)return`<article class="tip gdhome"><h2 class="name">${$t("Ta bort kortet från startsidan?")}</h2><p class="meta">${$t("Guiderna finns kvar under {0}. Kortet får du tillbaka under {1}.",[`<b>${$t("Resor")} → ${$t("Inspiration")}</b>`,`<b>${$t("Anpassa startsidan")}</b>`])}</p><div class="actions"><button type="button" class="btn small primary" data-gdx="yes">${$t("Ta bort")}</button><button type="button" class="btn small" data-gdx="no">${$t("Behåll")}</button></div></article>`;
+  return`<article class="tip gdhome"><div class="sechead"><div class="lbl">${!gdFresh()?$t("Fotbollsguider"):G.length>1?$t("Nya fotbollsguider"):$t("Ny fotbollsguide")}</div><button type="button" class="gdx" data-gdx="ask" aria-label="${$t("Ta bort")}">${NO}</button></div><div class="gdtiles">${G.slice(0,3).map(g=>`<a href="${GD_BASE}${esc(g.slug)}/#hem"><img src="${GD_BASE}${esc(g.slug)}/bild.svg" width="1080" height="830" alt=""><b>${esc($t(g.city))}</b></a>`).join("")}</div><p class="meta">${$t("Resväg, biljetter och helger med flera matcher.")}${gdEnNote()}</p></article>`;}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gdx]");if(!b)return;const v=b.dataset.gdx;GD_ASK=v==="ask";
+  if(v==="yes"){store.set("gl-gdseen",gdSig());const c=homeCfg();if(typeof c.on.guides==="boolean"){const on={...c.on};delete on.guides;saveHomeCfg({order:c.order,on});}toast($t("Kortet är borttaget."),"check");}renderHome();
+  if(v!=="yes"){const f=document.querySelector(v==="ask"?'.gdhome [data-gdx="no"]':'.gdhome [data-gdx="ask"]');if(f)f.focus({preventScroll:true});}});
+function guideHtml(){const G=gdList();if(!G.length)return"";return`<section class="guides"><h3 class="sec">${$t("Fotbollsguider")}</h3>${gdEnNote()?`<p class="meta">${gdEnNote().trim()}</p>`:""}<div class="gdrow">${G.map(g=>`<a class="gdcard" href="${GD_BASE}${esc(g.slug)}/"><img src="${GD_BASE}${esc(g.slug)}/bild.svg" width="1080" height="830" alt="" loading="lazy"><span><b>${esc($t(g.city))}</b><small>${esc(LANG==="sv"?g.short:g.en)}</small></span></a>`).join("")}</div></section>`;}
 function topHtml(){if(dbState!=="ready")return`<p class="meta">${$t("Hämtar matchschemat…")}</p>`;const R=topCities();const hl=homeLL();
   const chip=(k,v,l)=>`<button type="button" class="chip" data-topq="${k}:${v}" aria-pressed="${(k==="p"?TOPQ.p:TOPQ.s)===v}">${l}</button>`;
   let h=`<article class="tip topform"><p class="meta">${$t("Städerna med mest fotboll under perioden. Derbyn, högsta serien och arenor du inte besökt väger tyngre.")}</p>
@@ -6912,7 +6920,7 @@ function renderResa0(){const el=document.getElementById("resaList");if(!el)retur
     else if(!L)h+=`<p class="meta">${$t("Hämtar matchschemat…")}</p>`;
     else{const name=$t(c.name);const saved=myTrips().find(t=>norm(t.city)===norm(c.name)&&t.from===q.from&&t.to===q.to)||(resaOpen&&myTrips().find(t=>t.id===resaOpen&&tripLegs(t).some(l=>norm(l.city)===norm(c.name))));
       if(RESA_SH&&norm(RESA_SH.city)===norm(c.name)&&RESA_SH.from===q.from&&RESA_SH.to===q.to){const sm=RESA_SH.ids.map(id=>MATCHES.find(m=>m._id===id)).filter(m=>m&&!mPast(m));
-        shH=`<article class="tip tripshared"><div class="lbl">${ic(RESA_SH.guide?"trip":"share")} ${RESA_SH.guide?"Förslag ur "+esc(RESA_SH.guide.city)+"-guiden":RESA_SH.by?$t("{0} har delat en fotbollsresa med dig",[esc(RESA_SH.by)]):$t("En fotbollsresa har delats med dig")}</div><h2 class="name">${esc(name)} <span class="meta">${esc(resaRange(q.from,q.to))}</span></h2>
+        shH=`<article class="tip tripshared"><div class="lbl">${ic(RESA_SH.guide?"trip":"share")} ${RESA_SH.guide?$t("Förslag ur {0}-guiden",[esc($t(RESA_SH.guide.city))]):RESA_SH.by?$t("{0} har delat en fotbollsresa med dig",[esc(RESA_SH.by)]):$t("En fotbollsresa har delats med dig")}</div><h2 class="name">${esc(name)} <span class="meta">${esc(resaRange(q.from,q.to))}</span></h2>
           ${sm.length?`<ul class="tripm">${sm.map(m=>`<li class="mrow"${mrowAttr(m)}>${tripWhen(m)}<span class="tmteams"><span class="tmt">${crest(m.home,m.homeName,22)}<span>${esc(tnm(m,"home"))}</span></span><span class="tmt">${crest(m.away,m.awayName,22)}<span>${esc(tnm(m,"away"))}</span></span></span><button type="button" class="wdel" data-shdel="${esc(m._id)}" aria-label="${$t("Ta bort {0} från resan",[esc(tnm(m,"home")+" – "+tnm(m,"away"))])}">×</button></li>`).join("")}</ul>`:`<p class="meta">${$t("Inga matcher valda i resan, men här är alla matcher i området.")}</p>`}
           <div class="actions">${myState==="ready"?`<button class="btn primary small" data-tripadopt="1">${ic("plus")} ${sm.length?$t("Spara resan och matcherna"):$t("Spara resan")}</button>`:`<button class="btn primary small" data-glogin="up">${$t("Logga in för att spara resan")}</button>`}</div></article>`;}
       if(RESA_FROMTOP)RESA_BACK={a:"backtop",l:RESA_FROMTOP.home?$t("Tillbaka till startsidan"):$t("Tillbaka till topplistan")};
