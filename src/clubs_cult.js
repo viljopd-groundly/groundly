@@ -5,8 +5,8 @@ module.exports=[
 ["clap","Clapton CFC","clapton community fc","England","London",2018,"Non-league",null,"Old Spotted Dog Ground",null,"The Tons",[],0],
 ["m60","TSV 1860 München","1860 munchen sechzig lowen","Tyskland","München",1860,"Regionalliga Bayern",4,"Grünwalder Stadion",15000,"Die Löwen",["Ligatitel 1966","Cupvinnarcupfinal 1965"],1],
 ["a93","Altona 93","altona 93 afc","Tyskland","Hamburg",1893,"Oberliga Hamburg",5,"Adolf-Jäger-Kampfbahn",null,"AFC",[],0],
-["wsc","Wiener Sport-Club","wiener sport club sportclub wsc","Österrike","Wien",1883,"Regionalliga Ost",3,"Wiener Sportclub-Platz",null,"Sportclub",["3 österrikiska ligatitlar"],0],
-["uds","Unionistas de Salamanca","unionistas salamanca","Spanien","Salamanca",2013,"Primera Federación Grupo 1",3,"Estadio Reina Sofía",null,"",[],0],
+["wsc","Wiener Sport-Club","wiener sport club sportclub wsc","Österrike","Wien",1883,"Regionalliga Ost (Österrike)",3,"Wiener Sportclub-Platz",null,"Sportclub",["3 österrikiska ligatitlar"],1],
+["uds","Unionistas de Salamanca","unionistas salamanca","Spanien","Salamanca",2013,"Primera Federación Grupo 1",3,"Estadio Reina Sofía",null,"",[],1],
 ["hff","Husqvarna FF","husqvarna hff huskvarna","Sverige","Huskvarna",1987,"Ettan Södra",3,"Vapenvallen",null,"",[],1],
 ["csl","Centro Storico Lebowski","lebowski firenze","Italien","Florens",null,"Amatörserie",null,null,null,"",[],0]
 ];
