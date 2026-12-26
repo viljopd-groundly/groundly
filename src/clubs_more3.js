@@ -16,7 +16,7 @@ module.exports=[["barns","Barnsley","barnsley the tykes","England","Barnsley",18
 ["peter","Peterborough United","peterborough united the posh","England","Peterborough",1934,"League One",3,"London Road Stadium",13512,"The Posh",[],1],
 ["plymo","Plymouth Argyle","plymouth argyle the pilgrims","England","Plymouth",1886,"League One",3,"Home Park",17900,"The Pilgrims",[],1],
 ["readi","Reading","reading the royals","England","Reading",1871,"League One",3,"Madejski Stadium",24161,"The Royals",[],1],
-["sheff","Sheffield Wednesday","sheffield wednesday the owls","England","Sheffield",1867,"League One",3,"Hillsborough Stadium",39732,"The Owls",[],1],
+["sheff","Sheffield Wednesday","sheffield wednesday the owls","England","Sheffield",1867,"League One",3,"Hillsborough Stadium",34835,"The Owls",[],1],
 ["steve","Stevenage","stevenage the boro","England","Stevenage",1976,"League One",3,"Broadhall Way",7318,"The Boro",[],1],
 ["stock","Stockport County","stockport county the hatters","England","Stockport",1883,"League One",3,"Edgeley Park",10852,"The Hatters",[],1],
 ["wigan","Wigan Athletic","wigan athletic the latics","England","Wigan",1932,"League One",3,"Brick Community Stadium",25138,"The Latics",[],1],
