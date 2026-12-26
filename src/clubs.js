@@ -178,8 +178,8 @@ module.exports = [
 ["bog","Bodø/Glimt","bodo glimt","Norge","Bodø",1916,"Eliteserien",1,"Aspmyra Stadion",8270,"Glimt",["4 ligatitlar (2020, 2021, 2023, 2024)","3 norska cuptitlar"],1],
 ["bab","SV Babelsberg 03","babelsberg nulldrei potsdam","Tyskland","Potsdam",1903,"Regionalliga Nordost",4,"Karl-Liebknecht-Stadion",10787,"Nulldrei",[],0],
 ["boh","Bohemians Praha 1905","bohemians prague bohemka","Tjeckien","Prag",1905,"Chance Liga",1,"Ďolíček",6300,"Klokani",["Tjeckoslovakisk mästare 1983"],1],
-["dul","Dulwich Hamlet","dulwich","England","London",1893,"Isthmian League Premier",7,"Champion Hill",3000,"The Hamlet",["4 FA Amateur Cup"],0],
-["fcum","FC United of Manchester","fc united fcum","England","Manchester",2005,"Northern Premier League",7,"Broadhurst Park",4400,"FCUM",[],0],
+["dul","Dulwich Hamlet","dulwich","England","London",1893,"Isthmian League Premier",7,"Champion Hill",3000,"The Hamlet",["4 FA Amateur Cup"],1],
+["fcum","FC United of Manchester","fc united fcum","England","Manchester",2005,"Northern Premier League",7,"Broadhurst Park",4400,"FCUM",[],1],
 ["red","Red Star FC","red star paris","Frankrike","Paris",1897,"Ligue 2",2,"Stade Bauer (Saint-Ouen)",10000,"L'Étoile Rouge",["5 Coupe de France"],1],
 ["fgr","Forest Green Rovers","fgr forest green","England","Nailsworth",1889,"National League",5,"The New Lawn",5147,"The Green Devils",[],1],
 // ---- Amerika, Asien
