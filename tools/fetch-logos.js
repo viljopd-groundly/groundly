@@ -34,7 +34,7 @@ if (sharp) for (const [id, url] of Object.entries(urls)) {
     const buf = execFileSync("curl", ["-sSfL", "-m", "30", "-A", "Mozilla/5.0 (compatible; Groundly)", url], { maxBuffer: 16 << 20 });
     const png = await sharp(buf, /\.svg(\?|$)/.test(url) ? { density: 300 } : {}).resize(400, 400, { fit: "inside" }).png().toBuffer();
     fs.writeFileSync(f, png); fresh.push(f); delete bad[id]; egna[id] = "ok";
-  } catch (e) { egna[id] = String(e.message).slice(0, 120); }
+  } catch (e) { egna[id] = String(e.stderr || e.message).trim().slice(-160); }
 }
 // nya märken görs små direkt (samma behandling som resten av mappen, så att platshållarna nedan fortfarande blir lika)
 const opt = require("./crest-opt.js"); const trimmed = opt.available() && fresh.length ? await opt.trimFiles(fresh) : 0; const small = opt.available() && fresh.length ? await opt.optimizeFiles(fresh) : null;
