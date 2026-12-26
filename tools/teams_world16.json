@@ -1,0 +1,669 @@
+{
+ "fetched": "2026-12-26T12:03:27.983Z",
+ "countries": [
+  {
+   "country": "Germany",
+   "fetched": "2026-12-26T12:02:37.174Z",
+   "all": [
+    "78 | Bundesliga | League",
+    "79 | 2. Bundesliga | League",
+    "80 | 3. Liga | League",
+    "529 | Super Cup | Cup",
+    "81 | DFB Pokal | Cup",
+    "82 | Frauen Bundesliga | League",
+    "488 | U19 Bundesliga | League",
+    "83 | Regionalliga - Bayern | League",
+    "84 | Regionalliga - Nord | League",
+    "85 | Regionalliga - Nordost | League",
+    "86 | Regionalliga - SudWest | League",
+    "87 | Regionalliga - West | League",
+    "715 | DFB Junioren Pokal | Cup",
+    "744 | Oberliga - Schleswig-Holstein | League",
+    "745 | Oberliga - Hamburg | League",
+    "746 | Oberliga - Mittelrhein | League",
+    "747 | Oberliga - Westfalen | League",
+    "748 | Oberliga - Niedersachsen | League",
+    "749 | Oberliga - Bremen | League",
+    "750 | Oberliga - Hessen | League",
+    "751 | Oberliga - Niederrhein | League",
+    "752 | Oberliga - Rheinland-Pfalz / Saar | League",
+    "753 | Oberliga - Baden-Württemberg | League",
+    "754 | Oberliga - Nordost-Nord | League",
+    "755 | Oberliga - Nordost-Süd | League",
+    "938 | Oberliga - Bayern Nord | League",
+    "939 | Oberliga - Bayern Süd | League",
+    "947 | DFB Pokal - Women | Cup",
+    "988 | Oberliga - Promotion Round | League",
+    "989 | Oberliga - Relegation Round | League",
+    "1002 | Regionalliga - Promotion Play-offs | League",
+    "1003 | Regionalliga - Relegation Round | League",
+    "1034 | 2. Frauen Bundesliga | League",
+    "1137 | Supercup der Frauen | League"
+   ],
+   "leagues": [
+    {
+     "id": 754,
+     "name": "Oberliga - Nordost-Nord",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-08-14",
+       "2021-06-13",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-06",
+       "2022-06-18",
+       true,
+       false
+      ],
+      [
+       2022,
+       "2022-08-05",
+       "2023-06-11",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-07-29",
+       "2024-06-08",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-02",
+       "2025-05-31",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-08-01",
+       "2026-05-30",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-08-09",
+       "2027-05-22",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1654,
+       "name": "FC Lok Stendal",
+       "founded": null,
+       "venue": {
+        "name": "Stadion am Hölzchen",
+        "city": "Stendal",
+        "capacity": 6500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.6223,
+        11.8748
+       ]
+      },
+      {
+       "id": 9351,
+       "name": "BAK '07",
+       "founded": 1907,
+       "venue": {
+        "name": "Poststadion",
+        "city": "Berlin",
+        "capacity": 12000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.53,
+        13.3594
+       ]
+      },
+      {
+       "id": 9354,
+       "name": "Lichtenberg",
+       "founded": 1947,
+       "venue": {
+        "name": "HOWOGE-Arena Hans Zoschke",
+        "city": "Berlin",
+        "capacity": 10000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.5166,
+        13.4868
+       ]
+      },
+      {
+       "id": 9356,
+       "name": "Optik Rathenow",
+       "founded": 1991,
+       "venue": {
+        "name": "Stadion Vogelgesang",
+        "city": "Rathenow",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.5968,
+        12.3711
+       ]
+      },
+      {
+       "id": 12759,
+       "name": "Eintracht Mahlsdorf",
+       "founded": null,
+       "venue": {
+        "name": "Sportanlage Am Rosenhag",
+        "city": "Berlin",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.5263,
+        13.6253
+       ]
+      },
+      {
+       "id": 12786,
+       "name": "Hertha Zehlendorf",
+       "founded": 1903,
+       "venue": {
+        "name": "Ernst-Reuter-Sportfeld",
+        "city": "Berlin",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.4437,
+        13.2514
+       ]
+      },
+      {
+       "id": 12820,
+       "name": "Neustrelitz",
+       "founded": null,
+       "venue": {
+        "name": "Parkstadion",
+        "city": "Neustrelitz",
+        "capacity": 7000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        53.3521,
+        13.0562
+       ]
+      },
+      {
+       "id": 12858,
+       "name": "Sparta Lichtenberg",
+       "founded": 1911,
+       "venue": {
+        "name": "Rasenplatz Fischerstraße",
+        "city": "Berlin",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.5174,
+        13.3951
+       ]
+      },
+      {
+       "id": 12876,
+       "name": "Tennis Borussia",
+       "founded": 1902,
+       "venue": {
+        "name": "Mommsenstadion",
+        "city": "Berlin",
+        "capacity": 15005,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.5011,
+        13.2644
+       ]
+      },
+      {
+       "id": 13946,
+       "name": "Anker Wismar",
+       "founded": 1997,
+       "venue": {
+        "name": "Jahnsportplatz",
+        "city": "Wismar",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        53.8847,
+        11.4695
+       ]
+      },
+      {
+       "id": 14722,
+       "name": "Makkabi",
+       "founded": 1970,
+       "venue": {
+        "name": "Julius-Hirsch-Sportanlage 1",
+        "city": "Berlin",
+        "capacity": 2000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.5174,
+        13.3951
+       ]
+      },
+      {
+       "id": 14726,
+       "name": "Mecklenburg Schwerin",
+       "founded": 2012,
+       "venue": {
+        "name": "Sportpark Lankow",
+        "city": "Schwerin",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        53.6526,
+        11.3617
+       ]
+      },
+      {
+       "id": 16119,
+       "name": "Hansa Rostock II",
+       "founded": 1965,
+       "venue": {
+        "name": "Volksstadion",
+        "city": "Rostock",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        54.0837,
+        12.0885
+       ]
+      },
+      {
+       "id": 17141,
+       "name": "Reinickendorfer Fuchse",
+       "founded": 1891,
+       "venue": {
+        "name": "Wackerplatz",
+        "city": "Berlin",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.5756,
+        13.3097
+       ]
+      },
+      {
+       "id": 22909,
+       "name": "Siedenbollentin",
+       "founded": null,
+       "venue": {
+        "name": "Fritz Reuter Sportpark",
+        "city": "Siedenbollentin",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        53.7306,
+        13.3717
+       ]
+      },
+      {
+       "id": 22912,
+       "name": "Union Klosterfelde",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz an der Mühlenstraße",
+        "city": "Wandlitz",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.7918,
+        13.4907
+       ]
+      }
+     ],
+     "fixtures": 240
+    },
+    {
+     "id": 755,
+     "name": "Oberliga - Nordost-Süd",
+     "season": 2026,
+     "seasons": [
+      [
+       2020,
+       "2020-08-14",
+       "2021-06-13",
+       true,
+       false
+      ],
+      [
+       2021,
+       "2021-08-06",
+       "2022-06-18",
+       true,
+       false
+      ],
+      [
+       2022,
+       "2022-08-05",
+       "2023-06-11",
+       true,
+       true
+      ],
+      [
+       2023,
+       "2023-07-28",
+       "2024-06-08",
+       true,
+       true
+      ],
+      [
+       2024,
+       "2024-08-02",
+       "2025-05-31",
+       true,
+       true
+      ],
+      [
+       2025,
+       "2025-08-01",
+       "2026-05-30",
+       true,
+       true
+      ],
+      [
+       2026,
+       "2026-08-07",
+       "2027-05-22",
+       true,
+       true
+      ]
+     ],
+     "teams": [
+      {
+       "id": 1643,
+       "name": "Germania Halberstadt",
+       "founded": 1900,
+       "venue": {
+        "name": "Friedensstadion",
+        "city": "Halberstadt",
+        "capacity": 6000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.8763,
+        11.05
+       ]
+      },
+      {
+       "id": 9350,
+       "name": "Auerbach",
+       "founded": 1906,
+       "venue": {
+        "name": "Arena zur Vogtlandweide",
+        "city": "Auerbach",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        50.5061,
+        12.3867
+       ]
+      },
+      {
+       "id": 9358,
+       "name": "ZFC Meuselwitz",
+       "founded": 1919,
+       "venue": {
+        "name": "bluechip-Arena",
+        "city": "Meuselwitz",
+        "capacity": 5260,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.0533,
+        12.2832
+       ]
+      },
+      {
+       "id": 12747,
+       "name": "Budissa Bautzen",
+       "founded": null,
+       "venue": {
+        "name": "Stadion Müllerwiese",
+        "city": "Bautzen",
+        "capacity": 5000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.1738,
+        14.42
+       ]
+      },
+      {
+       "id": 12756,
+       "name": "Eilenburg",
+       "founded": null,
+       "venue": {
+        "name": "Ilburg-Stadion",
+        "city": "Eilenburg",
+        "capacity": 5600,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.4671,
+        12.6261
+       ]
+      },
+      {
+       "id": 12833,
+       "name": "Plauen",
+       "founded": 1903,
+       "venue": {
+        "name": "Vogtlandstadion",
+        "city": "Plauen",
+        "capacity": 12000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        50.5234,
+        12.1259
+       ]
+      },
+      {
+       "id": 12885,
+       "name": "Union Sandersdorf",
+       "founded": 1911,
+       "venue": {
+        "name": "Sport- und Freizeitzentrum Sandersdorf",
+        "city": "Sandersdorf-Brehna",
+        "capacity": 7000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.6238,
+        12.2727
+       ]
+      },
+      {
+       "id": 14548,
+       "name": "Einheit Rudolstadt",
+       "founded": 1996,
+       "venue": {
+        "name": "Stadtisches Stadion im Heinepark",
+        "city": "Rudolstadt",
+        "capacity": 4000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        50.7206,
+        11.3402
+       ]
+      },
+      {
+       "id": 14713,
+       "name": "Krieschow",
+       "founded": null,
+       "venue": {
+        "name": "Sportpark Krieschow",
+        "city": "Kolkwitz",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.749,
+        14.2449
+       ]
+      },
+      {
+       "id": 14812,
+       "name": "VfL Halle",
+       "founded": 1896,
+       "venue": {
+        "name": "HWG-Stadion am Zoo",
+        "city": "Halle (Saale)",
+        "capacity": 8200,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.51,
+        11.9689
+       ]
+      },
+      {
+       "id": 17035,
+       "name": "Einheit Wernigerode",
+       "founded": null,
+       "venue": {
+        "name": "Sportplatz Mannsbergstraße",
+        "city": "Wernigerode",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.8183,
+        10.7459
+       ]
+      },
+      {
+       "id": 17038,
+       "name": "FC Frankfurt",
+       "founded": 2012,
+       "venue": {
+        "name": "Stadion der Freundschaft",
+        "city": "Oder",
+        "capacity": 12000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        52.3325,
+        14.5562
+       ]
+      },
+      {
+       "id": 18170,
+       "name": "SC Freital",
+       "founded": null,
+       "venue": {
+        "name": "WGF-Arena Stadion des Friedens",
+        "city": "Freital",
+        "capacity": 1000,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        51.0163,
+        13.653
+       ]
+      },
+      {
+       "id": 22899,
+       "name": "Empor Glauchau",
+       "founded": null,
+       "venue": {
+        "name": "Sportpark Meeraner",
+        "city": "Glauchau",
+        "capacity": 1500,
+        "surface": "grass"
+       },
+       "matches": 30,
+       "ll": [
+        50.8274,
+        12.5241
+       ]
+      },
+      {
+       "id": 27909,
+       "name": "Dresden II",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 30
+      },
+      {
+       "id": 27910,
+       "name": "Weissenfels",
+       "founded": null,
+       "venue": {
+        "name": null,
+        "city": null,
+        "capacity": null,
+        "surface": null
+       },
+       "matches": 30
+      }
+     ],
+     "fixtures": 240
+    }
+   ]
+  }
+ ]
+}
