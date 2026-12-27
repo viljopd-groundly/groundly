@@ -1507,7 +1507,7 @@
  "Resa": "Matka",
  "Resa hit": "Matka tänne",
  "Reseplaneraren fungerar inte i den här vyn.": "Matkasuunnittelija ei toimi tässä näkymässä.",
- "rest ca 4 800 km · vanligaste matchdag lördag": "matkustettu n. 4 800 km · yleisin ottelupäivä lauantai",
+ "rest ca 480 mil · vanligaste matchdag lördag": "matkustettu n. 4 800 km · yleisin ottelupäivä lauantai",
  "Rest totalt": "Matkustettu yhteensä",
  "Restid": "Matka-aika",
  "Restid mellan arenorna": "Matka-aika stadionien välillä",
@@ -2793,7 +2793,7 @@
  "1 match inom {1}": "1 ottelu {1} säteellä",
  "1 match inom {1} {2}": "1 ottelu {1} {2} säteellä",
  "Officiell sida": "Virallinen sivu",
- "Sök lag, stad eller serie": "Hae otteluita",
+ "Lag, stad eller serie": "Joukkue, kaupunki tai sarja",
  "Sök land, klubb eller arena": "Hae maa, seura tai stadion",
  "Ny design": "Uusi ulkoasu",
  "Knapparna Hotell, Resa, Arenaturer och Saker att göra går till Booking.com, Omio och GetYourGuide. En del av dem är annonslänkar: bokar du via dem kan Groundly få provision, utan att det kostar dig något extra. När du lämnar appen gäller deras villkor och integritetspolicy. Biljetter köper du alltid hos klubben.": "Painikkeet Hotelli, Matka, Stadionkierrokset ja Tekemistä vievät Booking.comiin, Omioon ja GetYourGuideen. Osa niistä on mainoslinkkejä: jos varaat niiden kautta, Groundly voi saada palkkion ilman lisäkustannuksia sinulle. Kun poistut sovelluksesta, niiden ehdot ja tietosuojakäytännöt ovat voimassa. Liput ostetaan aina seuralta.",
@@ -3245,7 +3245,7 @@
  "Kinshasa": "Kinshasa",
  "Bangkok": "Bangkok",
  "Sanaa": "Sanaa",
- "Sök klubb, arena eller stad": "Hae seuraa, stadionia, kaupunkia",
+ "Klubb, arena eller stad": "Seura, stadion tai kaupunki",
  "Alla dagens matcher är spelade.": "Kaikki tämän päivän ottelut on pelattu.",
  "Öppna alla": "Avaa kaikki",
  "Stäng alla": "Sulje kaikki",
@@ -3694,5 +3694,7 @@
  "Tre Fiori mot Virtus, som slogs om guldet in i det sista säsongen 2025/26. Virtus var regerande mästare och Tre Fiori tog sin nionde titel. Matcherna spelas på några få planer i det lilla landet. En kuriosa för den som vill bocka av ännu ett land.": "Tre Fiori vastaan Virtus, jotka taistelivat mestaruudesta viimeiseen asti kaudella 2025/26. Virtus oli hallitseva mestari ja Tre Fiori voitti yhdeksännen mestaruutensa. Otteluita pelataan muutamalla kentällä pienessä maassa. Kuriositeetti sille, joka haluaa ruksata vielä yhden maan.",
  "Victoria Stadium vid flygplatsens landningsbana, med Gibraltarklippan i bakgrunden, var i många år hela ligans gemensamma arena. Den revs 2025 och ska ersättas av en ny nationalarena. Under tiden spelas ligan på Europa Sports Park.": "Lentokentän kiitoradan vieressä sijaitseva Victoria Stadium, taustallaan Gibraltarin kallio, oli monta vuotta koko liigan yhteinen stadion. Se purettiin 2025, ja tilalle tulee uusi kansallisstadion. Sillä välin liigaa pelataan Europa Sports Parkissa.",
  "Zimbru från huvudstaden mot Sheriff från utbrytarregionen Transnistrien. Laddat både sportsligt och politiskt. UD avråder från resor till Transnistrien, så matcherna i Chișinău är det säkra valet.": "Pääkaupungin Zimbru vastaan irtautuneen Transnistrian alueen Sheriff. Latautunut sekä urheilullisesti että poliittisesti. Monet maat kehottavat välttämään matkustamista Transnistriaan, joten Chișinăun ottelut ovat turvallinen valinta.",
- "Östers IF från Växjö mot Kalmar FF, två av landskapets stora klubbar. Lagen spelar just nu i olika serier.": "Östers IF Växjöstä vastaan Kalmar FF, maakunnan kaksi suurta seuraa. Joukkueet pelaavat tällä hetkellä eri sarjoissa."
+ "Östers IF från Växjö mot Kalmar FF, två av landskapets stora klubbar. Lagen spelar just nu i olika serier.": "Östers IF Växjöstä vastaan Kalmar FF, maakunnan kaksi suurta seuraa. Joukkueet pelaavat tällä hetkellä eri sarjoissa.",
+ "Säsongen {0} har inte börjat än.": "Kausi {0} ei ole vielä alkanut.",
+ "Se sluttabellen {0}": "Katso lopputaulukko {0}"
 }

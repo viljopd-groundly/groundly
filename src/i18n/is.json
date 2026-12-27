@@ -1507,7 +1507,7 @@
  "Resa": "Ferð",
  "Resa hit": "Ferðast hingað",
  "Reseplaneraren fungerar inte i den här vyn.": "Ferðaskipuleggjarinn virkar ekki í þessari sýn.",
- "rest ca 4 800 km · vanligaste matchdag lördag": "ferðast u.þ.b. 4.800 km · algengasti leikdagur laugardagur",
+ "rest ca 480 mil · vanligaste matchdag lördag": "ferðast u.þ.b. 4.800 km · algengasti leikdagur laugardagur",
  "Rest totalt": "Ferðast alls",
  "Restid": "Ferðatími",
  "Restid mellan arenorna": "Ferðatími milli vallanna",
@@ -2793,7 +2793,7 @@
  "1 match inom {1}": "1 leikur innan {1}",
  "1 match inom {1} {2}": "1 leikur innan {1} {2}",
  "Officiell sida": "Opinber síða",
- "Sök lag, stad eller serie": "Leita að liði, borg eða deild",
+ "Lag, stad eller serie": "Lið, borg eða deild",
  "Sök land, klubb eller arena": "Leita að landi, félagi, velli",
  "Ny design": "Ný hönnun",
  "Knapparna Hotell, Resa, Arenaturer och Saker att göra går till Booking.com, Omio och GetYourGuide. En del av dem är annonslänkar: bokar du via dem kan Groundly få provision, utan att det kostar dig något extra. När du lämnar appen gäller deras villkor och integritetspolicy. Biljetter köper du alltid hos klubben.": "Hnapparnir Hótel, Ferð, Vallarferðir og Afþreying vísa á Booking.com, Omio og GetYourGuide. Sumir þeirra eru auglýsingatenglar: ef þú bókar í gegnum þá getur Groundly fengið þóknun án aukakostnaðar fyrir þig. Þegar þú ferð úr appinu gilda skilmálar þeirra og persónuverndarstefna. Miða kaupir þú alltaf hjá félaginu.",
@@ -3245,7 +3245,7 @@
  "Kinshasa": "Kinsasa",
  "Bangkok": "Bangkok",
  "Sanaa": "Sanaa",
- "Sök klubb, arena eller stad": "Leita að félagi, velli eða bæ",
+ "Klubb, arena eller stad": "Félag, völlur eða borg",
  "Alla dagens matcher är spelade.": "Allir leikir dagsins hafa verið spilaðir.",
  "Öppna alla": "Opna allt",
  "Stäng alla": "Loka öllu",
@@ -3887,5 +3887,7 @@
  "Tre Fiori mot Virtus, som slogs om guldet in i det sista säsongen 2025/26. Virtus var regerande mästare och Tre Fiori tog sin nionde titel. Matcherna spelas på några få planer i det lilla landet. En kuriosa för den som vill bocka av ännu ett land.": "Tre Fiori gegn Virtus, sem börðust um titilinn fram á síðasta dag tímabilsins 2025/26. Virtus var ríkjandi meistari og Tre Fiori vann sinn níunda titil. Leikirnir fara fram á fáeinum völlum í smáríkinu. Forvitnilegt fyrir þá sem vilja haka við enn eitt landið.",
  "Victoria Stadium vid flygplatsens landningsbana, med Gibraltarklippan i bakgrunden, var i många år hela ligans gemensamma arena. Den revs 2025 och ska ersättas av en ny nationalarena. Under tiden spelas ligan på Europa Sports Park.": "Victoria Stadium við flugbraut flugvallarins, með Gíbraltarklettinn í bakgrunni, var í mörg ár sameiginlegur völlur allrar deildarinnar. Hann var rifinn 2025 og nýr þjóðarleikvangur á að koma í staðinn. Á meðan er deildin leikin á Europa Sports Park.",
  "Zimbru från huvudstaden mot Sheriff från utbrytarregionen Transnistrien. Laddat både sportsligt och politiskt. UD avråder från resor till Transnistrien, så matcherna i Chișinău är det säkra valet.": "Zimbru úr höfuðborginni gegn Sheriff frá aðskilnaðarhéraðinu Transnistríu. Spenna bæði á vellinum og í stjórnmálunum. Mörg ríki ráða frá ferðum til Transnistríu, svo leikirnir í Chișinău eru öruggi kosturinn.",
- "Östers IF från Växjö mot Kalmar FF, två av landskapets stora klubbar. Lagen spelar just nu i olika serier.": "Östers IF frá Växjö gegn Kalmar FF, tvö af stóru félögum héraðsins. Liðin spila nú í ólíkum deildum."
+ "Östers IF från Växjö mot Kalmar FF, två av landskapets stora klubbar. Lagen spelar just nu i olika serier.": "Östers IF frá Växjö gegn Kalmar FF, tvö af stóru félögum héraðsins. Liðin spila nú í ólíkum deildum.",
+ "Säsongen {0} har inte börjat än.": "Tímabilið {0} er ekki hafið enn.",
+ "Se sluttabellen {0}": "Sjá lokastöðuna {0}"
 }

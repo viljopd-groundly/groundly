@@ -166,7 +166,16 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
   const teamMap=Object.assign({},WOMEN.teams,EXTRA.teams);// API-lag-id -> vårt id
   // klubbmärkenas API-id (tools/logo_ids.json, vårt id -> API-id) känner också igen lag vars API-namn skiljer sig (Kooteepee = KTP, AB Copenhagen = AB)
   try{const LI=JSON.parse(fs.readFileSync(path.join(TOOLS,"logo_ids.json"),"utf8"));for(const[ours,aid]of Object.entries(LI))if(+aid>0&&!(aid in teamMap))teamMap[aid]=ours;}catch(e){}
-  const tid=(t,country)=>{if(!t)return null;if(t.id in teamMap)return teamMap[t.id];if(/\sW$/.test(t.name||"")){teamMap[t.id]=null;return null;}const c=findAny(t.name,country);teamMap[t.id]=c?c[0]:null;return teamMap[t.id];};
+  // Namnträff när lagets id är okänt: har klubben vi träffade redan ett känt API-id är det en annan klubb med ett liknande namn
+  // (South Liverpool är inte Liverpool, Croatia Malmö är inte Malmö FF). Undantag: klubbens egen serie när ingen med det kända
+  // id:t är med, då är det vårt id som är gammalt. CUR = serien som läses just nu: {l: serienamn, ids: lagens id}
+  const KNOWN={};for(const[a,o]of Object.entries(teamMap))if(o)(KNOWN[o]=KNOWN[o]||new Set()).add(String(a));
+  const LNOW={};try{for(const r of require(path.join(TOOLS,"..","src","clubs.js")))LNOW[r[0]]=r[6];}catch(e){}// klubbens serie just nu
+  let CUR={l:new Set(),ids:new Set()};const setCur=(l,teams)=>{CUR={l:new Set(l),ids:new Set(teams.filter(Boolean).map(t=>String(t.id)))};};
+  const byName=(t,country)=>{const c=findAny(t.name,country);if(!c)return null;const k=KNOWN[c[0]];if(!(+t.id>0)||!k||k.has(String(t.id)))return c;
+    if(CUR.l.has(LNOW[c[0]]||c[6])&&![...k].some(a=>CUR.ids.has(a))){(apiStat.nyttLagId=apiStat.nyttLagId||{})[`${t.name} (${t.id})`]=`${c[1]} (${[...k].join(", ")})`;return c;}
+    (apiStat.annanKlubb=apiStat.annanKlubb||{})[`${t.name} (${t.id})`]=c[1];return undefined;};
+  const tid=(t,country)=>{if(!t)return null;if(t.id in teamMap)return teamMap[t.id];if(/\sW$/.test(t.name||"")){teamMap[t.id]=null;return null;}const c=byName(t,country);if(c===undefined)return null;teamMap[t.id]=c?c[0]:null;return teamMap[t.id];};
   const unmatched={};
   try{
     // 0) vilken plan har kontot (visas i sammanfattningen, aldrig nyckeln)
@@ -185,7 +194,7 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
         const got=[];for(let yr=a;yr<=(b||a);yr++){const sy=(lg[key].seasons||[]).find(z=>+z[0]===yr);const cr=sy?String(sy[1]||"").slice(0,4)!==String(sy[2]||"").slice(0,4):cross;// t.ex. Japan bytte från kalenderår till höst–vår
           const SKb=cr?`${yr}-${String((yr+1)%100).padStart(2,"0")}`:String(yr);const f=path.join(OUT,"archive",code,SKb+".json");if(!force&&fs.existsSync(f)){got.push(SKb+" fanns");continue;}
           let fx;try{fx=get(`fixtures?league=${lg[key].id}&season=${yr}&timezone=UTC`);}catch(e){got.push(yr+" fel");continue;}if(!fx.length){got.push(yr+" tom");continue;}
-          const teams=[],tix={};const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const c=pre?[pre]:isW||isN?null:findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};
+          const teams=[],tix={};setCur([lname],fx.flatMap(f=>[f.teams.home,f.teams.away]));const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const c=pre?[pre]:isW||isN?null:tm&&tm.id?byName(tm,country)||null:findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};
           const arc=[];for(const x of fx){const st=x.fixture.status&&x.fixture.status.short;if(["PST","CANC","ABD","AWD","WO"].includes(st))continue;const fin=["FT","AET","PEN"].includes(st);const d=x.fixture.date;
             const pen=x.score&&x.score.penalty&&x.score.penalty.home!=null?`${x.score.penalty.home}-${x.score.penalty.away}`:"";
             arc.push([T(x.teams.home.name,x.teams.home),T(x.teams.away.name,x.teams.away),d.slice(0,10),/T00:00:00/.test(d)?"":d.slice(11,16),fin?x.goals.home:null,fin?x.goals.away:null,pen,tier==="CUP"?(x.league.round||""):""]);}
@@ -206,9 +215,10 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
     for(const[lname,country,ac,tier,code,re,isW,isN,split] of API){const names=new Set([lname,...Object.values(split||{})]);const key=Object.keys(lg).find(k=>k.startsWith(ac+"|")&&re.test(k.split("|")[1]));if(!key){apiStat[lname]="saknas i API";continue;}
       const L=lg[key];let fx;try{fx=get(`fixtures?league=${L.id}&season=${L.season}&timezone=UTC`);}catch(e){apiStat[lname]=String(e.message).slice(0,120);continue;}
       if(!fx.length){apiStat[lname]=0;continue;}
+      setCur(names,fx.flatMap(f=>[f.teams.home,f.teams.away]));
       {const o=require(path.join(TOOLS,"openliga.js")).fix(code,L.season,fx,t=>tid(t,country),nm=>(find(nm,country)||[])[0]);if(o)(apiStat.openliga=apiStat.openliga||{})[lname]=o;}
       for(let i=rows.length-1;i>=0;i--)if(names.has(rows[i][5]))rows.splice(i,1);// API ersätter openfootball för samma serie
-      const teams=[],tix={};const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const wid=pre||(isN==="w"?natFindW(nm):isW?tid(tm,country):isN?natFind(nm):null);if(isN&&wid&&tm&&+tm.id>0)NATIDS[tm.id]=wid;const c=pre||isW||isN?(wid?[wid]:null):findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};const arc=[],tail=[];let n=0;const have=new Set();
+      const teams=[],tix={};const T=(nm,tm)=>{if(nm in tix)return tix[nm];const pre=tm&&teamMap[tm.id];const wid=pre||(isN==="w"?natFindW(nm):isW?tid(tm,country):isN?natFind(nm):null);if(isN&&wid&&tm&&+tm.id>0)NATIDS[tm.id]=wid;const c=pre||isW||isN?(wid?[wid]:null):tm&&tm.id?byName(tm,country)||null:findAny(nm,country);tix[nm]=teams.length;teams.push(c?[nm,c[0]]:[nm]);return tix[nm];};const arc=[],tail=[];let n=0;const have=new Set();
       // uppskjutna, inställda och avbrutna matcher sparas i spelschemat (arkivet) med status på plats 9 men visas inte i Matcher;
       // seriens omgång ("Regular Season - 16") sparas på plats 8 så att spelschemat grupperar rätt även när matcher flyttas
       for(const f of fx){const st=f.fixture.status&&f.fixture.status.short;if(["AWD","WO"].includes(st))continue;const stx=["PST","CANC","ABD"].includes(st)?st:"";
@@ -227,9 +237,12 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
       const y0=String(L.start||"").slice(0,4)||String(L.season),y1=String(L.end||"").slice(0,4)||y0;const SK=y0===y1?y0:`${y0}-${String((+y0+1)%100).padStart(2,"0")}`;
       fs.mkdirSync(path.join(OUT,"archive",code),{recursive:true});
       fs.writeFileSync(path.join(OUT,"archive",code,SK+".json"),JSON.stringify({l:lname,s:SK.replace("-","/"),c:country==="*"?"Europa":country,tier,t:teams,m:arc}));
+      // källan flyttar ofta fram säsongens slutdatum, så samma säsong kan först ha hetat "2026" och sedan "2026-27": ta bort den korta kopian
+      if(SK!==y0){const f=path.join(OUT,"archive",code,y0+".json");try{if(fs.existsSync(f)){const o=JSON.parse(fs.readFileSync(f,"utf8"));const B=new Set(arc.map(m=>teams[m[0]][0]+"|"+teams[m[1]][0]));
+        const g=o.m.filter(m=>m[2]>=String(L.start||"")&&B.has(o.t[m[0]][0]+"|"+o.t[m[1]][0])).length;if(o.m.length&&g>=o.m.length*0.6){fs.unlinkSync(f);(apiStat.dubblaSäsonger=apiStat.dubblaSäsonger||[]).push(code+"/"+y0);}}}catch(e){}}
       stat[lname]=n;apiStat[lname]=n;if(!isN)done.push([lname,L.id,L.season,country,tier,L.cov,split]);}
     // 3) officiella tabeller
-    for(const[lname,lid,season,country,tier,,split] of done){if(tier==="CUP")continue;try{const r=get(`standings?league=${lid}&season=${season}`);const groups=(r[0]&&r[0].league&&r[0].league.standings)||[];
+    for(const[lname,lid,season,country,tier,,split] of done){if(tier==="CUP")continue;try{const r=get(`standings?league=${lid}&season=${season}`);const groups=(r[0]&&r[0].league&&r[0].league.standings)||[];setCur([lname,...Object.values(split||{})],groups.flat().map(x=>x.team));
       // gruppserie: varje grupp blir en egen tabell under gruppens serienamn (behåller även den gemensamma)
       if(split)groups.forEach(g=>{const cnt={};g.forEach(x=>{const n=split[tid(x.team,country)];if(n)cnt[n]=(cnt[n]||0)+1;});const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(best)extra.standings[best[0]]={season,groups:[{name:best[0],rows:g.map(x=>[tid(x.team,country),x.team.name,x.rank,x.all.played,x.all.win,x.all.draw,x.all.lose,x.all.goals.for,x.all.goals.against,x.points,x.form||"",x.description||""])}]};});
       extra.standings[lname]={season,groups:groups.map(g=>({name:(g[0]&&g[0].group)||"",rows:g.map(x=>[tid(x.team,country),x.team.name,x.rank,x.all.played,x.all.win,x.all.draw,x.all.lose,x.all.goals.for,x.all.goals.against,x.points,x.form||"",x.description||""])}))};}catch(e){apiStat["tabell "+lname]=String(e.message).slice(0,80);}}

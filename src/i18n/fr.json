@@ -1507,7 +1507,7 @@
  "Resa": "Voyage",
  "Resa hit": "Venir ici",
  "Reseplaneraren fungerar inte i den här vyn.": "Le planificateur de voyage ne fonctionne pas dans cette vue.",
- "rest ca 4 800 km · vanligaste matchdag lördag": "environ 4 800 km parcourus · jour de match le plus fréquent : samedi",
+ "rest ca 480 mil · vanligaste matchdag lördag": "environ 4 800 km parcourus · jour de match le plus fréquent : samedi",
  "Rest totalt": "Total parcouru",
  "Restid": "Temps de trajet",
  "Restid mellan arenorna": "Temps de trajet entre les stades",
@@ -2793,7 +2793,7 @@
  "1 match inom {1}": "1 match à moins de {1}",
  "1 match inom {1} {2}": "1 match à moins de {1} {2}",
  "Officiell sida": "Site officiel",
- "Sök lag, stad eller serie": "Équipe, ville ou ligue",
+ "Lag, stad eller serie": "Équipe, ville ou ligue",
  "Sök land, klubb eller arena": "Pays, club ou stade",
  "Ny design": "Nouveau design",
  "Knapparna Hotell, Resa, Arenaturer och Saker att göra går till Booking.com, Omio och GetYourGuide. En del av dem är annonslänkar: bokar du via dem kan Groundly få provision, utan att det kostar dig något extra. När du lämnar appen gäller deras villkor och integritetspolicy. Biljetter köper du alltid hos klubben.": "Les boutons Hôtel, Voyage, Visites de stade et À faire mènent à Booking.com, Omio et GetYourGuide. Certains sont des liens affiliés : si tu réserves par leur biais, Groundly peut toucher une commission sans surcoût pour toi. Dès que tu quittes l'appli, leurs conditions et politiques de confidentialité s'appliquent. Les billets s'achètent toujours auprès du club.",
@@ -3245,7 +3245,7 @@
  "Kinshasa": "Kinshasa",
  "Bangkok": "Bangkok",
  "Sanaa": "Sanaa",
- "Sök klubb, arena eller stad": "Chercher club, stade ou ville",
+ "Klubb, arena eller stad": "Club, stade ou ville",
  "Alla dagens matcher är spelade.": "Tous les matchs du jour ont été joués.",
  "Öppna alla": "Tout déplier",
  "Stäng alla": "Tout replier",
@@ -3696,5 +3696,7 @@
  "Tre Fiori mot Virtus, som slogs om guldet in i det sista säsongen 2025/26. Virtus var regerande mästare och Tre Fiori tog sin nionde titel. Matcherna spelas på några få planer i det lilla landet. En kuriosa för den som vill bocka av ännu ett land.": "Tre Fiori contre Virtus, qui se sont disputé le titre jusqu'au bout de la saison 2025/26. Virtus était le champion en titre et Tre Fiori a décroché son neuvième titre. Les matchs se jouent sur quelques terrains dans ce petit pays. Une curiosité pour qui veut cocher un pays de plus.",
  "Victoria Stadium vid flygplatsens landningsbana, med Gibraltarklippan i bakgrunden, var i många år hela ligans gemensamma arena. Den revs 2025 och ska ersättas av en ny nationalarena. Under tiden spelas ligan på Europa Sports Park.": "Le Victoria Stadium, au bord de la piste de l'aéroport avec le rocher de Gibraltar en arrière-plan, a été pendant des années le stade commun de tout le championnat. Il a été démoli en 2025 et sera remplacé par un nouveau stade national. En attendant, le championnat se joue à l'Europa Sports Park.",
  "Zimbru från huvudstaden mot Sheriff från utbrytarregionen Transnistrien. Laddat både sportsligt och politiskt. UD avråder från resor till Transnistrien, så matcherna i Chișinău är det säkra valet.": "Le Zimbru de la capitale contre le Sheriff de la région séparatiste de Transnistrie. Tendu sur le plan sportif comme politique. De nombreux gouvernements déconseillent de se rendre en Transnistrie : les matchs à Chișinău sont donc le choix sûr.",
- "Östers IF från Växjö mot Kalmar FF, två av landskapets stora klubbar. Lagen spelar just nu i olika serier.": "L'Östers IF de Växjö contre le Kalmar FF, deux des grands clubs de la province. Les deux équipes jouent actuellement dans des divisions différentes."
+ "Östers IF från Växjö mot Kalmar FF, två av landskapets stora klubbar. Lagen spelar just nu i olika serier.": "L'Östers IF de Växjö contre le Kalmar FF, deux des grands clubs de la province. Les deux équipes jouent actuellement dans des divisions différentes.",
+ "Säsongen {0} har inte börjat än.": "La saison {0} n'a pas encore commencé.",
+ "Se sluttabellen {0}": "Voir le classement final {0}"
 }

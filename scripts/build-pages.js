@@ -26,8 +26,8 @@ const KOFIX = require("../src/kofix.js"), PREL = require("../src/prel.js"), allR
 const isPrel = PREL.prelim(allRows, PREL.together(allRows));
 // r[7] = källans datum (matchens id i appen), r[8] = preliminär tid
 const fixRow = r => { const k = r[2] && KOFIX[`${r[0]}|${r[1]}|${r[2]}`], q = r.slice(0, 7); q[7] = r[3]; q[8] = !k && isPrel(r); if (k) { q[2] = k; q[3] = k.slice(0, 10); } return q; };
-const fx = ((read("fixtures-next.json") || {}).rows || []).map(fixRow);
-const past = (read("fixtures-past.json") || {}).rows || [];
+// hela schemat, inte bara fixtures-next.json (45 dagar): i vinteruppehållet ligger nästa match längre fram än så
+const fx = allRows.map(fixRow), past = allRows;
 const ST = (read("standings.json") || {}).leagues || {};
 const now = Date.now();
 const upcoming = fx.filter(r => r[2] ? Date.parse(r[2]) > now - 2 * 36e5 : r[3] >= new Date().toISOString().slice(0, 10)).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3])));
@@ -35,6 +35,31 @@ const played = past.filter(r => r[4]).sort((a, b) => String(b[2] || b[3]).locale
 const byTeam = {}, lastByTeam = {};
 for (const r of upcoming) for (const id of [r[0], r[1]]) if (C[id]) (byTeam[id] = byTeam[id] || []).push(r);
 for (const r of played) for (const id of [r[0], r[1]]) if (C[id]) { const a = (lastByTeam[id] = lastByTeam[id] || []); if (a.length < 5) a.push(r); }
+// ---------- förra säsongen (arkivet) ----------
+// Har den nya säsongen inte börjat visar klubb- och seriesidorna förra säsongens sluttabell och senaste resultat.
+const AIX = (() => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "archive", "index.json"), "utf8")); } catch (e) { return []; } })();
+const ATEAMS = (() => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "archive", "teams.json"), "utf8")); } catch (e) { return {}; } })();
+const arcCache = {}, arcFile = k => k in arcCache ? arcCache[k] : (arcCache[k] = (() => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "archive", k + ".json"), "utf8")); } catch (e) { return null; } })());
+const started = l => { const s = ST[l]; return !!(s && (s.groups || []).some(g => g.rows.some(r => r[3] > 0))); };
+const codeOf = {}; for (const r of AIX) if (!(r[1] in codeOf)) codeOf[r[1]] = r[0]; // nyaste säsongen ligger först per serie
+const seasonLabel = l => { const r = AIX.find(x => x[0] === codeOf[l]), s = ST[l] && String(ST[l].season || ""); return r && s && r[2].startsWith(s) ? r[3] : s; };
+// sluttabell ur arkivets matcher (3 p för vinst). Bara raka serier där alla lag spelat lika många matcher; slutspel och uppdelade serier hoppas över
+// run = säsongen pågår men källans tabell är tom (t.ex. Zambia, Highland League): då räknas alla lag som spelat, utan krav på lika många matcher
+const finals = {}, finalTable = (k, run) => k in finals ? finals[k] : (finals[k] = (() => { const d = arcFile(k); if (!d || d.tier === "CUP") return null;
+  const ms = d.m.filter(m => m[4] != null && m[5] != null && !m[7] && !m[9]), cnt = d.t.map(() => 0); ms.forEach(m => { cnt[m[0]]++; cnt[m[1]]++; });
+  const mx = Math.max(0, ...cnt), ok = i => run ? cnt[i] > 0 : cnt[i] >= mx * .5, T = d.t.map((t, i) => ({ i, id: t[1] || null, n: t[0], s: 0, gm: 0, im: 0, p: 0 }));
+  for (const [h, a, , , gh, ga] of ms) { if (!ok(h) || !ok(a)) continue; const H = T[h], A = T[a]; H.s++; A.s++; H.gm += gh; H.im += ga; A.gm += ga; A.im += gh; if (gh > ga) H.p += 3; else if (gh < ga) A.p += 3; else { H.p++; A.p++; } }
+  const L = T.filter(x => ok(x.i) && x.s).sort((a, b) => b.p - a.p || (b.gm - b.im) - (a.gm - a.im) || b.gm - a.gm || a.n.localeCompare(b.n, "sv"));
+  if (L.length < 6 || !run && (L.some(x => x.s !== L[0].s) || L[0].s < 10)) return null;
+  return { season: d.s, l: d.l, rows: L.map((x, k) => [x.id, x.n, k + 1, x.s, 0, 0, 0, x.gm, x.im, x.p]) }; })());
+// serien senaste gången den spelades, resp. serien klubben spelade i då (HBK 2026: Allsvenskan, fast klubben nu ligger i Superettan)
+const lastSeasonOf = l => AIX.filter(x => x[0] === codeOf[l]).map(x => x[0] + "/" + x[2]).find(k => { const d = arcFile(k); return d && d.m.some(m => m[4] != null); }) || null;
+const running = l => { const r = AIX.find(x => x[0] === codeOf[l]), d = r && arcFile(r[0] + "/" + r[2]); return d && d.m.some(m => m[4] != null) && d.m.some(m => m[4] == null) ? r[0] + "/" + r[2] : null; };
+const lastSeasonFor = id => (ATEAMS[id] || []).slice(0, 8).find(k => { const d = arcFile(k); if (!d || d.tier === "CUP") return false; const i = d.t.findIndex(t => t[1] === id); return i >= 0 && d.m.filter(m => (m[0] === i || m[1] === i) && m[4] != null).length >= 10; }) || null;
+for (const c of Object.values(C)) if (c.l && ST[c.l] && !started(c.l)) { const k = lastSeasonFor(c.id), d = k && arcFile(k); if (!d) continue; const i = d.t.findIndex(t => t[1] === c.id), nm = j => d.t[j][1] && C[d.t[j][1]] ? d.t[j][1] : d.t[j][0];
+  const seen = new Set((lastByTeam[c.id] || []).map(r => [r[0], r[1], r[3]].join("|")));
+  const add = d.m.filter(m => (m[0] === i || m[1] === i) && m[4] != null && !m[9]).map(m => [nm(m[0]), nm(m[1]), null, m[2], m[4] + "–" + m[5], d.l]).filter(r => !seen.has([r[0], r[1], r[3]].join("|")));
+  lastByTeam[c.id] = [...(lastByTeam[c.id] || []), ...add].sort((a, b) => String(b[3]).localeCompare(String(a[3]))).slice(0, 5); c.lastSeason = k; }
 const logos = new Set((() => { try { return fs.readdirSync(path.join(SITE, "logos", "c")).filter(f => f.endsWith(".png")).map(f => f.slice(0, -4)); } catch (e) { return []; } })());
 // damlaget i en klubb med herrlag visar klubbens märke (samma par som i appen: namn utan dam-ord + land)
 const WL = new Set((() => { try { return require("../src/clubs_women.js").leagues.concat(require("../src/clubs_x26.js").wleagues || []); } catch (e) { return []; } })());
@@ -93,7 +118,7 @@ const X = {
   sv: { locale: "sv-SE", ha: ["Hemma", "Borta"], prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
     foot1: "– planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
     foot2: "Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund. Tyska avsparkstider delvis från OpenLigaDB (ODbL).",
-    tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
+    tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", final: "Sluttabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
     clubDesc: (c, home, hk) => `${c.n} från ${homeCity(c) || c.country}${c.s ? ` spelar på ${c.s}${arenaIn(c, v => v)}` : ""}${c.l ? ` (${c.l})` : ""}.${home ? ` Nästa hemmamatch: ${hk} mot ${(C[home[1]] || {}).n || home[1]}.` : ""} Se arenan, kommande matcher och planera din fotbollsresa.`,
     f: { country: "Land", city: "Stad", league: "Serie", arena: "Arena", cap: "Publikkapacitet", founded: "Grundad", nick: "Smeknamn" },
     planTo: n => `Planera en resa till ${n}`, cal: "Lägg till matcherna i kalendern", upcoming: "Kommande matcher", none: "Inga kommande matcher i schemat just nu.", latest: "Senaste resultat",
@@ -109,7 +134,7 @@ const X = {
   en: { locale: "en-GB", ha: ["Home", "Away"], prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
     foot1: "– plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
     foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations. German kick-off times partly from OpenLigaDB (ODbL).",
-    tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
+    tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", final: "Final table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
     clubDesc: (c, home, hk) => `${c.n} from ${tr("en", homeCity(c)) || tr("en", c.country)}${c.s ? ` play at ${c.s}${arenaIn(c, v => tr("en", v))}` : ""}${c.l ? ` (${tr("en", c.l)})` : ""}.${home ? ` Next home match: ${hk} against ${(C[home[1]] || {}).n || home[1]}.` : ""} See the stadium, upcoming fixtures and plan your football trip.`,
     f: { country: "Country", city: "City", league: "League", arena: "Stadium", cap: "Capacity", founded: "Founded", nick: "Nickname" },
     planTo: n => `Plan a trip to ${n}`, cal: "Add fixtures to your calendar", upcoming: "Upcoming fixtures", none: "No upcoming fixtures in the schedule right now.", latest: "Latest results",
@@ -161,7 +186,7 @@ const guideLine = (lang, ids, up) => { const g = ids.map(i => GUIDE[i]).find(Boo
 const out = [];
 const write = (dir, html, prio = 0.5, hidden = false) => { const d = path.join(SITE, dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), html); if (!hidden) out.push([dir + "/", prio]); };
 const COL = require("../src/colors.js"); // samma färger som appens brickor när märket saknas
-const crestImg = (id0, up, sz = 28) => { const id = crestOf(id0); return logos.has(id) ? `<img class="crest" src="${up}logos/c/${encodeURIComponent(id)}.png" width="${sz}" height="${sz}" alt="" loading="lazy">` : `<span class="crest ini" style="width:${sz}px;height:${sz}px${COL[id] ? `;background:${COL[id][0]};color:${COL[id][1]};box-shadow:inset 0 0 0 1px #0003` : ""}">${esc((C[id] ? C[id].n : "?").replace(/[^A-Za-zÅÄÖåäö0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</span>`; };
+const crestImg = (id0, up, sz = 28) => { const id = crestOf(id0); return logos.has(id) ? `<img class="crest" src="${up}logos/c/${encodeURIComponent(id)}.png" width="${sz}" height="${sz}" alt="" loading="lazy">` : `<span class="crest ini" style="width:${sz}px;height:${sz}px${COL[id] ? `;background:${COL[id][0]};color:${COL[id][1]};box-shadow:inset 0 0 0 1px #0003` : ""}">${esc((C[id] ? C[id].n : String(id0 || "?")).replace(/[^A-Za-zÅÄÖåäö0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</span>`; };
 
 for (const lang of ["sv", "en"]) {
 if (lang === "en") for (const c of Object.values(C)) { c.n0 = c.n; c.n = enClub(c.n); }
@@ -180,7 +205,11 @@ const matchList = (list, up, me) => `<ul class="ml">${list.map(r => {
 }).join("")}</ul>`;
 const resList = (list, up, me) => `<ul class="ml">${list.map(r => { const [gh, ga] = String(r[4]).split(/[–-]/).map(Number); const home = r[0] === me, opp = home ? r[1] : r[0]; const my = home ? gh : ga, th = home ? ga : gh; const res = my > th ? x.res.W : my < th ? x.res.L : x.res.D, rc = my > th ? "V" : my < th ? "F" : "O";
   return `<li><span class="when">${esc(new Date((r[3] || "") + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" }))} · ${x.ha[home ? 0 : 1]}</span><span class="who"><span class="lag">${crestImg(opp, up, 22)}${clubLink(opp, up)}</span></span><span class="res r${rc}" title="${res}">${esc(r[4])}</span></li>`; }).join("")}</ul>`;
-const table = (lname, up) => { const s = ST[lname]; if (!s || !s.groups || !s.groups.length) return ""; return s.groups.slice(0, 3).map(g => `<h2>${x.table}${s.groups.length > 1 && g.name ? " – " + esc(g.name) : ""} ${s.season ? `<small>${esc(s.season)}</small>` : ""}</h2><table class="tbl"><thead><tr><th>#</th><th class="l">${x.team}</th><th>${x.mp}</th><th>+/-</th><th>${x.pts}</th></tr></thead><tbody>${g.rows.map(r => `<tr><td>${r[2]}</td><td class="l">${C[r[0]] ? crestImg(r[0], up, 18) + clubLink(r[0], up) : esc(r[1])}</td><td>${r[3]}</td><td>${r[7] - r[8] > 0 ? "+" : ""}${r[7] - r[8]}</td><td><b>${r[9] == null ? "–" : r[9]}</b></td></tr>`).join("")}</tbody></table>`).join(""); };
+const tblHtml = (rows, up) => `<table class="tbl"><thead><tr><th>#</th><th class="l">${x.team}</th><th>${x.mp}</th><th>+/-</th><th>${x.pts}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[2]}</td><td class="l">${C[r[0]] ? crestImg(r[0], up, 18) + clubLink(r[0], up) : esc(r[1])}</td><td>${r[3]}</td><td>${r[7] - r[8] > 0 ? "+" : ""}${r[7] - r[8]}</td><td><b>${r[9] == null ? "–" : r[9]}</b></td></tr>`).join("")}</tbody></table>`;
+const table = (lname, up, last) => { const s = ST[lname];
+  if (!started(lname)) { const run = running(lname), g = run && finalTable(run, true); if (run) return g ? `<h2>${x.table} <small>${esc(g.season)}</small></h2>${tblHtml(g.rows, up)}` : "";
+    const f = last && finalTable(last); return f ? `<h2>${x.final}${f.l !== lname || last !== lastSeasonOf(lname) ? " " + esc(t(f.l)) : ""} <small>${esc(f.season)}</small></h2>${tblHtml(f.rows, up)}` : ""; }
+  return s.groups.slice(0, 3).map(g => `<h2>${x.table}${s.groups.length > 1 && g.name ? " – " + esc(g.name) : ""} ${s.season ? `<small>${esc(seasonLabel(lname))}</small>` : ""}</h2>${tblHtml(g.rows, up)}`).join(""); };
 const ctryLink = (n, up) => countries[n] ? `<a href="${up}${D.country}/${cSlug[n]}/">${esc(t(n))}</a>` : esc(t(n));
 
 // ---------- klubbsidor ----------
@@ -195,7 +224,7 @@ for (const c of Object.values(C)) {
 <p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, c.id, home)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${lang === "en" ? "en/" : ""}${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, c.id)}` : `<p class="meta">${x.none}</p>`}
 ${last.length ? `<h2>${x.latest}</h2>${resList(last, up, c.id)}` : ""}
-${c.l && ST[c.l] ? table(c.l, up) : ""}`;
+${c.l && ST[c.l] ? table(c.l, up, c.lastSeason) : ""}`;
   const ld = { "@context": "https://schema.org", "@type": "SportsTeam", name: c.n, sport: "Soccer", url: BASE + dir + "/", ...(c.f ? { foundingDate: String(c.f) } : {}), ...(logos.has(c.id) ? { logo: BASE + "logos/c/" + encodeURIComponent(c.id) + ".png" } : {}),
     ...(c.s ? { location: { "@type": "StadiumOrArena", name: c.s, address: { "@type": "PostalAddress", addressLocality: t(c.city), addressCountry: t(c.country) }, ...(c.cap ? { maximumAttendeeCapacity: c.cap } : {}) } } : {}),
     ...(c.l ? { memberOf: { "@type": "SportsOrganization", name: t(c.l) } } : {}) };
@@ -219,9 +248,10 @@ ${next.length ? `<h2>${esc(x.upcomingAt(a.s))}</h2>${matchList(next, up, null)}`
 // ---------- seriesidor ----------
 for (const L of Object.values(leagues)) {
   const dir = D.league + "/" + lSlug[L.l], alt = OD.league + "/" + SL[other].league[L.l], up = "../".repeat(dir.split("/").length), ids = new Set(L.clubs.map(c => c.id));
-  const next = upcoming.filter(r => r[5] === L.l || (ids.has(r[0]) && ids.has(r[1]))).slice(0, 12);
+  // seriens egna matcher; bara om schemat saknar dem visas andra matcher mellan seriens lag (cup, slutspel under annat namn)
+  const own = upcoming.filter(r => r[5] === L.l), next = (own.length ? own : upcoming.filter(r => ids.has(r[0]) && ids.has(r[1]))).slice(0, 12);
   const body = `<section class="hero"><div class="pin">🏆</div><div><h1>${esc(t(L.l))}</h1><p class="sub">${esc(t(L.country))}${L.t ? " · " + x.tier(L.t) : ""} · ${x.nTeams(L.clubs.length)}</p></div></section>
-${table(L.l, up)}
+${ST[L.l] ? table(L.l, up, lastSeasonOf(L.l)) : ""}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, null)}` : ""}
 <h2>${x.teams}</h2><ul class="clubs">${L.clubs.slice().sort((a, b) => a.n.localeCompare(b.n, "sv")).map(c => `<li>${crestImg(c.id, up, 24)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(homeCity(c)) || "")}</span></li>`).join("")}</ul>`;
   write(dir, page(lang, dir, alt, x.leagueTitle(t(L.l)), x.leagueDesc(L, L.clubs.length, !!ST[L.l]), body, { crumbs: [[t(L.country), countries[L.country] ? `${D.country}/${cSlug[L.country]}/` : ""], [t(L.l)]] }), (L.t === 1 ? 0.8 : 0.6) - (lang === "en" ? 0.1 : 0));
