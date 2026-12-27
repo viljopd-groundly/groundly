@@ -1,6 +1,6 @@
 // Bygger reseguiderna (src/guides.js). Får hjälpfunktionerna från build-pages.js så att matcher, länkar och märken blir likadana.
 const fs = require("fs"), path = require("path");
-module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crestImg, fmtKoL, tr, page, write, ST, tzFor }) => {
+module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crestImg, fmtKoL, tr, enClub, page, write, ST, tzFor }) => {
   const G0 = require(path.join(ROOT, "src", "guides.js")), EN = require(path.join(ROOT, "src", "guides_en.js"));
   // texterna runt guiderna; en guide utan engelsk text byggs bara på svenska
   const TXT = {
@@ -20,6 +20,7 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crest
   const webOf = id => { const w = WEB[id] || WEB[WPAR[id]]; return w ? (/^https?:/.test(w) ? w : "https://" + w) : null; };
   const enOf = g => { const e = EN[g.slug]; return e ? { ...g, name: null, smallIntro: null, extra: null, after: null, quote: null, ...e, arenas: g.arenas.map((a, i) => ({ ...a, ...e.arenas[i] })) } : null; };
   for (const lang of ["sv", "en"]) {
+  if (lang === "en") for (const c of Object.values(C)) { c.n0 = c.n; c.n = enClub(c.n); } // FC Copenhagen, Malmö FF (women)
   const L = TXT[lang], G = lang === "en" ? G0.map(enOf).filter(Boolean) : G0;
   const fmtKo = r => { if (!r[2]) return fmtKoL(r, lang); const d = new Date(r[2]), z = { timeZone: tzFor(r[0]) }; return d.toLocaleDateString(L.loc, { weekday: "short", day: "numeric", month: "short", ...z }) + " " + d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit", ...z }); }, // arenans lokala tid
      lq = lang === "en" ? "&lang=en" : "";
@@ -98,6 +99,7 @@ addEventListener("pageshow",function(e){if(e.persisted)document.querySelectorAll
   const slugL = l => tr(lang, l).toLowerCase().normalize("NFD").replace(/[^a-z]+/g, ""), lands = [...new Set(live.map(g => g.country))].sort((a, b) => tr(lang, a).localeCompare(tr(lang, b), lang));
   if (live.length) write(L.base, page(lang, L.base, TXT[lang === "sv" ? "en" : "sv"].base, L.allT, L.allD, `<h1>${L.allH}</h1><p class="sub">${L.allS}</p>${lands.length > 1 ? `<nav class="gn">${lands.map(l => `<a href="#${slugL(l)}">${esc(tr(lang, l))}</a>`).join("")}</nav>` : ""}${lands.map(l => `<h2 class="gland" id="${slugL(l)}">${esc(tr(lang, l))}</h2><ul class="gc">${live.filter(g => g.country === l).map(g => `<li><a href="${g.slug}/"><img src="${g.slug}/bild.svg" width="1080" height="830" alt=""><b>${esc(cn(g))}</b><span>${esc(g.lead)}</span></a></li>`).join("")}</ul>`).join("")}`, { cls: "guide" }), 0.8);
   }
+  for (const c of Object.values(C)) c.n = c.n0;
   // stil (egen fil, så att klubbsidornas stil inte växer)
   fs.writeFileSync(path.join(SITE, "p", "guide.css"), `.guide main{max-width:1000px}.guide h1{margin:14px 0 6px}.guide .sub{margin:0}.guide h2{font:800 34px/1.1 BS,sans-serif;text-transform:none;margin:52px 0 8px}.guide h3{font:700 19px/1.3 PS,sans-serif;margin:0 0 12px}.guide main p{line-height:1.6}
 .gh{background:#01381f;color:#e8edf5;border-radius:20px;overflow:hidden;display:grid;align-items:end}.gt{padding:26px 22px 8px}.gt p{margin:0}.gt>p:first-child{color:#f39015;font-weight:700}.gh h1{font-size:clamp(76px,23vw,150px);line-height:.95;margin:4px 0 12px}.gh h1.lg{font-size:clamp(62px,19vw,150px)}.gh h1 small{display:block;font-size:.34em;line-height:1.15;font-weight:700;color:#cfe5d6}.gt .gl{font-size:18px;max-width:34em}.sil{display:block;width:100%;height:auto;overflow:visible}.guide footer{max-width:1000px}

@@ -17,8 +17,15 @@ const TEST = process.env.PUSH_TEST === "1";
 const PROJECT = SA.project_id;
 const ROOT = path.resolve(__dirname, "..");
 const LOC = { sv: "sv-SE", nb: "nb-NO", da: "da-DK", fi: "fi-FI", is: "is-IS", de: "de-DE", en: "en-GB", es: "es-ES", fr: "fr-FR", it: "it-IT", nl: "nl-NL", pl: "pl-PL", pt: "pt-BR" };
+// namn som sätts in får rätt form, samma som i appen: d'Alicante (franska), ad Amsterdam (italienska), e Italia (spanska)
+const FOG = { fr: [/\b([Dd]|[Qq]u)e \{(\d)\}/g, /^([aeiouàâäáãåæéèêëîïíôöóøœùûü]|y[^aeiouy])/i, p => p + "'"], it: [/\b([Aa]) \{(\d)\}/g, /^[aàáâäåæ]/i, p => p + "d "], es: [/\b(y) \{(\d)\}/g, /^(í|h?i(?!e))/i, () => "e "] };
 const I18N = {}; const tr = (lang, s, v) => { if (!(lang in I18N)) { try { I18N[lang] = lang === "sv" ? {} : JSON.parse(fs.readFileSync(path.join(ROOT, "src", "i18n", lang + ".json"), "utf8")); } catch (e) { I18N[lang] = {}; } }
-  const r = I18N[lang][s] || s; return v ? r.replace(/\{(\d)\}/g, (m, k) => v[k] != null ? v[k] : m) : r; };
+  let r = I18N[lang][s] || s;
+  if (r !== s && r.includes("|")) r = r.replace(/\{(\d)\|([^{}]*)\}/g, (m, k, f) => plForm(lang, v ? v[k] : null, f.split("|")));
+  if (v && FOG[lang]) { const [re, vo, to] = FOG[lang]; r = r.replace(re, (m, p, k) => vo.test(String(v[k] == null ? "" : v[k])) ? to(p) + "{" + k + "}" : m); }
+  return v ? r.replace(/\{(\d)\}/g, (m, k) => v[k] != null ? v[k] : m) : r; };
+// flertal i översättningen: {0|ett|flera} eller {0|ett|få|många} (polska), samma som i appen
+const plForm = (lang, n, f) => { const x = parseInt(String(n == null ? 9 : n).replace(/\D/g, ""), 10) || 0; let c = x === 1 ? "one" : "other"; try { c = new Intl.PluralRules(LOC[lang] || "sv-SE").select(x); } catch (e) {} return c === "one" ? f[0] : f.length > 2 && c === "few" ? f[1] : f[f.length - 1]; };
 // klubbnamn på användarens språk (samma regler som i appen, förenklat: de översatta namnen ligger i i18n-filerna)
 const clubs = {}; try { require(path.join(ROOT, "src", "clubs.js")).forEach(r => { clubs[r[0]] = r[1]; }); } catch (e) {}
 // aktuellt schema (samma fil som appen läser): hemma|borta -> [{ko, comp}]
@@ -35,12 +42,15 @@ function weekendNear(home, days, maxKm) {
   const ll = [home.lat, home.lng], out = [], seen = new Set();
   const FXR = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "site", "data", "fixtures-next.json"), "utf8")).rows || []; } catch (e) { return []; } })();
   for (const r of FXR) { if (!r[2] || !days.includes(r[3]) || r[4]) continue; const H = CLUBS[r[0]], A = CLUBS[r[1]]; if (!H || !A || !GEO[H.city]) continue; const d = km(ll, GEO[H.city]); if (d > maxKm) continue;
-    const k = r[0] + "|" + r[1] + "|" + r[3]; if (seen.has(k)) continue; seen.add(k); out.push({ ko: r[2], h: H.n, a: A.n, tier: +r[6] || 9, d }); }
+    const k = r[0] + "|" + r[1] + "|" + r[3]; if (seen.has(k)) continue; seen.add(k); out.push({ ko: r[2], hid: r[0], aid: r[1], h: H.n, a: A.n, tier: +r[6] || 9, d }); }
   for (const m of DBM) { const day = String(m.kickoff).slice(0, 10); if (!days.includes(day) || m.score || !GEO[m.city]) continue; const d = km(ll, GEO[m.city]); if (d > maxKm) continue;
-    const k = (m.home || m.homeName) + "|" + (m.away || m.awayName) + "|" + day; if (seen.has(k)) continue; seen.add(k); out.push({ ko: m.kickoff, h: m.homeName, a: m.awayName, tier: +m.tier || 9, d }); }
+    const k = (m.home || m.homeName) + "|" + (m.away || m.awayName) + "|" + day; if (seen.has(k)) continue; seen.add(k); out.push({ ko: m.kickoff, hid: m.home, aid: m.away, h: m.homeName, a: m.awayName, tier: +m.tier || 9, d }); }
   return out.sort((x, y) => x.tier - y.tier || Date.parse(x.ko) - Date.parse(y.ko));
 }
-const team = (lang, id, name) => { const n = (id && clubs[id]) || name || ""; return tr(lang, n); };
+// landslag (Tyskland → Germany) via ordboken eller språkets egna landsnamn, och "(dam)" översatt
+const REG = {}; try { const sv = new Intl.DisplayNames(["sv"], { type: "region" }); for (let i = 65; i < 91; i++) for (let j = 65; j < 91; j++) { const c = String.fromCharCode(i, j); try { const n = sv.of(c); if (n && n !== c && !REG[n]) REG[n] = c; } catch (e) {} } } catch (e) {}
+const land = (lang, n) => { const t = tr(lang, n); if (t !== n || lang === "sv" || !REG[n]) return t; try { return new Intl.DisplayNames([LOC[lang] || lang], { type: "region" }).of(REG[n]) || n; } catch (e) { return n; } };
+const team = (lang, id, name) => { const n = (id && clubs[id]) || name || ""; const t = tr(lang, n); if (t !== n || lang === "sv") return t; const m = /^(.*?)( \(dam\))?( II| U\d\d)?$/.exec(n), b = /^w?nt-/.test(id || "") || !id ? land(lang, m[1]) : m[1]; return b + (m[2] ? " " + tr(lang, "(dam)") : "") + (m[3] || ""); };
 
 async function token() {
   const now = Math.floor(Date.now() / 1000), b = o => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -123,8 +133,8 @@ const enc = x => x === null || x === undefined ? { nullValue: null } : typeof x 
           const L3 = weekendNear(P.home, [add(1), add(2), add(3)], 50);
           if (L3.length) {
             const day = d => new Intl.DateTimeFormat(LOC[lang], { weekday: "short", timeZone: tz }).format(new Date(d));
-            const list = L3.slice(0, 3).map(x => `${day(x.ko)} ${tm(x.ko)} ${x.h} – ${x.a}`).join(", ");
-            out.push({ key, title: tr(lang, "Helgens matcher nära {0}", [P.home.name]), body: L3.length === 1 ? tr(lang, "1 match i helgen: {0}.", [list]) : tr(lang, "{0} matcher i helgen, bland annat {1}.", [L3.length, list]), url: "./?go=matcher" });
+            const list = L3.slice(0, 3).map(x => `${day(x.ko)} ${tm(x.ko)} ${team(lang, x.hid, x.h)} – ${team(lang, x.aid, x.a)}`).join(", ");
+            out.push({ key, title: tr(lang, "Helgens matcher nära {0}", [tr(lang, P.home.name || "")]), body: L3.length === 1 ? tr(lang, "1 match i helgen: {0}.", [list]) : tr(lang, "{0} matcher i helgen, bland annat {1}.", [L3.length, list]), url: "./?go=matcher" });
           }
         }
       }

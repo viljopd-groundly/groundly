@@ -141,6 +141,18 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check("utloggad: alla vyer", !errs.length, errs.slice(0, 2).join(" | "));
       await ctx.close();
     }
+    // 5. Andra språk: samma quiz som på svenska, och inga svenska namn som slinker igenom ur datan
+    {
+      const sig = () => { const o = []; for (const [cat, lvl] of [["mix", "latt"], ["mix", "medel"], ["geo", "medel"], ["landslag", "svar"], ["cup_a", "medel"]]) for (let s = 1; s <= 12; s++) o.push(genQuiz(cat, lvl, 10, s * 7919).map(q => [q.club || q.key || "d", q.opts.indexOf(q.a)].join(":")).join(" ")); return o.join("|"); };
+      const A = await page(b, { user: false }), B = await page(b, { lang: "pl" }); const s1 = await A.p.evaluate(sig); await A.ctx.close(); const p = B.p;
+      check("quizet ger samma frågor på alla språk", s1.length > 500 && s1 === await p.evaluate(sig));
+      check("quizets svar är översatta", await p.evaluate(() => { for (let s = 1; s <= 30; s++) for (const q of genQuiz("geo", "medel", 10, s * 31)) if (!q.opts.includes(q.a) || q.opts.some(o => ["Tyskland", "Frankrike", "Spanien", "Köpenhamn", "Rom"].includes(o))) return false; return true; }));
+      const left = await p.evaluate(() => [...new Set(MATCHES.map(m => m.comp).filter(Boolean))].filter(c => /cupen|kval|bekern|pokalen|kamper|damer|\bdam\b/i.test(c) && lgT(c) === c));
+      check("cuper och kval är översatta", !left.length, left.slice(0, 5).join(", "));
+      check("städer och länder: söks på eget språk, sparas med appens namn", await p.evaluate(() => (GEO_N[norm("Kopenhaga")] || [])[0] === "Köpenhamn" && svOrt("Kopenhaga") === "Köpenhamn" && svLand("Niemcy") === "Tyskland" && svComp(lgT("FA-cupen")) === "FA-cupen"));
+      check("polska: inga sidfel", !B.errs.length, B.errs.slice(0, 2).join(" | "));
+      await B.ctx.close();
+    }
   } catch (e) { check("testet kraschade", false, e.message.split("\n")[0]); }
   await b.close(); srv.close();
   const bad = results.filter(r => !r.ok);

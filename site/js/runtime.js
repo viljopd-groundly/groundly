@@ -521,7 +521,7 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
     const u = getUser(); const name = await profileName(); const mod = await isAdmin();
     dlg.innerHTML = `<div class="gdlg-card"><button class="btn small x" data-gx>${$t("Stäng")}</button>
       <h2>${$t("Ditt konto")}</h2><p>${$t("Inloggad som {0}.", [esc(u.email || $t("Google- eller Apple-konto"))])}</p>
-      ${mod ? `<div class="role">${SHIELD} ${$t("Moderator – du kan dölja inlägg och matchberättelser, sköta rättelser och läsa feedback")}</div>` : ""}
+      ${mod ? `<div class="role">${SHIELD} ${$t("Moderator: du kan dölja inlägg och matchberättelser, sköta rättelser och läsa feedback")}</div>` : ""}
        ${mod ? `<div class="row"><button class="btn" data-gmod>${SHIELD} ${$t("Rättelser och feedback")}</button></div>` : ""}
       <div class="msg" aria-live="polite"></div>
       <div class="row"><button class="btn" data-gout>${$t("Logga ut")}</button></div>

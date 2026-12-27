@@ -77,22 +77,18 @@ for (const c of Object.values(C)) (countries[c.country] = countries[c.country] |
 // Sidorna byggs på svenska (roten: klubb/, arena/, serie/, land/, klubbar/) och engelska (en/club/, en/stadium/, en/league/,
 // en/country/, en/clubs/). Namn på länder, städer och serier översätts med appens engelska översättningar (src/i18n/en.json).
 // Engelska sidor visar avsparkstiden i arenans lokala tid (samma tidszoner som appen); de svenska i svensk tid som förut.
-const EN = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "src", "i18n", "en.json"), "utf8")); } catch (e) { return {}; } })();
-const TPL = fs.readFileSync(path.join(ROOT, "src", "template.html"), "utf8");
-const jsonOf = re => { try { return JSON.parse((TPL.match(re) || [])[1] || "{}"); } catch (e) { return {}; } };
-// landnamn som saknas i en.json tas fram ur landkoden, som i appen (CISO + Intl.DisplayNames)
-const CISO = jsonOf(/const CISO=(\{.*?\});/); let DN = null; try { DN = new Intl.DisplayNames(["en-GB"], { type: "region" }); } catch (e) {}
-const enName = x => EN[x] || (CISO[x] && DN ? (() => { try { return DN.of(CISO[x]); } catch (e) { return null; } })() : null);
-const tr = (lang, x) => { if (lang === "sv" || x == null || x === "") return x; const d = enName(x); if (d) return d; const m = String(x).match(/^(.*) \(([^()]+)\)$/); return m ? `${enName(m[1]) || m[1]} (${enName(m[2]) || m[2]})` : x; };
+const { EN, jsonOf, tr, enClub, trSlug } = require("./names-en.js");
 const nfL = (v, lang) => Number(v).toLocaleString(lang === "en" ? "en-GB" : "sv-SE");
 const TZC = jsonOf(/const TZ_COUNTRY=(\{.*?\});/), TZCITY = jsonOf(/const TZ_CITY=(\{.*?\});/);
 const tzFor = id => { const c = C[id]; return (c && (TZCITY[c.city] || TZC[c.country])) || "UTC"; };
 const DIR = { sv: { club: "klubb", arena: "arena", league: "serie", country: "land", all: "klubbar" }, en: { club: "en/club", arena: "en/stadium", league: "en/league", country: "en/country", all: "en/clubs" } };
 // engelska adresser för serier och länder (klubbar och arenor har samma namn på båda språken)
 const leagueSlugEn = {}, countrySlugEn = {};
-{ const u = uniq(); Object.values(leagues).sort((a, b) => (a.t || 9) - (b.t || 9)).forEach(L => { leagueSlugEn[L.l] = u(tr("en", L.l), tr("en", L.country)); }); }
-{ const u = uniq(); Object.values(countries).forEach(k => { countrySlugEn[k.n] = u(tr("en", k.n)); }); }
+{ const u = uniq(); Object.values(leagues).sort((a, b) => (a.t || 9) - (b.t || 9)).forEach(L => { leagueSlugEn[L.l] = u(trSlug(L.l), trSlug(L.country)); }); }
+{ const u = uniq(); Object.values(countries).forEach(k => { countrySlugEn[k.n] = u(trSlug(k.n)); }); }
 const SL = { sv: { league: leagueSlug, country: countrySlug }, en: { league: leagueSlugEn, country: countrySlugEn } };
+// "in the USA", "in the Netherlands"
+const the = k => /^(USA|Netherlands|United |Dominican Republic|Philippines|Gambia|Maldives|Central African|Seychelles|Bahamas|Comoros|DR Congo|US )|Islands$/.test(k) ? "the " + k : k;
 const X = {
   sv: { locale: "sv-SE", ha: ["Hemma", "Borta"], prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
     foot1: "– planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
@@ -122,8 +118,8 @@ const X = {
     seats: n => nfL(n, "en") + " seats", homeTeams: "Home teams", planHere: "Plan a trip here", upcomingAt: s => `Upcoming fixtures at ${s}`, arenaTitle: (a, p) => `${a.s}, ${p} – fixtures and travel | Groundly`,
     leagueDesc: (L, n, tb) => `${tr("en", L.l)} – ${tr("en", L.country)}${L.t ? `, ${X.en.tier(L.t)}` : ""}. ${n} teams${tb ? ", table" : ""} and upcoming fixtures. Plan your football trip with Groundly.`,
     nTeams: n => `${n} teams`, teams: "Teams", leagueTitle: l => `${l} – table, teams and fixtures | Groundly`,
-    football: k => `Football in ${k}`, nClubsLeagues: (c, l) => `${c} clubs · ${l} leagues`, leagues: "Leagues", biggest: "Biggest stadiums",
-    countryTitle: k => `Football in ${k} – leagues, clubs and stadiums | Groundly`, countryDesc: k => `All leagues, clubs and stadiums in ${k} on Groundly: tables, upcoming fixtures and directions for your football trip.`,
+    football: k => `Football in ${the(k)}`, nClubsLeagues: (c, l) => `${c} clubs · ${l} leagues`, leagues: "Leagues", biggest: "Biggest stadiums",
+    countryTitle: k => `Football in ${the(k)} – leagues, clubs and stadiums | Groundly`, countryDesc: k => `All leagues, clubs and stadiums in ${the(k)} on Groundly: tables, upcoming fixtures and directions for your football trip.`,
     allTitle: "Clubs, stadiums and leagues around the world | Groundly", allDesc: (c, a, l) => `${c} clubs and ${a} stadiums in ${l} countries – with upcoming fixtures, tables and directions.`,
     allH1: "Clubs and stadiums", allSub: (c, a, l) => `${c} clubs · ${a} stadiums · ${l} countries`, nClubs: n => n === 1 ? "1 club" : `${n} clubs` },
 };
@@ -168,6 +164,7 @@ const COL = require("../src/colors.js"); // samma färger som appens brickor nä
 const crestImg = (id0, up, sz = 28) => { const id = crestOf(id0); return logos.has(id) ? `<img class="crest" src="${up}logos/c/${encodeURIComponent(id)}.png" width="${sz}" height="${sz}" alt="" loading="lazy">` : `<span class="crest ini" style="width:${sz}px;height:${sz}px${COL[id] ? `;background:${COL[id][0]};color:${COL[id][1]};box-shadow:inset 0 0 0 1px #0003` : ""}">${esc((C[id] ? C[id].n : "?").replace(/[^A-Za-zÅÄÖåäö0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</span>`; };
 
 for (const lang of ["sv", "en"]) {
+if (lang === "en") for (const c of Object.values(C)) { c.n0 = c.n; c.n = enClub(c.n); }
 const x = X[lang], D = DIR[lang], other = lang === "sv" ? "en" : "sv", OD = DIR[other], t = v => tr(lang, v);
 const lSlug = SL[lang].league, cSlug = SL[lang].country;
 const app = (up, id) => `${up}?klubb=${encodeURIComponent(id)}${lang === "en" ? "&lang=en" : ""}`; // engelska sidor öppnar appen på engelska
@@ -192,10 +189,10 @@ for (const c of Object.values(C)) {
   const next = (byTeam[c.id] || []).slice(0, 8), home = (byTeam[c.id] || []).find(r => r[0] === c.id), last = lastByTeam[c.id] || [];
   const desc = x.clubDesc(c, home, home ? fmtKoL(home, lang) : "");
   const facts = [[x.f.country, ctryLink(c.country, up)], [x.f.city, esc(t(homeCity(c)))], [x.f.league, L ? `<a href="${up}${D.league}/${lSlug[c.l]}/">${esc(t(c.l))}</a>${c.t ? ` <span class="meta">(${x.tier(c.t)})</span>` : ""}` : esc(t(c.l) || "")],
-    [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>${esc(arenaIn(c, t))}` : esc((c.s || "") + arenaIn(c, t))], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(c.nick || "")]].filter(v => v[1]);
+    [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>${esc(arenaIn(c, t))}` : esc((c.s || "") + arenaIn(c, t))], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(lang === "en" && EN[c.nick + "|smeknamn"] || c.nick || "")]].filter(v => v[1]);
   const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([t(homeCity(c)), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
 <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-<p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, c.id, home)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
+<p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, c.id, home)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${lang === "en" ? "en/" : ""}${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, c.id)}` : `<p class="meta">${x.none}</p>`}
 ${last.length ? `<h2>${x.latest}</h2>${resList(last, up, c.id)}` : ""}
 ${c.l && ST[c.l] ? table(c.l, up) : ""}`;
@@ -254,6 +251,7 @@ for (const [old, now] of Object.entries(require(path.join(__dirname, "..", "src"
   }
 }
 }
+for (const c of Object.values(C)) c.n = c.n0; // guiderna sköter sina egna namn
 // ---------- stil, sitemap, robots ----------
 fs.mkdirSync(path.join(SITE, "p"), { recursive: true });
 fs.writeFileSync(path.join(SITE, "p", "style.css"), `@font-face{font-family:BS;src:url(../fonts/BigShoulders.woff) format("woff");font-display:swap}
@@ -286,7 +284,7 @@ footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);f
 @media(max-width:560px){.hero h1{font-size:clamp(28px,8.4vw,36px)}}@media(max-width:420px){.brand{font-size:22px;gap:8px}.hd{gap:10px}.lang{font-size:13px}.top .btn{padding:8px 12px;font-size:14px}}@media(max-width:360px){.top{padding:10px 12px;gap:8px}.brand{font-size:19px;gap:6px}.brand img{width:28px;height:28px}.hd{gap:8px}.lang{font-size:12px}.top .btn{padding:7px 10px;font-size:13px}}@media(max-width:560px){.ml li{grid-template-columns:1fr auto}.ml .when{grid-column:1/-1}.who:has(.lag){flex-direction:column;align-items:flex-start;gap:6px}.mot{display:none}.ml li:has(.mot){grid-template-columns:auto 1fr}.ml li:has(.mot) .when{grid-column:1}.ml li:has(.mot) .who{grid-area:2/1/3/3}.ml li:has(.mot) .meta{grid-area:1/2;text-align:right}}
 `);
 // ---------- reseguider ----------
-require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: allRows.map(fixRow).filter(r => r[2] ? Date.parse(r[2]) > now - 2 * 36e5 : r[3] >= new Date().toISOString().slice(0, 10)).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3]))), esc, crestImg, fmtKoL, tr, page, write, ST, tzFor });
+require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: allRows.map(fixRow).filter(r => r[2] ? Date.parse(r[2]) > now - 2 * 36e5 : r[3] >= new Date().toISOString().slice(0, 10)).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3]))), esc, crestImg, fmtKoL, tr, enClub, page, write, ST, tzFor });
 const today = new Date().toISOString().slice(0, 10);
 const urls = [["", 1.0], ...out];
 fs.writeFileSync(path.join(SITE, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(BASE + u.split("/").map(encodeURIComponent).join("/"))}</loc><lastmod>${today}</lastmod><priority>${p.toFixed(1)}</priority></url>`).join("\n")}\n</urlset>\n`);

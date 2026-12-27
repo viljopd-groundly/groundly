@@ -1,4 +1,5 @@
 // Kalenderflöden per lag: site/cal/<lag>.ics med kommande matcher (och de senaste två veckornas).
+// Samma flöde på engelska i site/cal/en/ för alla som använder appen på ett annat språk än svenska.
 // Prenumereras med webcal:// i Apple- och Outlook-kalendern eller via Google Kalender; uppdateras vid varje bygge.
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, ".."), SITE = path.join(ROOT, "site"), OUT = path.join(SITE, "cal");
@@ -18,19 +19,21 @@ const esc = s => String(s || "").replace(/\\/g, "\\\\").replace(/[,;]/g, x => "\
 const fold = l => { const o = []; let s = l; while (Buffer.byteLength(s) > 74) { let i = 74; while (Buffer.byteLength(s.slice(0, i)) > 74) i--; o.push(s.slice(0, i)); s = " " + s.slice(i); } o.push(s); return o.join("\r\n"); };
 const ut = d => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 const stamp = ut(Date.now());
-fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "en"), { recursive: true });
+const { tr, enClub } = require("./names-en.js");
 let n = 0;
-for (const [id, list] of Object.entries(by)) {
-  const c = C[id]; const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Groundly//Matcher//SV", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    `X-WR-CALNAME:${esc(c.n + " · Groundly")}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"];
+for (const en of [false, true]) for (const [id, list] of Object.entries(by)) {
+  const nm = x => en ? enClub(x) : x, t = x => en ? tr("en", x) : x;
+  const c = C[id]; const L = ["BEGIN:VCALENDAR", "VERSION:2.0", en ? "PRODID:-//Groundly//Matches//EN" : "PRODID:-//Groundly//Matcher//SV", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    `X-WR-CALNAME:${esc(nm(c.n) + " · Groundly")}`, "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"];
   for (const m of list.sort((a, b) => String(a.ko || a.date).localeCompare(String(b.ko || b.date)))) {
     const hn = (C[m.home] && C[m.home].n) || m.hn || m.home, an = (C[m.away] && C[m.away].n) || m.an || m.away;
     const venue = m.venue || (C[m.home] && C[m.home].s) || "", city = m.city || (C[m.home] && C[m.home].city) || "";
     L.push("BEGIN:VEVENT", `UID:${esc(m.id)}@groundly`, `DTSTAMP:${stamp}`);
     if (m.ko) { L.push(`DTSTART:${ut(m.ko)}`, `DTEND:${ut(Date.parse(m.ko) + 2 * 36e5)}`); }
     else { const d = String(m.date).replace(/-/g, ""); const nx = new Date(Date.parse(m.date) + 864e5).toISOString().slice(0, 10).replace(/-/g, ""); L.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${nx}`); }
-    L.push(fold(`SUMMARY:${esc(hn + " – " + an + (m.prel ? " (prel. tid)" : ""))}`), fold(`LOCATION:${esc([venue, city].filter(Boolean).join(", "))}`), fold(`DESCRIPTION:${esc((m.comp || "") + "\nGroundly: " + BASE)}`), `URL:${BASE}`, "END:VEVENT");
+    L.push(fold(`SUMMARY:${esc(nm(hn) + " – " + nm(an) + (m.prel ? en ? " (time TBC)" : " (prel. tid)" : ""))}`), fold(`LOCATION:${esc([venue, t(city)].filter(Boolean).join(", "))}`), fold(`DESCRIPTION:${esc((t(m.comp) || "") + "\nGroundly: " + BASE)}`), `URL:${BASE}`, "END:VEVENT");
   }
-  L.push("END:VCALENDAR"); fs.writeFileSync(path.join(OUT, calFile(id)), L.join("\r\n") + "\r\n"); n++;
+  L.push("END:VCALENDAR"); fs.writeFileSync(path.join(OUT, en ? "en" : "", calFile(id)), L.join("\r\n") + "\r\n"); if (!en) n++;
 }
-console.log(`site/cal: ${n} kalenderflöden`);
+console.log(`site/cal: ${n} kalenderflöden på svenska och engelska`);
