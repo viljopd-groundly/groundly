@@ -1338,6 +1338,9 @@ body{margin-top:0}
 :root.ny:not([data-look="ticket"]) .lbl{text-transform:none;letter-spacing:0;color:var(--accent);font-weight:700}
 :root.ny:not([data-look="ticket"]) .intro .kicker{text-transform:none;letter-spacing:0;font-family:var(--f-body)}
 :root.ny:not([data-look="ticket"]){--f-display:"GL Shoulders","Arial Narrow",sans-serif;--f-body:"GL Public",system-ui,sans-serif}
+/* rubriker i rutor och delrubriker: samma smala versaler som korten och klubbsidorna */
+:root .mshead h2,:root .msteams,:root h3.sec,:root .prep>h3,:root .rftitle{font-family:var(--f-display);font-weight:800;text-transform:uppercase;letter-spacing:.005em}
+:root h3.sec,:root .prep>h3{font-size:calc(18px*var(--fs))}:root .msteams .link{font-weight:800}/* matchkortet på mobil: lagen under varandra (som i guiderna), resultatet till höger */@media(max-width:560px){#msT{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}#msT>*{grid-column:1}#msT>.vs{grid-column:2;grid-row:1/3}#msT>.vs:not(:has(.num)){display:none}#msT .link{text-align:left}}h3.sec+input,h3.sec+form,h3.sec+label{margin-top:6px}
 :root.ny:not([data-look="ticket"]) .name,:root.ny:not([data-look="ticket"]) .tip h2.name,:root.ny:not([data-look="ticket"]) .wordmark,:root.ny:not([data-look="ticket"]) .intro .tagline,:root.ny:not([data-look="ticket"]) .teams.big{text-transform:uppercase;font-weight:800;letter-spacing:.005em}
 :root.ny:not([data-look="ticket"]) .tip h2.name{font-size:calc(26px*var(--fs));line-height:1.1}
 :root.ny:not([data-look="ticket"]) .intro .tagline{font-size:calc(34px*var(--fs));line-height:1.08}
