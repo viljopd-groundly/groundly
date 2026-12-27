@@ -79,7 +79,7 @@ self.addEventListener("fetch", e => {
   // egna filer och data: sparad kopia direkt + uppdatera i bakgrunden
   if (same && /\.(js|json|png|webmanifest|svg|woff2?)$/.test(url.pathname) && !url.pathname.endsWith("/sw.js")) {
     e.respondWith(fromCache(req).then(hit => {
-      const net = fetch(req).then(x => put(req, x)).catch(() => hit);
+      const net = fetch(req).catch(x => { if (hit) throw x; return new Promise(r => setTimeout(r, 600)).then(() => fetch(req)); }).then(x => put(req, x)).catch(() => hit || Response.error()); // ett nytt försök om nätet svajar
       if (hit) { e.waitUntil(net); return hit; }
       return net;
     }));
