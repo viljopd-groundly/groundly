@@ -5239,7 +5239,7 @@ function makeQ0(type,pool,cat){
   if(type==="nick"){if(!nt&&(c.c==="USA"||c.c==="Kanada"||(c.t||9)>2))return null;if(!c.nick||norm(c.nick)===norm(rawN(c))||norm(rawN(c)).includes(norm(c.nick))||/^[A-ZÅÄÖÆØÜ0-9.\- ]{2,6}$/.test(c.nick.trim()))return null;const w=pickN(pool.filter(o=>o.nick&&o.id!==c.id&&isNat(o)===nt&&norm(o.nick)!==norm(c.nick)),3);if(w.length<3)return null;
     return{lk:c.nick,la:rawN(c),q:$t("{0} kallas ”{1}”?",[who,$t(c.nick+"|smeknamn")]),a:c.n,opts:shuffle([c.n,...w.map(o=>o.n)]),ex:$t("{0} kallas {1}.",[c.n,$t(c.nick+"|smeknamn")]),club:c.id};}
   if(type==="derby"){const ds=TIPS.derbies.filter(d=>d[2].length===2&&d[2].every(id=>C[id])&&(cat!=="sverige"||C[d[2][0]].c==="Sverige"));if(ds.length<4)return null;const d=pickN(ds,1)[0];
-    const lab=x=>x[2].map(id=>C[id].n).join($t(" och "));return{lk:d[1],la:d[2].map(id=>rawN(C[id])).join(" "),q:$t("Vilka lag möts i {0}?",[$t(d[1])]),a:lab(d),opts:shuffle([lab(d),...pickN(ds.filter(v=>v!==d),3).map(lab)]),ex:String($t(d[4])).split(". ")[0].replace(/\.$/,"")+".",club:null};}
+    const lab=x=>x[2].map(id=>C[id].n).join($t(" och "));return{lk:d[1],la:d[2].map(id=>rawN(C[id])).join(" "),q:$t("Vilka lag möts i {0}?",[$t(d[1])]),a:lab(d),opts:shuffle([lab(d),...pickN(ds.filter(v=>v!==d),3).map(lab)]),ex:sent1($t(d[4]))+".",club:null};}
   if(type==="country"){if(nt)return null;const cs=uniq(Object.values(C).filter(o=>!isNat(o)&&o.c!==c.c).map(o=>o.c));if(cs.length<3)return null;
     return{tr:1,lk:c.s,q:$t("I vilket land ligger {0}?",[c.s]),a:c.c,opts:shuffle([c.c,...pickN(cs,3)]),ex:$t("{0} ligger i {1}, {2}, och är hemmaarena för {3}.",[c.s,cityLbl(c),$t(c.c),c.n]),club:c.id};}
   if(type==="arenacity"){if(nt)return null;const cities=uniq(pool.filter(o=>o.city!==c.city).map(o=>o.city));if(cities.length<3)return null;
@@ -6092,8 +6092,10 @@ function matchFacts(m,opt){const out=[];const hn=tnm(m,"home"),an=tnm(m,"away");
   if(smallM(m)&&!(opt&&opt.noTip))out.push($t("Biljetter går oftast att köpa på plats. De brukar vara billiga, och du kommer nära planen."));
   return out;}
 const factsList=(m,opt)=>{const f=matchFacts(m,opt);return f.length?`<ul class="mfacts">${f.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";};
+// första meningen i en beskrivning ("St. Pauli" och "1. FC" är inte meningsslut)
+function sent1(s){s=String(s||"");const re=/[.!?]\s+(?=[\p{Lu}\d¿¡«„“"'‘»(])/gu;let m;while((m=re.exec(s))){const w=(s.slice(0,m.index).match(/[\p{L}\d]+$/u)||[""])[0];if(!/^(St|ca|ok|bzw|al|mln|\p{L}|\d)$/u.test(w))return s.slice(0,m.index);}return s.replace(/\.$/,"");}
 function heroWhy(m){const dby=derbyOf(m),fav=isFav(m.home)||isFav(m.away);
-  return dby?`${esc($t(dby[1]))}. ${esc($t(String(dby[4]||"")).split(". ")[0])}.`:fav?$t("Ditt favoritlag spelar."):`${esc(lgT(m.comp)||"")}${!smallM(m)&&C[m.home]&&C[m.home].cap?$t(" inför upp till {0} åskådare",[C[m.home].cap.toLocaleString(LOC)]):""}.`;}
+  return dby?`${esc($t(dby[1]))}. ${esc(sent1($t(String(dby[4]||""))))}.`:fav?$t("Ditt favoritlag spelar."):`${esc(lgT(m.comp)||"")}${!smallM(m)&&C[m.home]&&C[m.home].cap?$t(" inför upp till {0} åskådare",[C[m.home].cap.toLocaleString(LOC)]):""}.`;}
 // Mer om matchen gäller alla matcher i karusellen: öppna en gång, bläddra och se fakta för varje
 function heroSlide(m,i){const k="hero",open=homeMore[k]===null?innerWidth>=1024:!!homeMore[k];if(open&&!homeMore._fl){homeMore._fl=1;factsLoad(()=>renderHome());}
   return`<div class="heroslide"${mrowAttr(m)}>
