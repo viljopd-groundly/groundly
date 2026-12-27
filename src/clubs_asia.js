@@ -30,7 +30,7 @@ module.exports=[
 // ---- Bhutan, Bhutan Premier League
 ["bt-bhutanu19", "Bhutan U19", "bhutan u19", "Bhutan", "Thimphu", null, "Bhutan Premier League", 1, null, null, "", [], 1],
 ["bt-tensung", "Tensung", "tensung", "Bhutan", "Thimphu", 2016, "Bhutan Premier League", 1, "Changlimithang Stadium", 15000, "", [], 1],
-["bt-thimphu", "Thimphu", "thimphu", "Bhutan", "Thimphu", 2015, "Bhutan Premier League", 1, "Changlimithang National Stadium", 15000, "", [], 1],
+["bt-thimphu", "Thimphu", "thimphu", "Bhutan", "Thimphu", 2015, "Bhutan Premier League", 1, "Changlimithang Stadium", 15000, "", [], 1],
 ["bt-thimphux", "Thimphu City", "thimphu city", "Bhutan", "Thimphu", 2011, "Bhutan Premier League", 1, "Changlimithang Stadium", 15000, "", [], 1],
 ["bt-transport", "Transport United", "transport united", "Bhutan", "Thimphu", 2000, "Bhutan Premier League", 1, "Changlimithang Stadium", 15000, "", [], 1],
 ["bt-paro", "Paro", "paro", "Bhutan", "Paro", null, "Bhutan Premier League", 1, "Woochu Sports Arena", 1000, "", [], 1],
@@ -284,7 +284,7 @@ module.exports=[
 ["qa-alsadd", "Al Sadd", "al sadd", "Qatar", "Doha", 1969, "Qatar Stars League", 1, "Jassim Bin Hamad Stadium (Al-Sadd Stadium)", 15000, "", ["19 ligatitlar (senast 2026)", "2 asiatiska Champions League"], 1],
 ["qa-alahlidoha", "Al Ahli Doha", "al ahli doha", "Qatar", "Doha", 1950, "Qatar Stars League", 1, "Hamad bin Khalifa Stadium", 20000, "", [], 1],
 ["qa-alrayyan", "Al-Rayyan SC", "al rayyan sc", "Qatar", "Doha", 1967, "Qatar Stars League", 1, "Jassim Bin Hamad Stadium (Al-Sadd Stadium)", 15000, "", ["8 ligatitlar (senast 2016)"], 1],
-["qa-alsailiya", "Al-Sailiya", "al sailiya", "Qatar", "Doha", 1995, "Qatar Stars League", 1, "Hamad bin Khalifa Stadium (Al-Ahli Stadium)", 20000, "", [], 1],
+["qa-alsailiya", "Al-Sailiya", "al sailiya", "Qatar", "Doha", 1995, "Qatar Stars League", 1, "Hamad bin Khalifa Stadium", 20000, "", [], 1],
 ["qa-alwakrah", "Al Wakrah", "al wakrah", "Qatar", "Al Wakrah", 1959, "Qatar Stars League", 1, "Saoud Bin Abdulrahman Stadium (Al-Wakrah Stadium)", 20000, "", ["2 ligatitlar (senast 2001)"], 1],
 ["qa-algharafa", "Al-Gharafa", "al gharafa", "Qatar", "Doha", 1979, "Qatar Stars League", 1, "Thani Bin Jassim Stadium (Al-Gharafah Stadium)", 24826, "", ["7 ligatitlar (senast 2010)"], 1],
 ["qa-alduhail", "Al-Duhail SC", "al duhail sc", "Qatar", "Doha", 1938, "Qatar Stars League", 1, "Abdullah bin Nasser bin Khalifa Stadium", 10221, "", ["8 ligatitlar (senast 2023)"], 1],

@@ -115,7 +115,7 @@ module.exports=[
 ["cd-blessing", "Blessing", "blessing", "DR Kongo", "Kolwezi", 2006, "Linafoot", 1, "Stade Dominique Diur", 5000, "", [], 1],
 ["cd-jsk", "JSK", "jsk", "DR Kongo", "Kinshasa", null, "Linafoot", 1, "Stade Tata Raphaël", 30000, "", [], 1],
 ["cd-etoilekivu", "Etoile de Kivu", "etoile de kivu", "DR Kongo", "Bukavu", null, "Linafoot", 1, "Stade de la Concorde", 5000, "", [], 1],
-["cd-celeste", "Céleste", "celeste", "DR Kongo", "Kinshasa", null, "Linafoot", 1, "Stade des Martyrs de la Pentecôte", 100000, "", [], 1],
+["cd-celeste", "Céleste", "celeste", "DR Kongo", "Kinshasa", null, "Linafoot", 1, "Stade des Martyrs", 100000, "", [], 1],
 ["cd-tanganyika", "Tanganyika", "tanganyika", "DR Kongo", "Kalemie", null, "Linafoot", 1, null, null, "", [], 1],
 ["cd-angesverts", "Anges Verts", "anges verts", "DR Kongo", "Kinshasa", null, "Linafoot", 1, null, null, "", [], 1],
 ["cd-malole", "Malole", "malole", "DR Kongo", "Kananga", null, "Linafoot", 1, null, null, "", [], 1],

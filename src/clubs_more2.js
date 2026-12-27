@@ -29,7 +29,7 @@ module.exports=[
 ["bcf","Burgos CF","burgos","Spanien","Burgos",null,"Estadio El Plantío",12194],
 ["cad","Cádiz CF","cadiz","Spanien","Cádiz",1910,"Estadio Nuevo Mirandilla",20724],
 ["cas","CD Castellón","castellon","Spanien","Castellón de la Plana",1922,"Estadio Castàlia",15500],
-["rccb","Celta Fortuna","celta b celta fortuna","Spanien","Vigo",null,"Estadio Balaídos",24870],
+["rccb","Celta Fortuna","celta b celta fortuna","Spanien","Vigo",null,"Balaídos",24870],
 ["ceu","AD Ceuta","ceuta","Spanien","Ceuta",null,"Estadio Alfonso Murube",6500],
 ["ccf","Córdoba CF","cordoba","Spanien","Córdoba",1954,"Estadio Nuevo Arcángel",20989],
 ["eib","SD Eibar","eibar","Spanien","Eibar",1940,"Estadio Municipal de Ipurua",8164],

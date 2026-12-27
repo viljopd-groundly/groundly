@@ -268,7 +268,7 @@ module.exports=[
 ["nir-bangor", "Bangor", "bangor", "Nordirland", "Bangor (Nordirland)", 1918, "NIFL Premiership", 1, "Bangor Fuels Arena", 1895, "", [], 1],
 ["nir-limavady", "Limavady United", "limavady united", "Nordirland", "Limavady", 1884, "NIFL Premiership", 1, "The Showgrounds", 1500, "", [], 1],
 // ---- Rumänien, Liga I
-["ro-fcsb", "FCSB", "fcsb", "Rumänien", "Bukarest", 1947, "Liga I", 1, "Arena Naţională", 55611, "", [], 1],
+["ro-fcsb", "FCSB", "fcsb", "Rumänien", "Bukarest", 1947, "Liga I", 1, "Arena Națională", 55611, "", [], 1],
 ["ro-universitate", "Universitatea Craiova", "universitatea craiova", "Rumänien", "Craiova", 2013, "Liga I", 1, "Complex Sportiv Craiova", 30983, "", [], 1],
 ["ro-dinamobucure", "Dinamo București", "dinamo bucuresti", "Rumänien", "Bukarest", 1948, "Liga I", 1, "Stadionul Arcul de Triumf", 8207, "", [], 1],
 ["ro-cfrcluj", "CFR Cluj", "cfr cluj cfr 1907 cluj", "Rumänien", "Cluj-Napoca", 1907, "Liga I", 1, "Stadionul Dr. Constantin Rădulescu", 23500, "", [], 1],

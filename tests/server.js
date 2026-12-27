@@ -8,7 +8,7 @@ module.exports = () => new Promise(res => {
     if (u === "/js/firebase-config.js") { s.writeHead(200, { "content-type": "text/javascript" }); return s.end('export default {apiKey:"fake",authDomain:"x",projectId:"groundly-test",storageBucket:"groundly-test.appspot.com",appId:"1"}'); }
     let f = u.startsWith("/fb/") ? path.join(__dirname, u) : path.join(SITE, u === "/" ? "index.html" : u);
     if (f.endsWith("/") || f.endsWith(path.sep)) f = path.join(f, "index.html"); // som GitHub Pages: mapp -> index.html
-    fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end("nf"); } s.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); s.end(d); });
+    fs.readFile(f, (e, d) => { if (e) { const nf = path.join(SITE, "404.html"); if (!path.extname(u) && fs.existsSync(nf)) { s.writeHead(404, { "content-type": types[".html"] }); return s.end(fs.readFileSync(nf)); } s.writeHead(404); return s.end("nf"); } s.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); s.end(d); });
   }).listen(PORT, () => res(srv));
 });
 if (require.main === module) module.exports().then(() => console.log("http://localhost:" + PORT));

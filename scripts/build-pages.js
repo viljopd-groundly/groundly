@@ -259,7 +259,8 @@ ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, null)}` : ""}
 // ---------- landsidor + översikt ----------
 for (const k of Object.values(countries)) {
   const dir = D.country + "/" + cSlug[k.n], alt = OD.country + "/" + SL[other].country[k.n], up = "../".repeat(dir.split("/").length);
-  const ls = [...k.leagues].filter(Boolean).map(l => leagues[l]).filter(L => L && L.country === k.n).sort((a, b) => (a.t || 9) - (b.t || 9) || a.l.localeCompare(b.l, "sv"));
+  // serier där bara någon enstaka klubb finns med (t.ex. Division 1 dam) tas inte med i listan, om landet har större serier
+  const la = [...k.leagues].filter(Boolean).map(l => leagues[l]).filter(L => L && L.country === k.n), lb = la.filter(L => L.clubs.length > 3), ls = (lb.length ? lb : la).sort((a, b) => (a.t || 9) - (b.t || 9) || a.l.localeCompare(b.l, "sv"));
   const ar = Object.values(arenas).filter(a => a.country === k.n).sort((a, b) => (b.cap || 0) - (a.cap || 0)).slice(0, 12);
   const body = `<section class="hero"><div class="pin">⚽</div><div><h1>${esc(x.football(t(k.n)))}</h1><p class="sub">${x.nClubsLeagues(k.clubs, ls.length)}</p></div></section>
 <h2>${x.leagues}</h2><ul class="clubs">${ls.map(L => `<li><a href="${up}${D.league}/${lSlug[L.l]}/">${esc(t(L.l))}</a> <span class="meta">${x.tier(L.t)} · ${x.nTeams(L.clubs.length)}</span></li>`).join("")}</ul>
@@ -271,6 +272,13 @@ ${ar.length ? `<h2>${x.biggest}</h2><ul class="clubs">${ar.map(a => `<li><a href
   const nc = nfL(Object.keys(C).length, lang), na = nfL(Object.keys(arenas).length, lang);
   write(dir, page(lang, dir, alt, x.allTitle, x.allDesc(nc, na, list.length),
     `<h1>${x.allH1}</h1><p class="sub">${x.allSub(nc, na, list.length)}</p><ul class="clubs cols">${list.map(k => `<li><a href="${up}${D.country}/${cSlug[k.n]}/">${esc(t(k.n))}</a> <span class="meta">${x.nClubs(k.clubs)}</span></li>`).join("")}</ul>`), 0.7 - (lang === "en" ? 0.1 : 0));
+}
+// sidan som visas när en adress inte finns (GitHub Pages: 404.html). <base> gör att länkarna fungerar oavsett var man hamnat
+if (lang === "sv") {
+  const nf = (h, sub, a) => `<h1>${h}</h1><p class="sub">${sub}</p><p class="cta">${a.map(([u, n], i) => `<a class="btn ${i ? "ghost" : "big"}" href="${u}">${n}</a>`).join("")}</p>`;
+  const b = `<div id="nf-sv">${nf("Offside!", "Sidan finns inte, eller så har den flyttat.", [["./", "Öppna appen"], ["klubbar/", "Klubbar och arenor"], ...(HASG ? [["guide/", "Fotbollsguider"]] : [])])}</div><div id="nf-en" lang="en" hidden>${nf("Offside!", "This page doesn't exist, or it has moved.", [["./?lang=en", "Open the app"], ["en/clubs/", "Clubs and stadiums"], ...(HASG ? [["en/guide/", "Football guides"]] : [])])}</div>
+<script>if(location.pathname.indexOf("/en/")===0||!/^(sv|nb|nn|no|da)/i.test(navigator.language||"sv")){document.getElementById("nf-en").hidden=false;document.getElementById("nf-sv").hidden=true}</script>`;
+  fs.writeFileSync(path.join(SITE, "404.html"), page("sv", "", null, "Sidan finns inte | Groundly", "Sidan finns inte, eller så har den flyttat.", b, { noindex: true }).replace('<meta charset="utf-8">', '<meta charset="utf-8"><base href="/">').replace(/<link rel="canonical"[^>]*>/, ""));
 }
 // arenor som bytt namn (src/renamed.js): den gamla adressen skickar vidare till den nya och tas inte med i sitemap
 for (const [old, now] of Object.entries(require(path.join(__dirname, "..", "src", "renamed.js")))) {
@@ -302,7 +310,7 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
 .pin{width:64px;height:64px;border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:30px;color:var(--accent);flex:none}
 h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS,sans-serif;text-transform:uppercase;margin:30px 0 10px}h2 small{color:var(--muted);font:500 14px PS,sans-serif;text-transform:none}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0}.facts div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:2px 0 0;font-weight:600}
-.cta{margin:22px 0;display:flex;gap:10px;flex-wrap:wrap}
+.sub+.clubs{margin-top:16px}.cta{margin:22px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ml,.clubs{list-style:none;padding:0;margin:0;display:grid;gap:6px}.ml li{display:grid;grid-template-columns:185px 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .when{color:var(--muted);font-size:14px}.who{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600}.who a{color:var(--fg)}.lag{display:flex;align-items:center;gap:8px;min-width:0}.lag .crest{width:22px;height:22px}.mot{font-style:normal}.meta{color:var(--muted);font-size:13px}
 .res{color:#fff;font-weight:800;padding:2px 9px;border-radius:8px}.rV{background:#1f6a3e}.rF{background:#6a1f2a}.rO{background:#3a4560}

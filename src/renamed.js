@@ -1,5 +1,11 @@
 // Arenor som bytt namn: gammalt namn -> nytt. Betyg, pubtips och loggade matcher sparade under det gamla namnet
 // följer med till det nya, och arenasidan på den gamla adressen skickar vidare till den nya.
 module.exports={
- "Bravida Arena":"Nordic Wellness Arena" // BK Häcken, BK Häcken (dam), Utsiktens BK – nytt namn från 1 jan 2026
+ "Bravida Arena":"Nordic Wellness Arena", // BK Häcken, BK Häcken (dam), Utsiktens BK – nytt namn från 1 jan 2026
+ // samma arena under två namn i källan, hopslagna 28 dec 2026
+ "Umeå Energi Arena SOL":"Umeå Energi Arena","Enskede IP 1":"Enskede IP","Gjemselund Stadion":"Gjemselund","St. Andrew's @ Knighthead Park":"St Andrew's",
+ "Estadio Balaídos":"Balaídos","Ipurúa":"Estadio Municipal de Ipurua","Estadio Municipal Nuevo Matapiñonera":"Estadio Nuevo Matapiñonera","Stade Jean Bouin":"Stade Jean-Bouin",
+ "N1-völlurinn Hlíðarenda":"N1 völlurinn Hlíðarenda","Arena Naţională":"Arena Națională","Rajko Mitić Stadium":"Stadion Rajko Mitić","Stožice Stadium":"Stadion Stožice",
+ "Estadio Rommel Fernández Gutiérrez":"Estadio Rommel Fernández","Estadio Nacional de Fútbol (UNAN)":"Estadio Nacional de Fútbol","Estadio Víctor Agustín Ugarte de Potosí":"Estadio Víctor Agustín Ugarte",
+ "Stade des Martyrs de la Pentecôte":"Stade des Martyrs","Hamad bin Khalifa Stadium (Al-Ahli Stadium)":"Hamad bin Khalifa Stadium","Changlimithang National Stadium":"Changlimithang Stadium"
 };

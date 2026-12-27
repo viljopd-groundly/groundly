@@ -57,7 +57,7 @@ module.exports=[
 ["bo-guabira", "Guabirá", "guabira", "Bolivia", "Montero", 1962, "División Profesional (Bolivia)", 1, "Estadio Gilberto Parada", 18000, "", [], 1],
 ["bo-nacionalpoto", "Nacional Potosí", "nacional potosi", "Bolivia", "Potosí", 1942, "División Profesional (Bolivia)", 1, "Estadio Víctor Agustín Ugarte", 35000, "", [], 1],
 ["bo-orientepetro", "Oriente Petrolero", "oriente petrolero", "Bolivia", "Santa Cruz de la Sierra", 1955, "División Profesional (Bolivia)", 1, "Estadio Ramón Aguilera Costas", 38000, "", [], 1],
-["bo-realpotosi", "Real Potosí", "real potosi", "Bolivia", "Potosí", 1941, "División Profesional (Bolivia)", 1, "Estadio Víctor Agustín Ugarte de Potosí", 35000, "", [], 1],
+["bo-realpotosi", "Real Potosí", "real potosi", "Bolivia", "Potosí", 1941, "División Profesional (Bolivia)", 1, "Estadio Víctor Agustín Ugarte", 35000, "", [], 1],
 ["bo-strongest", "The Strongest", "the strongest", "Bolivia", "La Paz", 1908, "División Profesional (Bolivia)", 1, "Estadio Hernando Siles", 45000, "", [], 1],
 ["bo-independient", "Independiente Petrolero", "independiente petrolero", "Bolivia", "Sucre", 1932, "División Profesional (Bolivia)", 1, "Estadio Olímpico Patria", 32000, "", [], 1],
 ["bo-realtomayapo", "Real Tomayapo", "real tomayapo", "Bolivia", "Tarija", 1999, "División Profesional (Bolivia)", 1, "Estadio IV Centenario", 15000, "", [], 1],

@@ -109,7 +109,7 @@ module.exports=[["sp-cdlugo","CD Lugo","cd lugo","Spanien","Lugo",1953,"Primera 
 ["fr-fcvillefra","FC Villefranche","fc villefranche villefranche-sur-saône","Frankrike","Villefranche-sur-Saône",1923,"Ligue 3",3,"Stade Armand Chouffet",3200,null,[],1],
 ["fr-scbastia","SC Bastia","sc bastia furiani","Frankrike","Furiani",1905,"Ligue 3",3,"Stade Armand-Césari",17000,null,[],1],
 ["fr-lepuyfoot4","Le Puy Foot 43","le puy foot 43 espaly-saint-marcel","Frankrike","Espaly-Saint-Marcel",1903,"Ligue 3",3,"Stade Charles Massot",4800,null,[],1],
-["fr-fcversaill","FC Versailles","fc versailles paris","Frankrike","Paris",null,"Ligue 3",3,"Stade Jean Bouin",20000,null,[],1],
+["fr-fcversaill","FC Versailles","fc versailles paris","Frankrike","Paris",null,"Ligue 3",3,"Stade Jean-Bouin",20000,null,[],1],
 ["fleury","FC Fleury 91","fc fleury 91 merogis","Frankrike","Fleury Merogis",1970,"Ligue 3",3,"Terrain Walter Felder",1000,null,[],1],
 ["fr-fcrouen","FC Rouen","fc rouen le petit-quevilly","Frankrike","Le Petit-Quevilly",1899,"Ligue 3",3,"Stade Robert Diochon",12018,null,[],1],
 ["fr-gobelins","Gobelins","gobelins paris","Frankrike","Paris",1968,"Ligue 3",3,"Stade Pelé",2000,null,[],1],
