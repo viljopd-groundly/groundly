@@ -1908,9 +1908,12 @@ fxGet("fixtures-next.json").then(j=>{if(!j||!Array.isArray(j.rows))throw 0;FX_UP
 function fixtureMatches(){return FIXTURES.map(([h,a,ko,date,sc,comp,tier])=>{const H=C[h],A=C[a];if(!H||!A)return null;if(ko)ko=KOFIX[`${h}|${a}|${ko}`]||ko;
   return{_id:`of-${date}-${h}-${a}`,home:h,away:a,homeName:H.n,awayName:A.n,comp,tier,country:H.c,city:H.city,venue:H.s||null,kickoff:ko||null,dateFrom:ko?null:date,dateTo:ko?null:date,score:sc||null,src:"openfootball"};}).filter(Boolean);}
 // databasens matcher går före; öppen data fyller på resten av säsongen
-function mergeFixtures(list){const fx=fixtureMatches();const by=new Map(fx.map(m=>[`${m.home}|${m.away}|${m.comp}`,m]));const have=new Set();
-  const out=list.map(m=>{const k=`${m.home}|${m.away}|${m.comp}`;have.add(k);const f=by.get(k);if(!f)return m;const day=x=>x&&String(x.kickoff||x.dateFrom||"").slice(0,10);if(day(f)&&day(m)&&Math.abs(Date.parse(day(f))-Date.parse(day(m)))>864e5*5)return m;return{...m,score:m.score||f.score||null,kickoff:f.kickoff||m.kickoff||null};});
-  return out.concat(fx.filter(m=>!have.has(`${m.home}|${m.away}|${m.comp}`)));}
+// samma lag kan mötas på samma arena flera gånger (nästa säsong, eller fyra möten per säsong): matcherna hör ihop bara om de ligger nära i tid
+function mergeFixtures(list){const fx=fixtureMatches(),key=m=>`${m.home}|${m.away}|${m.comp}`,dayT=x=>Date.parse(String(x.kickoff||x.dateFrom||"").slice(0,10)),by=new Map(),have=new Map();
+  for(const m of fx){const k=key(m),l=by.get(k);if(l)l.push(m);else by.set(k,[m]);}
+  const out=list.map(m=>{const k=key(m),t=dayT(m);if(have.has(k))have.get(k).push(t);else have.set(k,[t]);const l=by.get(k);if(!l)return m;let f=l[0],b=Infinity;if(!isNaN(t))for(const x of l){const d=Math.abs(dayT(x)-t);if(d<b){b=d;f=x;}}
+    if(b!==Infinity&&b>864e5*5)return m;return{...m,score:m.score||f.score||null,kickoff:f.kickoff||m.kickoff||null};});
+  return out.concat(fx.filter(m=>{const l=have.get(key(m));if(!l)return true;const t=dayT(m);return !isNaN(t)&&l.every(x=>!isNaN(x)&&Math.abs(x-t)>864e5*60);}));}
 const ai={}; // q-norm -> {state, data}
 
 // ---------- dates ----------

@@ -31,15 +31,16 @@ module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crest
   // helger (fre–sön) med flest och tyngst matcher de närmaste tio veckorna, utan krockar (minst 3,5 timmar mellan avspark)
   const weekends = g => {
     const w = { ...g.near, ...g.main }; g.small.forEach(id => w[id] = 1);
+    const wt = r => w[r[0]] + (g.derby && g.main[r[0]] && g.main[r[1]] ? 2 : 0); // stadens derbyn väger tyngre
     const by = {};
     for (const r of upcoming) { if (!w[r[0]] || !r[2] || !C[r[0]] || !C[r[1]]) continue; const t = Date.parse(r[2]); if (t < Date.now() || t > Date.now() + (g.days || 70) * DAY) continue;
       const d = loc(r), wd = new Date(d + "T12:00:00Z").getUTCDay(); if (wd >= 1 && wd <= 4) continue;
       const fri = iso(Date.parse(d + "T12:00:00Z") - ((wd + 2) % 7) * DAY); (by[fri] = by[fri] || []).push(r); }
     const all = Object.entries(by).map(([fri, rs]) => { const pick = [];
-      for (const r of rs.sort((a, b) => w[b[0]] - w[a[0]] || (a[2] < b[2] ? -1 : 1))) if (pick.length < 3 && pick.every(p => Math.abs(Date.parse(p[2]) - Date.parse(r[2])) >= 3.5 * 36e5)) pick.push(r);
+      for (const r of rs.sort((a, b) => wt(b) - wt(a) || (a[2] < b[2] ? -1 : 1))) if (pick.length < 3 && pick.every(p => Math.abs(Date.parse(p[2]) - Date.parse(r[2])) >= 3.5 * 36e5)) pick.push(r);
       pick.sort((a, b) => a[2] < b[2] ? -1 : 1);
       const ds = pick.flatMap(r => [loc(r), r[7]]).sort(); // planeraren får med även källans datum, så att matchen syns där
-      return { from: loc(pick[0]), to: loc(pick[pick.length - 1]), p0: ds[0], p1: ds[ds.length - 1], pick, s: pick.reduce((s, r) => s + w[r[0]], 0) };
+      return { from: loc(pick[0]), to: loc(pick[pick.length - 1]), p0: ds[0], p1: ds[ds.length - 1], pick, s: pick.reduce((s, r) => s + wt(r), 0) };
     }).filter(x => x.pick.length > (g.single ? 0 : 1)).sort((a, b) => b.s - a.s || (a.from < b.from ? -1 : 1));
     // de tre bästa, men varje huvudlag (vikt 3) ska finnas med i minst en av dem om det har en helg
     const top = all.slice(0, 3), has = (x, id) => x.pick.some(r => r[0] === id), big = Object.keys(g.main).filter(id => g.main[id] === 3);

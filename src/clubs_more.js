@@ -95,7 +95,7 @@ module.exports=[
 ["rau","Raufoss IL","raufoss","Norge","Raufoss",1918,"2. divisjon avdeling 2",3,"NAMMO Stadion",1800,"",[],1],
 ["sul","Sandnes Ulf","sandnes ulf","Norge","Sandnes",1911,"OBOS-ligaen",2,"Øster Hus Arena",6043,"",[],1],
 ["sog","Sogndal","sogndal il","Norge","Sogndal",1926,"OBOS-ligaen",2,"Fosshaugane Campus",5622,"",[],1],
-["stab","Stabæk","stabaek","Norge","Bærum",1912,"OBOS-ligaen",2,"Nadderud",4542,"",["Ligatitel 2008","Norska cupen 1998"],1],
+["stab","Stabæk","stabaek","Norge","Bærum",1912,"OBOS-ligaen",2,"Nye Nadderud stadion",8000,"",["Ligatitel 2008","Norska cupen 1998"],1],
 ["strm","Strømmen IF","strommen","Norge","Lillestrøm",1911,"OBOS-ligaen",2,"Strømmen Stadion",2000,"",[],1],
 ["sgo","Strømsgodset","stromsgodset godset drammen","Norge","Drammen",1907,"Eliteserien",1,"Marienlyst Stadion",8935,"Godset",["2 ligatitlar (1970, 2013)","5 norska cuptitlar"],1],
 ["åsa","Åsane Fotball","asane","Norge","Bergen",null,"2. divisjon avdeling 1",3,"Åsane Arena",3300,"",[],1],
