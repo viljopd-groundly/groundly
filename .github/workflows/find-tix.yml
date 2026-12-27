@@ -1,0 +1,29 @@
+# Letar klubbarnas egna biljettsidor (scripts/find-tix.js). Resultatet i tools/tix_found.json granskas innan det läggs in i src/tix.js
+name: Leta biljettsidor
+on:
+  workflow_dispatch:
+    inputs:
+      ligor:
+        description: "Serier, åtskilda med semikolon (tomt = alla klubbar med hemsida)"
+        type: string
+        default: ""
+permissions:
+  contents: write
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - run: node scripts/find-tix.js
+        env:
+          LIGOR: ${{ inputs.ligor }}
+      - run: |
+          git config user.name "groundly-bot"
+          git config user.email "groundly-bot@users.noreply.github.com"
+          git add tools/tix_found.json
+          git diff --cached --quiet || git commit -m "Biljettsidor (för granskning)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
