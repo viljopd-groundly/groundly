@@ -251,4 +251,5 @@ module.exports = [{
     route: [["Københavns Hovedbanegård", "Öresundståg mot Malmö C, drygt en halvtimme", "line"], ["Triangeln", "Ungefär 20 minuter till fots genom Pildammsparken", "walk"], ["Arenan", "", "end"]],
     fare: ["Till herrlagets hemmamatcher", "går även Skånetrafikens extra buss, linje 84."],
   }],
+  quote: { h: "Jag var där", t: "I Malmö älskar man verkligen sitt lag, det finns en stolthet och en stark fotbollskultur. Det syns på hemmamatcherna när hela arenan färgas ljusblå.", by: "Adrian, på Eleda Stadion", m: "Malmö FF – KÍ Klaksvík 4–1, 23 juli 2024" },
 }];

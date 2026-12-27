@@ -216,5 +216,6 @@ module.exports = {
       route: [["Copenhagen Central Station", "Øresund train towards Malmö C, just over half an hour", "line"], ["Triangeln", "About 20 minutes on foot through the park Pildammsparken", "walk"], ["The stadium", "", "end"]],
       fare: ["For the men's home matches", "there is also an extra bus, Skånetrafiken's line 84."],
     }],
+    quote: { h: "I was there", t: "In Malmö they really love their team. There is a sense of pride and a strong football culture. You see it at the home matches, when the whole stadium turns sky blue.", by: "Adrian, at Eleda Stadion", m: "Malmö FF – KÍ Klaksvík 4–1, 23 July 2024" },
   },
 };
