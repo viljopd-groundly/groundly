@@ -314,6 +314,8 @@ if(Object.keys(extra.squads).length)fs.writeFileSync(path.join(OUT,"data","squad
 if(apiStat.fel&&!(apiStat.anrop>5)){try{const have=new Set(rows.map(r=>r[5]));let kept=0;
   for(const f of ["fixtures-next.json","fixtures-past.json"]){const old=JSON.parse(fs.readFileSync(path.join(OUT,"data",f),"utf8")).rows||[];for(const r of old)if(!have.has(r[5])){rows.push(r);kept++;}}
   apiStat.behöll_gårdagens=kept;}catch(e){apiStat.behöll_gårdagens_fel=String(e.message).slice(0,120);}}
+// förra säsongens resultat ligger kvar tills den nya har kommit igång
+try{apiStat.förraSäsongen=require(path.join(TOOLS,"old-season.js")).addOldSeason(rows,OUT);}catch(e){apiStat.förraSäsongen_fel=String(e.message).slice(0,120);}
 fs.mkdirSync(path.join(OUT,"data"),{recursive:true});
 fs.writeFileSync(path.join(OUT,"data","fixtures.json"),JSON.stringify({updated:new Date().toISOString(),season:SEASON,source:process.env.API_FOOTBALL_KEY?"openfootball (CC0) och API-Football":"openfootball (CC0)",rows}));
 try{apiStat.fixtures_delning=require(path.join(TOOLS,"split-fixtures.js")).splitFixtures(OUT);}catch(e){apiStat.fixtures_delning_fel=String(e.message).slice(0,120);}

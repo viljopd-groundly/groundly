@@ -1928,14 +1928,14 @@ const fxGet=f=>fetch("data/"+f,{cache:"no-cache"}).then(r=>r.ok?r.json():null);
 fxGet("fixtures-next.json").then(j=>{if(!j||!Array.isArray(j.rows))throw 0;FX_UPDATED=j.updated||null;FX_NEXT=j.rows;fxSet();
   (FX_HURRY?f=>f():window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>fxGet("fixtures-past.json").then(p=>{if(p&&Array.isArray(p.rows)){FX_PAST=p.rows;fxSet();}}).catch(()=>{}).then(()=>{FX_DONE=true;}));})
   .catch(()=>fxGet("fixtures.json").then(j=>{if(j&&Array.isArray(j.rows)){FIXTURES=j.rows;prelSet(FIXTURES);FX_UPDATED=j.updated||null;remergeMatches();}}).catch(()=>{}).then(()=>{FX_DONE=true;}));
-function fixtureMatches(){return FIXTURES.map(([h,a,ko,date,sc,comp,tier])=>{const H=C[h],A=C[a];if(!H||!A)return null;if(ko)ko=KOFIX[`${h}|${a}|${ko}`]||ko;
-  return{_id:`of-${date}-${h}-${a}`,home:h,away:a,homeName:H.n,awayName:A.n,comp,tier,country:H.c,city:H.city,venue:H.s||null,kickoff:ko||null,dateFrom:ko?null:date,dateTo:ko?null:date,score:sc||null,src:"openfootball"};}).filter(Boolean);}
+function fixtureMatches(){return FIXTURES.map(([h,a,ko,date,sc,comp,tier,old])=>{const H=C[h],A=C[a];if(!H||!A)return null;if(ko)ko=KOFIX[`${h}|${a}|${ko}`]||ko;
+  return{_id:`of-${date}-${h}-${a}`,home:h,away:a,homeName:H.n,awayName:A.n,comp,tier,country:H.c,city:H.city,venue:H.s||null,kickoff:ko||null,dateFrom:ko?null:date,dateTo:ko?null:date,score:sc||null,src:"openfootball",...(old?{old:1}:{})};}).filter(Boolean);}
 // databasens matcher går före; öppen data fyller på resten av säsongen
 // samma lag kan mötas på samma arena flera gånger (nästa säsong, eller fyra möten per säsong): matcherna hör ihop bara om de ligger nära i tid
 function mergeFixtures(list){const fx=fixtureMatches(),key=m=>`${m.home}|${m.away}|${m.comp}`,dayT=x=>Date.parse(String(x.kickoff||x.dateFrom||"").slice(0,10)),by=new Map(),have=new Map();
   for(const m of fx){const k=key(m),l=by.get(k);if(l)l.push(m);else by.set(k,[m]);}
   const out=list.map(m=>{const k=key(m),t=dayT(m);if(have.has(k))have.get(k).push(t);else have.set(k,[t]);const l=by.get(k);if(!l)return m;let f=l[0],b=Infinity;if(!isNaN(t))for(const x of l){const d=Math.abs(dayT(x)-t);if(d<b){b=d;f=x;}}
-    if(b!==Infinity&&b>864e5*5)return m;return{...m,score:m.score||f.score||null,kickoff:f.kickoff||m.kickoff||null};});
+    if(b!==Infinity&&b>864e5*5)return m;return{...m,score:m.score||f.score||null,kickoff:f.kickoff||m.kickoff||null,...(f.old?{old:1}:{})};});
   return out.concat(fx.filter(m=>{const l=have.get(key(m));if(!l)return true;const t=dayT(m);return !isNaN(t)&&l.every(x=>!isNaN(x)&&Math.abs(x-t)>864e5*60);}));}
 const ai={}; // q-norm -> {state, data}
 
@@ -2883,7 +2883,7 @@ function tblLeagues(all){const m=new Map();Object.values(C).forEach(c=>{if((!all
 let _htS=null,_htN=-1;const hasTable=l=>{if(!l)return false;const n=Object.keys(C).length;if(!_htS||_htN!==n){_htN=n;_htS=new Set(tblLeagues(true).map(x=>x.l));}return _htS.has(l);};
 function leagueTable(L){const rows=new Map();const add=id=>{if(!rows.has(id)&&C[id])rows.set(id,{id,s:0,v:0,o:0,f:0,gm:0,im:0,p:0,form:[]});return rows.get(id);};
   Object.values(C).forEach(c=>{if(c.l===L&&!isNat(c)&&(c.v||c.user))add(c.id);});
-  const ms=MATCHES.filter(m=>m.comp===L&&tierOf(m)!=="CUP"&&m.score&&m.home&&m.away).sort((a,b)=>String(a.kickoff||a.dateFrom).localeCompare(String(b.kickoff||b.dateFrom)));
+  const ms=MATCHES.filter(m=>m.comp===L&&!m.old&&tierOf(m)!=="CUP"&&m.score&&m.home&&m.away).sort((a,b)=>String(a.kickoff||a.dateFrom).localeCompare(String(b.kickoff||b.dateFrom)));
   let played=0;for(const m of ms){const g=String(m.score).match(/(\d+)\s*[–-]\s*(\d+)/);if(!g)continue;const hg=+g[1],ag=+g[2];const H=add(m.home),A=add(m.away);if(!H||!A)continue;played++;
     H.s++;A.s++;H.gm+=hg;H.im+=ag;A.gm+=ag;A.im+=hg;
     if(hg>ag){H.v++;H.p+=3;A.f++;H.form.push("V");A.form.push("F");}else if(hg<ag){A.v++;A.p+=3;H.f++;H.form.push("F");A.form.push("V");}else{H.o++;A.o++;H.p++;A.p++;H.form.push("O");A.form.push("O");}}
