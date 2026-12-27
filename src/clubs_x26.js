@@ -124,7 +124,7 @@ module.exports=[
 ["dk3-skiveik", "Skive IK", "skive ik skive", "Danmark", "Skive", 1901, "2. division (Danmark)", 3, "Hancock Arena", 6000, "", [], 1],
 ["dk3-thisted", "Thisted FC", "thisted fc thisted", "Danmark", "Thisted", 1989, "2. division (Danmark)", 3, "Sparekassen Thy Arena", 4000, "", [], 1],
 ["dk3-brabrandif", "Brabrand IF", "brabrand if brabrand aarhus", "Danmark", "Aarhus", 1934, "2. division (Danmark)", 3, "Brabrand IF's Idrætsanlæg", 2900, "", [], 1],
-["dk3-b93", "B 93", "b 93 kopenhamn", "Danmark", "Köpenhamn", 1893, "2. division (Danmark)", 3, "Sundby Idrætspark", 7200, "", [], 1],
+["dk3-b93", "B 93", "b 93 kopenhamn", "Danmark", "Köpenhamn", 1893, "2. division (Danmark)", 3, "Østerbro Stadion", 7000, "", [], 1],
 ["dk3-hellerupik", "Hellerup IK", "hellerup ik hik hellerup", "Danmark", "Hellerup", 1900, "2. division (Danmark)", 3, "Gentofte Sportspark Vest", 1000, "", [], 1],
 ["dk3-middelfartbk", "Middelfart BK", "middelfart bk middelfart", "Danmark", "Middelfart", null, "2. division (Danmark)", 3, "Middelfart Stadion", 4000, "", [], 1],
 ["dk3-vskarhus", "VSK Århus", "vsk arhus aarhus", "Danmark", "Aarhus", null, "2. division (Danmark)", 3, "Ceres Park Vejlby", 12000, "", [], 1],
