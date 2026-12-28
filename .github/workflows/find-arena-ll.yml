@@ -5,20 +5,17 @@ on:
       bara_stader: { description: "Bara städernas lägen", type: boolean, default: false }
 permissions: { contents: write }
 jobs:
-  find:
+  zoner:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - if: ${{ !inputs.bara_stader }}
-        run: node --max-old-space-size=6000 scripts/find-arena-ll.js hamta /tmp/arena_raw.json.gz
-      - run: node --max-old-space-size=6000 scripts/find-arena-ll.js stader /tmp/stader_raw.json.gz
-      # rådatan läggs bara på en sidogren (för granskning), aldrig på main
-      - if: github.ref != 'refs/heads/main'
-        run: |
+      - run: node tools/fetch-zones.js /tmp/zones_raw.json
+        env: { API_FOOTBALL_KEY: "${{ secrets.API_FOOTBALL_KEY }}" }
+      - run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          cp /tmp/*_raw.json.gz tools/
-          git add -f tools/*_raw.json.gz && git commit -q -m "Rådata för arenornas positioner" && git push -q
+          gzip -9 -c /tmp/zones_raw.json > tools/zones_raw.json.gz
+          git add -f tools/zones_raw.json.gz && git commit -q -m "Rådata: platser för upp- och nedflyttning" && git push -q
