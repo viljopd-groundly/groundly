@@ -3054,6 +3054,8 @@ function tblZone(desc,rank,n,tier){const d=String(desc||"").trim();if(!d)return 
   if(comp){const q=/qualif|play.?off|preliminary/.test(t);return{k:!q&&/^(Champions League|Copa Libertadores|AFC Champions League|CAF Champions League)$/.test(comp)?"top":"top2",l:q?$t("{0}, kval",[comp]):comp};}
   if(/play.?offs?|knockout|quadrangular|liguilla|final/.test(t)){if(/^promotion/.test(t)&&!tr1)return{k:"top2",l:$t("Kvalspel om uppflyttning")};
     if(tr1&&/^play.?offs?$/.test(t))return{k:"top2",l:$t("Playoff")};return{k:"po",l:$t("Slutspel")};}
+  if(/^promotion.*\(promotion/.test(t))return{k:"top2",l:$t("Kvalspel om uppflyttning")};
+  if(/^possible relegation/.test(t))return{k:"low2",l:$t("Eventuell nedflyttning")};
   if(/^promotion/.test(t)){const m=d.match(/^promotion\s*-\s*([^(]+?)\s*(\(|$)/i);return{k:"top",l:m?$t("Uppflyttning till {0}",[lgT(m[1].trim())]):$t("Uppflyttning")};}
   if(/qualif/.test(t))return top?{k:"top2",l:tr1?$t("Kval till Europa"):$t("Kvalspel om uppflyttning")}:{k:"low2",l:$t("Kvalspel för att hålla sig kvar")};
   return{k:"oth",l:d};}
@@ -3061,11 +3063,17 @@ function tblZone(desc,rank,n,tier){const d=String(desc||"").trim();if(!d)return 
 function tblZones(g,tier){const rows=g.rows.slice().sort((a,b)=>(+a[2]||0)-(+b[2]||0));const zs=rows.map((r,i)=>tblZone(r[11],i+1,rows.length,tier));
   // serier som delas mitt i säsongen (Danmark, Schweiz, Finland …): "Play-offs" för plats 1–6 och kval för resten är övre och nedre gruppen
   let a=0;while(a<zs.length&&zs[a]&&zs[a].l===$t("Playoff"))a++;
+  // "Promotion round" på någon enstaka plats är kvalet, inte en grupp
+  if(+tier>1&&zs.filter(z=>z&&z.k==="grp2").length<=3)zs.forEach((z,i)=>{if(z&&z.k==="grp2")zs[i]={k:"top2",l:$t("Kvalspel om uppflyttning")};});
   if(a>=4){for(let i=0;i<a;i++)zs[i]={k:"grp2",l:$t("Övre gruppen efter delningen")};let b=a;while(b<zs.length&&zs[b]&&zs[b].k==="low2")b++;if(b-a>=4)for(let i=a;i<b;i++)zs[i]={k:"grp",l:$t("Nedre gruppen efter delningen")};}
   return zs;}
 // teckenförklaring under tabellen: "1–4 Champions League · 18–20 Nedflyttning till Championship"
 function tblLegendHtml(zs){if(!zs||!zs.some(Boolean))return"";const out=[];zs.forEach((z,i)=>{if(!z)return;const L=out[out.length-1];if(L&&L.l===z.l&&L.k===z.k&&L.b===i)L.b=i+1;else out.push({k:z.k,l:z.l,a:i+1,b:i+1});});
   return`<ul class="tzleg">${out.map(x=>`<li><b class="num">${x.a===x.b?x.a:`${x.a}–${x.b}`}</b> ${esc(x.l)}</li>`).join("")}</ul>`;}
+// färdigspelade säsonger, och serier där källan inte skickar med platserna: archive/zones.json (tools/zones.js)
+let ZON=null;function loadZon(){if(ZON)return;ZON={d:[],z:{}};arcLoad("archive/zones.json").then(j=>{ZON=j;if(mode==="tabell")renderTable();}).catch(()=>{});}
+function arcZones(code,season,n,tier){const z=((ZON&&ZON.z[code])||{})[season];if(!z||!n)return null;
+  const rows=Array.from({length:n},(_,i)=>{const q=z.find(x=>i+1>=x[0]&&i+1<=x[1]),r=[];r[2]=i+1;r[11]=q?ZON.d[q[2]]:"";return r;});return tblZones({rows},tier).map(x=>x&&x.k==="oth"?null:x);}
 function officialRowsHtml(g,fav,lv,zs){return g.rows.map((r,i)=>{const[id,name,rank,s,v,o,f,gm,im,p,form]=r;const c=id&&C[id];const gd=gm-im;const z=zs&&zs[i],zp=zs&&i?zs[i-1]:null;
   // streck mellan zonerna (uppflyttnings- och nedflyttningsstreck) + färgad kant vid placeringen
   const zc=(z?" tz-"+z.k:"")+(zs&&i&&(z?z.l:"")!==(zp?zp.l:"")?" zl":"");
@@ -3213,14 +3221,14 @@ function renderTable0(){const ls=tblLeagues(true);if(!ls.length)return;{const q=
   const box0=document.getElementById("tblBox"),box={set innerHTML(h){if(TBLSCHED||box0.__h!==h||!box0.firstChild){box0.innerHTML=h;box0.__h=TBLSCHED?"":h;}},get innerHTML(){return box0.innerHTML;},querySelector:q=>box0.querySelector(q)};const fav=new Set(favList());
   // säsongsval från arkivet
   if(!TBLIDX){TBLIDX=[];arcLoad("archive/index.json").then(ix=>{TBLIDX=ix;if(mode==="tabell")renderTable();}).catch(()=>{});}
-  const tCode=(TBLIDX.find(x=>x[1]===tblLeague)||[])[0];const arcRows=TBLIDX.filter(x=>tCode&&x[0]===tCode).sort((a,b)=>b[2].localeCompare(a[2]));const sRow=document.getElementById("tblSRow");
+  loadZon();const tCode=(TBLIDX.find(x=>x[1]===tblLeague)||[])[0];const arcRows=TBLIDX.filter(x=>tCode&&x[0]===tCode).sort((a,b)=>b[2].localeCompare(a[2]));const sRow=document.getElementById("tblSRow");
   if(tblSeason&&!arcRows.some(x=>x[2]===tblSeason))tblSeason="";
   sRow.hidden=arcRows.length<2;if(arcRows.length>=2){setSel("tblSSel",arcRows.map((x,i)=>[i?x[2]:"",$t("Säsong {0}{1}",[x[3],i?"":$t(" (nu)")])]),tblSeason);document.getElementById("tblSSel").classList.toggle("on",!!tblSeason);}
   if(tblSeason){const code=arcRows[0][0],r=arcRows.find(x=>x[2]===tblSeason);const url=`archive/${code}/${tblSeason}.json`;
     if(!ARC_CACHE[url]){box.innerHTML=`<div class="empty">${$t("Hämtar säsongen…")}</div>`;arcLoad(url).then(()=>{if(mode==="tabell")renderTable();}).catch(()=>{box.innerHTML=`<div class="empty">${$t("Säsongen kunde inte hämtas.")}</div>`;});return;}
-    const A=archiveTable(ARC_CACHE[url]);
+    const A=archiveTable(ARC_CACHE[url]),az=arcZones(code,tblSeason,A.rows.length,cur.t);
     box.innerHTML=`<article class="tip tblcard"><div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))} ${esc(r[3])}</h2><span class="meta">${$t("{0} · nivå {1} · slutställning uträknad från {2} matcher i arkivet",[esc($t(cur.c)),cur.t,A.played])}</span></div>
-      ${A.rows.length?`<div class="tblwrap"><table class="ltbl">${TBL_HEAD}<tbody>${officialRowsHtml({rows:A.rows},fav)}</tbody></table></div>`:`<p class="hint">${$t("Inga resultat finns för den här säsongen.")}</p>`}
+      ${A.rows.length?`<div class="tblwrap"><table class="ltbl">${TBL_HEAD}<tbody>${officialRowsHtml({rows:A.rows},fav,null,az)}</tbody></table></div>${tblLegendHtml(az)}`:`<p class="hint">${$t("Inga resultat finns för den här säsongen.")}</p>`}
       <p class="hint">${$t("Räknat med 3 poäng för vinst. Poängavdrag, slutspel och kval kan göra att den officiella tabellen skiljer sig något.")}</p></article>`;return;}
   const off=XD.standings&&XD.standings.leagues&&XD.standings.leagues[tblLeague];
   // har den officiella tabellen bara nollor? Då har säsongen inte börjat (visa vägen till förra säsongens sluttabell) eller så släpar källan (räkna ut tabellen själv)
@@ -3228,7 +3236,7 @@ function renderTable0(){const ls=tblLeagues(true);if(!ls.length)return;{const q=
   const prev=T0&&!T0.played&&arcRows[1]?`<div class="tblprev"><p class="hint">${$t("Säsongen {0} har inte börjat än.",[esc(arcRows[0][3])])}</p><button type="button" class="btn small" data-tblprev="${esc(arcRows[1][2])}">${$t("Se sluttabellen {0}",[esc(arcRows[1][3])])}</button></div>`:"";
   if(off&&off.groups&&off.groups.some(g=>g.rows.length)&&!(T0&&T0.played)){const up=XD.standings.updated;const LG=liveGroups(tblLeague,off);
     box.innerHTML=`<article class="tip tblcard"><div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))}${NY?tblStar():""}</h2>${tblSched()}<span class="meta" data-short="${esc($t("{0} · nivå {1}",[$t(cur.c),cur.t]))}">${$t("{0} · nivå {1} · officiell tabell",[esc($t(cur.c)),cur.t])}${up?$t(", uppdaterad {0}",[esc(fmtDate(up.slice(0,10)))]):""}</span>${LG.n?`<span class="tbllive${LG.lv.size?"":" done"}">${LG.lv.size?$t("Live: tabellen räknar med pågående matcher"):$t("Tabellen är omräknad med {0} matcher spelade sedan dess",[LG.n])}</span>`:""}</div>${prev}
-      ${LG.groups.map((g,gi)=>{const zs=tblZones(off.groups[gi]||g,cur.t);return`${LG.groups.length>1&&g.name?`<h3 class="sec">${esc(g.name)}</h3>`:""}<div class="tblwrap"><table class="ltbl">${TBL_HEAD}<tbody>${officialRowsHtml(g,fav,LG.lv,zs)}</tbody></table></div>${tblLegendHtml(zs)}${g.rows.some(r=>r[9]==null)?`<p class="hint">${$t("– = poäng saknas i källan, ofta vid poängavdrag.")}</p>`:""}`;}).join("")}</article>${statBoardHtml(tblLeague)}`;}
+      ${LG.groups.map((g,gi)=>{const zs0=tblZones(off.groups[gi]||g,cur.t),zs=zs0.some(Boolean)||LG.groups.length>1?zs0:arcZones(tCode,(arcRows.find(x=>x[2].startsWith(String(off.season)))||[])[2],g.rows.length,cur.t)||zs0;return`${LG.groups.length>1&&g.name?`<h3 class="sec">${esc(g.name)}</h3>`:""}<div class="tblwrap"><table class="ltbl">${TBL_HEAD}<tbody>${officialRowsHtml(g,fav,LG.lv,zs)}</tbody></table></div>${tblLegendHtml(zs)}${g.rows.some(r=>r[9]==null)?`<p class="hint">${$t("– = poäng saknas i källan, ofta vid poängavdrag.")}</p>`:""}`;}).join("")}</article>${statBoardHtml(tblLeague)}`;}
   else{if(dbState==="loading"){box.innerHTML=`<div class="empty">${$t("Hämtar resultaten…")}</div>`;return;}
   const T=T0||leagueTable(tblLeague);
   const head=`<div class="tblhead"><h2 class="name">${esc(lgT(tblLeague))}${NY?tblStar():""}</h2>${tblSched()}<span class="meta" data-short="${esc($t("{0} · nivå {1}",[$t(cur.c),cur.t]))}">${$t("{0} · nivå {1}",[esc($t(cur.c)),cur.t])}${T.played?$t(" · {0} spelade matcher{1}",[T.played,T.last?$t(", senast {0}",[esc(fmtDate(T.last))]):""])+" "+$t("· uträknad"):""}</span></div>`;

@@ -126,6 +126,16 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       const pr = await p.evaluate(() => { for (const c of Object.values(C)) { const m = upcomingFor(c.id).find(isPrel); if (m) { const d = document.createElement("div"); d.innerHTML = matchRow(m, Date.now()); return (d.querySelector(".ko").textContent.match(/prel/g) || []).length; } } return 1; }); if (pr !== 1) ut.push("prel. står " + pr + " gånger i tidsrutan");
       check("klubbkortets rutor och Matchinfo", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
+    // 1i. Tabellerna: strecken för uppflyttning, kval och nedflyttning finns även i färdigspelade säsonger och där källan inte skickar med platserna
+    {
+      const { p, ctx, errs } = await page(b), ut = []; await p.evaluate(() => setMode("tabell")); await p.waitForTimeout(700);
+      for (const [l, s, vill] of [["Ettan Södra", "2026", "1,2,12,13"], ["Superettan", "2026", "2,3,12,14"], ["Premier League", "2005-06", "4,17"]]) {
+        await p.evaluate(([l, s]) => { tblLeague = l; tblSeason = s; renderTable(); }, [l, s]); await p.waitForTimeout(900);
+        const r = await p.evaluate(() => { const t = document.querySelector("#tblBox .ltbl"); return { streck: t ? [...t.tBodies[0].rows].map((r, i) => r.classList.contains("zl") ? i : 0).filter(Boolean).join() : "ingen tabell", text: document.querySelectorAll("#tblBox .tzleg li").length }; });
+        if (r.streck !== vill || r.text < 2) ut.push(`${l} ${s}: ${JSON.stringify(r)}`);
+      }
+      check("strecken i färdigspelade tabeller", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
+    }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {
       const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });

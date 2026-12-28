@@ -75,6 +75,12 @@ jobs:
         continue-on-error: true
         run: node tools/update-leagues.js | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # vilka platser som ger uppflyttning, kval och nedflyttning sparas per säsong, så att strecken finns kvar i färdigspelade tabeller
+      - name: Strecken i tabellerna
+        if: (github.event_name == 'schedule' && steps.done.outputs.run == '1') || (github.event_name == 'workflow_dispatch' && inputs.nightly)
+        continue-on-error: true
+        run: node tools/zones.js | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Hämta nya klubbmärken
         if: (github.event_name == 'schedule' && steps.done.outputs.run == '1') || (github.event_name == 'workflow_dispatch' && (inputs.nightly || inputs.logos))
         continue-on-error: true
