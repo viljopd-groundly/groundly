@@ -77,6 +77,24 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       }
       check("de färdiga sidorna: klubb, arena, serie, land och guide", !ut.length, ut.join(" | ")); await ctx.close();
     }
+    // 1g. Spöktangentbordet på iPhone: efter en annan app tror telefonen att tangentbordet täcker hela skärmen (visualViewport.height = -47).
+    // Menyn, toppraden och öppna rutor ska ändå ligga rätt, och sidan får inte skrolla i väg av sig själv.
+    {
+      const ctx = await b.newContext({ ...devices["iPhone 13"], viewport: { width: 390, height: 797 } }); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+      await ctx.addInitScript(() => {
+        window.GROUNDLY_FIREBASE_BASE = "/fb"; localStorage.setItem("fk-lang", "sv"); localStorage.setItem("gl-ob", "done"); localStorage.setItem("gl-inst", "never");
+        const F = new EventTarget(); Object.assign(F, { height: 797, width: 390, scale: 1, offsetTop: 0, offsetLeft: 0 }); Object.defineProperty(window, "visualViewport", { value: F });
+        let on = false, L = 0; const upd = () => { if (!on) return; const y = scrollY; if (y - L > 844) L = y - 844; if (y < L) L = y; const o = Math.round(y - L); if (o !== F.offsetTop) { F.offsetTop = o; document.documentElement.style.setProperty("--sim", o + "px"); F.dispatchEvent(new Event("scroll")); } };
+        addEventListener("scroll", upd, { capture: true }); window.spok = () => { on = true; L = scrollY; F.height = -47; F.dispatchEvent(new Event("resize")); upd(); };
+        addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = ".bnav{bottom:var(--sim,0px)!important}.phview{top:calc(0px - var(--sim,0px))!important;bottom:var(--sim,0px)!important}.topbar{translate:0 calc(-1*var(--sim,0px))}"; document.head.appendChild(s); });
+      });
+      const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message)); await p.goto(URL + "?klubb=stp"); await p.waitForFunction(() => typeof dbState !== "undefined" && dbState === "ready", null, { timeout: 30000 }); await p.waitForTimeout(1200);
+      const lage = () => p.evaluate(() => [Math.round(document.querySelector(".bnav").getBoundingClientRect().bottom), Math.round(document.querySelector(".topbar").getBoundingClientRect().top), Math.round(scrollY)]), ut = [];
+      await p.evaluate(() => { scrollTo(0, 200); spok(); }); await p.waitForTimeout(500);
+      for (const [dy, vill] of [[400, 600], [900, 1500], [-300, 1200]]) { await p.evaluate(d => scrollBy(0, d), dy); await p.waitForTimeout(1500); const [m, t, y] = await lage(); if (Math.abs(m - 797) > 2 || Math.abs(t) > 2 || Math.abs(y - vill) > 3) ut.push(`efter ${dy}: menyn ${m}, toppraden ${t}, skroll ${y} (väntat ${vill})`); }
+      await p.evaluate(() => openSettings()); await p.waitForTimeout(400); const o = await p.evaluate(() => { const r = document.getElementById("setOv").getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }); if (Math.abs(o[0]) > 2 || Math.abs(o[1] - 797) > 2) ut.push("inställningarna " + o.join("–"));
+      check("menyn på iPhone efter en annan app (spöktangentbord)", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
+    }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {
       const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });
