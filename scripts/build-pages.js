@@ -89,6 +89,11 @@ const clubSlug = {}, arenaSlug = {}, leagueSlug = {}, countrySlug = {};
 const arenas = {}; // nyckel: arena|stad
 for (const c of Object.values(C)) if (c.s) { const k = slug(c.s) + "|" + slug(c.city); (arenas[k] = arenas[k] || { s: c.s, city: c.city, country: c.country, cap: c.cap, clubs: [] }).clubs.push(c); if (c.cap > (arenas[k].cap || 0)) arenas[k].cap = c.cap; }
 { const u = uniq(); Object.entries(arenas).sort((a, b) => (b[1].cap || 0) - (a[1].cap || 0)).forEach(([k, a]) => { arenaSlug[k] = u(a.s, a.city); a.slug = arenaSlug[k]; }); }
+// bilden överst på arenasidorna, samma som på arenakortet i appen (src/arenabild.js): ett fåtal filer som alla sidor delar
+const AB = require("../src/arenabild.js"), ABD = AB.delar(), GSLUG = Object.fromEntries(require("../src/guides.js").filter(g => ABD.stad[g.city]).map(g => [g.city, g.slug]));
+{ const d = path.join(SITE, "p", "arena"); fs.mkdirSync(d, { recursive: true });
+  AB.STORLEK.forEach((namn, k) => { for (const v of [0, 1]) fs.writeFileSync(path.join(d, namn + (v ? "-2" : "") + ".svg"), AB.bild(k, v, null, ABD)); for (const [ort, sl] of Object.entries(GSLUG)) fs.writeFileSync(path.join(d, sl + "-" + namn + ".svg"), AB.bild(k, 0, ort, ABD)); }); }
+const arenaBild = a => { const namn = AB.STORLEK[AB.storlek(a.cap, Math.min(...a.clubs.map(c => c.t || 9)))]; return GSLUG[a.city] ? GSLUG[a.city] + "-" + namn : namn + (AB.vand(slug(a.s).slice(0, 80)) ? "-2" : ""); };
 const arenaOf = c => c.s ? arenas[slug(c.s) + "|" + slug(c.city)] : null;
 const leagues = {};
 // klubbar som gått i konkurs eller bytt namn: serien står kvar på klubbsidan men de räknas inte till seriens lag
@@ -241,7 +246,7 @@ for (const a of Object.values(arenas)) {
   const dir = D.arena + "/" + a.slug, alt = OD.arena + "/" + a.slug, up = "../".repeat(dir.split("/").length), ids = new Set(a.clubs.map(c => c.id));
   const next = upcoming.filter(r => ids.has(r[0])).slice(0, 10);
   const desc = x.arenaDesc(a, next.length ? fmtKoL(next[0], lang) : "", next[0]);
-  const body = `<section class="hero"><div class="pin">⌖</div><div><h1>${esc(a.s)}</h1><p class="sub">${esc([ort(a, t), t(a.country)].filter(Boolean).join(", "))}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
+  const body = `<img class="apic" src="${up}p/arena/${arenaBild(a)}.svg" width="1400" height="250" alt=""><section class="hero"><div><h1>${esc(a.s)}</h1><p class="sub">${esc([ort(a, t), t(a.country)].filter(Boolean).join(", "))}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
 <h2>${x.homeTeams}</h2><ul class="clubs">${a.clubs.map(c => `<li>${crestImg(c.id, up, 28)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(c.l) || "")}</span></li>`).join("")}</ul>
 <p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, a.clubs[0].id, next[0])}">${x.planHere}</a></p>${guideLine(lang, a.clubs.map(c => c.id), up)}
 ${next.length ? `<h2>${esc(x.upcomingAt(a.s))}</h2>${matchList(next, up, null)}` : `<p class="meta">${x.none}</p>`}`;
@@ -310,6 +315,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
 .hero{display:flex;align-items:center;gap:18px;margin:6px 0 18px}.hero>div{min-width:0}.hero h1{font:800 46px/1 BS,sans-serif;text-transform:uppercase;margin:0;overflow-wrap:anywhere;hyphens:auto}.sub{color:var(--muted);margin:6px 0 0}
+.apic{display:block;width:100%;height:clamp(118px,34vw,200px);object-fit:cover;object-position:50% 100%;border-radius:14px;margin:10px 0 18px;background:#063a24}.apic+.hero{margin-top:0}
 .pin{width:64px;height:64px;border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:30px;color:var(--accent);flex:none}
 h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS,sans-serif;text-transform:uppercase;margin:30px 0 10px}h2 small{color:var(--muted);font:500 13px PS,sans-serif;text-transform:none}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0}.facts div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:2px 0 0;font-weight:600}

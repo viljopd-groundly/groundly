@@ -90,8 +90,12 @@ function fram() {
 const STORLEK = ["liten", "klassisk", "bage", "stor"];
 module.exports = {
   STORLEK,
+  // samma regel som arenaPic i src/template.html: antalet platser, annars nivån på laget som spelar där
+  storlek: (platser, niva) => platser ? (platser <= 3000 ? 0 : platser <= 15000 ? 1 : platser <= 40000 ? 2 : 3) : (niva || 9) <= 2 ? 1 : 0,
+  // varannan arena får omgivningen spegelvänd
+  vand: nyckel => [...String(nyckel)].reduce((a, c) => a + c.charCodeAt(0), 0) % 2,
   // bitarna som appen sätter ihop: himlen, omgivningen per storlek, arenan per storlek och publiken
   delar: () => ({ bak: STORLEK.map(k => BAK[k]()), stad: Object.fromEntries(require("./guides.js").map(g => [g.city, stad(g.slug)]).filter(x => x[1]).map(([c, s]) => [c, KANT + s])), arena: STORLEK.map(k => ARENA[k]()), fram: r(-250, 204, 1400, 46, MARK) + fram() }),
   // hela bilden (storlek 0 till 3). vand = omgivningen spegelvänd, så att inte alla arenor får samma bild. En stad med guide har sin egen siluett
-  bild: (k, vand, ort, d = module.exports.delar()) => { const s = ort && d.stad[ort]; return `<svg viewBox="-250 0 1400 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${r(-250, 0, 1400, 250, G0)}<circle cx="450" cy="262" r="262" fill="${G1}"/><g fill="${G2}"${vand && !s ? ' transform="translate(900) scale(-1 1)"' : ""}>${s || d.bak[k]}</g>${d.arena[k]}${d.fram}</svg>`; },
+  bild: (k, vand, ort, d = module.exports.delar()) => { const s = ort && d.stad[ort]; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 0 1400 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${r(-250, 0, 1400, 250, G0)}<circle cx="450" cy="262" r="262" fill="${G1}"/><g fill="${G2}"${vand && !s ? ' transform="translate(900) scale(-1 1)"' : ""}>${s || d.bak[k]}</g>${d.arena[k]}${d.fram}</svg>`; },
 };

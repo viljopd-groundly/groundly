@@ -66,6 +66,17 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       }
       check("sidhuvudet och arenabilden på breda skärmar", ut.every(x => /:0\/true$/.test(x)) && !errs.length, ut.join(" ") + (errs[0] ? " " + errs[0] : "")); await ctx.close();
     }
+    // 1f. De färdiga sidorna: klubb, arena (med bild), serie, land och guide laddar allt de behöver och är inte bredare än mobilen
+    {
+      const { ctx } = await page(b, { user: false }), ut = [];
+      for (const v of ["klubb/liverpool/", "arena/anfield/", "en/stadium/anfield/", "serie/premier-league/", "land/england/", "guide/liverpool/"]) {
+        const p = await ctx.newPage(), fel = []; p.on("response", r => { if (r.status() >= 400) fel.push(r.status() + " " + r.url().slice(-60)); }); p.on("pageerror", e => fel.push(e.message));
+        await p.goto(URL + v); await p.waitForTimeout(300);
+        const r = await p.evaluate(() => { const i = document.querySelector("img.apic"); return { h1: !!document.querySelector("h1"), bred: document.documentElement.scrollWidth - innerWidth, bild: i ? i.complete && i.naturalWidth > 0 : null }; });
+        if (!r.h1 || r.bred > 1 || fel.length || (/anfield/.test(v) ? !r.bild : r.bild === false)) ut.push(v + " " + JSON.stringify(r) + " " + fel.slice(0, 2).join(" ")); await p.close();
+      }
+      check("de färdiga sidorna: klubb, arena, serie, land och guide", !ut.length, ut.join(" | ")); await ctx.close();
+    }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {
       const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });
