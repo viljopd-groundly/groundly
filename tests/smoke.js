@@ -34,6 +34,17 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check(`vyer ${lang}${look ? " / " + look : ""}`, !errs.length && !raw, errs.slice(0, 2).join(" | ") || (raw ? "obehandlad text" : ""));
       await ctx.close();
     }
+    // 1b. Arenakortet: öppnas från listan, hemmalaget leder till klubbkortet, klubbkortet tillbaka till arenan och pilen hela vägen ut
+    {
+      const { p, ctx, errs } = await page(b); const tap = async s => { await p.locator(s).first().click(); await p.waitForTimeout(500); };
+      await p.evaluate(() => goTop("arenor")); await p.waitForTimeout(400); await tap("#arenaList article .btn[data-arenac]");
+      const kort = await p.evaluate(() => { const c = document.querySelector("#arenaList .card.ax"); return c && c.querySelectorAll(".axc").length > 0 && !!c.querySelector(".prep"); });
+      await tap("#arenaList .card.ax .axc"); const klubb = await p.evaluate(() => (mode === "klubbar" || mode === "landslag") && !!openClub);
+      await tap("#tbBack"); const ater = await p.evaluate(() => mode === "arenor" && !!document.querySelector("#arenaList .card.ax")); await tap("#tbBack");
+      const ut = await p.evaluate(() => mode === "arenor" && !document.querySelector("#arenaList .card.ax"));
+      check("arenakortet: öppna, till klubben och tillbaka", kort && klubb && ater && ut && !errs.length, [kort, klubb, ater, ut].join(" ") + (errs[0] ? " " + errs[0] : ""));
+      const hot = await p.evaluate(() => Object.values(C).filter(c => c.s && !/[?&]latitude=-?\d/.test(bookingUrl(c.s, c.city))).length); check("hotellänkarna skickar med platsen", hot === 0, hot ? hot + " klubbar saknar plats" : ""); await ctx.close();
+    }
     // 2. Planera resa: sök, spara, välj matcher, biljett, checklista, flera städer, ihopfällt kort
     {
       const { p, ctx, errs } = await page(b);
