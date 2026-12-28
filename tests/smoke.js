@@ -95,6 +95,24 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       await p.evaluate(() => openSettings()); await p.waitForTimeout(400); const o = await p.evaluate(() => { const r = document.getElementById("setOv").getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }); if (Math.abs(o[0]) > 2 || Math.abs(o[1] - 797) > 2) ut.push("inställningarna " + o.join("–"));
       check("menyn på iPhone efter en annan app (spöktangentbord)", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
+    // 1h. Klubbkortets rutor: inga ord bryts mitt i (webbadresser, långa arenanamn) och alla rader är fulla. Knappen till matchen heter Matchinfo och öppnar matchen
+    {
+      const { p, ctx, errs } = await page(b), ut = []; await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => goTop("klubbar")); await p.waitForTimeout(400);
+      const prov = await p.evaluate(() => {
+        const box = document.getElementById("clubList"), L = Object.values(C).filter(c => !isNat(c)), host = c => (webUrl(c) || "").replace(/^https:\/\/(www\.)?/, "").replace(/\/.*$/, ""), fel = [];
+        const val = [...L.sort((a, b) => host(b).length - host(a).length).slice(0, 25), ...L.filter(c => /RheinEnergie|Vanderpoorten|Ludwigsparkstadion|Stadsparksvallen/.test(c.s || ""))];
+        for (const c of val) {
+          openClub = c.id; box.innerHTML = clubCard(c, false); fitCard("clubList"); const g = box.querySelector(".cxfacts"), G = g.getBoundingClientRect(), rad = {}; g.classList.add("mat");
+          for (const d of g.children) { const e = d.querySelector("dd"), r = document.createRange(), q = d.getBoundingClientRect(); r.selectNodeContents(e); if (r.getBoundingClientRect().right > e.getBoundingClientRect().right + .6) fel.push(c.n + ": " + e.innerText); rad[Math.round(q.top)] = Math.max(rad[Math.round(q.top)] || 0, q.right); }
+          if (Object.values(rad).some(x => x < G.right - 1.5)) fel.push(c.n + ": tom plats"); g.classList.remove("mat");
+        } openClub = null; renderClubs(); return { antal: val.length, fel };
+      }); if (prov.antal < 28 || prov.fel.length) ut.push(prov.antal + " prövade", ...prov.fel.slice(0, 3));
+      const id = await p.evaluate(() => { const f = Object.values(C).find(c => !isNat(c) && upcomingFor(c.id)[0]); return f && f.id; });
+      await p.evaluate(id => { const x = document.createElement("button"); x.dataset.open = id; document.body.appendChild(x); x.click(); x.remove(); }, id); await p.waitForTimeout(600);
+      const kn = p.locator(".cxnext [data-mopen]").first(), txt = (await kn.innerText()).trim(); await kn.click(); await p.waitForTimeout(500);
+      if (txt !== "Matchinfo" || !await p.evaluate(() => !!document.getElementById("msOv"))) ut.push("knappen: " + txt);
+      check("klubbkortets rutor och Matchinfo", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
+    }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {
       const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });
