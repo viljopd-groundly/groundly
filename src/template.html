@@ -2071,7 +2071,9 @@ try{new MutationObserver(fixTabGap).observe(document.documentElement,{childList:
 let SUBBACK=[],NAVSEQ=0;
 const topSub=()=>{const x=SUBBACK[SUBBACK.length-1];return x&&x.mode===mode?x:null;};
 const subFirst=()=>{const a=topSub(),c=clubStack[clubStack.length-1];return!!a&&!(c&&c.mode===mode&&(c.seq||0)>a.seq);};
-function subPush(l,fn,y,v){SUBBACK.push({mode,l,fn,y,v,seq:++NAVSEQ});if(SUBBACK.length>20)SUBBACK.shift();try{history.pushState({m:mode,sub:true,from:jumpFrom},"");}catch(e){}syncBack();}
+function subPush(l,fn,y,v){SUBBACK.push({mode,l,fn,y,v,seq:++NAVSEQ});if(SUBBACK.length>20)SUBBACK.shift();try{history.pushState({m:mode,sub:true,sv:v===undefined?null:v,sy:y||0,from:jumpFrom},"");}catch(e){}syncBack();}
+// kommer man tillbaka till en vy där något låg öppet (klubbkort, arenakort, en undersida) finns bakåt-punkten kvar, så att pilen och gesten leder vidare ut till listan
+function subRestore(st){const V=st&&st.sub&&VSUB[st.m],a=st&&st.sv!==undefined?st.sv:null;if(!V||st.m!==mode||topSub()||V.get()===a)return;SUBBACK.push({mode,l:V.lbl(a),fn:()=>V.set(a),y:st.sy||0,v:a,seq:++NAVSEQ});syncBack();}
 function subBack(){const x=SUBBACK.pop();if(!x)return;try{x.fn();}finally{syncBack();}const y=x.y||0;window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);});}
 const VSUB={mine:{get:()=>mySub,set:v=>{mySub=v;mySubAuto=false;try{store.set("fk-mysub",v);}catch(e){}renderMine();},push:(a,b,t)=>a!==b&&!(t&&t.closest&&t.closest(".nymtabs,.mymenu,.chalhead")),
     lbl:v=>({home:$t("Översikt"),been:$t("Matcher"),teams:$t("Lag"),arenas:$t("Arenor"),wish:$t("Vill gå"),challenges:$t("Utmaningar")})[v]||VIEW_SV.mine},
@@ -2099,7 +2101,7 @@ function clubJump(){if(!openClub||(mode!=="klubbar"&&mode!=="landslag"))return f
 function clubBack(){const st=clubStack.pop();if(!st)return;openClub=st.openClub;q=st.q;country=st.country;league=st.league;
   if(st.mode==="landslag"){ntQ=st.ntQ;const el=document.getElementById("ntq");if(el)el.value=ntQ;}else{qEl.value=q;document.getElementById("qClear").hidden=!q;}
   render();syncBack();window.scrollTo(0,st.y||0);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-(st.y||0))>2)window.scrollTo(0,st.y||0);});}
-window.addEventListener("popstate",e=>{if(subFirst()){subBack();return;}if(clubStack.length&&clubStack[clubStack.length-1].mode===mode){clubBack();return;}const st=e.state;if(!st||!st.m||!VIEW_SV[st.m])return;navPop=true;jumpFrom=st.from||null;jumpMs=null;try{setMode(st.m);}finally{navPop=false;}
+window.addEventListener("popstate",e=>{if(subFirst()){subBack();subRestore(e.state);return;}if(clubStack.length&&clubStack[clubStack.length-1].mode===mode){clubBack();return;}const st=e.state;if(!st||!st.m||!VIEW_SV[st.m])return;navPop=true;jumpFrom=st.from||null;jumpMs=null;try{setMode(st.m);}finally{navPop=false;}subRestore(st);
   const y=st.y||0;window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);});
   // kom man från en öppen matchruta (t.ex. Hela tabellen) öppnas den igen
   if(st.ms&&typeof openMatchSheet==="function"){const ms=st.ms;try{history.replaceState({...st,ms:null},"");}catch(e){}setTimeout(()=>openMatchSheet(ms),0);}});
