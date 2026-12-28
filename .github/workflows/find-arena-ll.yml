@@ -1,0 +1,22 @@
+name: Leta arenornas positioner
+on:
+  workflow_dispatch:
+    inputs:
+      alla: { description: "Leta upp alla på nytt", type: boolean, default: false }
+permissions: { contents: write }
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node scripts/find-arena-ll.js
+        env: { ALLA: "${{ inputs.alla && '1' || '' }}" }
+      - run: |
+          git config user.name "groundly-bot"
+          git config user.email "groundly-bot@users.noreply.github.com"
+          git add tools/arena_found.json
+          git diff --cached --quiet || git commit -m "Arenornas positioner (för granskning)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
