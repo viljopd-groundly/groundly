@@ -7,6 +7,10 @@ on:
         description: "Serier, åtskilda med semikolon (tomt = alla klubbar med hemsida)"
         type: string
         default: ""
+      prova:
+        description: "Andra varvet: bara klubbar som saknar en bra sida"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -21,6 +25,7 @@ jobs:
       - run: node scripts/find-tix.js
         env:
           LIGOR: ${{ inputs.ligor }}
+          PROVA: ${{ inputs.prova && '1' || '' }}
       - run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
