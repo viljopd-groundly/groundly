@@ -12,9 +12,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: node --max-old-space-size=6000 scripts/find-web3.js /tmp/web3.json
+      - run: node --max-old-space-size=6000 scripts/find-web4.js /tmp/web4.json
       - run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          cp /tmp/web3.json tools/web3_raw.json
-          git add -f tools/web3_raw.json && git commit -q -m "Webbplatser att granska" && git push -q
+          cp /tmp/web4.json tools/web4_raw.json
+          git add -f tools/web4_raw.json && git commit -q -m "Webbplatser att granska" && git push -q
