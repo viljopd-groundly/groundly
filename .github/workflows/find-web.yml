@@ -1,30 +1,20 @@
-# Engångsjobb: letar officiella webbplatser i Wikidata för klubbar/landslag som saknar en (tools/web_query.json)
 name: Leta webbplatser
 on:
   workflow_dispatch:
     inputs:
-      v2:
-        description: "Land för land (find-web2.js)"
-        type: boolean
-        default: true
-permissions:
-  contents: write
+      v2: { description: "Land för land (find-web2.js)", type: boolean, default: true }
+permissions: { contents: write }
 jobs:
   find:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with:
-          node-version: 20
-      - run: node scripts/find-web.js
-        if: ${{ inputs.v2 != true }}
-      - run: node scripts/find-web2.js
-        if: ${{ inputs.v2 == true }}
+        with: { node-version: 22 }
+      - run: node --max-old-space-size=6000 scripts/find-web3.js /tmp/web3.json
       - run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          git add tools/web_found.json tools/web_found2.json 2>/dev/null || true
-          git add tools/web_found.json
-          git diff --cached --quiet || git commit -m "Webbplatser från Wikidata (för granskning)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
+          cp /tmp/web3.json tools/web3_raw.json
+          git add -f tools/web3_raw.json && git commit -q -m "Webbplatser att granska" && git push -q
