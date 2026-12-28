@@ -83,7 +83,7 @@ const nf = n => Number(n).toLocaleString("sv-SE");
 
 // ---------- adresser ----------
 const clubSlug = {}, arenaSlug = {}, leagueSlug = {}, countrySlug = {};
-{ const u = uniq(); Object.values(C).sort((a, b) => (a.t || 9) - (b.t || 9)).forEach(c => clubSlug[c.id] = u(c.n, c.city)); }
+{ const u = uniq(); Object.values(C).sort((a, b) => (a.t || 9) - (b.t || 9)).forEach(c => clubSlug[c.id] = u(c.n, c.city === "Guadalajara (Spanien)" ? "Guadalajara" : c.city)); } // den spanska klubben behåller sin adress från innan staden fick landet i namnet
 const arenas = {}; // nyckel: arena|stad
 for (const c of Object.values(C)) if (c.s) { const k = slug(c.s) + "|" + slug(c.city); (arenas[k] = arenas[k] || { s: c.s, city: c.city, country: c.country, cap: c.cap, clubs: [] }).clubs.push(c); if (c.cap > (arenas[k].cap || 0)) arenas[k].cap = c.cap; }
 { const u = uniq(); Object.entries(arenas).sort((a, b) => (b[1].cap || 0) - (a[1].cap || 0)).forEach(([k, a]) => { arenaSlug[k] = u(a.s, a.city); a.slug = arenaSlug[k]; }); }

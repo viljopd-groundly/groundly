@@ -230,7 +230,7 @@ module.exports=[
 ["lb-shababghazi", "Shabab Al Ghazieh", "shabab al ghazieh ghaziyeh ghazieh", "Libanon", "Ghazieh", null, "Lebanese Premier League", 1, null, null, "", [], 1],
 // ---- Malaysia, Malaysia Super League
 ["my-negerisembil", "Negeri Sembilan", "negeri sembilan", "Malaysia", "Seremban", 1923, "Malaysia Super League", 1, "Stadium Tuanku Abdul Rahman", 45000, "", [], 1],
-["my-penang", "Penang", "penang", "Malaysia", "George Town", 1921, "Malaysia Super League", 1, "Stadium Bandar Raya Pulau Pinang", 20000, "", [], 1],
+["my-penang", "Penang", "penang", "Malaysia", "George Town (Malaysia)", 1921, "Malaysia Super League", 1, "Stadium Bandar Raya Pulau Pinang", 20000, "", [], 1],
 ["my-sabah", "Sabah FC", "sabah fc sabah fa", "Malaysia", "Kota Kinabalu", 1963, "Malaysia Super League", 1, "Likas Stadium", 35000, "", [], 1],
 ["my-kualalumpur", "Kuala Lumpur City", "kuala lumpur city kuala lumpur fa", "Malaysia", "Kuala Lumpur", 2020, "Malaysia Super League", 1, "Kuala Lumpur Football Stadium", 18000, "", [], 1],
 ["my-terengganu", "Terengganu", "terengganu", "Malaysia", "Kuala Terengganu", 1972, "Malaysia Super League", 1, "Sultan Mizan Zainal Abidin Stadium", 50000, "", [], 1],

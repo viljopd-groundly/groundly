@@ -45,6 +45,16 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check("arenakortet: öppna, till klubben och tillbaka", kort && klubb && ater && ut && !errs.length, [kort, klubb, ater, ut].join(" ") + (errs[0] ? " " + errs[0] : ""));
       const hot = await p.evaluate(() => Object.values(C).filter(c => c.s && !/[?&]latitude=-?\d/.test(bookingUrl(c.s, c.city))).length); check("hotellänkarna skickar med platsen", hot === 0, hot ? hot + " klubbar saknar plats" : ""); await ctx.close();
     }
+    // 1d. Städer och arenor: ingen stad delas av två länder (då hamnar en klubb på fel sida jorden), alla länder har tidszon, arenorna har egna lägen nära sin stad
+    {
+      const { p, ctx, errs } = await page(b, {});
+      const r = await p.evaluate(() => {
+        const L = {}, km = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 111 * Math.cos(a[0] * Math.PI / 180)); Object.values(C).forEach(c => { if (c.city) (L[c.city] = L[c.city] || new Set()).add(c.c); });
+        const dubb = Object.keys(L).filter(k => L[k].size > 1 && k !== "Kigali"), utan = Object.keys(L).filter(k => !GEO[k]), tz = [...new Set(Object.values(C).map(c => c.c))].filter(l => !tzOf({ country: l })), A = Object.values(C).filter(c => c.s && arenaLL(c.s, c.city)), langt = A.filter(c => km(arenaLL(c.s, c.city), GEO[c.city]) > 46);
+        return { dubb, utan, tz, egna: A.length, langt: langt.map(c => c.n), anfield: km(arenaLL("Anfield", "Liverpool") || [0, 0], [53.431, -2.961]) < .5, kan: tzOf({ city: "Las Palmas", country: "Spanien" }) };
+      });
+      check("städer, tidszoner och arenornas lägen", !r.dubb.length && !r.utan.length && !r.tz.length && r.egna > 2500 && !r.langt.length && r.anfield && r.kan === "Atlantic/Canary" && !errs.length, JSON.stringify(r).slice(0, 300)); await ctx.close();
+    }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {
       const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });

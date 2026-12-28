@@ -2,21 +2,23 @@ name: Leta arenornas positioner
 on:
   workflow_dispatch:
     inputs:
-      alla: { description: "Leta upp alla på nytt", type: boolean, default: false }
+      bara_stader: { description: "Bara städernas lägen", type: boolean, default: false }
 permissions: { contents: write }
 jobs:
   find:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: node scripts/find-arena-ll.js
-        env: { ALLA: "${{ inputs.alla && '1' || '' }}" }
-      - run: |
+      - if: ${{ !inputs.bara_stader }}
+        run: node --max-old-space-size=6000 scripts/find-arena-ll.js hamta /tmp/arena_raw.json.gz
+      - run: node --max-old-space-size=6000 scripts/find-arena-ll.js stader /tmp/stader_raw.json.gz
+      # rådatan läggs bara på en sidogren (för granskning), aldrig på main
+      - if: github.ref != 'refs/heads/main'
+        run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          git add tools/arena_found.json
-          git diff --cached --quiet || git commit -m "Arenornas positioner (för granskning)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
+          cp /tmp/*_raw.json.gz tools/
+          git add -f tools/*_raw.json.gz && git commit -q -m "Rådata för arenornas positioner" && git push -q

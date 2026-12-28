@@ -1,86 +1,73 @@
-// Letar arenornas koordinater i Wikidata (CC0). Körs i GitHub Actions (öppet nät):
-//   node scripts/find-arena-ll.js            alla arenor som saknas i tools/arena_found.json
-//   ALLA=1 node scripts/find-arena-ll.js     alla på nytt
-// Resultatet hamnar i tools/arena_found.json och granskas innan scripts/arena-ll.js gör src/arena_ll.json av det.
-const fs = require("fs"), path = require("path");
+// Arenornas och städernas lägen från Wikidata (CC0). Så här uppdateras de, t.ex. när nya klubbar lagts till:
+//   1. Lägg ändringarna på en sidogren och kör workflowen "Leta arenornas positioner" där. Den hämtar rådata
+//      (find-arena-ll.js hamta och stader) och lägger den på grenen: tools/arena_raw.json.gz och tools/stader_raw.json.gz.
+//   2. node scripts/find-arena-ll.js matcha <arena_raw.json.gz>   jämför med klubbarnas arenor → tools/arena_found.json
+//   3. Granska allt som inte är steg A och skriv besluten i scripts/arena-ll.js, kör sedan node scripts/arena-ll.js → src/arena_ll.json
+// Fel stadsläge? Rätta i src/geo_fix.js. En stad får inte delas av två länder ("Boston (England)"), det kontrollerar tests/smoke.js.
+const fs = require("fs"), path = require("path"), zlib = require("zlib");
 const ROOT = path.join(__dirname, "..");
 const R = require("../src/clubs.js"), GEO = require("../src/geo.js");
 const OUT = path.join(ROOT, "tools", "arena_found.json");
-const UA = { "User-Agent": "GroundlyBot/1.0 (https://groundly.football; https://github.com/viljopd-groundly/groundly)" };
+const UA = "GroundlyBot/1.0 (https://groundly.football; https://github.com/viljopd-groundly/groundly)";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const km = (a, b) => { const r = x => x * Math.PI / 180, dA = r(b[0] - a[0]), dO = r(b[1] - a[1]), h = Math.sin(dA / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dO / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ß/g, "ss").replace(/ł/g, "l").replace(/đ/g, "d").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
 const key = (s, city) => norm(s).replace(/ /g, "-").slice(0, 80) + "|" + city;
-const km = (a, b) => { const r = x => x * Math.PI / 180, dA = r(b[0] - a[0]), dO = r(b[1] - a[1]), h = Math.sin(dA / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dO / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
-async function J(params) {
-  const u = "https://www.wikidata.org/w/api.php?format=json&formatversion=2&maxlag=5&" + new URLSearchParams(params);
+const RADIE = 45;
+
+// ---------- hämta ----------
+const PRE = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX schema: <http://schema.org/> PREFIX wikibase: <http://wikiba.se/ontology#> `;
+const SRV = ["https://qlever.dev/api/wikidata", "https://qlever.cs.uni-freiburg.de/api/wikidata", "https://query.wikidata.org/sparql"];
+async function Q(namn, q) {
   for (let i = 0; i < 6; i++) {
+    const u = SRV[i % SRV.length];
     try {
-      const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(30000) });
-      if (r.status === 429 || r.status >= 500) { await sleep((+r.headers.get("retry-after") || 3 * (i + 1)) * 1000); continue; }
-      const j = await r.json(); if (j.error && j.error.code === "maxlag") { await sleep(4000); continue; } return j;
-    } catch (e) { await sleep(2000 * (i + 1)); }
+      const r = await fetch(u, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", Accept: "text/tab-separated-values" }, body: new URLSearchParams({ query: PRE + q }), signal: AbortSignal.timeout(240000) });
+      const t = await r.text();
+      if (!r.ok) { console.log("  ", namn, u, r.status, t.slice(0, 300).replace(/\s+/g, " ")); await sleep(4000); continue; }
+      const L = t.split("\n").slice(1).filter(Boolean).map(l => l.split("\t").map(x => x.replace(/^<http:\/\/www\.wikidata\.org\/entity\/(Q\d+)>$/, "$1").replace(/^"((?:[^"\\]|\\.)*)"(?:@[\w-]+|\^\^.*)?$/, (_, s) => s.replace(/\\(.)/g, "$1"))));
+      console.log("  ", namn, L.length, "rader från", new URL(u).host); if (L.length) return L;
+    } catch (e) { console.log("  ", namn, u, String(e).slice(0, 200)); await sleep(4000); }
   }
-  return null;
+  return [];
 }
-// ord som inte säger vilken arena det är
-const GEN = new Set("stadion stadium stadio estadio estadi stade stadionul arena arenan park parken sportplatz sportpark sportanlage sportzentrum sportforum sports sport complex complexe complejo centro centre center ground field pitch municipal municipale comunale communal communale campo campos de deportes deportivo sportivo sportif sportivi idrottsplats ip idrettsplass idraetspark idraettens stadyumu stadi stadyum stadiumi stadiya city town the of la le les el los da do dos das di del della delle dei al an der den am im in und och og y e football fussball futebol futbol calcio kunstgras kunstrasen kunstgress konstgras plan plass banen bane vallen vall ny new nuevo nya nowy nove old gamla gamle".split(" "));
-const words = s => norm(s).split(" ").filter(Boolean);
-const core = s => words(s).filter(w => !GEN.has(w));
-function sim(a, b, city) {
-  if (norm(a) === norm(b)) return 1;
-  const cw = new Set(words(city)); let A = core(a), B = core(b); const a1 = A.filter(w => !cw.has(w)), b1 = B.filter(w => !cw.has(w));
-  if (a1.length && b1.length) { A = a1; B = b1; } if (!A.length || !B.length) return norm(a).replace(/ /g, "") === norm(b).replace(/ /g, "") ? 1 : 0;
-  const SB = new Set(B), hit = A.filter(w => SB.has(w) || B.some(x => x.length > 4 && w.length > 4 && (x.startsWith(w) || w.startsWith(x)))).length;
-  const joined = A.join("") === B.join("") ? 1 : 0; return Math.max(joined, hit / Math.max(A.length, B.length) * .9 + (hit === Math.min(A.length, B.length) ? .1 : 0));
+async function hamta(fil) {
+  // idrottsplatser, plus allt som någon klubb har som hemmaplan (vad det än räknas som)
+  const V = `{ ?v wdt:P31/wdt:P279* wd:Q1076486 } UNION { ?k0 wdt:P115 ?v } UNION { ?v wdt:P466 ?k1 . ?k1 wdt:P31/wdt:P279* wd:Q847017 }`;
+  const pos = await Q("lägen", `SELECT DISTINCT ?v ?c WHERE { ${V} ?v wdt:P625 ?c }`);
+  // bara det som ligger i närheten av någon av våra städer
+  const rut = new Map(), G = (a, b) => Math.floor(a) + "," + Math.floor(b);
+  for (const r of R) { const g = r[8] && GEO[r[4]]; if (!g) continue; const f = Math.max(.2, Math.cos(g[0] * Math.PI / 180)), dl = RADIE / 111, do_ = dl / f; for (let a = Math.floor(g[0] - dl); a <= Math.floor(g[0] + dl); a++) for (let b = Math.floor(g[1] - do_); b <= Math.floor(g[1] + do_); b++) { const k = a + "," + b; if (!rut.has(k)) rut.set(k, new Map()); rut.get(k).set(r[4], g); } }
+  const E = {};
+  for (const [v, c] of pos) { const m = /Point\(\s*(-?[\d.eE-]+)\s+(-?[\d.eE-]+)\s*\)/i.exec(c || ""); if (!m) continue; const ll = [+m[2], +m[1]], h = rut.get(G(ll[0], ll[1])); if (!h || ![...h.values()].some(g => km(g, ll) <= RADIE)) continue; if (!E[v]) E[v] = { ll: ll.map(x => +x.toFixed(5)), n: [], k: [] }; }
+  console.log("nära våra städer:", Object.keys(E).length);
+  const add = (rows, fn) => { for (const r of rows) if (E[r[0]]) fn(E[r[0]], r); };
+  add(await Q("namn", `SELECT DISTINCT ?v ?n WHERE { ${V} ?v rdfs:label ?n }`), (e, r) => { if (!e.n.includes(r[1])) e.n.push(r[1]); });
+  add(await Q("andra namn", `SELECT DISTINCT ?v ?n WHERE { ${V} ?v skos:altLabel ?n }`), (e, r) => { if (!e.n.includes(r[1])) e.n.push(r[1]); });
+  add(await Q("officiella namn", `SELECT DISTINCT ?v ?n WHERE { ${V} ?v wdt:P1448 ?n }`), (e, r) => { if (!e.n.includes(r[1])) e.n.push(r[1]); });
+  add(await Q("beskrivning", `SELECT DISTINCT ?v ?d WHERE { ${V} ?v schema:description ?d FILTER(LANG(?d) = "en") }`), (e, r) => { e.d = r[1].slice(0, 90); });
+  add(await Q("sort", `SELECT DISTINCT ?v ?t WHERE { ?v wdt:P31/wdt:P279* wd:Q1076486 . ?v wdt:P31 ?t }`), (e, r) => { (e.t = e.t || []).push(r[1]); });
+  add(await Q("fotbollsarenor", `SELECT DISTINCT ?v ?s WHERE { VALUES ?t { wd:Q483110 wd:Q1154710 wd:Q589481 wd:Q1049757 wd:Q641226 } ?v wdt:P31/wdt:P279* ?t . ?v wdt:P625 ?s }`), e => { e.a = 1; });
+  add(await Q("platser", `SELECT DISTINCT ?v ?x WHERE { ${V} ?v wdt:P1083 ?x }`), (e, r) => { e.cap = Math.max(e.cap || 0, Math.round(+r[1]) || 0); });
+  add(await Q("rivna", `SELECT DISTINCT ?v ?x WHERE { ${V} { ?v wdt:P576 ?x } UNION { ?v wdt:P3999 ?x } }`), (e, r) => { e.rivd = String(r[1]).slice(0, 10); });
+  const club = kind => (e, r) => { let k = e.k.find(x => x[0] === r[1]); if (!k) e.k.push(k = [r[1], kind, []]); else if (!k[1].includes(kind)) k[1] += kind; if (!k[2].includes(r[2])) k[2].push(r[2]); };
+  add(await Q("klubbar med hemmaplan", `SELECT DISTINCT ?v ?k ?n WHERE { ?k wdt:P115 ?v . ?v wdt:P625 ?c . { ?k rdfs:label ?n } UNION { ?k skos:altLabel ?n } }`), club("h"));
+  add(await Q("klubbar på arenan", `SELECT DISTINCT ?v ?k ?n WHERE { ?v wdt:P466 ?k . ?v wdt:P625 ?c . { ?k rdfs:label ?n } UNION { ?k skos:altLabel ?n } }`), club("p"));
+  fs.writeFileSync(fil, zlib.gzipSync(JSON.stringify(E), { level: 9 })); console.log("sparat", Object.keys(E).length, "platser,", (fs.statSync(fil).size / 1e6).toFixed(1), "MB");
+  if (Object.keys(E).length < 5000) { console.log("för få platser, något gick fel"); process.exit(1); }
 }
-const VENUE = /stadium|stadion|stadi|arena|ground|football|soccer|sports? (venue|complex|cent|facility|field|park)|pitch|athletic|velodrome|multi-purpose|idrott|sportplatz|campo|park\b/i;
-const ents = new Map();
-async function load(ids) {
-  const need = [...new Set(ids)].filter(i => !ents.has(i));
-  for (let i = 0; i < need.length; i += 50) {
-    const j = await J({ action: "wbgetentities", ids: need.slice(i, i + 50).join("|"), props: "labels|aliases|descriptions|claims" });
-    for (const [id, e] of Object.entries((j && j.entities) || {})) {
-      const c = e.claims || {}, v = p => (c[p] || []).filter(x => x.rank !== "deprecated").map(x => x.mainsnak.datavalue && x.mainsnak.datavalue.value).filter(Boolean);
-      const co = v("P625")[0]; const names = new Set(); Object.values(e.labels || {}).forEach(l => names.add(l.value)); Object.values(e.aliases || {}).forEach(l => l.forEach(x => names.add(x.value))); v("P1448").forEach(x => x.text && names.add(x.text)); v("P2561").forEach(x => x.text && names.add(x.text));
-      ents.set(id, { id, names: [...names], ll: co ? [co.latitude, co.longitude] : null, desc: ((e.descriptions || {}).en || {}).value || "", occ: v("P466").map(x => x.id), t: v("P31").map(x => x.id), rivd: v("P576").length > 0 || v("P3999").length > 0, cap: v("P1083").map(x => +x.amount)[0] || null });
-    }
-    await sleep(120);
-  }
+
+// städernas lägen: alla orter i Wikidata som heter som någon av våra städer (för att granska src/geo.js)
+async function stader(fil) {
+  const N = new Set(); for (const c of [...R.map(r => r[4]), ...Object.keys(GEO)]) if (c) N.add(String(c).replace(/ \([^)]*\)$/, ""));
+  const L = [...N], out = {}, esc = x => x.replace(/["\\]/g, ""), langs = "sv en mul de es it fr pt nl nb da fi pl tr cs is ro hr sq".split(" ");
+  // o = ort (tätort, stad, by), annars bara ett område (kommun, provins) vars mitt kan ligga långt från staden
+  const ta = (rows, o) => { for (const [n, v, c, p, iso, sl] of rows) { const m = /Point\(\s*(-?[\d.eE-]+)\s+(-?[\d.eE-]+)\s*\)/i.exec(c || ""); if (!m) continue; const q = (out[n] = out[n] || {}), x = q[v] || (q[v] = { ll: [+(+m[2]).toFixed(4), +(+m[1]).toFixed(4)], p: 0, iso: iso || "", sl: +sl || 0 }); x.p = Math.max(x.p, Math.round(+p) || 0); if (o) x.o = 1; } };
+  for (let i = 0; i < L.length; i += 300) { const del = L.slice(i, i + 300);
+    for (const [vad, ls] of [["rdfs:label", langs], ["skos:altLabel", ["sv", "en"]]]) for (const t of ["Q486972", "Q56061"])
+      ta(await Q("städer " + i + " " + vad + " " + t, `SELECT DISTINCT (STR(?n) AS ?s) ?v ?c ?p ?iso ?sl WHERE { VALUES ?n { ${del.flatMap(x => ls.map(l => `"${esc(x)}"@${l}`)).join(" ")} } ?v ${vad} ?n . ?v wdt:P31/wdt:P279* wd:${t} . ?v wdt:P625 ?c . OPTIONAL { ?v wdt:P1082 ?p } OPTIONAL { ?v wdt:P17 ?l . ?l wdt:P297 ?iso } OPTIONAL { ?v wikibase:sitelinks ?sl } }`), t === "Q486972"); }
+  fs.writeFileSync(fil, zlib.gzipSync(JSON.stringify(out), { level: 9 })); console.log("städer med träff", Object.keys(out).length, "av", L.length);
 }
-(async () => {
-  const W = new Map();
-  for (const r of R) { if (!r[8] || !GEO[r[4]]) continue; const k = key(r[8], r[4]); if (!W.has(k)) W.set(k, { k, s: r[8], city: r[4], c: r[3], ll: GEO[r[4]], clubs: [], cap: r[9] || null }); W.get(k).clubs.push(r[1]); }
-  let F = {}; try { if (!process.env.ALLA) F = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch (e) {}
-  const L = [...W.values()].filter(w => !F[w.k] || !F[w.k].ll); console.log("arenor", W.size, "att leta", L.length);
-  const clean = s => s.replace(/[":!()*~?\\\/[\]{}^+<>|&]/g, " ").replace(/(^|\s)-+/g, " ").replace(/\s+/g, " ").trim();
-  // 1) fritext på namnet inom 40 km från staden
-  const hits = new Map(); let n = 0;
-  const near = (w, q, r) => J({ action: "query", list: "search", srnamespace: "0", srlimit: "12", srsearch: `${q} nearcoord:${r}km,${w.ll[0]},${w.ll[1]}` });
-  const pool = async (list, fn, par) => { let i = 0; await Promise.all(Array.from({ length: par }, async () => { while (i < list.length) { const w = list[i++]; await fn(w); if (++n % 250 === 0) console.log("  ", n); await sleep(60); } })); };
-  await pool(L, async w => { const j = await near(w, clean(w.s), 40); hits.set(w.k, ((j && j.query && j.query.search) || []).map(x => x.title)); }, 3);
-  await load([...hits.values()].flat());
-  const best = (w, ids, clubNames) => {
-    let b = null;
-    for (const id of ids) {
-      const e = ents.get(id); if (!e || !e.ll) continue; const d = km(w.ll, e.ll); if (d > 45) continue;
-      let nm = "", sc = 0; for (const x of e.names) { const v = sim(w.s, x, w.city); if (v > sc) { sc = v; nm = x; } }
-      const venue = VENUE.test(e.desc) || e.names.some(x => VENUE.test(x)); const occ = clubNames && e.occ.some(o => { const q = ents.get(o); return q && q.names.some(x => w.clubs.some(c => norm(c) === norm(x) || sim(c.replace(/ \(dam\)$/, ""), x, "") >= .95)); });
-      const generic = !core(w.s).filter(x => !words(w.city).includes(x)).length;
-      let tot = sc + (venue ? .15 : -.5) + (occ ? .5 : 0) - d / 150 - (e.rivd ? .25 : 0) - (generic && d > 8 ? .5 : 0);
-      if (w.cap && e.cap) tot += Math.abs(w.cap - e.cap) / Math.max(w.cap, e.cap) < .15 ? .15 : 0;
-      if (!b || tot > b.tot) b = { id, tot: +tot.toFixed(3), sim: +sc.toFixed(2), namn: nm || e.names[0], km: +d.toFixed(1), ll: e.ll.map(x => +x.toFixed(5)), occ: !!occ, desc: e.desc.slice(0, 70), rivd: e.rivd || undefined };
-    }
-    return b;
-  };
-  const kvar = [];
-  for (const w of L) { const b = best(w, hits.get(w.k) || []); if (b && b.sim >= .75 && b.tot >= .75) F[w.k] = { s: w.s, c: w.c, clubs: w.clubs.slice(0, 3), ...b, steg: 1 }; else kvar.push(w); }
-  console.log("steg 1:", L.length - kvar.length, "träffar,", kvar.length, "kvar");
-  // 2) alla arenor i trakten: jämför alias och vilka klubbar som spelar där (fångar sponsornamn)
-  const TYPES = ["Q483110", "Q1154710", "Q1076486", "Q2310214", "Q589481", "Q15238777", "Q1049757", "Q641226"]; n = 0;
-  await pool(kvar, async w => { const j = await near(w, TYPES.map(t => "haswbstatement:P31=" + t).join("|").replace(/\|haswbstatement:/g, "|"), 20); hits.set(w.k, ((j && j.query && j.query.search) || []).map(x => x.title)); }, 3);
-  await load(kvar.flatMap(w => hits.get(w.k) || [])); await load(kvar.flatMap(w => (hits.get(w.k) || []).flatMap(i => (ents.get(i) || { occ: [] }).occ)));
-  let s2 = 0; for (const w of kvar) { const b = best(w, hits.get(w.k) || [], true); if (b && (b.occ || (b.sim >= .75 && b.tot >= .7))) { F[w.k] = { s: w.s, c: w.c, clubs: w.clubs.slice(0, 3), ...b, steg: 2 }; s2++; } else F[w.k] = { s: w.s, c: w.c, clubs: w.clubs.slice(0, 3), ll: null, nara: b ? `${b.namn} (${b.sim}, ${b.km} km, ${b.desc})` : undefined }; }
-  console.log("steg 2:", s2, "träffar till");
-  fs.writeFileSync(OUT, "{\n" + Object.entries(F).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => JSON.stringify(k) + ":" + JSON.stringify(v)).join(",\n") + "\n}\n");
-  const ok = Object.values(F).filter(x => x.ll).length; console.log("klart:", ok, "av", W.size, "har koordinater");
-})();
+
+module.exports = { norm, key, km, RADIE, ROOT, OUT, R, GEO };
+if (require.main === module) (async () => { const [steg, fil] = process.argv.slice(2); if (steg === "hamta") await hamta(fil); else if (steg === "stader") await stader(fil); else if (steg === "matcha") require("./match-arena-ll.js")(fil); else console.log("hamta <fil> | matcha <fil>"); })();

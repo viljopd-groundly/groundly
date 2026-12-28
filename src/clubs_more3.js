@@ -49,7 +49,7 @@ module.exports=[["barns","Barnsley","barnsley the tykes","England","Barnsley",18
 ["altri","Altrincham","altrincham the robins","England","Altrincham",1891,"National League",5,"Moss Lane",7700,"The Robins",[],1],
 ["barro","Barrow","barrow the bluebirds","England","Barrow-in-Furness",1901,"National League",5,"Holker Street",6500,"The Bluebirds",[],1],
 ["boreh","Boreham Wood","boreham wood the wood","England","Borehamwood",1948,"National League",5,"Meadow Park",4500,"The Wood",[],1],
-["bosto","Boston United","boston united the pilgrims","England","Boston",1933,"National League",5,"Boston Community Stadium",5061,"The Pilgrims",[],1],
+["bosto","Boston United","boston united the pilgrims","England","Boston (England)",1933,"National League",5,"Boston Community Stadium",5061,"The Pilgrims",[],1],
 ["carli","Carlisle United","carlisle united the cumbrians","England","Carlisle",1904,"National League",5,"Brunton Park",17949,"The Cumbrians",[],1],
 ["eastl","Eastleigh","eastleigh the spitfires","England","Eastleigh",1946,"National League",5,"Ten Acres",5250,"The Spitfires",[],1],
 ["halif","FC Halifax Town","fc halifax town the shaymen","England","Halifax",2008,"National League",5,"The Shay",10400,"The Shaymen",[],1],

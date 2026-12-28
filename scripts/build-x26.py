@@ -117,6 +117,11 @@ GEO_FIX = {"Frankfurt (Oder)": [52.342, 14.551], "Weißenfels": [51.201, 11.968]
            "Heerenveen": [52.96, 5.92], "Utrecht": [52.09, 5.12], "Gleisdorf": [47.10, 15.71], "Welling": [51.46, 0.11], "Ashton-under-Lyne": [53.49, -2.10],
            "Workington": [54.64, -3.55], "Sandhurst": [51.35, -0.80], "Hanworth": [51.44, -0.39], "Bishop's Stortford": [51.87, 0.16], "Cardington": [52.11, -0.42],
            "Trezzo sull'Adda": [45.61, 9.52], "Villa D'Almè": [45.75, 9.62], "Fiorenzuola d'Arda": [44.93, 9.91], "Palazzolo sull'Oglio": [45.60, 9.89], "Sant'Angelo Lodigiano": [45.24, 9.41]}
+# städer som finns i två länder: klubben får staden i sitt eget land (lägena ligger i src/geo_fix.js)
+CITY_LAND = {("Argentina", "San Juan"): "San Juan (Argentina)", ("Grekland", "Tripoli"): "Tripoli (Grekland)", ("Italien", "Monastir"): "Monastir (Italien)", ("Schweiz", "Cham"): "Cham (Schweiz)",
+             ("Spanien", "El Paso"): "El Paso (Spanien)", ("Spanien", "Guadalajara"): "Guadalajara (Spanien)", ("USA", "San José"): "San Jose", ("USA", "Birmingham"): "Birmingham (USA)"}
+# API:et har blandat ihop laget med en annan klubb (CF Naval i Reinosa): stad, arena, kapacitet, grundår
+ROW_FIX = {"Navalcarnero": ("Navalcarnero", "Estadio Mariano González", 2500, 1961)}
 def city_of(v):
     c = ((v or {}).get("city") or "").replace("&apos;", "'")
     c = re.split(r"[,(]", c)[0].strip()
@@ -145,6 +150,9 @@ for c in W:
             v = t.get("venue") or {}
             city = city_of(v); arena = (v.get("name") or "").replace("&apos;", "'").strip() or None; cap = v.get("capacity") or None
             if name in CITY_FIX: city = CITY_FIX[name]
+            city = CITY_LAND.get((land, city), city)
+            fix = ROW_FIX.get(name)
+            if fix: city, arena, cap = fix[0], fix[1], fix[2]
             if women and not city:
                 base = norm(re.sub(r"\s*\(dam\)$", "", name).split("/")[0])
                 P = by_name.get((land, base))
@@ -160,6 +168,7 @@ for c in W:
                 elif t.get("ll"): geo[city] = [round(t["ll"][0], 3), round(t["ll"][1], 3)]
                 elif city not in geo: skipped.append(f"{name} ({city}) utan koordinater")
             founded = t.get("founded") if isinstance(t.get("founded"), int) and t.get("founded") > 1850 else None
+            if fix: founded = fix[3]
             cid = pre + "-" + slug(name)
             while cid in used or cid in ids_all: cid += "x"
             used.add(cid)
