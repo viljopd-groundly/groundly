@@ -45,6 +45,15 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check("arenakortet: öppna, till klubben och tillbaka", kort && klubb && ater && ut && !errs.length, [kort, klubb, ater, ut].join(" ") + (errs[0] ? " " + errs[0] : ""));
       const hot = await p.evaluate(() => Object.values(C).filter(c => c.s && !/[?&]latitude=-?\d/.test(bookingUrl(c.s, c.city))).length); check("hotellänkarna skickar med platsen", hot === 0, hot ? hot + " klubbar saknar plats" : ""); await ctx.close();
     }
+    // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
+    {
+      const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });
+      const klick = async s => { await p.evaluate(s => document.querySelector(s).click(), s); await p.waitForTimeout(500); }, pil = () => p.evaluate(() => !document.getElementById("tbBack").hidden);
+      await p.evaluate(() => goTop("forum")); await p.waitForTimeout(400); await klick("#forumList [data-thread]"); const a1 = await pil() && await p.evaluate(() => !!openThread); await klick("#tbBack"); const a2 = await p.evaluate(() => mode === "forum" && !openThread);
+      await p.evaluate(() => { const b = document.createElement("button"); b.dataset.open = "mff"; document.body.appendChild(b); b.click(); b.remove(); }); await p.waitForTimeout(400); await klick(".cxboxes [data-commclub]"); await klick("#flodeList [data-homethread]"); await klick("#tbBack"); const a3 = await p.evaluate(() => mode === "flode" && flodeClub === "mff");
+      await p.evaluate(() => openSettings()); await p.waitForTimeout(200); await p.goBack(); await p.waitForTimeout(500); const a4 = await p.evaluate(() => mode === "flode" && !document.getElementById("setOv"));
+      check("bakåt: tråd, Allt om klubben och öppen ruta", a1 && a2 && a3 && a4 && !errs.length, [a1, a2, a3, a4].join(" ") + (errs[0] ? " " + errs[0] : "")); await ctx.close();
+    }
     // 2. Planera resa: sök, spara, välj matcher, biljett, checklista, flera städer, ihopfällt kort
     {
       const { p, ctx, errs } = await page(b);

@@ -2079,14 +2079,23 @@ const VSUB={mine:{get:()=>mySub,set:v=>{mySub=v;mySubAuto=false;try{store.set("f
     lbl:v=>({home:$t("Översikt"),been:$t("Matcher"),teams:$t("Lag"),arenas:$t("Arenor"),wish:$t("Vill gå"),challenges:$t("Utmaningar")})[v]||VIEW_SV.mine},
   klubbar:{get:()=>openClub||null,set:v=>{openClub=v;render();},push:(a,b)=>!a&&!!b,lbl:()=>VIEW_SV.klubbar},
   landslag:{get:()=>openClub||null,set:v=>{openClub=v;render();},push:(a,b)=>!a&&!!b,lbl:()=>VIEW_SV.landslag},
-  arenor:{get:()=>openArena||null,set:v=>{openArena=v;renderArenas();},push:(a,b)=>!a&&!!b,lbl:()=>VIEW_SV.arenor}};
+  arenor:{get:()=>openArena||null,set:v=>{openArena=v;renderArenas();},push:(a,b)=>!a&&!!b,lbl:()=>VIEW_SV.arenor},
+  // en öppnad tråd eller matchberättelse, och skrivrutorna. Lämnar man något påbörjat går det att ångra
+  forum:{get:()=>composing?"skriv":openThread||null,set:v=>{leaveForm("forum");composing=false;openThread=v&&v!=="skriv"?v:null;renderForum();},push:(a,b)=>!a&&!!b,lbl:()=>VIEW_SV.forum},
+  reportage:{get:()=>repDraft?"skriv":repOpen||null,set:v=>{leaveForm("rep");repDraft=null;repMsg="";repTopSig="";repOpen=v&&v!=="skriv"?v:null;renderReports();},push:(a,b)=>!a&&!!b,lbl:()=>VIEW_SV.reportage},
+  quiz:{get:()=>QUIZ?"spel":null,set:()=>{const z=QUIZ;QUIZ=null;render();if(z&&!z.done&&(z.i>0||z.picked!=null))undoToast($t("Quizet avslutades"),()=>{QUIZ=z;if(mode==="quiz")render();else setMode("quiz");});},push:(a,b)=>!a&&!!b,lbl:()=>VIEW_SV.quiz}};
+function leaveForm(k){
+  if(k==="forum"){if(!composing)return;const g=id=>(document.getElementById(id)||{}).value||"",o={t:g("fTitle"),b:g("fBody"),c:g("fClub"),k:(document.querySelector('[name="fkindNew"]:checked')||{}).value||composeKind};composeKind="fraga";composeClub="";forumMsg="";
+    if(o.t.trim()||o.b.trim())undoToast($t("Det du skrev togs bort"),()=>{composing=true;composeKind=o.k;composeClub=o.c;topSig="";if(mode==="forum")renderForum();else setMode("forum");window.scrollTo({top:0});const x=document.getElementById("fTitle"),y=document.getElementById("fBody");if(x)x.value=o.t;if(y)y.value=o.b;});return;}
+  const d=repDraft;if(!d)return;const orig=d.editing&&((REP[myId]&&REP[myId].items||[]).find(r=>r.id===d.editing)),nytt=orig?(d.title!==(orig.title||"")||d.body!==(orig.body||"")):!!(String(d.title).trim()||String(d.body).trim());
+  if(nytt)undoToast($t("Det du skrev togs bort"),()=>{repDraft=d;repTopSig="";if(d.editing)repOpen=myId+":"+d.editing;if(mode==="reportage")renderReports();else setMode("reportage");window.scrollTo({top:0});},()=>{if(repDraft!==d)dropAssets(d.added);});else dropAssets(d.added);}
 document.addEventListener("click",e=>{const m=mode,V=VSUB[m];if(!V||e.target.closest&&e.target.closest("#backPill,#tbBack"))return;const a=V.get(),y=scrollY,t=e.target;
   setTimeout(()=>{if(mode!==m)return;const b=V.get();if(b===a)return;
     // tillbaka till samma ställe på annat sätt (stäng-knapp, fliken): ta bort bakåt-punkten
     const tp=topSub();if(tp&&tp.v===b){SUBBACK.pop();syncBack();return;}
     if(V.push(a,b,t))subPush(V.lbl(a),()=>V.set(a),y,a);},0);},true);
 function syncBack(){let b=document.getElementById("backPill");
-  if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="backPill" class="backpill" hidden></button>`);b=document.getElementById("backPill");const tbb=document.getElementById("tbBack");if(tbb)tbb.onclick=()=>b.click();b.onclick=()=>{if(b.dataset.backny!==undefined){const f=NY_PLAN_BACK;NY_PLAN_BACK=null;if(f)f.fn();return;}if(b.dataset.backtop!==undefined||b.dataset.backhome!==undefined)return;/* sköts av resans klickhanterare */if(subFirst()){if(history.state&&history.state.sub)history.back();else subBack();return;}if(clubStack.length){if(history.state&&history.state.cjump)history.back();else clubBack();return;}if(history.state&&history.state.jump)history.back();else if(jumpFrom){const ms=jumpMs;setMode(jumpFrom);if(ms)setTimeout(()=>openMatchSheet(ms),0);}};}
+  if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="backPill" class="backpill" hidden></button>`);b=document.getElementById("backPill");const tbb=document.getElementById("tbBack");if(tbb)tbb.onclick=()=>b.click();b.onclick=()=>{if(b.dataset.backny!==undefined){const f=NY_PLAN_BACK;NY_PLAN_BACK=null;if(f)setTimeout(f.fn,0);/* efter klicket, annars fångas det en gång till av pilens nya mål */return;}if(b.dataset.backtop!==undefined||b.dataset.backhome!==undefined)return;/* sköts av resans klickhanterare */if(subFirst()){if(history.state&&history.state.sub)history.back();else subBack();return;}if(clubStack.length){if(history.state&&history.state.cjump)history.back();else clubBack();return;}if(history.state&&history.state.jump)history.back();else if(jumpFrom){const ms=jumpMs;setMode(jumpFrom);if(ms)setTimeout(()=>openMatchSheet(ms),0);}};}
   const rb=mode==="resa"&&RESA_BACK;delete b.dataset.backtop;delete b.dataset.backhome;delete b.dataset.backny;
   const tb=(on,lbl,dest)=>{document.documentElement.classList.toggle("hasback",on);const x=document.getElementById("tbBack");if(!x)return;x.hidden=!on;if(on){x.querySelector(".tbbl").textContent=dest;x.setAttribute("aria-label",lbl);}};
   if(rb){b.dataset[rb.a]="";b.hidden=false;b.innerHTML=`<span aria-hidden="true">←</span> ${esc(rb.l)}`;tb(true,rb.l,rb.l);return;}
@@ -2101,7 +2110,18 @@ function clubJump(){if(!openClub||(mode!=="klubbar"&&mode!=="landslag"))return f
 function clubBack(){const st=clubStack.pop();if(!st)return;openClub=st.openClub;q=st.q;country=st.country;league=st.league;
   if(st.mode==="landslag"){ntQ=st.ntQ;const el=document.getElementById("ntq");if(el)el.value=ntQ;}else{qEl.value=q;document.getElementById("qClear").hidden=!q;}
   render();syncBack();window.scrollTo(0,st.y||0);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-(st.y||0))>2)window.scrollTo(0,st.y||0);});}
-window.addEventListener("popstate",e=>{if(subFirst()){subBack();subRestore(e.state);return;}if(clubStack.length&&clubStack[clubStack.length-1].mode===mode){clubBack();return;}const st=e.state;if(!st||!st.m||!VIEW_SV[st.m])return;navPop=true;jumpFrom=st.from||null;jumpMs=null;try{setMode(st.m);}finally{navPop=false;}subRestore(st);
+// telefonens bakåt stänger först det som ligger överst (matchkort, inställningar, menyn, filter, bild), och vyn under står kvar
+let navHold=false;
+const topBox=()=>[...document.querySelectorAll(".askov,#phView.on,#mSheet,#moreSheet,#plusSheet")].filter(b=>!b.hidden&&b.getClientRects().length).pop();
+function closeBox(b){const id=b.id,open=()=>{const x=id?document.getElementById(id):b.isConnected?b:null;return x&&!x.hidden&&x.getClientRects().length&&(id!=="phView"||x.classList.contains("on"))?x:null;};
+  if(id==="mSheet"){mSheetOpen(false);return;}if(id==="moreSheet"||id==="plusSheet"){closeMore();closePlus();return;}
+  b.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));// de flesta rutor städar själva efter sig på Escape
+  let x=open();if(x){const k=x.querySelector('[id$="Close"],[id$="Cancel"]');if(k)k.click();x=open();if(x)x.remove();}}
+window.addEventListener("popstate",e=>{if(navHold){navHold=false;return;}
+  {const bx=topBox();if(bx){navHold=true;history.forward();setTimeout(()=>{navHold=false;},700);closeBox(bx);return;}}
+  // inne i Resor (från topplistan till en stad, från Mina resor till planeringen) leder telefonens bakåt samma väg som pilen
+  if(mode==="resa"&&RESA_BACK&&((RESA_BACK.a==="backny"&&NY_PLAN_BACK&&NY_PLAN_BACK.inner)||(RESA_BACK.a==="backtop"&&RESA_FROMTOP&&!RESA_FROMTOP.home))){try{history.pushState({m:"resa",from:jumpFrom},"");}catch(x){}document.getElementById("backPill").click();return;}
+  if(subFirst()){subBack();subRestore(e.state);return;}if(clubStack.length&&clubStack[clubStack.length-1].mode===mode){clubBack();return;}const st=e.state;if(!st||!st.m||!VIEW_SV[st.m])return;navPop=true;jumpFrom=st.from||null;jumpMs=null;if(st.m==="flode"&&st.fc)flodeClub=st.fc;try{setMode(st.m);}finally{navPop=false;}subRestore(st);
   const y=st.y||0;window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);});
   // kom man från en öppen matchruta (t.ex. Hela tabellen) öppnas den igen
   if(st.ms&&typeof openMatchSheet==="function"){const ms=st.ms;try{history.replaceState({...st,ms:null},"");}catch(e){}setTimeout(()=>openMatchSheet(ms),0);}});
@@ -2180,7 +2200,7 @@ function usageStart(){try{usageRef();}catch(e){}track("s");try{const m=new Date(
   try{track("look_"+(typeof look!=="undefined"&&look?look:"std"));try{if(look==="std")track("bar_"+(bars==="light"?"light":"dark"));track("logo_"+String(logoPick).replace("g-farten-",""));}catch(e){}track("lang_"+LANG);if(document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches))track("dark");}catch(e){}}
 function setMode(m){const prev=mode,y0=NAV_Y!=null?NAV_Y:window.scrollY,ms0=NAV_MS;NAV_Y=null;NAV_MS=null;if(prev==="resa"&&m!=="resa"&&typeof resaGuard==="function"){const pop=navPop;if(resaGuard(()=>setMode(m))){if(pop){try{history.pushState({m:"resa"},"");}catch(e){}}return;}}if(m!==prev)track("v_"+m);if(m!==prev)repPopOrder=null;
   if(!navPop){jumpFrom=pendingJump&&pendingJump!==m?pendingJump:(!topNav&&prev!==m?prev:null);jumpMs=jumpFrom&&prev!==m?ms0||null:null;
-    if(prev!==m){try{history.replaceState({...(history.state||{}),m:prev,y:y0,ms:ms0||null},"");history.pushState({m,from:jumpFrom,jump:!!jumpFrom},"");}catch(e){}}}
+    if(prev!==m){try{history.replaceState({...(history.state||{}),m:prev,y:y0,ms:ms0||null,fc:prev==="flode"&&flodeClub||null},"");history.pushState({m,from:jumpFrom,jump:!!jumpFrom},"");}catch(e){}}}
   pendingJump=null;if(m!==prev){clubStack=[];SUBBACK=[];}if(m!=="flode"&&typeof flodeClub!=="undefined")flodeClub=null;
   mode=m;store.set("fk-mode",m);window.__gmode=m;try{window.dispatchEvent(new CustomEvent("gmode",{detail:m}));}catch(e){}
   document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
@@ -2257,7 +2277,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-bn],#bnMor
   if(b.id==="bnMore"||b.id==="nyMenu"){const sh=document.getElementById("moreSheet");const open=sh.hidden;sh.hidden=!open;b.setAttribute("aria-expanded",String(open));return;}
   if(b.id==="bnLog"){const sh=document.getElementById("plusSheet");const open=sh.hidden;closeMore();if(open){sh.hidden=false;b.setAttribute("aria-expanded","true");}return;}
   const to=b.dataset.bn==="community"?(isComm(mode)?mode:commLast()):b.dataset.bn;
-  closeMore();if(to!==mode||to==="mine")goTop(to);window.scrollTo({top:0});},true);
+  const inre=!!b.closest('section[id^="v-"]')&&!b.closest(".commtabs,.nymtabs,.nyseg,.resatabs");closeMore();if(to!==mode||to==="mine"){if(inre&&to!==mode)setMode(to);else goTop(to);}window.scrollTo({top:0});},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("moreSheet").hidden){closeMore();}if(e.key==="Escape"){closeMore();closePlus();}});
 
 // ---------- clubs ----------
@@ -6854,12 +6874,15 @@ function resaToResult(sel){let user=false;const stop=()=>{user=true;};addEventLi
 function resaKeepForm(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};const ci=g("rCity");if(document.getElementById("rCity"))RESA.city=ci.slice(0,60);
   let f=g("rFrom"),t=g("rTo");if(f){if(f<today())f=today();RESA.from=f;}if(t){RESA.to=t<RESA.from?RESA.from:t;}else if(RESA.to<RESA.from)RESA.to=RESA.from;}
 let RESA_DRAFT=null;
+// tillbaka till Mina resor inifrån Resor (Välj matcher, Lägg till stad, Lägg i resa); inner = även telefonens bakåt leder dit
+const planBack=y=>({inner:true,l:$t("Tillbaka till Mina resor"),fn:()=>{NY_RT_MINE=true;RESA_TAB="plan";RESA_DRAFT=null;RESA_ADDTO=null;resaOpen=null;RESA_FROMTOP=null;renderResa();window.scrollTo({top:y||0});}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tripopen],[data-tripadd],[data-legopen]");if(b&&NY&&mode==="resa"&&NY_RT_MINE)NY_PLAN_BACK=planBack(scrollY);},true);
 // testversionen: "Planera resan" från tipsen fyller i stad och datum i Resor och söker direkt
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nyplan],[data-nyplancity]");if(!b)return;e.preventDefault();e.stopPropagation();if(b.closest("#msOv"))closeMatchSheet();
   let city,from,to;if(b.dataset.nyplan){const m=matchById(b.dataset.nyplan)||(MY.wishMatches||[]).find(w=>w.id===b.dataset.nyplan&&w.city&&(w._id=w.id,true));if(!m)return;city=m.city;const d=m.kickoff?dayKey(new Date(m.kickoff)):(m.dateFrom||today());from=addDays(d,-1)<today()?today():addDays(d,-1);to=addDays(d,1);try{RESA_PICKED.add(m._id);}catch(x){}}
   else{city=b.dataset.nyplancity;from=today();to=addDays(today(),13);}
   {const from0=mode,mine0=mode==="resa",y0=scrollY;const NM={tips:"Tips",arenor:"Arenor",mine:"Min fotboll",hem:"startsidan",matcher:"Matcher",klubbar:"Klubbar"};
-   NY_PLAN_BACK=mine0?{l:$t("Tillbaka till Mina resor"),fn:()=>{NY_RT_MINE=true;RESA_DRAFT=null;renderResa();window.scrollTo({top:0});}}:from0!=="resa"?{l:NM[from0]?$t("Tillbaka till {0}",[$t(NM[from0])]):$t("Tillbaka"),fn:()=>{setMode(from0);setTimeout(()=>window.scrollTo({top:y0}),50);}}:null;}
+   NY_PLAN_BACK=mine0?planBack(0):from0!=="resa"?{l:NM[from0]?$t("Tillbaka till {0}",[$t(NM[from0])]):$t("Tillbaka"),fn:()=>{if(history.state&&history.state.jump){history.back();return;}setMode(from0);setTimeout(()=>window.scrollTo({top:y0}),50);}}:null;}
   RESA_DRAFT={city:$t(city),from,to};RESA_TAB="plan";NY_RT_SET=true;NY_RT_MINE=false;if(mode==="resa")renderResa();else setMode("resa");window.scrollTo({top:0});setTimeout(()=>{const f=document.getElementById("resaForm");if(f)f.requestSubmit();},60);},true);document.addEventListener("input",e=>{const id=e.target&&e.target.id;if(id!=="rCity"&&id!=="rFrom"&&id!=="rTo")return;RESA_DRAFT={city:document.getElementById("rCity").value,from:document.getElementById("rFrom").value,to:document.getElementById("rTo").value};});
 // ---------- Vart ska jag åka? Städer med mest fotboll under en period ----------
 var NY_RT_SET=false,NY_RT_MINE=false,NY_PLAN_BACK=null;let RESA_TAB="plan",RESA_FROMTOP=null,TOPQ={p:"helg",s:"world",f:"",t:"",c:"",city:"",km:300},TOP_C=null,TOP_K="",topMore=false;
@@ -7054,6 +7077,7 @@ function renderResa0(){const el=document.getElementById("resaList");if(!el)retur
   const tabs=`<div class="seg resatabs" role="tablist">${[["plan",$t("Planera resa")+(myTrips().length&&RESA_TAB!=="plan"?` <span class="tabn">${myTrips().length}</span>`:"")],["top",$t("Vart ska jag åka?")]].map(([k,l])=>`<button role="tab" data-resatab="${k}" aria-selected="${RESA_TAB===k}">${l}</button>`).join("")}</div>`;
   let NYRT=NY_RT_MINE&&RESA_TAB==="plan"?"mine":RESA_TAB;if(NY){if(!NY_RT_SET&&RESA_TAB==="plan"&&!RESA_DRAFT&&!RESA_ADDTO&&!(RESA&&RESA.city)&&myTrips().length)NYRT="mine";}
   const tabsNY=`<div class="seg resatabs" role="tablist">${[["mine",$t("Mina resor")+(myTrips().length?` <span class="tabn">${myTrips().length}</span>`:"")],["plan",$t("Planera")],["top",$t("Inspiration")]].map(([k,l])=>`<button role="tab" data-resatab="${k}" aria-selected="${NYRT===k}">${l}</button>`).join("")}</div>`;
+  if(TRIP_FROMHOME&&mode==="resa")RESA_BACK={a:"backhome",l:$t("Tillbaka till startsidan")};
   if(NY&&NYRT==="mine"){el.innerHTML=tabsNY+nyMyTripsHtml();return;}
   if(NY&&RESA_TAB==="top"){el.innerHTML=tabsNY+guideHtml()+topHtml();return;}
   if(RESA_TAB==="top"){el.innerHTML=(NY?tabsNY:tabs)+topHtml();return;}
