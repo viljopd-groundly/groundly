@@ -1,12 +1,18 @@
 # Letar klubbarnas egna biljettsidor (scripts/find-tix.js). Resultatet i tools/tix_found.json granskas innan det läggs in i src/tix.js
 name: Leta biljettsidor
 on:
+  schedule:
+    - cron: "17 5 3 * *"   # den 3:e varje månad: byter ut länkar som slutat fungera (VAKT)
   workflow_dispatch:
     inputs:
       ligor:
         description: "Serier, åtskilda med semikolon (tomt = alla klubbar med hemsida)"
         type: string
         default: ""
+      vakt:
+        description: "Kontrollera att länkarna i src/tix_auto.json lever"
+        type: boolean
+        default: false
       prova:
         description: "Andra varvet: bara klubbar som saknar en bra sida"
         type: boolean
@@ -26,9 +32,10 @@ jobs:
         env:
           LIGOR: ${{ inputs.ligor }}
           PROVA: ${{ inputs.prova && '1' || '' }}
+          VAKT: ${{ (github.event_name == 'schedule' || inputs.vakt) && '1' || '' }}
       - run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          git add tools/tix_found.json
-          git diff --cached --quiet || git commit -m "Biljettsidor (för granskning)"
+          git add tools/tix_found.json src/tix_auto.json
+          git diff --cached --quiet || git commit -m "Biljettsidor"
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done

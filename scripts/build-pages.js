@@ -121,7 +121,7 @@ const X = {
     tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", final: "Sluttabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
     clubDesc: (c, home, hk) => `${c.n} från ${homeCity(c) || c.country}${c.s ? ` spelar på ${c.s}${arenaIn(c, v => v)}` : ""}${c.l ? ` (${c.l})` : ""}.${home ? ` Nästa hemmamatch: ${hk} mot ${(C[home[1]] || {}).n || home[1]}.` : ""} Se arenan, kommande matcher och planera din fotbollsresa.`,
     f: { country: "Land", city: "Stad", league: "Serie", arena: "Arena", cap: "Publikkapacitet", founded: "Grundad", nick: "Smeknamn" },
-    planTo: n => `Planera en resa till ${n}`, cal: "Lägg till matcherna i kalendern", upcoming: "Kommande matcher", none: "Inga kommande matcher i schemat just nu.", latest: "Senaste resultat",
+    planTo: n => `Planera en resa till ${n}`, tix: "Biljetter hos klubben", cal: "Lägg till matcherna i kalendern", upcoming: "Kommande matcher", none: "Inga kommande matcher i schemat just nu.", latest: "Senaste resultat",
     clubTitle: n => `${n} – arena, matcher och resa | Groundly`,
     arenaDesc: (a, nk, next) => `${a.s} i ${a.city || a.country}${a.cap ? ` tar ${nf(a.cap)} åskådare` : ""}. Hemmaarena för ${a.clubs.map(c => c.n).join(" och ")}.${next ? ` Nästa match: ${nk}, ${(C[next[0]] || {}).n} mot ${(C[next[1]] || {}).n || next[1]}.` : ""} Planera din fotbollsresa med Groundly.`,
     seats: n => nf(n) + " platser", homeTeams: "Hemmalag", planHere: "Planera en resa hit", upcomingAt: s => `Kommande matcher på ${s}`, arenaTitle: (a, p) => `${a.s}, ${p} – matcher och resa | Groundly`,
@@ -137,7 +137,7 @@ const X = {
     tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", final: "Final table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
     clubDesc: (c, home, hk) => `${c.n} from ${tr("en", homeCity(c)) || tr("en", c.country)}${c.s ? ` play at ${c.s}${arenaIn(c, v => tr("en", v))}` : ""}${c.l ? ` (${tr("en", c.l)})` : ""}.${home ? ` Next home match: ${hk} against ${(C[home[1]] || {}).n || home[1]}.` : ""} See the stadium, upcoming fixtures and plan your football trip.`,
     f: { country: "Country", city: "City", league: "League", arena: "Stadium", cap: "Capacity", founded: "Founded", nick: "Nickname" },
-    planTo: n => `Plan a trip to ${n}`, cal: "Add fixtures to your calendar", upcoming: "Upcoming fixtures", none: "No upcoming fixtures in the schedule right now.", latest: "Latest results",
+    planTo: n => `Plan a trip to ${n}`, tix: "Tickets from the club", cal: "Add fixtures to your calendar", upcoming: "Upcoming fixtures", none: "No upcoming fixtures in the schedule right now.", latest: "Latest results",
     clubTitle: n => `${n} – stadium, fixtures and travel | Groundly`,
     arenaDesc: (a, nk, next) => `${a.s} in ${tr("en", a.city) || tr("en", a.country)}${a.cap ? ` holds ${nfL(a.cap, "en")} spectators` : ""}. Home ground of ${a.clubs.map(c => c.n).join(" and ")}.${next ? ` Next match: ${nk}, ${(C[next[0]] || {}).n} v ${(C[next[1]] || {}).n || next[1]}.` : ""} Plan your football trip with Groundly.`,
     seats: n => nfL(n, "en") + " seats", homeTeams: "Home teams", planHere: "Plan a trip here", upcomingAt: s => `Upcoming fixtures at ${s}`, arenaTitle: (a, p) => `${a.s}, ${p} – fixtures and travel | Groundly`,
@@ -156,6 +156,7 @@ const fmtKoL = (r, lang) => {
 };
 
 // ---------- sidmall ----------
+const TIX = require("../src/tix.js"); // klubbarnas egna biljettsidor
 const HASG = require("../src/guides.js").some(g => !g.draft);
 // alt: samma sida på det andra språket (hreflang), så att Google visar rätt språk
 const page = (lang, dir, alt, title, desc, body, { ld = null, crumbs = [], cls = "", img = null, noindex = false } = {}) => {
@@ -221,7 +222,7 @@ for (const c of Object.values(C)) {
     [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>${esc(arenaIn(c, t))}` : esc((c.s || "") + arenaIn(c, t))], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(lang === "en" && EN[c.nick + "|smeknamn"] || c.nick || "")]].filter(v => v[1]);
   const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([t(homeCity(c)), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
 <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-<p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, c.id, home)}">${esc(x.planTo(c.n))}</a>${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${lang === "en" ? "en/" : ""}${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
+<p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, c.id, home)}">${esc(x.planTo(c.n))}</a>${TIX[c.id] ? ` <a class="btn ghost" href="${esc(TIX[c.id])}" target="_blank" rel="noopener">${x.tix}</a>` : ""}${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${lang === "en" ? "en/" : ""}${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, c.id)}` : `<p class="meta">${x.none}</p>`}
 ${last.length ? `<h2>${x.latest}</h2>${resList(last, up, c.id)}` : ""}
 ${c.l && ST[c.l] ? table(c.l, up, c.lastSeason) : ""}`;
