@@ -111,6 +111,7 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       await p.evaluate(id => { const x = document.createElement("button"); x.dataset.open = id; document.body.appendChild(x); x.click(); x.remove(); }, id); await p.waitForTimeout(600);
       const kn = p.locator(".cxnext [data-mopen]").first(), txt = (await kn.innerText()).trim(); await kn.click(); await p.waitForTimeout(500);
       if (txt !== "Matchinfo" || !await p.evaluate(() => !!document.getElementById("msOv"))) ut.push("knappen: " + txt);
+      const pr = await p.evaluate(() => { for (const c of Object.values(C)) { const m = upcomingFor(c.id).find(isPrel); if (m) { const d = document.createElement("div"); d.innerHTML = matchRow(m, Date.now()); return (d.querySelector(".ko").textContent.match(/prel/g) || []).length; } } return 1; }); if (pr !== 1) ut.push("prel. står " + pr + " gånger i tidsrutan");
       check("klubbkortets rutor och Matchinfo", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
