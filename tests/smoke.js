@@ -85,14 +85,26 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
         window.GROUNDLY_FIREBASE_BASE = "/fb"; localStorage.setItem("fk-lang", "sv"); localStorage.setItem("gl-ob", "done"); localStorage.setItem("gl-inst", "never");
         const F = new EventTarget(); Object.assign(F, { height: 797, width: 390, scale: 1, offsetTop: 0, offsetLeft: 0 }); Object.defineProperty(window, "visualViewport", { value: F });
         let on = false, L = 0; const upd = () => { if (!on) return; const y = scrollY; if (y - L > 844) L = y - 844; if (y < L) L = y; const o = Math.round(y - L); if (o !== F.offsetTop) { F.offsetTop = o; document.documentElement.style.setProperty("--sim", o + "px"); F.dispatchEvent(new Event("scroll")); } };
+        // menyn sitter fast i telefonens fönster (L), eller är sticky mot samma fönster och aldrig längre ner än sidans slut
+        const men = () => { requestAnimationFrame(men); const n = document.querySelector(".bnav"), h = document.documentElement; if (!n) return; if (!on) { h.style.setProperty("--simn", "0px"); return; } const st = getComputedStyle(n).position === "sticky", v = parseFloat(h.style.getPropertyValue("--vvd")) || 0, e = h.scrollHeight, y = scrollY; h.style.setProperty("--simn", (st ? Math.min(L + 797 + v, e) - Math.min(y + 797 + v, e) : L - y) + "px"); }; requestAnimationFrame(men);
+        // telefonen räknar om skärmen när ett tangentbord stängs (window.bot = vilken sort som hjälper)
+        window.bot = ""; document.addEventListener("focusout", e => { if (e.target.id !== "vvbot" || (e.target.getAttribute("inputmode") || "riktig") !== bot) return; on = false; F.height = 797; F.offsetTop = 0; document.documentElement.style.setProperty("--sim", "0px"); setTimeout(() => { F.dispatchEvent(new Event("resize")); F.dispatchEvent(new Event("scroll")); }, 50); }, true);
         addEventListener("scroll", upd, { capture: true }); window.spok = () => { on = true; L = scrollY; F.height = -47; F.dispatchEvent(new Event("resize")); upd(); };
-        addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = ".bnav{bottom:var(--sim,0px)!important}.phview{top:calc(0px - var(--sim,0px))!important;bottom:var(--sim,0px)!important}.topbar{translate:0 calc(-1*var(--sim,0px))}"; document.head.appendChild(s); });
+        addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = ".bnav{translate:0 var(--simn,0px)}.phview{top:calc(0px - var(--sim,0px))!important;bottom:var(--sim,0px)!important}.topbar{translate:0 calc(-1*var(--sim,0px))}"; document.head.appendChild(s); });
       });
       const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message)); await p.goto(URL + "?klubb=stp"); await p.waitForFunction(() => typeof dbState !== "undefined" && dbState === "ready", null, { timeout: 30000 }); await p.waitForTimeout(1200);
       const lage = () => p.evaluate(() => [Math.round(document.querySelector(".bnav").getBoundingClientRect().bottom), Math.round(document.querySelector(".topbar").getBoundingClientRect().top), Math.round(scrollY)]), ut = [];
       await p.evaluate(() => { scrollTo(0, 200); spok(); }); await p.waitForTimeout(500);
       for (const [dy, vill] of [[400, 600], [900, 1500], [-300, 1200]]) { await p.evaluate(d => scrollBy(0, d), dy); await p.waitForTimeout(1500); const [m, t, y] = await lage(); if (Math.abs(m - 797) > 2 || Math.abs(t) > 2 || Math.abs(y - vill) > 3) ut.push(`efter ${dy}: menyn ${m}, toppraden ${t}, skroll ${y} (väntat ${vill})`); }
       await p.evaluate(() => openSettings()); await p.waitForTimeout(400); const o = await p.evaluate(() => { const r = document.getElementById("setOv").getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }); if (Math.abs(o[0]) > 2 || Math.abs(o[1] - 797) > 2) ut.push("inställningarna " + o.join("–"));
+      // boten: när fingret släpps efter en skroll öppnas och stängs ett osynligt fält, och telefonen räknar om
+      await p.evaluate(() => { closeSettings && closeSettings(); }).catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+      for (const slag of ["none", "riktig"]) {
+        await p.evaluate(s => { bot = s; }, slag); const y0 = await p.evaluate(() => { dispatchEvent(new TouchEvent("touchstart")); scrollBy(0, 200); return Math.round(scrollY); }); await p.waitForTimeout(60); await p.evaluate(() => dispatchEvent(new TouchEvent("touchend"))); await p.waitForTimeout(1300);
+        const r = await p.evaluate(() => ({ vh: visualViewport.height, kvar: !!document.getElementById("vvbot"), y: Math.round(scrollY), m: Math.round(document.querySelector(".bnav").getBoundingClientRect().bottom), pos: getComputedStyle(document.querySelector(".bnav")).position }));
+        if (slag === "none" ? r.vh === 797 && (r.kvar || Math.abs(r.y - y0) > 2 || Math.abs(r.m - 797) > 2 || r.pos !== "fixed") : r.kvar || Math.abs(r.m - 797) > 2) ut.push("boten " + slag + " " + JSON.stringify(r) + " från " + y0);
+        if (slag === "none" && r.vh !== 797) ut.push("boten kördes inte " + JSON.stringify(r));
+      }
       check("menyn på iPhone efter en annan app (spöktangentbord)", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
     // 1h. Klubbkortets rutor: inga ord bryts mitt i (webbadresser, långa arenanamn) och alla rader är fulla. Knappen till matchen heter Matchinfo och öppnar matchen

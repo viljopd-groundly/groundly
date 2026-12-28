@@ -676,7 +676,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .ny .nyseg.nywhere{position:static!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;background:transparent!important;z-index:auto}
 /* mobil: göm bottenmenyn medan man skriver – annars lägger iPhone den mitt på skärmen ovanför tangentbordet.
    Inte för rullistor (select): de öppnar en meny utan tangentbord, och Safari behåller fokus efter valet så menyn var borta tills man tryckte någon annanstans */
-@media (max-width:760px){html:has(input:focus:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([hidden] *):not([inert] *),textarea:focus:not([hidden] *):not([inert] *)) .bnav{display:none}}
+@media (max-width:760px){html:has(input:focus:not(#vvbot):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([hidden] *):not([inert] *),textarea:focus:not([hidden] *):not([inert] *)) .bnav{display:none}}
 /* mobil: flikraderna ska ligga direkt under toppraden redan från start, så att de inte hoppar upp 14 px när de fastnar vid scroll */
 @media (max-width:760px){.ny .nymtabs,.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs{margin-top:-14px!important}}
 /* mobil: luftigare flikrad (bara app/mobil – datorn är oförändrad) */@media (max-width:760px){.ny .nyseg:not(.nywhere)>button,.ny .commtabs>button,.ny .resatabs>button,.ny .nymtabs>button.chip{padding-top:15px!important;padding-bottom:14px!important}.ny .nyseg:not(.nywhere),.ny .commtabs,.ny .resatabs,.ny .nymtabs{margin-bottom:18px!important}}
@@ -739,8 +739,8 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .arcsea{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 14px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .arcsea:after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 auto}.arcsea[aria-expanded=true]:after{transform:rotate(-135deg);margin-top:4px}
 .arcsea .meta{margin-left:auto;font-size:calc(13px*var(--fs))}
-.mystats>summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:8px;list-style:none}.mystats>summary::-webkit-details-marker{display:none}.mystats>summary .meta{margin-left:auto;font-weight:500}
-.mystats>summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 6px}.mystats[open]>summary:after{transform:rotate(-135deg);margin-top:4px}
+.mystats>summary,.mslgmore>summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:8px;list-style:none}.mystats>summary::-webkit-details-marker,.mslgmore>summary::-webkit-details-marker{display:none}.mystats>summary .meta{margin-left:auto;font-weight:500}
+.mystats>summary:after,.mslgmore>summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 6px}.mystats[open]>summary:after,.mslgmore[open]>summary:after{transform:rotate(-135deg);margin-top:4px}
 .msg{display:flex;flex-direction:column;gap:6px;margin-top:10px}.msr{display:flex;justify-content:space-between;gap:12px;font-size:calc(14px*var(--fs));border-top:1px dashed var(--line);padding-top:6px}.msr span{color:var(--muted)}.msr b{text-align:right;font-weight:600}
 .obex{border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;margin:4px 0 8px;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
 .obex>.pill{align-self:flex-start}
@@ -939,7 +939,7 @@ img.rph.gone{visibility:hidden}
 .rmeta .crest{margin-right:6px}
 footer{font-size:calc(12px*var(--fs));color:var(--muted);display:flex;flex-direction:column;gap:4px}
 /* iPhone: allt som är fäst vid skärmkanten flyttas dit kanten faktiskt är när telefonen räknat fel efter tangentbordet eller en annan app (se vvdrift i skriptet) */
-@media (max-width:760px){html.vvdrift .bnav{transform:translate3d(0,var(--vvd),0)!important;-webkit-transform:translate3d(0,var(--vvd),0)!important}
+@media (max-width:760px){html.vvdrift .bnav{position:sticky!important;bottom:calc(-1*var(--vvd))!important;margin-top:calc(-1*var(--vvn,100px));transform:none!important;-webkit-transform:none!important}
  html.vvdrift .topbar{top:var(--vvd)!important}html.vvdrift.ny :is(.nymtabs,.nyseg,.commtabs,.resatabs):not(.nywhere){top:calc(var(--tbh,64px) + var(--vvd))!important}
  html.vvdrift :is(.backpill,.pushask,#updBar,#tlBar,#fkToast,#fkUndo){margin-bottom:calc(-1*var(--vvd))!important}
  html.vvdrift :is(.msheet:not([hidden]),.mfsheet,.calov,.phview){margin-top:var(--vvd)!important;margin-bottom:calc(-1*var(--vvd))!important}
@@ -2002,18 +2002,18 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   const IPH=/iPhone|iPod/.test(navigator.userAgent),AND=/Android/i.test(navigator.userAgent),TYPED=/^(text|search|number|email|tel|url|password)$/;let focAt=0;
   // Android krymper hela sidan när tangentbordet är uppe: största höjden per bredd (utan fokus i fält) visar när det är stängt igen
   const maxH={};const seeMax=()=>{if(!isField(document.activeElement))maxH[innerWidth]=Math.max(maxH[innerWidth]||0,innerHeight);};seeMax();addEventListener("resize",seeMax);
-  document.addEventListener("focusin",e=>{if(isField(e.target))focAt=Date.now();},true);
+  document.addEventListener("focusin",e=>{if(isField(e.target)&&e.target.id!=="vvbot")focAt=Date.now();},true);
   function stale(){const el=document.activeElement;if(!isField(el))return false;if(!el.getClientRects().length||el.closest("[hidden],[inert]"))return true;
     const typed=el.tagName==="TEXTAREA"||el.isContentEditable||el.tagName==="INPUT"&&TYPED.test(el.type||"text");const vv=window.visualViewport;
     if(AND)return typed&&Date.now()-focAt>1500&&!!maxH[innerWidth]&&innerHeight>=maxH[innerWidth]-80;
     return IPH&&typed&&!!vv&&Date.now()-focAt>1500&&(vv.height>innerHeight-120||vv.height<120);}
   function dropStale(){if(!stale())return false;try{document.activeElement.blur();}catch(e){}return true;}
-  // Spöktangentbord: när man kommer tillbaka från en annan app (en länk till Booking, kartan) kan iPhone tro att tangentbordet täcker hela
-  // skärmen fast det är stängt (visualViewport.height blir −47). Allt som är fäst vid skärmkanten följer då med innehållet uppåt när man
-  // skrollar nedåt, som mest en hel skärm, och kommer tillbaka när man skrollar uppåt. Det går inte att nollställa härifrån, så de fasta
-  // delarna flyttas (driftNow nedan). Knuffarna gör ingen nytta då, de skrollade bara i väg sidan.
+  // Spöktangentbord: när man kommer tillbaka från en annan app där tangentbordet var uppe kan iPhone tro att det täcker hela
+  // skärmen här också (visualViewport.height blir −47). Allt som är fäst vid skärmkanten följer då med innehållet uppåt när man
+  // skrollar nedåt, som mest en hel skärm, och kommer tillbaka när man skrollar uppåt. Boten är att öppna och stänga ett riktigt
+  // tangentbord (cure nedan). Tills det är gjort flyttas de fasta delarna (driftNow). Knuffarna gör ingen nytta då, de skrollade bara i väg sidan.
   let blurAt=0;document.addEventListener("focusout",e=>{if(isField(e.target))blurAt=Date.now();},true);
-  const typing=()=>{const a=document.activeElement;return isField(a)||!!a&&a.tagName==="IFRAME";};
+  const typing=()=>{const a=document.activeElement;return isField(a)&&a.id!=="vvbot"||!!a&&a.tagName==="IFRAME";};
   function ghost(){const vv=window.visualViewport;return!!vv&&vv.scale<=1.01&&!typing()&&(vv.height<120||vv.height<innerHeight-120&&Date.now()-blurAt>1000);}
   // knuff: menyn tas ur flödet en bildruta och sätts tillbaka, och sidan skrollas en pixel fram och (två bildrutor senare) tillbaka, så att
   // telefonen räknar om var skärmkanten är
@@ -2040,25 +2040,43 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
   // när gick man ut ur appen och kom tillbaka? (till felrapporten, så att det syns vad som utlöser felet). En länk ut stänger tangentbordet först
   let outAt=0,backAt=0;const sedan=t=>t?Math.round((Date.now()-t)/1000)+" s":"aldrig";
   document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin||!/^https?:/.test(a.href))return;outAt=Date.now();if(isField(document.activeElement))try{document.activeElement.blur();}catch(x){}},true);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)backAt=Date.now();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)return;backAt=Date.now();cureN=0;[350,1200].forEach(t=>setTimeout(()=>{if(ghost()&&!cureN)cure("åter");},t));});
   function seeFull(){const vv=window.visualViewport;if(isField(document.activeElement)||vv&&vv.scale>1.01)return;const h=innerHeight;if(!fullH[innerWidth]||h>fullH[innerWidth])fullH[innerWidth]=h;}
   function driftNow(){const vv=window.visualViewport;if(!vv||vv.scale>1.01||typing())return 0;
     let d=vv.offsetTop,why=ghost()?"spök":"vv";
-    // stäm av mot var menyn faktiskt ligger (utan vår egen flytt): ligger den redan vid kanten är det bara siffran som är fel
-    if(d>8){const n=document.querySelector(".bnav"),r=n&&n.getBoundingClientRect();if(r&&r.height&&Math.abs(innerHeight-(r.bottom-dState)-d)>12)d=0;}
+    // innan vi flyttat något: stäm av mot var menyn faktiskt ligger. Ligger den redan vid kanten är det bara siffran som är fel.
+    // Efter flytten görs det inte: då kan menyn stoppas av sidans slut, och flytten nollades av misstag mitt i felet
+    if(d>8&&!dState){const n=document.querySelector(".bnav"),r=n&&n.getBoundingClientRect();if(r&&r.height&&Math.abs(innerHeight-r.bottom-d)>12)d=0;}
     if(STAND&&focAt){const f=fullH[innerWidth]||0,seen=Math.max(vv.offsetTop+Math.max(0,vv.height),innerHeight);if(f-seen>100&&f-innerHeight>d){d=f-innerHeight;why="höjd";}}
     driftNow.why=why;return d>8&&d<1400?Math.round(d):0;}
-  function applyDrift(d){if(d===dState)return;dState=d;if(d){root.style.setProperty("--vvd",d+"px");root.classList.add("vvdrift");}else{root.classList.remove("vvdrift");root.style.removeProperty("--vvd");}
+  const spar=[];const logSteg=(k,d)=>{const vv=window.visualViewport;spar.push([Date.now(),k,vv?Math.round(vv.offsetTop):0,d]);if(spar.length>7)spar.shift();};
+  const sparTxt=()=>spar.map(x=>`${((Date.now()-x[0])/1000).toFixed(1)}${x[1]}${x[2]}/${x[3]}`).join(" ");
+  function applyDrift(d){if(d===dState)return;logSteg("a",d);dState=d;if(d){const n=document.querySelector(".bnav");if(n&&n.offsetHeight)root.style.setProperty("--vvn",n.offsetHeight+"px");root.style.setProperty("--vvd",d+"px");root.classList.add("vvdrift");}else{root.classList.remove("vvdrift");root.style.removeProperty("--vvd");}
     if(d&&!dLogged){dLogged=true;const vv=window.visualViewport,n=document.querySelector(".bnav"),r=n&&n.getBoundingClientRect();
       try{reportErr("Diagnos: bottenmenyn flyttad till skärmkanten",JSON.stringify({d,why:driftNow.why,fok:sedan(focAt),ut:sedan(outAt),ater:sedan(backAt),ih:innerHeight,vh:vv&&Math.round(vv.height),vt:vv&&Math.round(vv.offsetTop),full:fullH[innerWidth]||0,sh:screen.height,nb:r&&Math.round(r.bottom),sy:Math.round(scrollY),dh:document.documentElement.scrollHeight,stand:STAND}));}catch(e){}}}
+  // Boten: ett osynligt fält får fokus ett ögonblick, så att telefonen öppnar och stänger tangentbordet och räknar om hur stor skärmen är.
+  // iPhone öppnar det bara vid en beröring, därför görs det när fingret släpps efter en skroll eller vid ett tryck, högst tre gånger per återkomst
+  // (första gången utan synligt tangentbord, sedan med). Direkt vid återkomsten provas det också, ifall telefonen går med på det. Utfallet hamnar i felrapporterna.
+  let cureN=0,cureAt=0,curing=false,touchY=0;
+  function cure(how){if(!IPH||curing||cureN>2||Date.now()-cureAt<900||!ghost())return;curing=true;cureAt=Date.now();const nr=how==="åter"?0:++cureN,vv=window.visualViewport,h0=Math.round(vv.height),t0=Math.round(vv.offsetTop),i=document.createElement("input");
+    const tyst=nr<2;i.type="text";if(tyst)i.setAttribute("inputmode","none");i.id="vvbot";i.tabIndex=-1;i.autocomplete="off";i.setAttribute("aria-hidden","true");
+    i.style.cssText=`position:absolute;left:12px;top:${Math.round(window.scrollY+90)}px;width:2px;height:20px;margin:0;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none`;
+    document.body.appendChild(i);try{i.focus({preventScroll:true});}catch(e){}
+    setTimeout(()=>{try{if(document.activeElement===i)i.blur();}catch(e){}i.remove();curing=false;[40,200,500,1000].forEach(t=>setTimeout(queue,t));
+      setTimeout(()=>{if(typing())return;const ok=!ghost();if(ok)cureN=0;try{reportErr(ok?"Diagnos: bottenmenyn läkt":"Diagnos: bottenmenyn inte läkt",JSON.stringify({how,nr,tyst,h0,t0,h1:Math.round(vv.height),t1:Math.round(vv.offsetTop),ih:innerHeight,ater:sedan(backAt),stand:STAND}));}catch(e){}},1300);},[120,150,150,400][nr]);}
+  addEventListener("touchstart",()=>{touchY=window.scrollY;},{passive:true,capture:true});
+  addEventListener("touchend",()=>{if(Math.abs(window.scrollY-touchY)>4)cure("skroll");},{passive:true,capture:true});
+  document.addEventListener("click",e=>{const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,label,[contenteditable],a[href^='http']"))return;cure("tryck");},true);
   // Förskjutningen måste ligga kvar en stund (sidans egen studs ger korta utslag). Medan den ändras, alltså när man skrollar med
   // spöktangentbordet, göms menyn och toppraden i farten och kommer tillbaka på rätt plats när man stannar. Annars skakar de.
   function checkDrift(){dRaf=0;seeFull();const d=driftNow();if(!d||d===dState){clearTimeout(dPend);dPend=0;applyDrift(d);root.classList.remove("vvmove");return;}
-    const g=ghost()||!!dState;if(g)root.classList.add("vvmove");clearTimeout(dPend);dPend=setTimeout(()=>{dPend=0;applyDrift(driftNow());root.classList.remove("vvmove");},g?140:220);}
+    const g=ghost()||!!dState;if(g&&!root.classList.contains("vvmove")){logSteg("m",d);root.classList.add("vvmove");}clearTimeout(dPend);dPend=setTimeout(()=>{dPend=0;applyDrift(driftNow());root.classList.remove("vvmove");},g?140:220);}
   const queue=()=>{if(!dRaf)dRaf=requestAnimationFrame(checkDrift);};
+  // säkerhetslina: så länge felet finns stäms läget av två gånger i sekunden, även om telefonen inte skickar någon händelse
+  setInterval(()=>{if(document.hidden||!(dState||ghost()))return;if(dRaf){cancelAnimationFrame(dRaf);dRaf=0;}checkDrift();},500);
   addEventListener("scroll",queue,{passive:true});addEventListener("resize",queue);addEventListener("orientationchange",()=>setTimeout(queue,400));
   if(window.visualViewport){visualViewport.addEventListener("resize",queue);visualViewport.addEventListener("scroll",queue);}
-  document.addEventListener("focusin",()=>{applyDrift(0);},true);document.addEventListener("focusout",()=>{[150,450,1000,2000].forEach(t=>setTimeout(queue,t));},true);
+  document.addEventListener("focusin",e=>{if(!e.target||e.target.id!=="vvbot")applyDrift(0);},true);document.addEventListener("focusout",()=>{[150,450,1000,2000].forEach(t=>setTimeout(queue,t));},true);
   addEventListener("pageshow",queue);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(queue,300);});setTimeout(seeFull,1500);
   function navGone(){const n=document.querySelector(".bnav"),vv=window.visualViewport;if(!n||innerWidth>760||document.hidden||vv&&vv.scale>1.01)return null;
     const a=document.activeElement,af=isField(a),avis=af&&!!a.getClientRects().length&&!a.closest("[hidden],[inert]");
@@ -2066,7 +2084,7 @@ const TAGLINES={"sv": "För oss som älskar fotboll.", "en": "For fans who love 
     if(avis&&((fullH[innerWidth]||0)-innerHeight>150||Date.now()-focAt<2500))return null;// Android krymper hela sidan för tangentbordet; nyss fått fokus
     const cs=getComputedStyle(n),r=n.getBoundingClientRect(),vb=!vv||ghost()||dState?innerHeight:vv.offsetTop+vv.height;
     const why=cs.display==="none"?"dold":r.top>=vb-4?"under kanten":r.bottom<vb-12?"över kanten":"";if(!why)return null;
-    return{why,d:dState,fok:sedan(focAt),ut:sedan(outAt),ater:sedan(backAt),ih:innerHeight,vh:vv&&Math.round(vv.height),vt:vv&&Math.round(vv.offsetTop),nt:Math.round(r.top),nb:Math.round(r.bottom),full:fullH[innerWidth]||0,
+    return{why,d:dState,spår:sparTxt(),op:getComputedStyle(n).opacity,fok:sedan(focAt),ut:sedan(outAt),ater:sedan(backAt),ih:innerHeight,vh:vv&&Math.round(vv.height),vt:vv&&Math.round(vv.offsetTop),nt:Math.round(r.top),nb:Math.round(r.bottom),full:fullH[innerWidth]||0,
       fält:af?(a.tagName+(a.id?"#"+a.id:"")+(a.type?"["+a.type+"]":"")+(avis?" synligt":" dolt")):"",vy:typeof mode==="string"?mode:"",sy:Math.round(scrollY),dh:document.documentElement.scrollHeight,stand:STAND};}
   let gT=0,gLogged=false;const watch=()=>{if(gLogged)return;clearTimeout(gT);gT=setTimeout(()=>{if(!navGone())return;setTimeout(()=>{const g=navGone();if(!g||gLogged)return;gLogged=true;
     try{reportErr("Diagnos: bottenmenyn syns inte",JSON.stringify(g));}catch(e){}},1500);},500);};
@@ -2077,12 +2095,13 @@ const VIEW_SV={hem:$t("Hem"),klubbar:$t("Klubbar"),landslag:$t("Landslag"),areno
 let navPop=false,pendingJump=null,jumpFrom=null,jumpMs=null,topNav=false,RESA_BACK=null,NAV_Y=null,NAV_MS=null;
 // menyknappar (bottenmenyn och vyflikarna) är toppnivå och ger ingen tillbakapil; alla andra vybyten gör det
 function goTop(m){if(typeof TRIP_FROMHOME!=="undefined")TRIP_FROMHOME=null;if(m==="mine"&&typeof mySub!=="undefined"){mySub="home";mySubAuto=true;arView="list";}if(m==="resa"&&typeof RESA_TAB!=="undefined")RESA_TAB="plan";if(m==="arenor"&&openArena){openArena=null;if(mode==="arenor"){SUBBACK=[];renderArenas();}}topNav=true;try{setMode(m);}finally{topNav=false;}}
-// mobil: lägg flikraden direkt under toppraden. Avståndet mäts i stället för att gissas, eftersom det skiljer mellan enheter (t.ex. tomma rader som ändå får mellanrum).
-let _tgRaf=0;function fixTabGap(){if(_tgRaf)return;_tgRaf=requestAnimationFrame(()=>{_tgRaf=0;try{if(!NY||innerWidth>760||scrollY>2)return;const tb=document.querySelector(".topbar");if(!tb)return;
+// mobil: lägg flikraden direkt under toppraden. Mäts bara när sidan står högst upp: vid 1–2 px skroll blev måttet fel och innehållet darrade.
+// Avståndet mäts i stället för att gissas, eftersom det skiljer mellan enheter (t.ex. tomma rader som ändå får mellanrum).
+let _tgRaf=0;function fixTabGap(){if(_tgRaf)return;_tgRaf=requestAnimationFrame(()=>{_tgRaf=0;try{if(!NY||innerWidth>760||Math.abs(scrollY)>=.5)return;const tb=document.querySelector(".topbar");if(!tb)return;
   const t=[...document.querySelectorAll(".nymtabs,.nyseg:not(.nywhere),.commtabs,.resatabs")].find(x=>x.offsetParent);if(!t)return;
   const gap=t.getBoundingClientRect().top-tb.getBoundingClientRect().bottom;if(Math.abs(gap)<0.5||gap>80)return;
   t.style.setProperty("margin-top",(parseFloat(getComputedStyle(t).marginTop)-gap)+"px","important");}catch(e){}});}
-addEventListener("scroll",()=>{if(scrollY<=2)fixTabGap();},{passive:true});addEventListener("resize",fixTabGap);
+addEventListener("scroll",()=>{if(Math.abs(scrollY)<.5)fixTabGap();},{passive:true});addEventListener("resize",fixTabGap);
 try{new MutationObserver(fixTabGap).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 // ---------- bakåt inom en vy ----------
 // Öppnar man något längre in i samma vy – en annan undersida i Min fotboll via en länk i innehållet (t.ex. Alla på Nästa utmaning),
@@ -2605,6 +2624,8 @@ const geoAi={}; // norm -> {state, name, ll, msg}
 function haversine(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b[0]-a[0]),dLo=r(b[1]-a[1]);
   const h=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 // avstånd: svenska och norska i mil, övriga språk i km
+// procent som språket skriver det: 52 % på svenska, 52% på engelska
+const pctT=v=>v.toLocaleString(LOC,{style:"percent",maximumFractionDigits:0});
 const fmtU=(v,dec)=>Number(v).toLocaleString(LOC,{maximumFractionDigits:dec});
 // tal och enhet hålls ihop på samma rad (hårt mellanslag)
 const milU=mil=>UNIT==="mil"?fmtU(mil,1)+"\u00a0mil":UNIT==="km"?fmtU(Math.round(mil*10),0)+"\u00a0km":fmtU(mil*6.2137<10?Math.round(mil*62.137)/10:Math.round(mil*6.2137),1)+"\u00a0miles";
@@ -3901,8 +3922,10 @@ function renderMine(){showMyTab();
     h+=`<div class="chips" role="group" aria-label="${$t("Arenor")}"><button class="chip" data-arview="list" aria-pressed="${arView!=="pass"}">${$t("Karta och lista")}</button><button class="chip" data-arview="pass" aria-pressed="${arView==="pass"}">${$t("Arenapass")}</button></div>`;
     if(arView==="pass")h+=renderPass();else{
     if(MY.attended.length){const pins=visitedPins();const reg=mapRegion||autoRegion(pins);
-      if(NY){const seN=pins.filter(p=>p.c==="Sverige"||p.c==="SE"||p.c==="se").length,tot=seArenaTotal()||1;h+=`<div class="nymeter"><div><b>${seN}</b> ${$t("av {0} svenska arenor",[tot])}${pins.length>seN?` · ${$tn(pins.length-seN,"{n} utomlands","{n} utomlands")}`:""}</div><div class="nymbar"><i style="width:${Math.min(100,Math.round(seN/tot*100))}%"></i></div></div>`;}
-      h+=`<div class="sechead"><h3 class="sec">${$t("Mina arenor på kartan")}</h3></div><div class="lmap"><div class="chips" role="group" aria-label="${$t("Karta")}">${[["se",$t("Sverige")],["eu",$t("Europa")],["world",$t("Världen")]].map(([k,l])=>`<button class="chip" data-mapr="${k}" aria-pressed="${reg===k}">${l}</button>`).join("")}</div><div class="lmapticket"><div class="lmstub" aria-hidden="true"><b>${$t("KARTA")}</b></div><div id="liveMap" class="lmapbox"><p class="hint">${$t("Laddar kartan…")}</p></div></div><p class="hint" id="lmapInfo">${$t("Tryck på en prick för att se arenan.")}</p></div>${NY?"":`<h3 class="sec">${$t("Dela kartan")}</h3><p class="hint">${$t("Kartan ovan som en bild att dela. Välj Sverige, Europa eller Världen ovanför kartan.")}</p>${fmtChips()}${studioHtml("map",$t("Karta över besökta arenor"))}`}`;}
+      // räknar arenorna i det egna landet, så att den som bor i England inte ser svenska arenor
+      const hc=homeCountry()||"Sverige";
+      if(NY){const se=hc==="Sverige",seN=pins.filter(p=>p.c===hc||se&&/^se$/i.test(p.c)).length,tot=seArenaTotal(hc)||1;h+=`<div class="nymeter"><div><b>${seN}</b> ${se?$t("av {0} svenska arenor",[tot]):$t("av {0} arenor i ditt land",[tot])}${pins.length>seN?` · ${$tn(pins.length-seN,"{n} utomlands","{n} utomlands")}`:""}</div><div class="nymbar"><i style="width:${Math.min(100,Math.round(seN/tot*100))}%"></i></div></div>`;}
+      h+=`<div class="sechead"><h3 class="sec">${$t("Mina arenor på kartan")}</h3></div><div class="lmap"><div class="chips" role="group" aria-label="${$t("Karta")}">${[["se",$t("Sverige")],["eu",$t("Europa")],["world",$t("Världen")]].filter(([k])=>k!=="se"||hc==="Sverige"||reg==="se").map(([k,l])=>`<button class="chip" data-mapr="${k}" aria-pressed="${reg===k}">${l}</button>`).join("")}</div><div class="lmapticket"><div class="lmstub" aria-hidden="true"><b>${$t("KARTA")}</b></div><div id="liveMap" class="lmapbox"><p class="hint">${$t("Laddar kartan…")}</p></div></div><p class="hint" id="lmapInfo">${$t("Tryck på en prick för att se arenan.")}</p></div>${NY?"":`<h3 class="sec">${$t("Dela kartan")}</h3><p class="hint">${$t("Kartan ovan som en bild att dela. Välj Sverige, Europa eller Världen ovanför kartan.")}</p>${fmtChips()}${studioHtml("map",$t("Karta över besökta arenor"))}`}`;}
     h+=`<h3 class="sec">${$t("Klubbar och arenor jag besökt")}</h3>`;
     const visItem=([id,d])=>{const c=C[id];const games=MY.attended.filter(x=>x.home===id||x.away===id||(c.s&&x.venue&&arenaKey(x.venue)===arenaKey(c.s)));const open=visOpen===id;return`<div class="citem${open?" open":""}"><div class="mmain"><button class="cname" data-visopen="${esc(id)}" aria-expanded="${open}">${crest(id,c.n,22)}<span class="cnt">${esc(c.n)}</span></button><div class="venue">${esc([c.s,$t(c.city)].filter(Boolean).join(" · "))}${games.length?` · ${games.length} ${$tn(games.length,"match","matcher")}`:""}</div>
       ${open?(games.length?seenRowsHtml(games):`<p class="hint">${$t("Inga sparade matcher med {0} än. Klubben är markerad som besökt.",[esc(c.n)])}</p>`)+`<div class="actions"><button class="btn small" data-open="${esc(id)}">${$t("Visa klubben")}</button>${clubArena(c)?`<button class="btn small" data-arena="${esc(clubArena(c).rk)}">${$t("Visa arenan")}</button>`:""}</div>`:""}${c.s&&ratingsState==="ready"?`<div class="pactions"><button class="link" data-rate="${esc(id)}">${myRating(c)?$t("Ändra arenabetyg"):$t("Betygsätt arenan")}</button></div>`:""}</div>${d.via?"":delBtn("vis",id)}</div>`;};
@@ -4028,7 +4051,7 @@ const decTxt=x=>{try{return Number(x).toLocaleString(LOC,{minimumFractionDigits:
 function myStatsHtml(){const A=MY.attended||[];if(A.length<2)return"";
   const sc=A.map(a=>[a,scoreOf(a)]).filter(x=>x[1]);const n=sc.length;let goals=0,hw=0,dr=0,aw=0,nil=0;let top=null,big=null;
   sc.forEach(([a,[h,g]])=>{goals+=h+g;if(h>g)hw++;else if(h<g)aw++;else dr++;if(h+g===0)nil++;if(!top||h+g>top.t)top={a,t:h+g};if(!big||Math.abs(h-g)>big.d)big={a,d:Math.abs(h-g)};});
-  const pct=x=>n?Math.round(100*x/n)+" %":"–";
+  const pct=x=>n?pctT(x/n):"–";
   // favoritlagen när jag är på plats
   const favs=favList();let fw=0,fd=0,fl=0;sc.forEach(([a,[h,g]])=>{const f=favs.find(x=>x===a.home||x===a.away);if(!f)return;const[my,op]=a.home===f?[h,g]:[g,h];if(my>op)fw++;else if(my===op)fd++;else fl++;});const fn=fw+fd+fl;
   // resor från hemorten
@@ -4386,7 +4409,8 @@ let NY_SHARE_OPEN=false,NY_SEASON_OPEN=false;document.addEventListener("toggle",
 function visitedPins(){const m=new Map();MY.attended.forEach(a=>{const hc=a.home&&C[a.home];const st=a.venue||(hc&&hc.s);const city=a.city||(hc&&hc.city);const ll=(city&&GEO[city])||(hc&&GEO[hc.city]);if(!st||!ll)return;const k=st.toLowerCase();if(!m.has(k))m.set(k,{s:st,ll,c:a.country||(hc&&hc.c)||"",city:city||"",n:0});m.get(k).n++;});return[...m.values()];}
 const inRegion=([la,lo],R)=>lo>=R.lon0&&lo<=R.lon1&&la>=R.lat0&&la<=R.lat1;
 const autoRegion=p=>p.length&&p.every(x=>x.c==="Sverige")?"se":!p.length||p.some(x=>inRegion(x.ll,MAPS.eu))?"eu":"world";
-const seArenaTotal=()=>new Set(Object.values(C).filter(c=>c.c==="Sverige"&&c.s).map(c=>c.s)).size;
+// antal arenor i ett land (utan land: Sverige)
+const seArenaTotal=(land="Sverige")=>new Set(Object.values(C).filter(c=>c.c===land&&c.s).map(c=>c.s)).size;
 function projPin([la,lo],R){const my=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360));const k=R.w/((R.lon1-R.lon0)*Math.PI/180);return[(lo-R.lon0)*Math.PI/180*k,(my(R.lat1)-my(la))*k];}
 
 // delningsstudio: bild + spara + kopiera
@@ -7347,7 +7371,7 @@ function pollHtml(){const wk=isoWeek(new Date());const[q,opts]=POLLS[(wk.y*53+wk
   // när man röstat är frågan låst; innan rösterna hunnit laddas går det inte att rösta (annars kunde en gammal röst skrivas över)
   const showRes=mine!==null||!can;const wait=can&&!votesLoaded;
   return`<article class="tip pollbox"><div class="lbl kick">${$t("Veckans fråga · vecka {0}",[wk.w])}</div><h2 class="name">${esc(q)}</h2><div class="poll">${opts.map((o,i)=>{const pct=tot?Math.round(cnt[i]/tot*100):0;
-    return showRes?`<button class="popt res${mine===i?" mine":""}" disabled aria-disabled="true" style="--p:${pct}%"><span>${esc(o)}${mine===i?" "+OK:""}</span><b>${pct} %</b></button>`
+    return showRes?`<button class="popt res${mine===i?" mine":""}" disabled aria-disabled="true" style="--p:${pct}%"><span>${esc(o)}${mine===i?" "+OK:""}</span><b>${pctT(pct/100)}</b></button>`
       :`<button class="popt" data-vote="${i}"${voteBusy||wait?" disabled":""}><span>${esc(o)}</span></button>`;}).join("")}</div>
     <p class="hint">${$t("{0} {1}{2}. Ny fråga varje måndag.",[tot,$tn(tot,"röst","röster"),mine!==null?$t(" · du har röstat"):wait?$t(" · hämtar rösterna…"):can?"":$t(" · logga in för att rösta")])}</p></article>`;}
 // nytt i appen
