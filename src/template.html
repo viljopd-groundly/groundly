@@ -2423,7 +2423,9 @@ function renderCups(toks){const list=CUPS.filter(x=>toks.every(t=>norm([x[1],x[3
     <details><summary>${$t("Arenor")}</summary><div class="cuparenas">${ar.map(([a,city,cap])=>{const c=cupArenaClub(a);return`<div>${c?`<button class="link" data-open="${esc(c.id)}">${esc(a)}</button>`:esc(a)} <span class="meta">${esc($t(city))}${cap?$t(" · {0} platser",[fmtCap(cap)]):""}</span></div>`;}).join("")}</div></details>
     <div class="actions">${off?extLink(off,$t("Officiell sida"),"btn small"):""}${extLink(src,$t("Läs mer"),"btn small")}</div></article>`).join("")||`<div class="empty"><b>${$t("Inget mästerskap matchar.")}</b></div>`;}
 let ntConf="UEFA";try{const v=store.get("fk-ntconf");if(v==="alla"||["UEFA","CONMEBOL","CONCACAF","CAF","AFC","OFC"].includes(v))ntConf=v;}catch(e){}
-function renderNat(){const nq=norm(ntQ);const toks=nq?nq.split(" "):[];
+// ett öppnat dam- eller U21-landslag (t.ex. från en match) visas under sin egen flik, inte som "Inget landslag matchar" under A-landslag
+const ntViewOf=c=>c.l==="U21-landslag"?"u21":c.l==="Damlandslag"?"w":"a";
+function renderNat(){const oc=openClub&&C[openClub];if(oc&&isNat(oc))ntView=ntViewOf(oc);const nq=norm(ntQ);const toks=nq?nq.split(" "):[];
   document.getElementById("ntChips").innerHTML=[["a",$t("A-landslag")],["w",$t("Damlandslag")],["u21","U21"],["cups",$t("Mästerskap")]].map(([k,l])=>`<button class="chip" data-ntview="${k}" aria-pressed="${ntView===k}">${l}</button>`).join("");
   if(ntView==="cups"){renderCups(toks);return;}
   const lg=ntView==="u21"?"U21-landslag":ntView==="w"?"Damlandslag":"Landslag";const sid=ntView==="u21"?"u21-se":ntView==="w"?"wnt-se":"nt-se";const confOn=ntView==="a"||ntView==="w";
