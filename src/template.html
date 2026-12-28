@@ -1447,6 +1447,12 @@ html:root[data-acc="green"]:not(#_):not(#_)[data-theme="dark"]{--accent:#6FD08C;
 }
 @media (min-width:761px) and (max-width:1120px){.topbar .gacc-btn .gl{display:none}.topbar .gacc-btn{width:38px;padding:0!important;justify-content:center}}
 @media (min-width:761px) and (max-width:1000px){.dn{padding:8px 8px;font-size:14px}.dnav{margin-left:2px}.dplus{font-size:0;padding:8px 10px}.dplus .ic{width:18px;height:18px}.topbar .betadot{display:none}.topbar{gap:8px}}
+/* får menyn inte plats i sidhuvudet (surfplatta, långa ord på andra språk) krymper den ett steg i taget, se fitTop */
+@media (min-width:761px){.topbar[data-fit] .dn:not(.dplus){padding-left:9px;padding-right:9px}.topbar[data-fit] .betadot{display:none}.topbar[data-fit] .dnav{margin-left:2px;gap:0}
+ .topbar:is([data-fit="2"],[data-fit="3"],[data-fit="4"],[data-fit="5"]) .dn:not(.dplus){padding-left:7px;padding-right:7px;font-size:14px}
+ .topbar:is([data-fit="3"],[data-fit="4"],[data-fit="5"]) .dplus{font-size:0;padding:8px 10px}.topbar:is([data-fit="3"],[data-fit="4"],[data-fit="5"]) .dplus .ic{width:18px;height:18px}
+ .topbar:is([data-fit="4"],[data-fit="5"]) .wordmark{display:none}
+ .topbar[data-fit="5"] .dn:not(.dplus){padding-left:5px;padding-right:5px;font-size:13px}.topbar[data-fit="5"]{gap:6px}}
 @media (min-width:761px){.topbar{margin-left:calc(50% - 50vw + var(--sbw,0px)/2)!important;margin-right:calc(50% - 50vw + var(--sbw,0px)/2)!important;padding-left:max(24px,calc(50vw - var(--sbw,0px)/2 - 560px))!important;padding-right:max(24px,calc(50vw - var(--sbw,0px)/2 - 560px))!important}}
 /* Matcher på bred skärm: listan till vänster, filtren alltid synliga till höger */
 @media (min-width:1024px){
@@ -2269,6 +2275,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-plus],#plu
   if(k==="ask"){goTop("forum");window.scrollTo({top:0});composing=true;forumMsg="";renderForum();setTimeout(()=>document.getElementById("fTitle")?.focus({preventScroll:true}),0);}},true);
 try{document.documentElement.style.setProperty("--imgerr",JSON.stringify($t("Bilden kan inte visas")));}catch(e){}
 {const sbw=()=>document.documentElement.style.setProperty("--sbw",(innerWidth-document.documentElement.clientWidth)+"px");sbw();addEventListener("resize",sbw);addEventListener("load",sbw);}
+// sidhuvudet på surfplatta och dator: menyn krymper ett steg i taget (data-fit 1 till 5) tills den inte krockar med knapparna till höger
+function fitTop(){const b=document.querySelector(".topbar"),n=b&&b.querySelector(".dnav");if(!n||!n.getClientRects().length)return;delete b.dataset.fit;for(let i=1;i<=5&&n.scrollWidth>n.clientWidth+1;i++)b.dataset.fit=i;}
+{const n=document.querySelector(".topbar .dnav");if(n){fitTop();addEventListener("load",fitTop);addEventListener("resize",fitTop);try{document.fonts.ready.then(fitTop);}catch(e){}try{let t=0;new ResizeObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(fitTop);}).observe(n);}catch(e){}}}
 function ddPos(sh,btn){const r=btn.getBoundingClientRect();const w=Math.min(440,innerWidth-32);const x=btn.id==="dPlus"?r.right-w:r.left;sh.style.setProperty("--ddx",Math.max(16,Math.min(x,innerWidth-w-16))+"px");sh.style.setProperty("--ddy",(r.bottom+8)+"px");}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dd]");if(!b)return;e.stopPropagation();const plus=b.dataset.dd==="plus";const sh=document.getElementById(plus?"plusSheet":"moreSheet");const open=sh.hidden;closeMore();if(open){ddPos(sh,b);sh.hidden=false;b.setAttribute("aria-expanded","true");}},true);
 function closeMore(){closePlus();document.getElementById("dMore")?.setAttribute("aria-expanded","false");document.getElementById("dPlus")?.setAttribute("aria-expanded","false");const sh=document.getElementById("moreSheet");if(sh)sh.hidden=true;document.getElementById("bnMore")?.setAttribute("aria-expanded","false");}

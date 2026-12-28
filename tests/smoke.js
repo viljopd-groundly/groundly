@@ -55,6 +55,17 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       });
       check("städer, tidszoner och arenornas lägen", !r.dubb.length && !r.utan.length && !r.tz.length && r.egna > 2500 && !r.langt.length && r.anfield && r.kan === "Atlantic/Canary" && !errs.length, JSON.stringify(r).slice(0, 300)); await ctx.close();
     }
+    // 1e. Sidhuvudet på surfplatta och dator: inget krockar, inte ens på språk med långa ord. Arenakortets bild finns och fyller kortets bredd
+    {
+      const { p, ctx, errs } = await page(b, { lang: "fr" }), ut = [];
+      await p.evaluate(() => openArenaCard(clubArena(C.lfc).rk)); await p.waitForTimeout(500);
+      for (const w of [768, 820, 1024, 1280]) {
+        await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(250);
+        const k = await p.evaluate(() => { const L = [...document.querySelectorAll(".topbar a,.topbar button")].map(e => e.getBoundingClientRect()).filter(r => r.width > 4 && r.height > 4); let n = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (Math.min(L[i].right, L[j].right) - Math.max(L[i].left, L[j].left) > 1 && Math.min(L[i].bottom, L[j].bottom) - Math.max(L[i].top, L[j].top) > 4) n++; const c = document.querySelector(".card.ax"), i = c && c.querySelector(".axpic svg"); return [n, !!i && Math.abs(i.getBoundingClientRect().width - c.getBoundingClientRect().width) < 4]; });
+        ut.push(w + ":" + k.join("/"));
+      }
+      check("sidhuvudet och arenabilden på breda skärmar", ut.every(x => /:0\/true$/.test(x)) && !errs.length, ut.join(" ") + (errs[0] ? " " + errs[0] : "")); await ctx.close();
+    }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {
       const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });
