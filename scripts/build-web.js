@@ -49,7 +49,7 @@ function arenaLL() {
 // i stället för att bäddas in i index.html (som hämtas från nätet vid varje start)
 const BUILD = new Date().toISOString().slice(0, 16).replace("T", " ");
 const GD = {
-  clubs: clubsWithTitles(), geo: R("geo.js"), arenall: arenaLL(), tips: R("tips.js"),
+  clubs: clubsWithTitles(), geo: R("geo.js"), arenall: arenaLL(), apic: R("arenabild.js").delar(), tips: R("tips.js"),
   maps: Object.fromEntries(Object.entries(maps).map(([k, v]) => [k, { lon0: v.lon0, lon1: v.lon1, lat0: v.lat0, lat1: v.lat1, w: v.w, h: v.h, pts: v.pts }])),
   pubseed: R("pubseed.js"), renamed: R("renamed.js"), colors: R("colors.js"), cups: R("cups.js"), seasons: R("seasons.js"), web: webAll(), tix: R("tix.js"),
   wleagues: R("clubs_women.js").leagues.concat(R("clubs_x26.js").wleagues || []),
@@ -59,6 +59,7 @@ let html = fs.readFileSync(path.join(SRC, "template.html"), "utf8")
   .replace("/*CLUBS*/[]", "GD.clubs")
   .replace("/*GEO*/{}", "GD.geo")
   .replace('/*ARENALL*/""', "GD.arenall")
+  .replace("/*APIC*/null", "GD.apic")
   .replace("/*TIPS*/{derbies:[],cult:[]}", "GD.tips")
   .replace("/*MAPS*/{}", "GD.maps")
   .replace("/*PUBSEED*/[]", "GD.pubseed")

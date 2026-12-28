@@ -1237,7 +1237,7 @@ button.cxb>.ic,.cxb>summary>.ic{width:15px;height:15px;color:var(--muted);flex:n
 @media(min-width:900px){.cx2:has(>.cxs+.cxd:not(:empty)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}.cx2>.cxs+.cxd{grid-column:auto;border-top:0;padding-top:0}}
 .nyrate>.cxdet,.tip>.cxdet{margin-top:10px}
 /* arenakortet */
-.axp{width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:14px;background:var(--accent-soft);color:var(--accent)}.axp .ic{width:30px;height:30px}
+.axpic{grid-column:1/-1;height:clamp(112px,34vw,200px);margin:-15px -14px 6px;overflow:hidden;border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;background:#063a24}.axpic svg{display:block;width:100%;height:100%}
 .axn{all:unset;cursor:pointer}.axn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}@media(hover:hover){.axn:hover{color:var(--accent)}}
 button.cxb.axc{padding-left:10px}.axt{flex:1;min-width:0}.axt b,.axt small{display:block;overflow-wrap:anywhere}.axt small{color:var(--muted);font-size:calc(13px*var(--fs))}.axm{gap:6px 10px}.axm .cxt{grid-column:1}.axs{font-weight:600;font-size:calc(15px*var(--fs));font-variant-numeric:tabular-nums;color:var(--muted)}.axs.w{color:var(--fg);font-weight:800}.cxs .rsplit{margin-top:12px}
 .cxtile b{display:block;font-size:calc(19px*var(--fs));font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -5585,6 +5585,12 @@ function arenaCard(x){const s=ratingSummary(x.a);const up=arenaUpcoming(x);const
    ${NY?`<div class="actions"><button class="btn small" data-arenac="${esc(x.rk)}">${$t("Arenafakta")}</button>${x.city?`<button class="btn small" data-nyplancity="${esc(x.city)}">${ic("trip")} ${$t("Planera resan")}</button>`:""}</div>`:""}<div class="actions"${NY?' style="display:none"':""}><button class="btn small" data-open="${esc(c0.id)}">${shared?$t("Visa arenafakta"):$t("Visa klubb och arenafakta")}</button><button class="btn small" data-tripfor="${esc(c0.id)}" aria-expanded="${tripOpen===c0.id}">${$t("Ta dig till arenan")}</button>${extLink(bookingUrl(x.s,x.city,up[0]?matchDate(up[0]):null),adLabel($t("Hotell")),"btn small")}${pubs?`<button class="btn small" data-open="${esc(c0.id)}" data-topub="1">${$t("{0} pubtips",[pubs])}</button>`:""}</div>${tripOpen===c0.id?tripPanel(C[c0.id]):""}
   </article>`;}
 // ---------- arenakortet: öppnas med Arenafakta och från Hemmaarena i klubbkortet. Samma delar som i klubbkortet, men för platsen och alla lag som spelar där ----------
+// bilden överst på arenakortet, i samma stil som guidernas (delarna kommer från src/arenabild.js): arenan följer antalet platser, och städer med en guide har sin egen siluett bakom
+const APIC=/*APIC*/null;
+function arenaPic(x){if(!APIC)return"";const n=x.cap||0,t=(arenaMain(x)||x.clubs[0]||{}).t||9,k=n?n<=3000?0:n<=15000?1:n<=40000?2:3:t<=2?1:0,st=APIC.stad[x.city];
+  // omgivningen spegelvänds för varannan arena, så att inte alla får samma bild
+  const v=!st&&[...String(x.rk)].reduce((a,c)=>a+c.charCodeAt(0),0)%2;
+  return`<div class="axpic" aria-hidden="true"><svg viewBox="-250 0 1400 250" preserveAspectRatio="xMidYMax slice"><path fill="#063a24" d="M-250 0H1150V250H-250Z"/><circle cx="450" cy="262" r="262" fill="#07452a"/><g fill="#0c5231"${v?' transform="translate(900) scale(-1 1)"':""}>${st||APIC.bak[k]}</g>${APIC.arena[k]}${APIC.fram}</svg></div>`;}
 let openArena=null;
 const arenaByRk=rk=>{arenas();return ARENA_RK.get(rk)||null;};
 const cxDist=x=>{const h=homeLL(),ll=arenaLL(x.s,x.city)||GEO[x.city];if(!h||!ll)return null;const km=roadKm(h.ll,ll);return km<3?null:milTxt(km);};
@@ -5608,7 +5614,7 @@ function arenaOpen(x){const a=arenaAgg(x),s=ratingSummary(a),up=arenaUpcoming(x)
   const sk="a:"+x.rk,li=y=>{const mm=y.mid&&matchById(y.mid),t=`<span class="sxt"><span class="sxd">${fmtDate(y.date)}</span><span class="sxm">${esc((C[y.home]?C[y.home].n:y.homeName)||"")} – ${esc((C[y.away]?C[y.away].n:y.awayName)||"")}</span></span>${y.score?`<b class="num">${esc(y.score)}</b>`:""}`;return`<li>${mm?`<button type="button" data-mopen="${esc(y.mid)}">${t}</button>`:t}</li>`;};
   const dl=(seen.length?row($t("Sett"),`<details class="cxseen" data-noclose="1" data-seen="${esc(sk)}"${SEEN_OPEN===sk?" open":""}><summary><span class="cxl ok">${OK}${seen.length===1?$t("1 match"):$t("{0} matcher",[seen.length])}</span>${ic("chev")}</summary><ul>${seen.map(li).join("")}</ul></details>`):"")+travelRows(c0,1).tr+(sf?"":surfaceRow(c0));
   return`<div class="card sel cx ax" role="button" tabindex="0" aria-expanded="true" data-arenac="${esc(x.rk)}">
-   <div class="main crow"><span class="axp" aria-hidden="true">${ic("stadium")}</span><div class="ctxt"><p class="name">${esc(x.s)}</p><div class="meta">${esc([cityLbl(x),$t(x.c)].filter(Boolean).join(", "))}</div></div>${a.total!=null||mark?`<div class="cside ccright cxside">${a.total!=null?`<span class="crate cxr" title="${esc($t("Arenabetyg"))}"><b>${dec(a.total)}</b><small>${$t("Betyg")}</small></span>`:""}${mark}</div>`:""}</div>
+   ${arenaPic(x)}<div class="main crow"><div class="ctxt"><p class="name">${esc(x.s)}</p><div class="meta">${esc([cityLbl(x),$t(x.c)].filter(Boolean).join(", "))}</div></div>${a.total!=null||mark?`<div class="cside ccright cxside">${a.total!=null?`<span class="crate cxr" title="${esc($t("Arenabetyg"))}"><b>${dec(a.total)}</b><small>${$t("Betyg")}</small></span>`:""}${mark}</div>`:""}</div>
    ${m?`<div class="cxnext" data-noclose="1">${nextBox($t("Nästa match"),m,`${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}`,1)}</div>`:""}<dl class="cxfacts" data-noclose="1">${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
    <div class="actions cxa">${myState==="ready"?`<button class="btn small primary" data-logarena="${esc(x.rk)}">${$t("+ Logga match")}</button>`:""}${x.city?`<button class="btn small" data-nyplancity="${esc(x.city)}">${ic("trip")} ${$t("Planera resan")}</button>`:""}</div>
    <div class="cx2">${cxSec($t("Hemmalag|pl"),`<div class="cxl2">${teams}</div>`)}${rate.sec}</div>
