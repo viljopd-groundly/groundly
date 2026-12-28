@@ -1227,9 +1227,12 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 .cxb{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:400 calc(15px*var(--fs))/1.4 var(--f-body);text-align:left}
 button.cxb,.cxb>summary{display:flex;align-items:center;gap:10px;min-height:46px;box-sizing:border-box;padding:8px 12px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}.cxb>summary{min-height:44px}.cxb>summary::-webkit-details-marker{display:none}
 .cxb b{font-weight:600}.cxbt{margin-left:auto;color:var(--muted);font-size:calc(13px*var(--fs));text-align:right;min-width:0}.cxbt.ok{color:var(--pitch);font-weight:600}.cxbt .ic{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:5px}
-button.cxb>.ic,.cxb>summary>.ic{width:15px;height:15px;color:var(--muted);flex:none}.accdet>summary>.ic{transform:rotate(90deg);transition:transform .15s}.accdet[open]>summary>.ic{transform:rotate(-90deg)}.cxb:focus-visible,.cxb>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.cxb>summary:focus-visible{border-radius:12px}@media(hover:hover){button.cxb:hover,.cxb>summary:hover{border-color:var(--muted)}}
-.accin{padding:2px 12px 12px}.accin ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}.accin li{position:relative;display:flex;align-items:baseline;gap:8px}.accin li .ic{width:16px;height:16px;flex:none;align-self:flex-start;margin-top:.2em;color:var(--pitch)}.accin li.n .ic{color:var(--bad)}.accin li small{margin-left:auto;color:var(--muted);font-size:calc(13px*var(--fs));font-variant-numeric:tabular-nums}.accin p{margin:0 0 6px}.accin .actions{margin-top:8px}
-.nyrate>.accdet,.tip>.accdet{margin-top:10px}
+button.cxb>.ic,.cxb>summary>.ic{width:15px;height:15px;color:var(--muted);flex:none}.cxdet>summary>.ic{transform:rotate(90deg);transition:transform .15s}.cxdet[open]>summary>.ic{transform:rotate(-90deg)}.cxb:focus-visible,.cxb>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.cxb>summary:focus-visible{border-radius:12px}@media(hover:hover){button.cxb:hover,.cxb>summary:hover{border-color:var(--muted)}}
+.cxin{padding:2px 12px 12px}.cxin ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}.cxin li{position:relative;display:flex;align-items:baseline;gap:8px}.cxin li .ic{width:16px;height:16px;flex:none;align-self:flex-start;margin-top:.2em;color:var(--pitch)}.cxin li.n .ic{color:var(--bad)}.cxin li small{margin-left:auto;color:var(--muted);font-size:calc(13px*var(--fs));font-variant-numeric:tabular-nums}.cxin p{margin:0 0 6px}.cxin .actions{margin-top:8px}
+.cxs .rgrid{max-width:none;gap:9px 12px;font-size:calc(15px*var(--fs));margin-bottom:10px}.cxs .rbar{height:10px;border-radius:5px}.cxs .rbar i{border-radius:5px}.cxs>.btn,.cxin>.btn{margin-top:10px}.cxtot{display:inline-flex;align-items:center;gap:5px;color:var(--pitch);font-weight:700;font-size:calc(18px*var(--fs));line-height:1;font-variant-numeric:tabular-nums}.cxtot .ic{width:18px;height:18px}
+/* på dator: arenabetyget till vänster och faktaraderna till höger */
+@media(min-width:900px){.cx2:has(>.cxs+.cxd:not(:empty)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}.cx2>.cxs+.cxd{grid-column:auto;border-top:0;padding-top:0}}
+.nyrate>.cxdet,.tip>.cxdet{margin-top:10px}
 .cxtile b{display:block;font-size:calc(19px*var(--fs));font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cxtile small{display:block;color:var(--muted);font-size:calc(10.5px*var(--fs));margin-top:3px;text-transform:uppercase;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cxnext{grid-column:1/-1;margin-top:8px}
@@ -2386,15 +2389,15 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     if(c.cap)F.push([$t("Kapacitet"),fmtCap(c.cap)]);if(c.f)F.push([$t("Grundad"),c.f]);if(c.nick)F.push([$t("Smeknamn"),esc($t(c.nick+"|smeknamn"))]);if(tt)F.push([esc(tt[1]),esc(tt[0])]);
     if(sf)F.push([$t("Underlag"),esc(SURF_LBL[sf.v])]);if(u)F.push([$t("Hemsida"),`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/,"").replace(/\/.*$/,""))}</a>`]);
     const more=cardMore===c.id||fixOpen===c.id,extra=`<button class="btn small" data-legends="${esc(c.id)}">${ic("star")} ${legLbl(c)}${legCount(c.id)?` (${legCount(c.id)})`:""}</button>`+(tog?"":favBtn(c))+(c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:"")+calSubBtn(c)+rateButton(c)+summaryButton(c)+fixButton(c);
-    const last=cxLast(c.id),s0=myState==="ready"&&C[c.id]?seenOf(c.id):null,dl=(s0&&s0.n?row($t("Sett"),seenList(c,s0)):"")+travelRows(c)+ratingRow(c)+(sf?"":surfaceRow(c))+seasonRows(c);
+    const RP=ratingParts(c),last=cxLast(c.id),s0=myState==="ready"&&C[c.id]?seenOf(c.id):null,dl=(s0&&s0.n?row($t("Sett"),seenList(c,s0)):"")+travelRows(c)+(sf?"":surfaceRow(c))+seasonRows(c);
     // nästa match först, sedan faktakorten och därefter de följande matcherna
     return h+`${m?`<div class="cxnext" data-noclose="1">${nextBox($t("Nästa match"),m,`${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}`)}</div>`:""}<dl class="cxfacts" data-noclose="1">${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
      <div class="actions cxa">${logBtn(c)}<button class="btn small" data-cardmore="${esc(c.id)}" aria-expanded="${more}" aria-label="${$t("Fler val")}">${more?$t("Färre"):$t("⋯ Mer")}</button></div><div class="cmore"${more?"":" hidden"}>${extra}</div>
      <div class="cx2">${up.length===1?"":cxSec($t("Kommande matcher"),m?`<div class="cxl2">${up.slice(1).map(x=>cxRow(c,x)).join("")}</div>`:`<p class="meta">${dbState==="ready"?$t("Inga matcher i schemat"):$t("Laddar schema…")}</p>`,m&&c.city?`<button type="button" class="link strong" data-teamview="${esc(c.id)}">${$t("Spelschema")} ›</button>`:"")}
      ${last.length?cxSec($t("Senaste resultat"),`<div class="cxl2">${last.map(x=>cxRow(c,x)).join("")}</div>`):""}</div>
      <div class="cx2">${cxTable(c)}${c.h&&c.h.length?cxSec($t("Meriter"),`<ul class="cxh">${c.h.map(x=>`<li>${esc($tp(x))}</li>`).join("")}</ul>`):""}</div>
-     <dl class="detail cxd">${dl.replace(/<dt>[^<]*<\/dt><dd>\s*<\/dd>/g,"")}</dl>
-     <div class="cxboxes" data-noclose="1">${c.s?accDet("k:"+c.id,arenaAgg(c),c):""}${commBox(c)}</div>
+     <div class="cx2">${RP.sec}<dl class="detail cxd">${dl.replace(/<dt>[^<]*<\/dt><dd>\s*<\/dd>/g,"")}</dl></div>
+     <div class="cxboxes" data-noclose="1">${RP.box}${c.s?accDet("k:"+c.id,arenaAgg(c),c):""}${commBox(c)}</div>
      ${fixForm(c)+summaryBox(c)+rateEditor(c)+prepBlock(c)+similarRow(c)}</div>`;}
   h+=`
    ${showT?`<div class="cxtiles" style="--n:${Math.max(2,tiles.length)}">${tiles.map(([v,l])=>`<div class="cxtile"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}${(()=>{// spelschema och tabell direkt under rutorna, lika breda, så att de alltid är nära till hands
@@ -4213,13 +4216,16 @@ const listAnd=l=>{try{return new Intl.ListFormat(LANG,{type:"conjunction"}).form
 // delad arena: raden Arenan räknar alla lag, stämning, mat, matchupplevelse, pris och totalen bara lagets hemmamatcher
 function sharedWith(c){const x=clubArena(c);if(!arenaShared(x))return"";const oth=x.clubs.filter(o=>o.id!==c.id).map(o=>o.n);
   return`<div class="meta">${$t("{0} delas med {1}.",[esc(c.s),esc(oth.slice(0,2).join(", ")+(oth.length>2?` +${oth.length-2}`:""))])}</div>`;}
-function ratingRow(c){if(!c.s)return"";const a=arenaAgg(c);const s=ratingSummary(a);
+// arenabetyget i klubbkortet: med betyg en egen del med snitt och staplar (sec), annars en kort ruta bland de andra (box)
+function ratingParts(c){if(!c.s)return{sec:"",box:""};const a=arenaAgg(c);const s=ratingSummary(a);
   const body=a.shared?`${s.bars}<div class="meta">${a.n?$tn(a.n,"Från {n} besökare när {0} spelar hemma.","Från {n} besökare när {0} spelar hemma.|pl",[esc(c.n)]):$t("Inga betyg än när {0} spelar hemma.",[esc(c.n)])+(canRate(c)?"":$t(" Har du loggat en hemmamatch med dem här kan du betygsätta."))}</div>${sharedWith(c)}`
    :s.bars?`${s.bars}<div class="meta">${$t("{0} {1} betygsatt {2}",[a.n,$tn(a.n,"besökare har","besökare har|pl"),esc(c.s)])}</div>`:`<span class="meta">${$t("Inga betyg än.")}${canRate(c)?"":$t(" Har du loggat en match här kan du betygsätta arenan.")}</span>`;
   // mitt betyg saknar frågor (t.ex. Arenan och Matchupplevelse, som kom till i dec 2026): visa vilka och låt mig fylla i dem
   const mine=myRating(c),gap=mine?RCATS.filter(([k])=>!(+mine[k]>=1)).map(([,l])=>l):[];
   const fill=gap.length&&gap.length<RCATS.length?`<button type="button" class="link rfill" data-rate="${esc(c.id)}">${$t("Lägg till ditt betyg för {0}",[esc(listAnd(gap))])} ›</button>`:"";
-  return`<dt>${$t("Arenabetyg")}</dt><dd>${body}${fill}</dd>`;}
+  const all=body+(fill||(mine?"":rateButton(c)));
+  return s.bars?{sec:cxSec($t("Arenabetyg"),all,a.total!=null?`<span class="cxtot">${STAR(1)}${dec(a.total)}</span>`:""),box:""}
+   :{sec:"",box:cxDet("b:"+c.id,cxbIn($t("Arenabetyg"),false,ratingsState==="ready"?$t("inga betyg än"):""),all)};}
 function ratingPill(c){if(!c.s||ratingsState!=="ready")return"";const a=arenaAgg(c);return a.total!=null?`<span class="pill ec">${STAR(1)} ${dec(a.total)}</span>`:"";}
 function rateButton(c){if(!canRate(c))return"";return`<button class="btn small" data-rate="${esc(c.id)}">${myRating(c)?$t("Ändra betyg och fakta"):$t("Betygsätt och lägg till fakta")}</button>`;}
 function rateEditor(c){if(rateOpen!==c.id||!rateDraft)return"";const d=rateDraft;const sh=arenaShared(clubArena(c));
@@ -5521,13 +5527,11 @@ function arenaList(){const toks=norm(aq)?norm(aq).split(" "):[];
   list.sort(aSort==="az"?az:aSort==="rate"?(p,q)=>(q.a.total??-1)-(p.a.total??-1)||q.a.n-p.a.n||(q.cap||0)-(p.cap||0):(p,q)=>(q.cap||0)-(p.cap||0)||az(p,q));
   return list;}
 function nextTxt(m){return m.kickoff?$t("{0} kl {1}",[dayLong(dayKey(new Date(m.kickoff))),koT(m)]):rangeTxt(m);}
-const ACC_OPEN=new Set();
 // tillgänglighet: en ruta att fälla ut, med bock när något finns på plats (klubbkortet, Arenor och Tips → Bäst betyg).
 // k = minnesnyckel för öppen ruta, a = arenans sammanställning, c = klubben (i klubbkortet syns rutan även utan uppgifter)
 function accDet(k,a,c){const S=ACC.map(([x,l])=>({l,y:a.acc[x].y,n:a.acc[x].n})),has=S.filter(o=>o.y||o.n),miss=S.filter(o=>!o.y&&!o.n),yes=o=>o.y>=o.n;if(!has.length&&!c)return"";
-  return`<details class="cxb accdet" data-acck="${esc(k)}"${ACC_OPEN.has(k)?" open":""}><summary>${cxbIn($t("Tillgänglighet"),has.some(yes),has.length?$tn(has.length,"{n} uppgift","{n} uppgifter"):ratingsState==="ready"?$t("ingen uppgift"):"")}${ic("chev")}</summary><div class="accin">${has.length?`<ul>${has.map(o=>`<li${yes(o)?"":` class="n"`}>${yes(o)?OK:NO}<span>${o.l}<span class="vh"> ${yes(o)?$t("Ja"):$t("Nej")}</span></span><small>${yes(o)?o.y:o.n}</small></li>`).join("")}</ul>${miss.length?`<p class="meta">${$t("Ingen uppgift om: {0}",[esc(miss.map(o=>o.l).join(", "))])}</p>`:""}<p class="meta">${$t("Rapporterat av besökare (siffran visar hur många). Stäm av med klubben inför besöket.")}</p>`
-    :`<p class="meta">${$t("Ingen information än. Fråga klubbens biljettkontor eller tillgänglighetsansvarig inför besöket, och rapportera gärna här efteråt.")}</p>`}${c?accForum(c):""}</div></details>`;}
-document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("accdet")){if(d.open)ACC_OPEN.add(d.dataset.acck);else ACC_OPEN.delete(d.dataset.acck);}},true);
+  return cxDet(k,cxbIn($t("Tillgänglighet"),has.some(yes),has.length?$tn(has.length,"{n} uppgift","{n} uppgifter"):ratingsState==="ready"?$t("ingen uppgift"):""),`${has.length?`<ul>${has.map(o=>`<li${yes(o)?"":` class="n"`}>${yes(o)?OK:NO}<span>${o.l}<span class="vh"> ${yes(o)?$t("Ja"):$t("Nej")}</span></span><small>${yes(o)?o.y:o.n}</small></li>`).join("")}</ul>${miss.length?`<p class="meta">${$t("Ingen uppgift om: {0}",[esc(miss.map(o=>o.l).join(", "))])}</p>`:""}<p class="meta">${$t("Rapporterat av besökare (siffran visar hur många). Stäm av med klubben inför besöket.")}</p>`
+    :`<p class="meta">${$t("Ingen information än. Fråga klubbens biljettkontor eller tillgänglighetsansvarig inför besöket, och rapportera gärna här efteråt.")}</p>`}${c?accForum(c):""}`);}
 // "Vill besöka" på en arena sparas i samma lista som på klubbkortet (per klubb). Arenan räknas som sparad om någon av
 // klubbarna där är sparad; ett tryck på en delad arena sparar huvudklubben (inte landslag eller damlag i första hand).
 const arenaWished=x=>myState==="ready"&&x.clubs.some(c=>isWishC(c.id));
@@ -5789,6 +5793,10 @@ function commCount(id){if(!id)return null;if(_cc.rep!==REP||_cc.fo!==FORUM||!_cc
   return _cc.m[id]||null;}
 // klubbkortets korta rutor: namnet till vänster och läget till höger, med en grön bock när något finns
 const cxbIn=(label,on,txt)=>`<b>${label}</b><span class="cxbt${on?" ok":""}">${on?OK:""}${txt}</span>`;
+// ruta som fälls ut (k = minnesnyckel, så att den förblir öppen när kortet ritas om)
+const BOX_OPEN=new Set();
+const cxDet=(k,head,body)=>`<details class="cxb cxdet" data-boxk="${esc(k)}"${BOX_OPEN.has(k)?" open":""}><summary>${head}${ic("chev")}</summary><div class="cxin">${body}</div></details>`;
+document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("cxdet")){if(d.open)BOX_OPEN.add(d.dataset.boxk);else BOX_OPEN.delete(d.dataset.boxk);}},true);
 // Community leder vidare till allt om klubben (matchberättelser, forumtrådar, betyg och matcher). Där finns också knapparna för att skriva och fråga
 function commBox(c){const n=commCount(c.id),sum=n?n.r+n.f:0;
   const t=!n?(repState==="ready"&&forumState==="ready"?$t("inget skrivet än"):""):n.r&&n.f?`${sum} ${$tn(sum,"inlägg","inlägg|pl")}`:n.r?$tn(n.r,"{n} matchberättelse","{n} matchberättelser|pl"):$tn(n.f,"{n} forumtråd","{n} forumtrådar");
