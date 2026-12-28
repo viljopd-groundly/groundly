@@ -20,6 +20,8 @@ for (const r of rows) {
 // damlag har klubbens stad; c.city är orten där arenan ligger och styr resvägen
 const WPAR = require("../src/clubs_women.js").parents || {};
 const homeCity = c => (C[WPAR[c.id]] || {}).city || c.city;
+// "Hamilton (Skottland)" visas som "Hamilton" när landet ändå står bredvid
+const ort = (x, t) => t(String(x.city || "").replace(" (" + x.country + ")", ""));
 const arenaIn = (c, t) => c.s && c.city && homeCity(c) !== c.city && !c.s.includes(c.city) ? ` (${t(c.city)})` : "";
 const read = f => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "data", f), "utf8")); } catch (e) { return null; } };
 const KOFIX = require("../src/kofix.js"), PREL = require("../src/prel.js"), allRows = (read("fixtures.json") || {}).rows || [];
@@ -218,16 +220,16 @@ for (const c of Object.values(C)) {
   const dir = D.club + "/" + clubSlug[c.id], alt = OD.club + "/" + clubSlug[c.id], up = "../".repeat(dir.split("/").length), a = arenaOf(c), L = leagues[c.l];
   const next = (byTeam[c.id] || []).slice(0, 8), home = (byTeam[c.id] || []).find(r => r[0] === c.id), last = lastByTeam[c.id] || [];
   const desc = x.clubDesc(c, home, home ? fmtKoL(home, lang) : "");
-  const facts = [[x.f.country, ctryLink(c.country, up)], [x.f.city, esc(t(homeCity(c)))], [x.f.league, L ? `<a href="${up}${D.league}/${lSlug[c.l]}/">${esc(t(c.l))}</a>${c.t ? ` <span class="meta">(${x.tier(c.t)})</span>` : ""}` : esc(t(c.l) || "")],
+  const facts = [[x.f.country, ctryLink(c.country, up)], [x.f.city, esc(ort({ city: homeCity(c), country: c.country }, t))], [x.f.league, L ? `<a href="${up}${D.league}/${lSlug[c.l]}/">${esc(t(c.l))}</a>${c.t ? ` <span class="meta">(${x.tier(c.t)})</span>` : ""}` : esc(t(c.l) || "")],
     [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>${esc(arenaIn(c, t))}` : esc((c.s || "") + arenaIn(c, t))], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(lang === "en" && EN[c.nick + "|smeknamn"] || c.nick || "")]].filter(v => v[1]);
-  const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([t(homeCity(c)), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
+  const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([ort({ city: homeCity(c), country: c.country }, t), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
 <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
 <p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, c.id, home)}">${esc(x.planTo(c.n))}</a>${TIX[c.id] ? ` <a class="btn ghost" href="${esc(TIX[c.id])}" target="_blank" rel="noopener">${x.tix}</a>` : ""}${byTeam[c.id] ? ` <a class="btn ghost" href="webcal://${BASE.replace(/^https?:\/\//, "")}cal/${lang === "en" ? "en/" : ""}${calFile(c.id)}">${x.cal}</a>` : ""}</p>${guideLine(lang, [c.id], up)}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, c.id)}` : `<p class="meta">${x.none}</p>`}
 ${last.length ? `<h2>${x.latest}</h2>${resList(last, up, c.id)}` : ""}
 ${c.l && ST[c.l] ? table(c.l, up, c.lastSeason) : ""}`;
   const ld = { "@context": "https://schema.org", "@type": "SportsTeam", name: c.n, sport: "Soccer", url: BASE + dir + "/", ...(c.f ? { foundingDate: String(c.f) } : {}), ...(logos.has(c.id) ? { logo: BASE + "logos/c/" + encodeURIComponent(c.id) + ".png" } : {}),
-    ...(c.s ? { location: { "@type": "StadiumOrArena", name: c.s, address: { "@type": "PostalAddress", addressLocality: t(c.city), addressCountry: t(c.country) }, ...(c.cap ? { maximumAttendeeCapacity: c.cap } : {}) } } : {}),
+    ...(c.s ? { location: { "@type": "StadiumOrArena", name: c.s, address: { "@type": "PostalAddress", addressLocality: ort(c, t), addressCountry: t(c.country) }, ...(c.cap ? { maximumAttendeeCapacity: c.cap } : {}) } } : {}),
     ...(c.l ? { memberOf: { "@type": "SportsOrganization", name: t(c.l) } } : {}) };
   write(dir, page(lang, dir, alt, x.clubTitle(c.n), desc, body, { ld, open: "klubb=" + encodeURIComponent(c.id), crumbs: [[t(c.country), countries[c.country] ? `${D.country}/${cSlug[c.country]}/` : ""], ...(L ? [[t(c.l), `${D.league}/${lSlug[c.l]}/`]] : []), [c.n]] }), (c.t === 1 ? 0.8 : c.t === 2 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
 }
@@ -239,12 +241,12 @@ for (const a of Object.values(arenas)) {
   const dir = D.arena + "/" + a.slug, alt = OD.arena + "/" + a.slug, up = "../".repeat(dir.split("/").length), ids = new Set(a.clubs.map(c => c.id));
   const next = upcoming.filter(r => ids.has(r[0])).slice(0, 10);
   const desc = x.arenaDesc(a, next.length ? fmtKoL(next[0], lang) : "", next[0]);
-  const body = `<section class="hero"><div class="pin">⌖</div><div><h1>${esc(a.s)}</h1><p class="sub">${esc([t(a.city), t(a.country)].filter(Boolean).join(", "))}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
+  const body = `<section class="hero"><div class="pin">⌖</div><div><h1>${esc(a.s)}</h1><p class="sub">${esc([ort(a, t), t(a.country)].filter(Boolean).join(", "))}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
 <h2>${x.homeTeams}</h2><ul class="clubs">${a.clubs.map(c => `<li>${crestImg(c.id, up, 28)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(c.l) || "")}</span></li>`).join("")}</ul>
 <p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, a.clubs[0].id, next[0])}">${x.planHere}</a></p>${guideLine(lang, a.clubs.map(c => c.id), up)}
 ${next.length ? `<h2>${esc(x.upcomingAt(a.s))}</h2>${matchList(next, up, null)}` : `<p class="meta">${x.none}</p>`}`;
-  const ld = { "@context": "https://schema.org", "@type": "StadiumOrArena", name: a.s, url: BASE + dir + "/", address: { "@type": "PostalAddress", addressLocality: t(a.city), addressCountry: t(a.country) }, ...(a.cap ? { maximumAttendeeCapacity: a.cap } : {}) };
-  write(dir, page(lang, dir, alt, x.arenaTitle(a, t(a.city) || t(a.country)), desc, body, { ld, open: "arena=" + encodeURIComponent(a.clubs[0].id), crumbs: [[t(a.country), countries[a.country] ? `${D.country}/${cSlug[a.country]}/` : ""], [a.s]] }), ((a.cap || 0) > 20000 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
+  const ld = { "@context": "https://schema.org", "@type": "StadiumOrArena", name: a.s, url: BASE + dir + "/", address: { "@type": "PostalAddress", addressLocality: ort(a, t), addressCountry: t(a.country) }, ...(a.cap ? { maximumAttendeeCapacity: a.cap } : {}) };
+  write(dir, page(lang, dir, alt, x.arenaTitle(a, ort(a, t) || t(a.country)), desc, body, { ld, open: "arena=" + encodeURIComponent(a.clubs[0].id), crumbs: [[t(a.country), countries[a.country] ? `${D.country}/${cSlug[a.country]}/` : ""], [a.s]] }), ((a.cap || 0) > 20000 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
 }
 // ---------- seriesidor ----------
 for (const L of Object.values(leagues)) {
@@ -265,7 +267,7 @@ for (const k of Object.values(countries)) {
   const ar = Object.values(arenas).filter(a => a.country === k.n).sort((a, b) => (b.cap || 0) - (a.cap || 0)).slice(0, 12);
   const body = `<section class="hero"><div class="pin">⚽</div><div><h1>${esc(x.football(t(k.n)))}</h1><p class="sub">${x.nClubsLeagues(k.clubs, ls.length)}</p></div></section>
 <h2>${x.leagues}</h2><ul class="clubs">${ls.map(L => `<li><a href="${up}${D.league}/${lSlug[L.l]}/">${esc(t(L.l))}</a> <span class="meta">${x.tier(L.t)} · ${x.nTeams(L.clubs.length)}</span></li>`).join("")}</ul>
-${ar.length ? `<h2>${x.biggest}</h2><ul class="clubs">${ar.map(a => `<li><a href="${up}${D.arena}/${a.slug}/">${esc(a.s)}</a> <span class="meta">${esc(t(a.city) || "")}${a.cap ? " · " + nfL(a.cap, lang) : ""}</span></li>`).join("")}</ul>` : ""}`;
+${ar.length ? `<h2>${x.biggest}</h2><ul class="clubs">${ar.map(a => `<li><a href="${up}${D.arena}/${a.slug}/">${esc(a.s)}</a> <span class="meta">${esc(ort(a, t) || "")}${a.cap ? " · " + nfL(a.cap, lang) : ""}</span></li>`).join("")}</ul>` : ""}`;
   write(dir, page(lang, dir, alt, x.countryTitle(t(k.n)), x.countryDesc(t(k.n)), body, { crumbs: [[t(k.n)]] }), 0.6 - (lang === "en" ? 0.1 : 0));
 }
 {
