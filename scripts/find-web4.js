@@ -34,7 +34,7 @@ async function wiki(lang, params) {
   return null;
 }
 const wt = p => { try { return p.revisions[0].slots.main.content || ""; } catch (e) { return ""; } };
-const FALT = "website|web ?site|webbplats|hemsida|webbsida|homepage|home ?page|webpage|web page|web|sitio ?web|sitio|p[aá]gina ?web|pagina ?web|p[aá]gina|site ?web|siteweb|sito ?web|sitoweb|sito|site|s[ií]tio|url|nettsted|nettside|heimeside|hjemmeside|websted|verkkosivut?|kotisivut?|www|strona[ _]?(internetowa|www)?|internet|webstr[aá]nk[ay]|webov[ée] str[aá]nky|ofici[aá]ln[ií] web|honlap|weboldal|vefs[ií][ðd]a|heimas[ií][ðd]a|koduleht|m[aā]jaslapa|tinklalapis|svetain[eė]|web ?sitesi|resm[iî] ?(web )?site(si)?|situs ?web|laman ?web|trang ?web";
+const FALT = "website|web ?site|webbplats|hemsida|webbsida|homepage|home ?page|webpage|web page|web|sitio ?web|sitio|p[aá]gina ?web|pagina ?web|p[aá]gina|site ?web|siteweb|sito ?web|sitoweb|sito|site|s[ií]tio|url|nettsted|nettside|heimeside|hjemmeside|websted|verkkosivut?|kotisivut?|www|strona[ _]?(?:internetowa|www)?|internet|webstr[aá]nk[ay]|webov[ée] str[aá]nky|ofici[aá]ln[ií] web|honlap|weboldal|vefs[ií][ðd]a|heimas[ií][ðd]a|koduleht|m[aā]jaslapa|tinklalapis|svetain[eė]|web ?sitesi|resm[iî] ?(?:web )?site(?:si)?|situs ?web|laman ?web|trang ?web";
 function lank(v) {
   if (!v) return null;
   let m = v.match(/https?:\/\/[^\s|\]}<>"']+/i); if (m) return m[0];
@@ -107,16 +107,19 @@ async function hitta(r) {
 }
 (async () => {
   for (const u of ["https://www.laget.se/HusqvarnaFF", "https://www.laget.se/IFKKumla", "https://www.svenskalag.se/husqvarnaff", "https://www.svenskfotboll.se/", "https://duckduckgo.com/html/?q=ifk+skovde", "https://www.bing.com/search?q=IFK+Sk%C3%B6vde+fotboll+officiell+hemsida"]) { const v = await prov(["x", "Husqvarna FF", "", "", "Huskvarna"], u); console.log("prov", u, JSON.stringify(v).slice(0, 220)); }
-  const L = C.filter(r => !/landslag/i.test(r[6] || "") && !W[r[0]] && !/\bII\b/.test(r[1]) && (!LAND.length || LAND.includes(r[3]))); console.log("klubbar:", L.length);
-  const ut = {}; let i = 0, klar = 0, artik = 0;
+  // det som redan är hittat i en tidigare körning hoppas över
+  const FORE = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "tools", "web4_raw.json"), "utf8")); } catch (e) { return {}; } })();
+  const BARA = (() => { try { return new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "tools", "web4_only.json"), "utf8"))); } catch (e) { return null; } })();
+  const L = C.filter(r => (!BARA || BARA.has(r[0])) && !FORE[r[0]] && !/landslag/i.test(r[6] || "") && !W[r[0]] && !/\bII\b/.test(r[1]) && (!LAND.length || LAND.includes(r[3]))); console.log("klubbar:", L.length);
+  const ut = { ...FORE }; let i = 0, klar = 0, artik = 0;
   const jobb = async () => { while (i < L.length) { const r = L[i++]; try { const x = await hitta(r); if (x) { ut[r[0]] = x; artik++; } } catch (e) { console.log("fel", r[1], e.message); } if (++klar % 100 === 0) { console.log(klar, "artiklar", artik, "adresser", Object.values(ut).filter(x => x.u).length); fs.writeFileSync(UT, JSON.stringify(ut)); } } };
   await Promise.all(Array.from({ length: 12 }, jobb)); fs.writeFileSync(UT, JSON.stringify(ut, null, 1));
   // TheSportsDB för de närmaste länderna, där Wikipedia inte räckte
-  const NARA = new Set(["Sverige", "Norge", "Danmark", "Finland", "Island", "England", "Skottland", "Tyskland", "Österrike", "Italien", "Spanien"]), kvar = L.filter(r => NARA.has(r[3]) && (!ut[r[0]] || !ut[r[0]].u || /^död/.test(ut[r[0]].st))).slice(0, 260); console.log("sportsdb:", kvar.length);
+  const NARA = new Set(["Sverige", "Norge", "Danmark", "Finland", "Island", "England", "Skottland", "Tyskland", "Österrike", "Italien", "Spanien"]), kvar = C.filter(r => !/landslag/i.test(r[6] || "") && !W[r[0]] && !/\bII\b/.test(r[1]) && NARA.has(r[3]) && (!ut[r[0]] || !ut[r[0]].u || /^död/.test(ut[r[0]].st) || ut[r[0]].park)).slice(0, 170); console.log("sportsdb:", kvar.length);
   for (const r of kvar) {
-    try { const s = await fetch("https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=" + encodeURIComponent(r[1].replace(/\s*\(dam\)/, "")), { headers: { "User-Agent": UA } }); const j = s.ok ? await s.json() : null; if (!s.ok) console.log("sportsdb", s.status);
+    try { let s; for (let k = 0; k < 3; k++) { s = await fetch("https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=" + encodeURIComponent(r[1].replace(/\s*\(dam\)/, "")), { headers: { "User-Agent": UA } }); if (s.status !== 429) break; await sov(21000); } const j = s.ok ? await s.json() : null; if (!s.ok) console.log("sportsdb", s.status);
       const LND = { Sverige: "Sweden", Norge: "Norway", Danmark: "Denmark", Finland: "Finland", Island: "Iceland", England: "England", Skottland: "Scotland", Tyskland: "Germany", Österrike: "Austria", Italien: "Italy", Spanien: "Spain" };
-      const t = ((j && j.teams) || []).find(t => t.strSport === "Soccer" && t.strCountry === LND[r[3]] && t.strWebsite); if (t && !SOC.test(t.strWebsite)) { const u = (/^http/.test(t.strWebsite) ? "" : "https://") + t.strWebsite.trim(), v = await prov(r, u); ut[r[0]] = { n: r[1], c: r[3], s: r[4], l: r[6], wiki: "sportsdb:" + t.strTeam, p: 0, u, kalla: "sportsdb", ...v }; }
+      const t = ((j && j.teams) || []).find(t => t.strSport === "Soccer" && t.strCountry === LND[r[3]] && t.strWebsite); if (t && !SOC.test(t.strWebsite) && !(ut[r[0]] && ut[r[0]].u && t.strWebsite.includes(new URL(ut[r[0]].u).hostname.replace(/^www\./, "")))) { const u = (/^http/.test(t.strWebsite) ? "" : "https://") + t.strWebsite.trim(), v = await prov(r, u); ut[r[0]] = { n: r[1], c: r[3], s: r[4], l: r[6], wiki: "sportsdb:" + t.strTeam, p: 0, u, kalla: "sportsdb", ...v }; }
     } catch (e) {} await sov(2150);
   }
   fs.writeFileSync(UT, JSON.stringify(ut, null, 1)); const V = Object.values(ut).filter(x => x.u); console.log("artiklar", artik, "adresser", V.length, "lever", V.filter(x => x.st === "ok").length, "spärr", V.filter(x => /^spärr/.test(x.st)).length); process.exit(0);
