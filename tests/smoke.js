@@ -134,6 +134,8 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
         const r = await p.evaluate(() => { const t = document.querySelector("#tblBox .ltbl"); return { streck: t ? [...t.tBodies[0].rows].map((r, i) => r.classList.contains("zl") ? i : 0).filter(Boolean).join() : "ingen tabell", text: document.querySelectorAll("#tblBox .tzleg li").length }; });
         if (r.streck !== vill || r.text < 2) ut.push(`${l} ${s}: ${JSON.stringify(r)}`);
       }
+      // samma streck på webbens seriesidor (byggs av scripts/build-pages.js, finns inte om bara appen är byggd)
+      const sida = require("path").join(__dirname, "..", "site", "serie", "ettan-sodra", "index.html"); if (require("fs").existsSync(sida)) { const h = require("fs").readFileSync(sida, "utf8"), n = (h.match(/<tr class="zl">/g) || []).length; if (n < 2 || !h.includes('class="tzleg"')) ut.push("webbsidan Ettan Södra: " + n + " streck"); }
       check("strecken i färdigspelade tabeller", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
