@@ -366,8 +366,11 @@ dd{overflow-wrap:anywhere}
 .prep{grid-column:1/-1;border-top:1px solid var(--line);margin-top:8px;padding-top:10px;display:flex;flex-direction:column;gap:8px;cursor:default}
 .prep h3{font-family:var(--f-display);font-weight:600;font-size:calc(17px*var(--fs));margin:0}
 .prep h4{font-size:calc(14px*var(--fs));margin:6px 0 0}
+/* lika stora knappar, två i bredd på mobil */
+.actions.eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(140px*var(--fs)),1fr));gap:8px}.actions.eq>.btn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;text-align:center;margin:0;padding-left:8px;padding-right:8px}
+@media(min-width:700px){.actions.eq{grid-template-columns:repeat(auto-fill,minmax(calc(175px*var(--fs)),1fr))}}
 .trip{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.trip .actions{margin-top:2px}.trip .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.trip .meta{margin:0}
+.trip .actions{margin-top:0}.trip .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}.trip .sechead .lbl{margin:0;line-height:1.35}.trip .meta{margin:0}
 .prep a:not(.btn){color:var(--accent)}
 a.btn,a.mini{text-decoration:none;display:inline-block}
 a.link{color:var(--muted)}
@@ -1244,7 +1247,7 @@ button.cxb>.ic,.cxb>summary>.ic{width:15px;height:15px;color:var(--muted);flex:n
 .profcard .profhead h2{margin:0}
 .pplist{display:flex;flex-direction:column;gap:6px}
 .pprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pprow .ulink{font-weight:600;flex:1}.pprow .frn{flex:1;min-width:0;display:flex;flex-direction:column}.pprow .frn .ulink{flex:none;align-self:flex-start}.findfr{margin-bottom:6px}.frbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.frbar .frfld{flex:1 1 220px;margin:0}.frbar .frfld input{width:100%}#frRes{margin-top:10px}#frRes:empty{display:none}.nycmb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media (max-width:640px){.nycmer{flex-wrap:wrap}.nycmb{flex-basis:100%;justify-content:flex-start;padding-left:48px}}
+.pprow .ulink{font-weight:600;flex:1}.pprow .frn{flex:1;min-width:0;display:flex;flex-direction:column}.pprow .frn .ulink{flex:none;align-self:flex-start}.findfr{margin-bottom:6px}.frbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}h3.sec+.frbar{margin-top:10px}.frbar .frfld{flex:1 1 220px;margin:0}.frbar .frfld input{width:100%}#frRes{margin-top:10px}#frRes:empty{display:none}.nycmb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media (max-width:640px){.nycmer{flex-wrap:wrap}.nycmb{flex-basis:100%;justify-content:flex-start;padding-left:48px}}
 .pav.sm{width:28px;height:28px;font-size:calc(13px*var(--fs))}
 /* profilbild: klubbmärke + flagga */
 .uav{position:relative;display:inline-grid;place-items:center;width:var(--s);height:var(--s);flex:0 0 auto;vertical-align:middle;margin-right:5px}
@@ -2504,6 +2507,9 @@ Använd null där du är osäker. Hittar du ingen fotbollsklubb: {"found":false}
 
 // ---------- matches ----------
 const GEO=/*GEO*/{};
+// arenornas egna koordinater (Wikidata, granskade mot staden): "arenanyckel|stad" → [lat,lng]. Saknas arenan används staden
+const ARENA_LL=/*ARENALL*/{};
+const arenaLL=(s,city)=>s?ARENA_LL[arenaKey(s)+"|"+city]||null:null;
 const GEO_N={};Object.entries(GEO).forEach(([k,v])=>{GEO_N[norm(k)]=[k,v];});
 // sökrutorna hittar staden även på användarens språk (Kopenhaga, Copenhague, Kopenhagen → Köpenhamn i datan)
 if(LANG!=="sv")for(const k in GEO){const n=I18N[k]&&norm(I18N[k]);if(n&&!GEO_N[n])GEO_N[n]=[k,GEO[k]];}
@@ -4711,7 +4717,10 @@ const adLabel=t=>AFFILIATE?`${t}<small class="adtag">${$t("Annonslänk")}</small
 const SEEDMAP=new Map();PUBSEED.forEach(([st,src,url,note,pubs])=>SEEDMAP.set(arenaKey(st),{src,url,note,pubs}));
 let PUBS={},pubsState="loading",pubsNs=null,pubOpen=null,pubForm=null,pubMsg="",pubPending=0,pubQ=Promise.resolve();
 const enc=encodeURIComponent;
-function bookingUrl(s,city,date,out){const p=new URLSearchParams({ss:[s,city].filter(Boolean).join(", "),group_adults:"2",no_rooms:"1"});
+// Booking läser inte längre ortnamn som bara skickas som text (dec 2026: tom sökruta och 0 träffar, även för hela städer).
+// Med koordinater fylls rutan i med vår text och hotellen visas med avståndet till platsen
+function bookingUrl(s,city,date,out,ll){const p=new URLSearchParams({ss:[s,$t(city)].filter(Boolean).join(", "),group_adults:"2",no_rooms:"1"});const g=ll||arenaLL(s,city)||GEO[city]||(cityLL(city)||{}).ll;
+  if(g){p.set("dest_type","latlong");p.set("latitude",(+g[0]).toFixed(5));p.set("longitude",(+g[1]).toFixed(5));}
   if(date){p.set("checkin",date);p.set("checkout",out&&out>date?out:addDays(date,1));}if(BOOKING_AID)p.set("aid",BOOKING_AID);const u="https://www.booking.com/searchresults.html?"+p.toString();
   if(!TP.marker)return u;const q=new URLSearchParams({marker:TP.marker});if(TP.trs)q.set("trs",TP.trs);if(TP.p)q.set("p",TP.p);if(TP.campaign_id)q.set("campaign_id",TP.campaign_id);q.set("u",u);return"https://tp.media/r?"+q.toString();}
 const mapsSearch=q=>"https://www.google.com/maps/search/?api=1&query="+enc(q);
@@ -4759,13 +4768,13 @@ function pubFormHtml(c){const f=pubForm||{crowd:""};
     <div class="actions"><button class="btn small primary" type="submit">${$t("Publicera tipset")}</button><button class="btn small" type="button" data-pubcancel="1">${$t("Avbryt")}</button></div></form>`;}
 function prepBlock(c){if(!c.s)return"";const pubs=pubList(c);const seed=rkOf(c)===arenaKey(c.s)?SEEDMAP.get(arenaKey(c.s)):null;const canTip=!!myId&&pubsState==="ready";
   return`<div class="prep" data-noclose="1"><h3>${$t("Inför matchen")}</h3>
-   <div class="actions">${extLink(bookingUrl(c.s,c.city),adLabel($t("Hotell nära arenan")),"btn small")}${tourLink(c)}${extLink(mapsSearch($t("pub nära {0}, {1}",[c.s,c.city])),$t("Pubar på kartan"),"btn small")}<button class="btn small" data-tripfor="${esc(c.id)}" aria-expanded="${tripOpen===c.id}">${$t("Ta dig till arenan")}</button></div>${tripOpen===c.id?tripPanel(c):""}
+   <div class="actions eq">${extLink(bookingUrl(c.s,c.city),adLabel($t("Hotell nära arenan")),"btn small")}${tourLink(c)}${extLink(mapsSearch($t("pub nära {0}, {1}",[c.s,c.city])),$t("Pubar på kartan"),"btn small")}<button class="btn small" data-tripfor="${esc(c.id)}" aria-expanded="${tripOpen===c.id}">${$t("Ta dig till arenan")}</button></div>${tripOpen===c.id?tripPanel(c):""}
    <h4 class="pubhd">${$t("Pubtips före match")}</h4>
    ${seed&&seed.note?`<p class="notice">${esc($t(seed.note))}</p>`:""}
    ${pubs.length?`<div class="pubs">${pubs.slice(0,lim("pub:"+c.id,5)).map(pubItem).join("")}</div>${limBtns("pub:"+c.id,pubs.length,5)}`:`<p class="meta">${$t("Inga pubtips än. Vet du var man tar en öl före match här?")}</p>`}
    ${seed?`<p class="hint">${$t("Redaktionens tips bygger på")} ${extLink(seed.url,esc(seed.src),"")}${$t(". Kontrollera öppettider och regler för bortafans inför besöket.")}</p>`:""}
    ${pubMsg&&pubOpen===c.id?`<p class="err">${esc(pubMsg)}</p>`:""}
-   ${pubOpen===c.id?pubFormHtml(c):canTip?`<div><button class="btn small" data-pubadd="${esc(c.id)}">${$t("+ Tipsa om en pub")}</button></div>`:""}
+   ${pubOpen===c.id?pubFormHtml(c):canTip?`<div class="actions eq"><button class="btn small" data-pubadd="${esc(c.id)}">${$t("+ Tipsa om en pub")}</button></div>`:""}
   </div>`;}
 function writePubs(mut){if(!pubsNs||!myId)return;const cur=JSON.parse(JSON.stringify(PUBS[myId]||{tips:[],votes:{}}));if(!Array.isArray(cur.tips))cur.tips=[];if(!cur.votes||typeof cur.votes!=="object")cur.votes={};
   mut(cur);PUBS={...PUBS,[myId]:cur};pubMsg="";pubPending++;render();
@@ -6726,7 +6735,7 @@ const tripName=t=>tripLegs(t).map(legName).join(" → ");
 function tripML(t,past){const seen=new Set(),out=[];for(const l of tripLegs(t)){const L=past?tripAll(l):resaMatches(l);if(!L)return null;L.forEach(x=>{if(!seen.has(x.m._id)){seen.add(x.m._id);out.push(x);}});}return out.sort((a,b)=>sortM(a.m,b.m));}
 function setLegs(tr,legs){legs=legs.slice().sort((a,b)=>a.from.localeCompare(b.from)||a.to.localeCompare(b.to));const f=legs[0];tr.city=f.city;tr.r=f.r;
   tr.from=legs.reduce((m,l)=>l.from<m?l.from:m,f.from);tr.to=legs.reduce((m,l)=>l.to>m?l.to:m,f.to);if(legs.length>1)tr.legs=legs;else delete tr.legs;}
-function legHotel(q,lbl){const c=cityLL(q.city);const name=c?c.name:q.city;const out=q.to>q.from?q.to:addDays(q.from,1);return extLink(bookingUrl("",$t(name),q.from,out),adLabel(lbl||$t("Hotell i {0}",[esc($t(name))])),"btn small");}
+function legHotel(q,lbl){const c=cityLL(q.city);const name=c?c.name:q.city;const out=q.to>q.from?q.to:addDays(q.from,1);return extLink(bookingUrl("",name,q.from,out,c&&c.ll),adLabel(lbl||$t("Hotell i {0}",[esc($t(name))])),"btn small");}
 const tripLinksAll=t=>tripLegs(t).map((l,i)=>{const n=(cityLL(l.city)||{}).name;return(i?legHotel(l):tripLinks(l))+tourCityLink(n)+doCityLink(n);}).join("");
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tripadd],[data-addcancel],[data-legadd],[data-legdel],[data-legopen]");if(!b||myState!=="ready")return;
   if(b.dataset.tripadd){const tr=myTrips().find(x=>x.id===b.dataset.tripadd);if(!tr)return;RESA_ADDTO=tr.id;RESA_FROMTOP=null;RESA_DRAFT=null;resaOpen=null;const f=tr.to<today()?today():tr.to;RESA={city:"",from:f,to:addDays(f,1),r:50};RESA_TAB="plan";renderResa();
@@ -6743,7 +6752,7 @@ const dayTxt=d=>{const a=new Date(d+"T12:00:00");return`${a.getDate()} ${a.toLoc
 function horizonNote(to){const hz=schedHorizon();if(!hz||to<=hz)return"";
   return`<p class="hznote">${ic("calendar")} ${$t("Matchschemat är bara inlagt till ungefär {0}. Senare matcher, särskilt i lägre serier, läggs in efter hand, så titta gärna igen längre fram.",[esc(dayTxt(hz))])}</p>`;}
 function tripLinks(q){const c=cityLL(q.city);const name=c?c.name:q.city;const out=q.to>q.from?q.to:addDays(q.from,1);
-  return`${extLink(bookingUrl("",$t(name),q.from,out),adLabel($t("Hotell i {0}",[esc($t(name))])),"btn small")}${homeTown&&!homeIsLocal(name)?extLink(omioUrl(homeLL()?.name||homeTown,name),OMIO_ON?adLabel($t("Resa dit")):$t("Resa dit"),"btn small"):""}`;}
+  return`${extLink(bookingUrl("",name,q.from,out,c&&c.ll),adLabel($t("Hotell i {0}",[esc($t(name))])),"btn small")}${homeTown&&!homeIsLocal(name)?extLink(omioUrl(homeLL()?.name||homeTown,name),OMIO_ON?adLabel($t("Resa dit")):$t("Resa dit"),"btn small"):""}`;}
 // det man håller på att skriva i formuläret överlever omritningar (t.ex. när någon peppar en match)
 // stadsförslag: efter två bokstäver visas städer som börjar på (eller innehåller) det man skrivit, flest klubbar först
 let CITYIDX=null,CITYIDX_M=null;
