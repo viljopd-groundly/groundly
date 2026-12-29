@@ -12,10 +12,13 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: node --max-old-space-size=6000 scripts/find-web4.js /tmp/web4.json
+      - run: |
+          npm i --no-save --no-audit --no-fund --no-package-lock playwright@1.56.1
+          for i in 1 2 3; do npx playwright install --with-deps chromium && break; sleep 15; done
+      - run: node --max-old-space-size=6000 scripts/find-web5.js /tmp/web5.json
       - if: always()
         run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          cp /tmp/web4.json tools/web4_raw.json
-          git add -f tools/web4_raw.json && git commit -q -m "Webbplatser att granska" && git push -q
+          cp /tmp/web5.json tools/web5_raw.json
+          git add -f tools/web5_raw.json && git commit -q -m "Webbplatser kontrollerade i webbläsare" && git push -q
