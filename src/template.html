@@ -2124,7 +2124,9 @@ function goTop(m){if(typeof TRIP_FROMHOME!=="undefined")TRIP_FROMHOME=null;if(m=
 // Avståndet mäts i stället för att gissas, eftersom det skiljer mellan enheter (t.ex. tomma rader som ändå får mellanrum).
 let _tgRaf=0;function fixTabGap(){if(_tgRaf)return;_tgRaf=requestAnimationFrame(()=>{_tgRaf=0;try{if(!NY||innerWidth>760||Math.abs(scrollY)>=.5)return;const tb=document.querySelector(".topbar");if(!tb)return;
   const t=[...document.querySelectorAll(".nymtabs,.nyseg:not(.nywhere),.commtabs,.resatabs")].find(x=>x.offsetParent);if(!t)return;
-  const gap=t.getBoundingClientRect().top-tb.getBoundingClientRect().bottom;if(Math.abs(gap)<0.5||gap>80)return;
+  const gap=t.getBoundingClientRect().top-tb.getBoundingClientRect().bottom;
+  // flikarna ligger en bildpunkt in under toppraden när de sitter fast (se --tbh). Räknades den som ett glapp kröp innehållet ner en bildpunkt för varje ändring i sidan
+  if(gap>-1.6&&gap<0.5||gap>80)return;
   t.style.setProperty("margin-top",(parseFloat(getComputedStyle(t).marginTop)-gap)+"px","important");}catch(e){}});}
 addEventListener("scroll",()=>{if(Math.abs(scrollY)<.5)fixTabGap();},{passive:true});addEventListener("resize",fixTabGap);
 try{new MutationObserver(fixTabGap).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}

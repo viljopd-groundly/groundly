@@ -202,6 +202,9 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       const city = await p.evaluate(() => { const now = Date.now(); const m = MATCHES.find(x => x.kickoff && mTs(x) > now + 3 * 864e5 && x.city && GEO[x.city] && String(x.tier) === "1"); return m && m.city; });
       const d = await p.evaluate(() => { const t = today(); return [addDays(t, 3), addDays(t, 12)]; });
       await p.evaluate(() => goTop("resa"));
+      // innehållet står still när man skriver (förut kröp det ner en bildpunkt för varje bokstav, se fixTabGap)
+      await p.waitForTimeout(500); const form = () => p.evaluate(() => document.querySelector("#resaForm").getBoundingClientRect().top); const f0 = await form(); await p.focus("#rCity"); for (const c of "Hambu") { await p.keyboard.type(c); await p.waitForTimeout(160); } const f1 = await form();
+      check("resa: formuläret står still när man skriver", Math.abs(f1 - f0) < .6, (f1 - f0).toFixed(1) + " px");
       await p.fill("#rCity", city); await p.fill("#rFrom", d[0]); await p.fill("#rTo", d[1]); await p.click("#resaForm button[type=submit]"); await p.waitForTimeout(400);
       const n = await p.evaluate(() => document.querySelectorAll("#resaList .mrow").length);
       check("resa: sök visar matcher", n > 0, city + ", " + n + " matcher");
