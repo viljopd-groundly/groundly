@@ -2,7 +2,7 @@
 // klubbnamn enligt Svenska Fotbollförbundets fastställda seriesammansättning 2026).
 module.exports=[["grebb","Grebbestads IF","grebbestads if grebbestad","Sverige","Grebbestad",1922,"Division 2 Norra Götaland",4,"Siljevi 1",1500,null,[],1],
 ["vanif","Vänersborgs IF","vänersborgs if vänersborg","Sverige","Vänersborg",null,"Division 3",5,"Vänersvallen Nord",1500,null,[],0],
-["motala","Motala AIK FK","motala aik fk","Sverige","Motala",1907,"Division 2 Södra Svealand",4,"Motala Idrottspark",8500,null,[],1],
+["motala","Motala AIF FK","motala aif fk maif","Sverige","Motala",1907,"Division 2 Södra Svealand",4,"Motala Idrottspark",8500,null,[],1],
 ["ahla","Ahlafors IF","ahlafors if alafors","Sverige","Alafors",1913,"Division 2 Norra Götaland",4,"Svenska Stenhus Arena 1 Gräs",1000,null,[],1],
 ["ifkarfu","IF Karlstad Fotbollsutveckling","if karlstad fotbollsutveckling ii","Sverige","Karlstad",2020,"Division 3",5,"Tingvalla IP",10000,null,[],0],
 ["lidfk","Lidköpings FK","lidköpings fk lidköping","Sverige","Lidköping",2012,"Division 2 Norra Götaland",4,"Framnäs IP",2500,null,[],1],

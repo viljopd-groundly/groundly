@@ -4968,7 +4968,7 @@ function travelRows(c,parts){if(!c.s)return parts?{tr:"",tk:""}:"";const a=trave
   if(parts)return{tr:trRow,tk:tkHas?tk+by:""};
   return`${trRow}<dt>${$t("Biljetter")}</dt><dd>${ticketLink(c)}${tk}${tkHas?by:""}</dd>`;}
 function webUrl(c){const w=c&&(c.web||WEB[c.id]);if(!w||typeof w!=="string")return null;const u=/^https?:\/\//.test(w)?w.replace(/^http:/,"https:"):"https://"+w;return/^https:\/\/[^\s"'<>]+$/.test(u)?u:null;}
-function webRow(c){if(isNat(c))return"";const u=webUrl(c);const host=u&&u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"");
+function webRow(c){if(isNat(c))return"";const u=webUrl(c);const host=u&&u.replace(/^https:\/\/(www\.)?/,"").replace(/\/.*$/,"");
   return`<dt>${$t("Hemsida")}</dt><dd>${u?`<a class="link strong" href="${esc(u)}" target="_blank" rel="noopener">${esc(host)}</a>`:`<a class="link" href="https://www.google.com/search?q=${encodeURIComponent($t("{0} officiell hemsida|sökning",[c.n]))}" target="_blank" rel="noopener">${$t("Sök klubbens hemsida")}</a>`}</dd>`;}
 function ticketLink(c,cls){if(!c||isNat(c)&&!c.tix)return"";const E=encodeURIComponent;
   return c.tix?`<div><a class="${cls||"btn small primary"}" href="${esc(c.tix)}" target="_blank" rel="noopener">${ic("ticket")} ${isNat(c)?$t("Biljetter"):$t("Köp biljetter hos klubben")}</a></div>`

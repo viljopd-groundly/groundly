@@ -304,6 +304,10 @@ for (const [old, now] of Object.entries(require(path.join(__dirname, "..", "src"
     fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(now)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(now)}</a></body></html>`);
   }
 }
+// klubbar vars namn var fel eller har ändrats: samma sak, gammal adress -> klubbens id
+for (const [os, id] of Object.entries({ "motala-aik-fk": "motala" })) { const c = C[id], ny = clubSlug[id]; if (!c || !ny || os === ny) continue;
+  const d = path.join(SITE, D.club, os); fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(c.n)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.club}/${ny}/"><meta http-equiv="refresh" content="0; url=../${ny}/"></head><body><a href="../${ny}/">${esc(c.n)}</a></body></html>`); }
 }
 for (const c of Object.values(C)) c.n = c.n0; // guiderna sköter sina egna namn
 // ---------- stil, sitemap, robots ----------
