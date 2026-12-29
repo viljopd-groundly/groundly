@@ -43,9 +43,12 @@ function lank(v) {
   m = v.match(/^\s*\[?([a-z0-9-]+\.)+[a-z]{2,}(\/[^\s|\]}<>"']*)?/i); if (m) return "http://" + m[0].replace(/[\[\s]/g, "");
   return null;
 }
-function urRuta(t) { const re = new RegExp("\\|\\s*(" + FALT + ")\\s*=([^\\n]{0,400})", "ig"); let m; while ((m = re.exec(t))) { const u = lank(m[2].replace(/<!--.*?-->/g, "").split(/\|\s*[a-zåäöæøéíó_ ]{3,24}\s*=/i)[0]); if (u && !SOC.test(u)) return u; } return null; }
+const rens = t => { let u = t.replace(/<!--[\s\S]*?-->/g, "").replace(/<ref[^>]*\/>/gi, "").replace(/<ref[\s\S]*?<\/ref>/gi, ""), f; do { f = u; u = u.replace(/\{\{\s*(?:cite|cita|citar|citation|webbref|tidningsref|literatur|internetquelle|kilde|kilde www|lien web|article|cytuj|web kayna|haber kayna|citace|citar web|cite web|cit)[^{}]*\}\}/gi, ""); } while (u !== f); return u; };
+// texten i den första faktarutan (mallen som har en arena)
+function ruta(t) { t = rens(t); const m = ARENA.exec(t); if (!m) return t; let i = m.index, d = 0; for (; i > 1; i--) { if (t[i] === "}" && t[i - 1] === "}") { d++; i--; } else if (t[i] === "{" && t[i - 1] === "{") { if (!d) break; d--; i--; } } let j = i + 1, n = 1; for (; j < t.length && n > 0; j++) { if (t[j] === "{" && t[j + 1] === "{") { n++; j++; } else if (t[j] === "}" && t[j + 1] === "}") { n--; j++; } } return t.slice(Math.max(0, i - 1), j); }
+function urRuta(t) { t = ruta(t); const re = new RegExp("\\|\\s*(" + FALT + ")\\s*=([^\\n]{0,400})", "ig"); let m; while ((m = re.exec(t))) { const u = lank(m[2].replace(/<!--.*?-->/g, "").split(/\|\s*[a-zåäöæøéíó_ ]{3,24}\s*=/i)[0]); if (u && !SOC.test(u)) return u; } return null; }
 const SOC = /facebook\.|instagram\.|twitter\.|\/\/x\.com|youtube\.|tiktok\.|wikipedia\.|wikimedia|web\.archive|archive\.(org|is|today)|vk\.com|linkedin\.|transfermarkt|soccerway|worldfootball|weltfussball|fussballdaten|fifa\.com|uefa\.com|svenskfotboll|fotball\.no|dbu\.dk|google\./i;
-function urLankar(t) {
+function urLankar(t) { t = rens(t);
   let m = t.match(/\{\{\s*(?:official(?: website)?|officiell webbplats|offizielle website|offisielt nettsted|offisielle lenker|sito ufficiale|site officiel|oficial|web oficial|oficjalna strona|resm[iî] site)\s*\|\s*(?:1=|url=)?\s*([^|}\s]+)/i); if (m && /\./.test(m[1]) && !SOC.test(m[1])) return /^http/.test(m[1]) ? m[1] : "http://" + m[1];
   const re = /\[(https?:\/\/[^\s\]]+)\s+([^\]]{3,120})\]/g; let b;
   while ((b = re.exec(t))) if (!SOC.test(b[1]) && /offici|offizi|ufficial|oficial|oficj|resm[iî]|webbplats|hemsida|homepage|website des|webseite|webpr[aä]senz|internetpr[aä]senz|internetauftritt|vereinsseite|nettsted|nettside|hjemmeside|kotisivu|verkkosivu|heimas/i.test(b[2]) && !/fan|suppor|ultra|förbund|liga\b|league\b/i.test(b[2])) return b[1];
@@ -91,17 +94,20 @@ async function prov(r, url) {
     return { st: "ok", slut, ti: ti.slice(0, 90), og: og.slice(0, 40), rub: min.every(x => R.includes(x)), text: min.every(x => T.includes(x)), fot: FOT.test(h), ort: !!(r[4] && T.includes(N(r[4]).split(" ")[0])), park: PARK.test(ti + " " + de + " " + text.slice(0, 3000)), spel: SPEL.test(ti + " " + de), len: h.length };
   } catch (e) { return { st: "död", fel: String((e.cause && e.cause.code) || e.name || e.message).slice(0, 40) }; } finally { clearTimeout(t); }
 }
+const vard = u => { try { return new URL(/^http/i.test(u) ? u : "http://" + u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 async function hitta(r) {
   const A = await artikel(r); if (!A.length) return null; let sedd = null;
   for (const a of A.slice(0, 3)) {
-    let u = urRuta(a.t), kalla = "ruta";
-    if (!u) { u = await wdsite(a.q); kalla = "wikidata"; }
-    if (!u) { const j = await wiki(a.lang, { action: "query", titles: a.title, prop: "revisions", rvprop: "content", rvslots: "main" }); const p = j && j.query && j.query.pages && j.query.pages[0]; u = p && urLankar(wt(p)); kalla = "länkar"; }
-    const bas = { n: r[1], c: r[3], s: r[4], l: r[6], wiki: a.lang + ":" + a.title, p: Math.round(a.p * 10) / 10, bev: Object.keys(a.bev).filter(k => a.bev[k]).join(",") };
-    if (!u) { sedd = sedd || bas; continue; }
-    let v = await prov(r, u.replace(/^http:/, "https:")); if (/^död/.test(v.st)) { const v2 = await prov(r, u.replace(/^https:/, "http:")); if (!/^död/.test(v2.st)) v = { ...v2, http: 1 }; }
-    if (/^död/.test(v.st)) { const q = await wdsite(a.q); if (q && new URL(q).hostname.replace(/^www\./, "") !== new URL(u).hostname.replace(/^www\./, "")) { const v3 = await prov(r, q); if (!/^död/.test(v3.st)) { v = v3; u = q; kalla = "wikidata"; } } }
-    return { ...bas, u, kalla, ...v };
+    const bas = { n: r[1], c: r[3], s: r[4], l: r[6], wiki: a.lang + ":" + a.title, p: Math.round(a.p * 10) / 10, bev: Object.keys(a.bev).filter(k => a.bev[k]).join(",") }, sett = new Set(); let bast = null;
+    for (const [kalla, ta] of [["ruta", async () => urRuta(a.t)], ["wikidata", () => wdsite(a.q)], ["länkar", async () => { const j = await wiki(a.lang, { action: "query", titles: a.title, prop: "revisions", rvprop: "content", rvslots: "main" }); const p = j && j.query && j.query.pages && j.query.pages[0]; return p && urLankar(wt(p)); }]]) {
+      const u = await ta(), h = u && vard(u); if (!h || sett.has(h) || SOC.test(u)) continue; sett.add(h);
+      let v = await prov(r, u.replace(/^http:/, "https:")); if (/^död/.test(v.st)) { const v2 = await prov(r, u.replace(/^https:/, "http:")); if (!/^död/.test(v2.st)) v = { ...v2, http: 1 }; }
+      // en undersida på klubbens egen sajt: startsidan duger bättre
+      try { const U = new URL(u.replace(/^http:/, "https:")); if (U.pathname.length > 1 && !/pitchero|laget\.se|svenskalag|blogspot|wordpress|google|idrottonline/.test(U.hostname)) { const v3 = await prov(r, U.origin + "/"); if (v3.st === "ok" && v3.fot && (v3.rub || v3.text)) v = v3; } } catch (e) {}
+      const x = { ...bas, u, kalla, ...v }, g = v.st === "ok" && !v.park && !v.spel && v.fot && (v.rub || v.text) ? 3 : v.st === "ok" && !v.park && !v.spel ? 2 : /^spärr/.test(v.st) ? 2 : /^död/.test(v.st) ? 0 : 1; x.g = g;
+      if (!bast || g > bast.g) bast = x; if (g === 3) return x;
+    }
+    if (bast && bast.g) return bast; sedd = sedd || bast || bas;
   }
   return sedd;
 }
