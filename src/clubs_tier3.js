@@ -13,7 +13,7 @@ module.exports=[["sp-cdlugo","CD Lugo","cd lugo","Spanien","Lugo",1953,"Primera 
 ["sp-arenasclub","Arenas Club","arenas club getxo","Spanien","Getxo",1909,"Primera Federación Grupo 1",3,"Estadio Municipal de Gobela",1221,null,[],1],
 ["ath2","Bilbao Athletic","bilbao athletic club ii lezama","Spanien","Lezama",1964,"Primera Federación Grupo 1",3,"Instalaciones de Lezama Campo 2",2925,null,[],1],
 ["sp-realunion","Real Unión","real unión irún","Spanien","Irún",1915,"Primera Federación Grupo 1",3,"Estadio Gal",6344,null,[],1],
-["dep2","Deportivo Fabril","deportivo fabril la coruña ii","Spanien","La Coruña",1906,"Primera Federación Grupo 1",3,"Ciudad Deportiva de Abegondo",2000,null,[],1],
+["dep2","Deportivo Fabril","deportivo fabril a coruña la coruña ii","Spanien","Abegondo",1906,"Primera Federación Grupo 1",3,"Ciudad Deportiva de Abegondo",2000,null,[],1],
 ["sp-udourense","UD Ourense","ud ourense","Spanien","Ourense",2014,"Primera Federación Grupo 1",3,"Estadio O Couto",5625,null,[],1],
 ["sp-realaviles","Real Avilés","real avilés","Spanien","Avilés",1903,"Primera Federación Grupo 1",3,"Estadio Román Suárez Puerta",5200,null,[],1],
 ["sp-cdcoria","CD Coria","cd coria","Spanien","Coria",1965,"Primera Federación Grupo 1",3,"Estadio La Isla",4389,null,[],1],

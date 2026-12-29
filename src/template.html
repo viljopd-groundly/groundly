@@ -2460,7 +2460,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     if(c.s)F.push([$t("Hemmaarena"),(ar=>ar?`<button type="button" class="link" data-arena="${esc(ar.rk)}">${esc(c.s)}</button>`:esc(c.s))(clubArena(c))+town+(vis?`<small class="ok">${OK}${$t("Besökt")}</small>`:"")]);else if(c.l==="U21-landslag")F.push([$t("Hemmaarena"),$t("Varierande arenor runt om i landet")]);
     if(c.cap)F.push([$t("Kapacitet"),fmtCap(c.cap)]);if(c.f)F.push([$t("Grundad"),c.f]);if(c.nick)F.push([$t("Smeknamn"),esc($t(c.nick+"|smeknamn"))]);if(tt)F.push([esc(tt[1]),esc(tt[0])]);
     if(sf)F.push([$t("Underlag"),esc(SURF_LBL[sf.v])]);if(u)F.push([$t("Hemsida"),`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/,"").replace(/\/.*$/,""))}</a>`]);
-    const more=cardMore===c.id||fixOpen===c.id,extra=`<button class="btn small" data-legends="${esc(c.id)}">${ic("star")} ${legLbl(c)}${legCount(c.id)?` (${legCount(c.id)})`:""}</button>`+(tog?"":favBtn(c))+(c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:"")+calSubBtn(c)+rateButton(c)+summaryButton(c)+fixButton(c);
+    const more=cardMore===c.id||fixOpen===c.id,extra=`<button class="btn small" data-legends="${esc(c.id)}">${ic("star")} ${legLbl(c)}${legCount(c.id)?` (${legCount(c.id)})`:""}</button>`+(tog?"":favBtn(c))+(cityUp(c.city)?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:"")+calSubBtn(c)+rateButton(c)+summaryButton(c)+fixButton(c);
     const RP=ratingParts(c),last=cxLast(c.id),s0=myState==="ready"&&C[c.id]?seenOf(c.id):null,dl=(s0&&s0.n?row($t("Sett"),seenList(c,s0)):"")+travelRows(c)+(sf?"":surfaceRow(c))+seasonRows(c);
     // nästa match först, sedan faktakorten och därefter de följande matcherna
     return h+`${m?`<div class="cxnext" data-noclose="1">${nextBox($t("Nästa match"),m,`${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}`)}</div>`:""}<dl class="cxfacts" data-noclose="1">${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
@@ -2486,7 +2486,7 @@ function clubCard(c,isAi){const sel=openClub===c.id;const pr=isAi?null:pairOf(c.
     ${webRow(c)}${surfaceRow(c)}${seasonRows(c)}
     ${isAi||m?"":row($t("Nästa match"),dbState==="ready"?$t("Inga matcher i schemat"):$t("Laddar schema…"))}
    </dl>
-   ${isAi?`<div class="actions">${c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:""}</div>`:(()=>{const more=cardMore===c.id||fixOpen===c.id;const extra=`<button class="btn small" data-legends="${esc(c.id)}">${ic("star")} ${legLbl(c)}${legCount(c.id)?` (${legCount(c.id)})`:""}</button>`+(tog?"":favBtn(c))+(c.city?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:"")+calSubBtn(c)+rateButton(c)+summaryButton(c)+fixButton(c);
+   ${isAi?`<div class="actions">${cityUp(c.city)?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:""}</div>`:(()=>{const more=cardMore===c.id||fixOpen===c.id;const extra=`<button class="btn small" data-legends="${esc(c.id)}">${ic("star")} ${legLbl(c)}${legCount(c.id)?` (${legCount(c.id)})`:""}</button>`+(tog?"":favBtn(c))+(cityUp(c.city)?`<button class="btn small" data-city="${esc(c.city)}">${$t("Matcher i {0}",[esc(cityLbl(c))])}</button>`:"")+calSubBtn(c)+rateButton(c)+summaryButton(c)+fixButton(c);
      return`<div class="actions">${logBtn(c)}<button class="btn small" data-cardmore="${esc(c.id)}" aria-expanded="${more}" aria-label="${$t("Fler val")}">${more?$t("Färre"):$t("⋯ Mer")}</button></div><div class="cmore"${more?"":" hidden"}>${extra}</div>`;})()}${isAi?"":fixForm(c)+summaryBox(c)+rateEditor(c)+prepBlock(c)+similarRow(c)}`;
   return h+`</div>`;}
 let ntQ="",ntView="a";
@@ -2594,7 +2594,7 @@ const ARENALL=/*ARENALL*/"";let _aLL=null;
 function arenaLL(s,city){if(!s)return null;if(!_aLL){_aLL=new Map();const L=ARENALL.split(";");CLUBS.forEach((r,i)=>{const g=L[i]&&GEO[r[4]];if(!g)return;const[a,b]=L[i].split(",");_aLL.set(arenaKey(r[8])+"|"+r[4],[+(g[0]+a/1000).toFixed(4),+(g[1]+b/1000).toFixed(4)]);});}return _aLL.get(arenaKey(s)+"|"+city)||null;}
 const GEO_N={};Object.entries(GEO).forEach(([k,v])=>{GEO_N[norm(k)]=[k,v];});
 // sökrutorna hittar staden även på användarens språk (Kopenhaga, Copenhague, Kopenhagen → Köpenhamn i datan)
-if(LANG!=="sv")for(const k in GEO){const n=I18N[k]&&norm(I18N[k]);if(n&&!GEO_N[n])GEO_N[n]=[k,GEO[k]];}
+if(LANG!=="sv")for(const k in GEO){const n=(I18N[k]||k.endsWith(")"))&&norm($t(k));if(n&&!GEO_N[n])GEO_N[n]=[k,GEO[k]];}
 const TIERS=[["1",$t("Högsta serien")],["2",$t("Näst högsta")],["3",$t("Lägre serier")],["CUP",$t("Cuper")]];
 // cuper: Europacuper, nationella cuper, ligacuper, supercuper, landslagsturneringar m.m.
 const CUP_RE=/cup|pokal|coppa|copa|coupe|beker|taça|taca|puchar|bikar|trophy|shield|champions league|champions cup|libertadores|europa league|conference|nations league|kval|qualif|playoff|em-|vm-|euro |world cup|mästerskap|turnering/i;
@@ -2640,8 +2640,7 @@ const DIST_NOTE=$t("Avstånden är uppskattad bilväg. För exakt sträcka, tryc
 // telefonens plats (bara i minnet, sparas aldrig): avstånden räknas härifrån medan ortens namn står i sökrutan
 let HERE=null;
 function resolvePlace(){const nq=norm(cityQ);if(!nq)return null;if(HERE&&nq===norm(HERE.name))return{name:HERE.name,ll:HERE.ll};
-  const alias=CITY_ALIAS[nq];if(alias&&GEO[alias])return{name:alias,ll:GEO[alias]};
-  if(GEO_N[nq])return{name:GEO_N[nq][0],ll:GEO_N[nq][1]};
+  const pn=placeName(cityQ);if(pn)return{name:pn,ll:GEO[pn]};
   const hit=Object.keys(GEO_N).find(k=>k.startsWith(nq)&&nq.length>=3);if(hit)return{name:GEO_N[hit][0],ll:GEO_N[hit][1]};
   const ai=geoAi[nq]||loadGeoAi(nq);if(ai&&ai.state==="done")return{name:ai.name,ll:ai.ll,ai:true};
   return{name:cityQ,ll:null};}
@@ -2708,9 +2707,26 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   {const y=scrollY;renderMatches();scrollTo({top:y,behavior:"instant"});}});
 function inDates(m){if(m.kickoff){const k=koDay(m.kickoff);return k>=dFrom&&k<=dTo;}return m.dateFrom<=dTo&&m.dateTo>=dFrom;}
 // returnerar null om matchen inte är med, annars avstånd i km (eller -1 när avstånd inte används)
-function placeDist(m,place){const nq=norm(cityQ);if(!nq)return -1;
-  if(radius===0){const target=norm(CITY_ALIAS[nq]||(GEO_N[nq]||[nq])[0]);return(norm(m.city).includes(target)||norm(m.venue).includes(nq))?-1:null;}
+// "Bara orten": hela ortnamnet ska stämma, annars gav Rom matcher i Tromsø och Nice matcher i Chojnice. Längre former av samma namn (Palma de Mallorca)
+// och arenor som heter som orten (Wembley) räknas om de ligger inom två mil. Känner appen inte igen orten räcker det att ett ord i ortens eller arenans namn börjar så.
+let PQ=null;
+const placeName=q=>{const nq=norm(q);return CITY_ALIAS[nq]&&GEO[CITY_ALIAS[nq]]?CITY_ALIAS[nq]:GEO[q]?q:(GEO_N[nq]||[""])[0];};
+const samePlace=(city,nm)=>{if(city===nm)return true;const a=normC(city),b=normC(nm);if(!a||!b||!(" "+a+" ").includes(" "+b+" ")&&!(" "+b+" ").includes(" "+a+" "))return false;const x=GEO[city],y=GEO[nm];return x&&y?haversine(x,y)<=20:a===b;};
+function placeHit(m){if(!PQ||PQ.q!==cityQ)PQ={q:cityQ,nq:norm(cityQ),nm:placeName(cityQ),c:new Map(),v:new Map()};const P=PQ;
+  let r=P.c.get(m.city);if(r===undefined)P.c.set(m.city,r=P.nm?samePlace(m.city,P.nm):(" "+normC(m.city)).includes(" "+P.nq));if(r||!m.venue)return r;
+  const k=m.venue+"|"+m.city;let v=P.v.get(k);if(v===undefined){const n=" "+norm(m.venue)+" ",x=GEO[m.city],y=GEO[P.nm];P.v.set(k,v=P.nm?!!(x&&y&&n.includes(" "+normC(P.nm)+" ")&&haversine(x,y)<=20):n.includes(" "+P.nq));}return v;}
+function placeDist(m,place){if(!norm(cityQ))return -1;
+  if(radius===0)return placeHit(m)?-1:null;
   if(!place||!place.ll)return null;const ll=GEO[m.city];if(!ll)return null;const km=roadKm(place.ll,ll);return km<=radius*10+0.01?km:null;}
+
+// "Matcher i {stad}" på ett klubb- eller arenakort: en månad framåt, från första matchdagen om det är uppehåll just nu, och direkt till listan (kalendern ligger ovanför)
+function openCity(c){MQ=null;MQK="";LIVE_ONLY=false;cityEl.value=cityQ=$t(c);document.getElementById("cityClear").hidden=false;radius=0;matchView="list";mKind="alla";tiers.clear();favOnly=false;
+  const t=today();let d="";for(const m of MATCHES){if(!m.kickoff)continue;const k=koDay(m.kickoff);if(k>=t&&(!d||k<d)&&placeHit(m))d=k;}
+  dFrom=d>addDays(t,29)?d:t;dTo=addDays(dFrom,29);RANGE_PICK=null;CALM=null;CALW=monOf(dFrom);setMode("matcher");
+  requestAnimationFrame(()=>{const el=document.getElementById("matchCount"),tb=document.querySelector(".topbar");if(el)window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-stickyOff(tb)-4)});});}
+// antal kommande matcher i staden, så att knappen bara visas när den leder till något
+function cityUp(c){if(!c||dbState!=="ready")return 0;const I=upIndex();if(!I.city){I.city=new Map();I.cityN=new Map();for(const L of I.allHome.values())for(const m of L)if(m.city)I.city.set(m.city,(I.city.get(m.city)||0)+1);}
+  let n=I.cityN.get(c);if(n===undefined){n=0;for(const[k,v]of I.city)if(samePlace(k,c))n+=v;I.cityN.set(c,n);}return n;}
 
 // "Matcher i närheten" för klubbkort: välj minsta radie (5/10/25 mil) som ger några matcher kommande 30 dagar
 const NEAR_C={};
@@ -5674,7 +5690,7 @@ function axRow(m){const g=/(\d+)\s*[–-]\s*(\d+)/.exec(String(m.score||"")),k=/
 function arenaOpen(x){const a=arenaAgg(x),s=ratingSummary(a),up=arenaUpcoming(x),m=up[0],last=arenaPast(x,3),c0=arenaMain(x)||x.clubs[0],me=myState==="ready"&&arenaMain(x),seen=arenaSeen(x),row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   const mark=!me?"":arenaVisited(x)||seen.length?`<span class="ccok" role="img" aria-label="${esc($t("Besökt"))}" title="${esc($t("Besökt"))}">${OK}</span>`:(on=>`<button type="button" class="nyheart cch" data-wisha="${esc(x.rk)}" aria-pressed="${on}" aria-label="${esc(on?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}" title="${esc(on?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}">${ic("heart",on?"on":"")}</button>`)(arenaWished(x));
   const F=[],sf=surfaceOf(c0),dist=cxDist(x);
-  if(x.cap)F.push([$t("Kapacitet"),fmtCap(x.cap)]);if(sf)F.push([$t("Underlag"),esc(SURF_LBL[sf.v])]);if(x.city)F.push([$t("Stad"),`<button type="button" class="link" data-city="${esc(x.city)}">${esc(cityLbl(x))}</button>`]);if(dist)F.push([$t("Från {0}",[esc(homeTown)]),esc(dist)]);
+  if(x.cap)F.push([$t("Kapacitet"),fmtCap(x.cap)]);if(sf)F.push([$t("Underlag"),esc(SURF_LBL[sf.v])]);if(x.city)F.push([$t("Stad"),cityUp(x.city)?`<button type="button" class="link" data-city="${esc(x.city)}">${esc(cityLbl(x))}</button>`:esc(cityLbl(x))]);if(dist)F.push([$t("Från {0}",[esc(homeTown)]),esc(dist)]);
   // alla lag som har arenan som hemmaplan leder till sina klubbkort
   const teams=x.clubs.map(c=>`<button type="button" class="cxb axc" data-open="${esc(c.id)}">${crest(c.id,c.n,30)}<span class="axt"><b>${esc(isNat(c)?$t(c.n):c.n)}</b>${c.l?`<small>${esc(lgT(c.l))}</small>`:""}</span>${ic("chev")}</button>`).join("");
   const rb=x.clubs.filter(canRate).map(c=>`<button class="btn small" data-rate="${esc(c.id)}">${myRating(c)?$t("Ändra betyg och fakta"):$t("Betygsätt och lägg till fakta")}${x.clubs.length>1?` · ${esc(c.n)}`:""}</button>`).join("");
@@ -5682,12 +5698,14 @@ function arenaOpen(x){const a=arenaAgg(x),s=ratingSummary(a),up=arenaUpcoming(x)
     :{sec:"",box:cxDet("b:"+x.rk,cxbIn($t("Arenabetyg"),false,ratingsState==="ready"?$t("inga betyg än"):""),`<span class="meta">${$t("Inga betyg än.")}${rb?"":$t(" Har du loggat en match här kan du betygsätta arenan.")}</span>${rb?`<div class="actions">${rb}</div>`:""}`)};
   const sk="a:"+x.rk,li=y=>{const mm=y.mid&&matchById(y.mid),t=`<span class="sxt"><span class="sxd">${fmtDate(y.date)}</span><span class="sxm">${esc((C[y.home]?C[y.home].n:y.homeName)||"")} – ${esc((C[y.away]?C[y.away].n:y.awayName)||"")}</span></span>${y.score?`<b class="num">${esc(y.score)}</b>`:""}`;return`<li>${mm?`<button type="button" data-mopen="${esc(y.mid)}">${t}</button>`:t}</li>`;};
   const dl=(seen.length?row($t("Sett"),`<details class="cxseen" data-noclose="1" data-seen="${esc(sk)}"${SEEN_OPEN===sk?" open":""}><summary><span class="cxl ok">${OK}${seen.length===1?$t("1 match"):$t("{0} matcher",[seen.length])}</span>${ic("chev")}</summary><ul>${seen.map(li).join("")}</ul></details>`):"")+travelRows(c0,1).tr+(sf?"":surfaceRow(c0));
+  // fler matcher i stan än de som visas här (på den här eller andra arenor)
+  const cl=cityUp(x.city)>Math.min(up.length,5)?`<button type="button" class="link strong" data-city="${esc(x.city)}">${$t("Matcher i {0}",[esc(cityLbl(x))])} ›</button>`:"";
   return`<div class="card sel cx ax" role="button" tabindex="0" aria-expanded="true" data-arenac="${esc(x.rk)}">
    ${arenaPic(x)}<div class="main crow"><div class="ctxt"><p class="name">${esc(x.s)}</p><div class="meta">${esc([cityLbl(x),$t(x.c)].filter(Boolean).join(", "))}</div></div>${a.total!=null||mark?`<div class="cside ccright cxside">${a.total!=null?`<span class="crate cxr" title="${esc($t("Arenabetyg"))}"><b>${dec(a.total)}</b><small>${$t("Betyg")}</small></span>`:""}${mark}</div>`:""}</div>
    ${m?`<div class="cxnext" data-noclose="1">${nextBox($t("Nästa match"),m,`${esc(tnm(m,"home"))} – ${esc(tnm(m,"away"))}`,1)}</div>`:""}<dl class="cxfacts" data-noclose="1">${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
    <div class="actions cxa">${myState==="ready"?`<button class="btn small primary" data-logarena="${esc(x.rk)}">${$t("+ Logga match")}</button>`:""}${x.city?`<button class="btn small" data-nyplancity="${esc(x.city)}">${ic("trip")} ${$t("Planera resan")}</button>`:""}</div>
    <div class="cx2">${cxSec($t("Hemmalag|pl"),`<div class="cxl2">${teams}</div>`)}${rate.sec}</div>
-   <div class="cx2">${up.length===1?"":cxSec($t("Kommande matcher"),m?`<div class="cxl2">${up.slice(1,5).map(axRow).join("")}</div>`:`<p class="meta">${dbState==="ready"?$t("Inga matcher i schemat"):$t("Laddar schema…")}</p>`,m&&up.length>5&&x.city?`<button type="button" class="link strong" data-city="${esc(x.city)}">${$t("Matcher i {0}",[esc(cityLbl(x))])} ›</button>`:"")}
+   <div class="cx2">${up.length===1&&!cl?"":cxSec($t("Kommande matcher"),up.length>1?`<div class="cxl2">${up.slice(1,5).map(axRow).join("")}</div>`:`<p class="meta">${dbState!=="ready"?$t("Laddar schema…"):m?$t("Inga fler matcher i schemat just nu."):$t("Inga matcher i schemat")}</p>`,cl)}
      ${last.length?cxSec($t("Senaste resultat"),`<div class="cxl2">${last.map(axRow).join("")}</div>`):""}</div>
    <dl class="detail cxd">${dl}</dl>
    <div class="cxboxes" data-noclose="1">${rate.box}${accDet("ak:"+x.rk,a,c0)}</div>
@@ -5844,7 +5862,7 @@ document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.
   if(t.dataset.tblc!==undefined){const ls=tblLeagues(true).filter(x=>x.c===t.dataset.tblc);if(ls.length){tblLeague=ls[0].l;tblHL=null;store.set("fk-tbl",tblLeague);}renderTable();return;}
   if(t.dataset.tbll!==undefined){tblLeague=t.dataset.tbll;tblHL=null;store.set("fk-tbl",tblLeague);renderTable();return;}
   if(t.id==="askAi"){askClaude();return;}
-  if(t.dataset.city){e.stopPropagation();MQ=null;cityEl.value=cityQ=$t(t.dataset.city);document.getElementById("cityClear").hidden=false;dFrom=today();dTo=addDays(today(),6);radius=0;setMode("matcher");window.scrollTo({top:0});return;}
+  if(t.dataset.city){e.stopPropagation();openCity(t.dataset.city);return;}
   if(t.id==="locate"){locateWithClaude();return;}
   if(t.dataset.tipgo!==undefined){tipsTab=t.dataset.tiptab||"derby";tipsQ=t.dataset.tipgo;pendingJump=mode;setMode("tips");{const qi=document.getElementById("tipsQ");if(qi)qi.value=tipsQ;}rerenderQuizHost();window.scrollTo({top:0});return;}
   if(t.dataset.tipseg){const k=t.dataset.tipseg;if(k==="quiz"){goTop("quiz");return;}tipsQ="";{const qi=document.getElementById("tipsQ");if(qi)qi.value="";const sb=document.getElementById("tipsSug");if(sb)sb.hidden=true;}

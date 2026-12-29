@@ -138,6 +138,18 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       const sida = require("path").join(__dirname, "..", "site", "serie", "ettan-sodra", "index.html"); if (require("fs").existsSync(sida)) { const h = require("fs").readFileSync(sida, "utf8"), n = (h.match(/<tr class="zl">/g) || []).length; if (n < 2 || !h.includes('class="tzleg"')) ut.push("webbsidan Ettan Södra: " + n + " streck"); }
       check("strecken i färdigspelade tabeller", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
+    // 1j. Matcher i en stad: hela ortnamnet ska stämma (Rom fick förut matcher i Tromsø), och staden på arenakortet leder direkt till listan, inte till kalendern ovanför
+    {
+      const { p, ctx, errs } = await page(b), ut = [];
+      const r = await p.evaluate(() => { const o = {}; radius = 0; for (const [q, fel, ratt] of [["Rom", "Tromsø", "Rom"], ["Nice", "Chojnice", "Nice"], ["Essen", "Tessenderlo", "Essen"], ["Hambu", "Bad Hamburg", "Hamburg"], ["Wembley", "Wemb", "London"]]) { cityQ = q; o[q] = [placeHit({ city: fel, venue: "" }), placeHit({ city: ratt, venue: q === "Wembley" ? "Wembley Stadium" : "" })]; } cityQ = "Córdoba"; o.cordoba = [placeHit({ city: "Córdoba (Argentina)", venue: "" }), placeHit({ city: "Córdoba", venue: "" })]; cityQ = ""; return o; });
+      for (const [q, [fel, ratt]] of Object.entries(r)) if ((fel && q !== "Hambu") || !ratt) ut.push(q + " " + fel + " " + ratt);
+      const stad = await p.evaluate(() => { const t = today(), x = arenas().find(x => x.city && cityUp(x.city) > 5 && arenaUpcoming(x).length > 5); goTop("arenor"); const q = document.getElementById("aq"); q.value = x.s; q.dispatchEvent(new Event("input", { bubbles: true })); return { rk: x.rk, city: x.city }; }); await p.waitForTimeout(700);
+      await p.evaluate(rk => { const c = [...document.querySelectorAll("#arenaList [data-arenac]")].find(e => e.dataset.arenac === rk); c && c.click(); }, stad.rk); await p.waitForTimeout(600);
+      await p.evaluate(() => { const l = document.querySelector("#arenaList .cxfacts [data-city]"); l && l.click(); }); await p.waitForTimeout(900);
+      const v = await p.evaluate(() => { const c = document.getElementById("matchCount"), k = c.getBoundingClientRect(), m = document.querySelector("#matchList .mrow"); return { mode, stad: cityQ, text: c.innerText.slice(0, 60), topp: Math.round(k.top), rad: m ? Math.round(m.getBoundingClientRect().top) : null, h: innerHeight }; });
+      if (v.mode !== "matcher" || v.stad !== stad.city || !/^[1-9]/.test(v.text) || v.topp < 60 || v.topp > 220 || !(v.rad < v.h - 200)) ut.push(JSON.stringify([stad, v]));
+      check("matcher i en stad: rätt ort och direkt till listan", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
+    }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {
       const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });
