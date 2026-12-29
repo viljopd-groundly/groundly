@@ -312,12 +312,15 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check("utloggad: alla vyer", !errs.length, errs.slice(0, 2).join(" | "));
       await ctx.close();
     }
-    // 4b. Startskärmen: namnet ritas som vektor direkt i sidan. Den som lade till appen på iPhone före bytet (dec 2026) behåller texten som finns i telefonens sparade startbild
+    // 4b. Startskärmen: namnet ritas som vektor direkt i sidan. Den som lade till appen på iPhone före bytet (dec 2026) behåller texten som finns i telefonens sparade startbild.
+    // Loggan står still på skärmen när sidan byter höjd under starten (844 till 797 punkter när klockraden får sin plats)
     {
-      const r = []; for (const gammal of [false, true]) { const ctx = await b.newContext({ ...devices["iPhone 13"] }); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await ctx.route(/js\/(app|data)\./, r => r.abort());
+      const r = [], lage = []; for (const gammal of [false, true]) { const ctx = await b.newContext({ ...devices["iPhone 13"], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } }); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await ctx.route(/js\/(app|data)\./, r => r.abort());
         await ctx.addInitScript(g => { Object.defineProperty(navigator, "standalone", { get: () => true }); if (g) localStorage.setItem("gl-bg", "rgb(239, 243, 238)"); }, gammal);
-        const p = await ctx.newPage(); for (let i = 0; i < 2; i++) { await p.goto(URL, { waitUntil: "domcontentloaded" }); r.push(await p.evaluate(() => { const e = document.querySelector("#splash b"), g = e && e.querySelector("svg path"); return !e ? "saknas" : g ? (g.getBoundingClientRect().width > 140 ? "bild" : "tom bild") : e.textContent; })); } await ctx.close(); }
+        const p = await ctx.newPage(); for (let i = 0; i < 2; i++) { await p.setViewportSize({ width: 390, height: 844 }); await p.goto(URL, { waitUntil: "domcontentloaded" }); r.push(await p.evaluate(() => { const e = document.querySelector("#splash b"), g = e && e.querySelector("svg path"), t = e && e.querySelector("i"); return !e ? "saknas" : g && g.getBoundingClientRect().width > 140 && !t.getBoundingClientRect().width ? "bild" : t && t.getBoundingClientRect().width > 100 && !g.getBoundingClientRect().width ? t.textContent : "fel"; }));
+          for (const h of [844, 797]) { await p.setViewportSize({ width: 390, height: h }); lage.push(await p.evaluate(() => 844 - innerHeight + document.querySelector("#splash img").getBoundingClientRect().top)); } } await ctx.close(); }
       check("startskärmen: samma namn som i iPhones startbild", r.join() === "bild,bild,Groundly,Groundly", r.join());
+      check("startskärmen: loggan står still när sidan byter höjd", lage.every(y => Math.abs(y - 334) < .6), lage.join(" "));
     }
     // 5. Andra språk: samma quiz som på svenska, och inga svenska namn som slinker igenom ur datan
     {
