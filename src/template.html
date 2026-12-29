@@ -28,7 +28,7 @@
   --accent:var(--pitch); --accent-soft:var(--pitch-soft);
   --f-display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
   --f-body:"Figtree",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --f-mono:var(--f-body);/* siffror och klockslag: samma typsnitt som texten, med lika breda siffror */
   --r:14px; --fs:1;
 }
 :root[data-fs="l"]{--fs:1.13}
@@ -251,7 +251,7 @@ dd{overflow-wrap:anywhere}
 .bkup .actions{margin-top:6px}
 .mymenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mtile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;color:inherit;font:inherit;cursor:pointer}
-.mtile b{font-family:var(--f-mono);font-size:calc(24px*var(--fs));line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums;display:flex;align-items:center;min-height:26px}
+.mtile b{font:800 calc(28px*var(--fs))/1.1 var(--f-display);color:var(--accent);display:flex;align-items:center;min-height:26px}
 .mtile b .ic{width:22px;height:22px}
 .mtile span{font-size:calc(13px*var(--fs));font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mtile small{font-size:calc(11px*var(--fs));color:var(--muted)}
@@ -416,13 +416,13 @@ a.link{color:var(--muted)}
 .fstar{color:var(--flood);margin-left:5px;font-size:.85em;vertical-align:.05em}
 .steam{align-items:center}
 .stn{text-align:center;flex:none;min-width:52px}
-.stn b{display:block;font-family:var(--f-mono);font-size:calc(22px*var(--fs));color:var(--accent);line-height:1}
+.stn b{display:block;font:800 calc(26px*var(--fs))/1 var(--f-display);color:var(--accent)}
 .stn span{font-size:calc(11px*var(--fs));color:var(--muted)}
 .favcard .mp{display:inline-flex;gap:6px;vertical-align:middle}
 .hb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .hb div{background:var(--bg);border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .hb span{font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.03em;color:var(--muted);overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
-.hb b{font-family:var(--f-mono);font-size:calc(26px*var(--fs));color:var(--accent);line-height:1.1}
+.hb b{font:800 calc(28px*var(--fs))/1.1 var(--f-display);color:var(--accent)}
 .hb small{font-size:calc(12px*var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
 .lucky{font-size:calc(14px*var(--fs));background:var(--accent-soft);border-radius:8px;padding:8px 10px}
 .lucky b{font-family:var(--f-mono)}
@@ -542,7 +542,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .hcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
 .hcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hcard .htxt{display:flex;flex-direction:column;gap:3px;min-width:0}
-.hcard b{font-family:var(--f-display);font-size:calc(16px*var(--fs));line-height:1.2;overflow-wrap:anywhere}
+.hcard b{font-family:var(--f-display);font-weight:800;text-transform:uppercase;letter-spacing:.005em;font-size:calc(16px*var(--fs));line-height:1.2;overflow-wrap:anywhere}
 .hcard img.hthumb{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
 .dlist{display:flex;flex-direction:column;gap:6px}
 .drow{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px}
@@ -897,7 +897,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .attph img{width:100%;height:100%;object-fit:cover;display:block}
 .pvbox{max-height:calc(100vh - 40px);overflow:auto;gap:8px}
 .msbox{max-width:480px}.mshead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.msteams{font-size:calc(18px*var(--fs));line-height:1.35;margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.msteams .vs{color:var(--muted);font-weight:500}
+.msteams{font-size:calc(18px*var(--fs));line-height:1.35;margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.msteams .vs{color:var(--muted);font-weight:500}.msteams .vs .num{font:800 calc(26px*var(--fs))/1 var(--f-display);color:var(--fg)}
 .msteams .link{display:inline-flex;align-items:center;gap:6px;font-size:calc(18px*var(--fs))}.msmeta{font-size:calc(14px*var(--fs));color:var(--muted)}
 .mstbl{flex:none;display:grid;gap:1px;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
 .mstr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface)}.mstr b.num{min-width:22px;text-align:right;color:var(--muted)}.mstr .mstn{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mstr small{color:var(--muted);font-weight:700}
@@ -1569,8 +1569,8 @@ d.querySelector("button").onclick=function(){d.remove();try{sessionStorage.setIt
    (och webbläsarens egen lilla installationslist visas inte, eftersom vi har en egen ruta). */
 window.__instEv=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__instEv=e;if(window.onInstReady)window.onInstReady();});
 addEventListener("appinstalled",function(){window.__instEv=null;try{localStorage.setItem("gl-inst","done");}catch(e){}if(window.onInstReady)window.onInstReady();});</script>
-<div id="splash" aria-hidden="true"><div class="sp"><img src="logos/splash-dynamisk.webp" alt=""><b>Groundly</b></div></div>
-<script>/* hemskärmsappen på iPhone: loggan står på exakt samma plats som i iPhones startbild (skärmens mitt, läget räknas ut i sidans första skript), utan animation, inget hoppar */window.__st=Date.now();try{var st0=+sessionStorage.getItem("gl-st");if(st0&&Date.now()-st0<20000)window.__st=st0;sessionStorage.removeItem("gl-st");}catch(e){}try{if(navigator.standalone){var spl=document.getElementById("splash");spl.classList.add("ios");}var sl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(sl))document.querySelector("#splash img").src="logos/splash-"+sl+".webp";}catch(e){}</script>
+<div id="splash" aria-hidden="true"><div class="sp"><img src="logos/splash-dynamisk.webp" alt=""><b><svg viewBox="0 0 1414 327" width="150" height="35" aria-hidden="true"><path fill="currentColor" d="M93 327q-28 0-44-7q-17-7-24-24q-8-16-9-42q0-20-1-43q0-23 0-46q0-24 0-47q1-23 1-42q1-28 9-44q8-17 24-25q17-7 44-7q38 0 55 17q18 17 20 56q0 11 0 24q0 13 0 24h-52q1-12 1-29q0-16-1-28q0-11-6-16q-6-6-17-6q-12 0-18 6q-7 5-7 16q-1 23-2 48q0 25 0 52q0 26 0 51q1 25 2 48q0 11 6 17q7 5 19 5q12 0 18-5q7-6 8-17q0-6 0-14q0-9 0-17q0-8 0-14h-23v-45h73q1 17 1 39q0 21-1 42q-2 39-20 56q-17 17-56 17zM202 324v-320h70q41 0 59 16q17 17 19 55q0 13 0 23q1 11 0 21q0 10 0 22q-1 24-8 39q-8 16-24 24l37 120h-55l-30-112h-16v112zM254 167h18q13 0 19-6q7-6 7-18q1-11 1-23q0-12 0-24q0-12-1-24q0-11-7-17q-6-6-19-6h-18zM457 327q-40 0-58-17q-18-17-18-56q-1-22-1-45q0-22 0-45q0-24 0-46q0-23 1-45q0-39 18-56q18-17 58-17q40 0 58 17q17 17 18 56q1 22 1 45q1 23 1 46q0 23-1 46q0 22-1 44q-1 39-18 56q-18 17-58 17zM457 285q12 0 18-5q6-6 7-16q0-23 1-49q0-25 0-52q0-26 0-52q-1-25-1-47q-1-11-7-16q-6-6-18-6q-12 0-18 6q-6 5-7 16q-1 22-1 47q-1 26-1 52q0 27 1 52q0 26 1 49q1 10 7 16q6 5 18 5zM642 327q-40 0-58-17q-18-17-18-56q-1-62-1-125q0-63 1-125h52q-1 41-1 85q0 45 0 89q0 44 0 86q0 10 7 16q6 5 18 5q12 0 18-5q7-6 7-16q0-42 0-86q1-44 0-89q0-44 0-85h51q1 62 1 125q0 63-1 125q0 39-18 56q-17 17-58 17zM752 324v-320h76l23 102l23 172h10l-9-143l-5-131h50v320h-80l-23-108l-18-167h-10l8 153l5 122zM957 324v-320h74q40 0 59 17q18 18 18 57q1 31 1 58q0 28 0 55q0 27-1 58q0 40-18 57q-19 18-59 18zM1009 278h22q13 0 19-6q7-6 7-17q0-23 1-46q0-23 0-45q0-23 0-46q-1-23-1-46q0-11-7-17q-6-6-19-6h-22zM1143 324v-320h52v274h75v46zM1302 324v-78v-1l-56-241h53l17 80l7 94h10l7-94l17-80h53l-56 241v1v78z"/></svg></b></div></div>
+<script>/* hemskärmsappen på iPhone: loggan står på exakt samma plats som i iPhones startbild (skärmens mitt, läget räknas ut i sidans första skript), utan animation, inget hoppar */window.__st=Date.now();try{var st0=+sessionStorage.getItem("gl-st");if(st0&&Date.now()-st0<20000)window.__st=st0;sessionStorage.removeItem("gl-st");}catch(e){}try{if(navigator.standalone){var spl=document.getElementById("splash");spl.classList.add("ios");/* iPhone sparar startbilden när appen läggs till på hemskärmen. Den som lade till appen före den nya ordbilden (dec 2026) har den gamla texten där och får behålla den även här, annars skulle namnet byta utseende vid varje start */var sb=localStorage.getItem("gl-sb");if(!sb){sb=localStorage.getItem("gl-bg")?"1":"2";localStorage.setItem("gl-sb",sb);}if(sb==="1")spl.querySelector("b").textContent="Groundly";}var sl=localStorage.getItem("fk-logo");if(/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(sl))document.querySelector("#splash img").src="logos/splash-"+sl+".webp";}catch(e){}</script>
 <div class="wrap">
   <div class="modes" role="group" aria-label="Välj vy">
     <button class="mode" id="m-hem" data-mode="hem" aria-pressed="false">Hem</button>
@@ -4475,11 +4475,14 @@ const studioHtml=(id,alt,extra)=>`<img id="img-${id}" class="seasonimg ${shareFm
   <p class="hint" id="msg-${id}">${dlNs===null?$t("Håll fingret på bilden eller högerklicka för att spara den."):$t("I Claude-appen på mobilen öppnar Spara bild delningsmenyn, så du kan skicka bilden direkt till Instagram eller andra appar.")}</p>`;
 const studioMsg=(id,t)=>{const e=document.getElementById("msg-"+id);if(e)e.textContent=t;};
 const CC={BG:"#123d24",FG:"#f3f7f4",AC:"#8fe0ad",MU:"#a9c4b3",LN:"rgba(243,247,244,.14)",LAND:"#21603c",SEA:"#0f3420",PAPER:"#f4efe2",INK:"#13261b",INKM:"#5b6b60"};
-const F_D='"Bricolage Grotesque",sans-serif',F_M='"JetBrains Mono",monospace',F_B='"Figtree",sans-serif';
-async function fontsReady(){try{await Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'),document.fonts.load('700 60px "JetBrains Mono"'),document.fonts.load('600 34px "Figtree"')]);}catch(e){}}
+const F_B='"GL Public",system-ui,sans-serif';
+async function fontsReady(){try{await document.fonts.load('600 34px "GL Public"');}catch(e){}}
 function newCanvas(){const W=1080,H=shareFmt==="story"?1920:1350;const cv=document.createElement("canvas");cv.width=W;cv.height=H;return[cv,cv.getContext("2d"),W,H];}
-function frame(x,W,H){x.fillStyle=CC.BG;x.fillRect(0,0,W,H);x.strokeStyle=CC.LN;x.lineWidth=4;x.strokeRect(40,40,W-80,H-80);}
-function brand(x,W,H){x.fillStyle=CC.AC;x.font=`800 46px ${F_D}`;x.textAlign="left";x.fillText("Groundly",96,H-96);}
+// foten på alla delningsbilder: loggan, namnet i vitt och adressen, så att den som ser bilden hittar hit
+let _mark=null;async function foot(x,W,H,st){const P=60,cy=H-(st?96:66),r=15,m=64;_mark=_mark||await imgOf("logos/dynamisk.png");
+  if(_mark){x.save();rrect(x,P,cy-m/2,m,m,r);x.clip();x.drawImage(_mark,P,cy-m/2,m,m);x.restore();}
+  x.textAlign="left";x.fillStyle="#fff";x.font=`800 58px ${F_T}`;x.fillText("GROUNDLY",P+m+18,cy+23);
+  x.textAlign="right";x.fillStyle="#A9C1B0";x.font=`600 30px ${F_B}`;x.fillText("groundly.football",W-P,cy+11);x.textAlign="left";}
 function fitText(x,t,weight,fam,max,min,w){let s=max;x.font=`${weight} ${s}px ${fam}`;while(s>min&&x.measureText(t).width>w){s-=2;x.font=`${weight} ${s}px ${fam}`;}
   if(x.measureText(t).width>w){while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);t+="…";}return t;}
 function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
@@ -4501,7 +4504,7 @@ function defArLeagues(){const all=tblLeagues(true).filter(x=>!x.w);const pick=c=
   return ls.filter(x=>tiers.includes(x.t)).slice(0,2).map(x=>x.l);};const r=pick(homeCountry());return r.length?r:pick("Sverige");}
 // säsongskort: en biljett per uppgift. Bara uppgifter som inte är 0 visas; saknas något tar nästa i listan platsen.
 // stubbarna i en dämpad grön skala, biljetterna i papper
-const SK={BG:"#163423",PAPER:"#F2EEE3",INK:"#17291F",INKM:"#68705F",PERF:"#CFC8B5",STUBS:["#2E5E43","#3B6E51","#4A7D5F","#5B8C6E","#6F9A7F","#82A890","#5B8C6E","#4A7D5F"],ACC:"#E9C46A",W:"#2E6B4A",D:"#B9B19A",L:"#1E2A23"};
+const SK={BG:"#163423",PAPER:"#F2EEE3",INK:"#17291F",INKM:"#68705F",PERF:"#CFC8B5",STUBS:["#2E5E43","#3B6E51","#4A7D5F","#5B8C6E","#6F9A7F","#82A890","#5B8C6E","#4A7D5F"],ACC:"#F39015",W:"#2E6B4A",D:"#B9B19A",L:"#1E2A23"};
 const F_T='"GL Shoulders","Arial Narrow",sans-serif';
 let _shF=null;function shouldersReady(){if(_shF)return _shF;try{const f=new FontFace("GL Shoulders","url(fonts/BigShoulders.woff)",{weight:"100 900"});document.fonts.add(f);_shF=f.load().catch(()=>null);}catch(e){_shF=Promise.resolve(null);}return _shF;}
 const imgOf=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
@@ -4539,15 +4542,24 @@ function seasonTickets(S){const d=S.d,T=[];const pl=(n,a,b)=>n===1?a:b;
 // lägger biljetterna i rader: breda tar en hel rad, smala delar två och två
 function packTickets(T,maxRows){const rows=[];let half=null;for(const t of T){if(t.wide){rows.push([t]);continue;}if(half){rows.push([half,t]);half=null;}else half=t;}
   if(half)rows.push([{...half,wide:true}]);return rows.slice(0,maxRows);}
+// delar ett namn på två rader där de blir jämnast, även vid bindestreck (Karl-Liebknecht-Stadion); typsnittet ska vara valt innan
+function tvaRader(x,s){const words=String(s).replace(/-(?=\S{4,})/g,"- ").split(" "),jn=a=>a.join(" ").replace(/- /g,"-").toUpperCase();let l=[jn(words),""],best=1e9;
+  for(let k=1;k<words.length;k++){const a=jn(words.slice(0,k)),b=jn(words.slice(k)),w=Math.max(x.measureText(a).width,x.measureText(b).width);if(w<best){best=w;l=[a,b];}}return l;}
+// arenans namn på en rad om det får plats i läsbar storlek, annars på två
+function ordIBiljett(x,s,bx,by,w){const up=String(s).toUpperCase();let f=76;x.font=`800 ${f}px ${F_T}`;while(f>54&&x.measureText(up).width>w){f-=2;x.font=`800 ${f}px ${F_T}`;}
+  if(x.measureText(up).width<=w||!/[ -]/.test(up)){x.fillText(fitText(x,up,800,F_T,f,30,w),bx,by);return;}
+  f=54;x.font=`800 ${f}px ${F_T}`;const[a,b]=tvaRader(x,s);while(f>30&&Math.max(x.measureText(a).width,x.measureText(b).width)>w){f-=2;x.font=`800 ${f}px ${F_T}`;}
+  const A=fitText(x,a,800,F_T,f,30,w);x.fillText(A,bx,by-46);const B=fitText(x,b,800,F_T,f,30,w);x.fillText(B,bx,by+4);}
 function drawTicket(x,t,X,Y,w,h,col,imgs){const sw=74,r=16;
   x.save();rrect(x,X,Y,w,h,r);x.clip();x.fillStyle=SK.PAPER;x.fillRect(X,Y,w,h);x.fillStyle=col;x.fillRect(X,Y,sw,h);x.restore();
   // urklipp och perforering mellan stub och biljett
   x.fillStyle=SK.BG;[Y,Y+h].forEach(cy=>{x.beginPath();x.arc(X+sw,cy,13,0,Math.PI*2);x.fill();});
   x.strokeStyle=SK.PERF;x.lineWidth=4;x.setLineDash([10,9]);x.beginPath();x.moveTo(X+sw,Y+18);x.lineTo(X+sw,Y+h-18);x.stroke();x.setLineDash([]);
   x.save();x.translate(X+sw/2+11,Y+h/2);x.rotate(-Math.PI/2);x.fillStyle=SK.PAPER;x.textAlign="center";const lab=fitText(x,t.k.toUpperCase(),800,F_T,32,20,h-40);x.fillText(lab,0,0);x.restore();
-  const bx=X+sw+28,inner=w-sw-56;x.textAlign="left";x.fillStyle=SK.INK;const nh=Math.min(120,h*.52);x.font=`800 ${nh}px ${F_T}`;x.fillText(String(t.n),bx,Y+20+nh*.86);
+  const bx=X+sw+28,inner=w-sw-56;x.textAlign="left";x.fillStyle=SK.INK;const nh=Math.min(120,h*.52);if(t.ord)ordIBiljett(x,t.ord,bx,Y+20+nh*.86,inner);else{x.font=`800 ${nh}px ${F_T}`;x.fillText(String(t.n),bx,Y+20+nh*.86);}
   let sy=Y+30+nh*.86+34;const reserve=t.right?320:t.crest?150:0;
   if(t.sub){x.fillStyle=SK.INKM;const s=fitText(x,t.sub,600,F_B,28,20,inner-reserve);x.fillText(s,bx,sy);sy+=12;}
+  if(t.stamp){x.save();x.translate(X+w-122,Y+h/2);x.rotate(-.12);x.strokeStyle=x.fillStyle=SK.STUBS[0];x.lineWidth=5;rrect(x,-96,-36,192,72,11);x.stroke();x.textAlign="center";const q=fitText(x,t.stamp,800,F_T,42,20,166);x.fillText(q,0,parseFloat(x.font.split(" ")[1])*.4);x.restore();x.textAlign="left";}
   if(t.flags){let fx=bx;const fy=t.sub?sy:Y+h-70;t.flags.forEach(land=>{const im=imgs[land];if(!im||fx>X+w-60)return;x.save();rrect(x,fx,fy,52,38,5);x.clip();x.drawImage(im,fx,fy-7,52,52);x.restore();x.strokeStyle="rgba(0,0,0,.12)";x.lineWidth=2;rrect(x,fx,fy,52,38,5);x.stroke();fx+=62;});}
   if(t.form){let fx=bx;const fy=sy+22;t.form.forEach(f=>{x.fillStyle=f==="V"?SK.W:f==="F"?SK.L:SK.D;x.beginPath();x.arc(fx+17,fy,17,0,Math.PI*2);x.fill();x.fillStyle=f==="O"?SK.INK:SK.PAPER;x.font=`800 17px ${F_B}`;x.textAlign="center";x.fillText(fmL(f),fx+17,fy+6);x.textAlign="left";fx+=42;});}
   if(t.right){const rx=X+w-30;x.textAlign="right";x.fillStyle=SK.INKM;x.font=`600 26px ${F_B}`;x.fillText(t.right.lbl,rx,Y+h/2-44);x.fillStyle=SK.INK;x.font=`800 76px ${F_T}`;x.fillText(t.right.big,rx,Y+h/2+28);
@@ -4561,34 +4573,34 @@ async function drawSeason(){if(!document.getElementById("img-season"))return;awa
   x.textAlign="right";x.fillStyle="#A9C1B0";x.font=`600 30px ${F_B}`;x.fillText(subT,W-P-20,(st?110:70)+(st?150:118));x.textAlign="left";
   const top=st?330:250,bottom=H-(st?170:130);
   const T=seasonTickets(S);
-  if(!T.length){x.fillStyle=SK.PAPER;x.font=`800 54px ${F_D}`;x.fillText($t("Inga matcher sparade än"),P+20,top+80);x.fillStyle="#A9C1B0";x.font=`600 32px ${F_B}`;x.fillText($t("Logga matcherna du ser så fylls kortet."),P+20,top+140);}
+  if(!T.length){x.fillStyle=SK.PAPER;x.fillText(fitText(x,$t("Inga matcher sparade än").toUpperCase(),800,F_T,72,40,W-2*P-40),P+20,top+80);x.fillStyle="#A9C1B0";x.font=`600 32px ${F_B}`;x.fillText($t("Logga matcherna du ser så fylls kortet."),P+20,top+140);}
   else{const flagIds={};await flagsReady();const imgs={};await Promise.all(T.filter(t=>t.flags).flatMap(t=>t.flags).map(async land=>{const id=ntIdOf(land);if(id&&FLAGS[id])imgs[land]=await imgOf(FLAGS[id]);}));
     const rows=packTickets(T,st?6:4);const gap=22,rh=Math.min(st?230:210,(bottom-top-gap*(rows.length-1))/rows.length);let y=top;let ci=0;
     rows.forEach(row=>{const w=row.length===1?W-2*P:(W-2*P-gap)/2;row.forEach((t,j)=>{drawTicket(x,t,P+j*(w+gap),y,w,rh,SK.STUBS[ci++%SK.STUBS.length],imgs);});y+=rh+gap;});}
-  x.fillStyle=SK.ACC;x.font=`800 50px ${F_T}`;x.textAlign="right";x.fillText("GROUNDLY",W-P-20,H-(st?90:64));x.textAlign="left";
+  await foot(x,W,H,st);
   publishCard("season",cv,seasonText(),`min-fotbollssasong-${S.d.all?"alla":S.d.yr}.png`);}
 
 // matchkort i biljettstil
 function attFacts(a){const all=MY.attended.slice().sort((p,q)=>p.date.localeCompare(q.date)||p.id.localeCompare(q.id));const n=all.findIndex(z=>z.id===a.id)+1;
   const key=z=>z.venue||z.homeName;const first=all.find(z=>key(z)===key(a));return{n,newArena:first&&first.id===a.id};}
-async function drawMatch(a){if(!document.getElementById("img-match"))return;await fontsReady();const[cv,x,W,H]=newCanvas();const st=shareFmt==="story";const f=attFacts(a);
-  frame(x,W,H);const tx=90,tw=W-180,th=st?1380:1020,ty=st?190:110,cut=ty+Math.round(th*0.68);
-  x.fillStyle=CC.PAPER;rrect(x,tx,ty,tw,th,36);x.fill();
-  x.fillStyle=CC.BG;[tx,tx+tw].forEach(cx=>{x.beginPath();x.arc(cx,cut,34,0,Math.PI*2);x.fill();});
-  x.strokeStyle="rgba(19,38,27,.35)";x.lineWidth=4;x.setLineDash([16,14]);x.beginPath();x.moveTo(tx+50,cut);x.lineTo(tx+tw-50,cut);x.stroke();x.setLineDash([]);
-  const cx=W/2,inner=tw-120;x.textAlign="left";x.fillStyle=CC.INKM;x.font=`700 30px ${F_M}`;x.fillText($t("JAG VAR DÄR"),tx+60,ty+90);
-  if(a.comp){x.textAlign="right";x.fillText(fitText(x,lgT(a.comp).toUpperCase(),700,F_M,30,22,inner/2),tx+tw-60,ty+90);}
-  x.textAlign="center";x.fillStyle=CC.INK;
-  const top=cut-ty;const hy=ty+top*(st?0.30:0.32),sy=ty+top*(st?0.60:0.64),ay=ty+top*(st?0.86:0.90);
-  let t=fitText(x,a.homeName,800,F_D,st?104:92,48,inner);x.fillText(t,cx,hy);
-  x.font=`700 ${st?230:190}px ${F_M}`;x.fillStyle=CC.BG;x.fillText(a.score||"–",cx,sy);
-  x.fillStyle=CC.INK;t=fitText(x,a.awayName,800,F_D,st?104:92,48,inner);x.fillText(t,cx,ay);
-  x.textAlign="left";x.fillStyle=CC.INK;const sx=tx+70;
-  t=fitText(x,[a.venue,$t(a.city)].filter(Boolean).join(", ")||$t("Arena okänd"),700,F_B,44,30,tw-140);x.fillText(t,sx,cut+95);
-  x.fillStyle=CC.INKM;x.font=`500 34px ${F_B}`;x.fillText(new Date(a.date+"T12:00:00").toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long",year:"numeric"}),sx,cut+150);
-  x.font=`700 30px ${F_M}`;x.fillText($t("MATCH NR {0}",[f.n]),sx,cut+(st?260:225));
-  if(f.newArena){x.save();x.translate(tx+tw-190,cut+(st?230:200));x.rotate(-0.12);x.strokeStyle=CC.BG;x.lineWidth=6;rrect(x,-130,-48,260,96,14);x.stroke();x.fillStyle=CC.BG;x.textAlign="center";x.fillText(fitText(x,$t("NY ARENA"),800,F_D,40,22,236),0,14);x.restore();}
-  brand(x,W,H);
+async function drawMatch(a){if(!document.getElementById("img-match"))return;await fontsReady();await shouldersReady();const[cv,x,W,H]=newCanvas();const st=shareFmt==="story";const f=attFacts(a);
+  // samma stil som säsongskortet: matchen på en stor biljett, arenan och matchens nummer på små biljetter under
+  x.fillStyle=SK.BG;x.fillRect(0,0,W,H);const P=60,hy=(st?110:70)+(st?160:126);const dat=new Date(a.date+"T12:00:00").toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  x.textAlign="right";x.fillStyle="#A9C1B0";x.font=`600 30px ${F_B}`;const dw=x.measureText(dat).width;x.fillText(dat,W-P-20,hy-6);
+  x.textAlign="left";x.fillStyle=SK.PAPER;x.fillText(fitText(x,$t("JAG VAR DÄR"),800,F_T,st?150:120,60,W-2*P-40-dw-30),P+20,hy);
+  const top=st?330:250,small=st?230:200,gap=22,bottom=H-(st?170:130),mh=bottom-top-gap-small,sw=74,bx=P,by=top,bw=W-2*P;
+  x.save();rrect(x,bx,by,bw,mh,16);x.clip();x.fillStyle=SK.PAPER;x.fillRect(bx,by,bw,mh);x.fillStyle=SK.STUBS[0];x.fillRect(bx,by,sw,mh);x.restore();
+  x.fillStyle=SK.BG;[by,by+mh].forEach(cy=>{x.beginPath();x.arc(bx+sw,cy,13,0,Math.PI*2);x.fill();});x.strokeStyle=SK.PERF;x.lineWidth=4;x.setLineDash([10,9]);x.beginPath();x.moveTo(bx+sw,by+18);x.lineTo(bx+sw,by+mh-18);x.stroke();x.setLineDash([]);
+  x.save();x.translate(bx+sw/2+11,by+mh/2);x.rotate(-Math.PI/2);x.fillStyle=SK.PAPER;x.textAlign="center";const lab=fitText(x,(a.comp?lgT(a.comp):$t("Match")).toUpperCase(),800,F_T,32,20,mh-60);x.fillText(lab,0,0);x.restore();
+  // lagen och resultatet mitt på biljetten; höjden på versalerna är 0,8 av graden
+  const cx=bx+sw+(bw-sw)/2,inner=bw-sw-80,ns=st?150:122,rs=st?430:310,g=st?96:62,y0=by+(mh-(ns*.8*2+rs*.8+g*2))/2;x.textAlign="center";
+  x.fillStyle=SK.INK;let t=fitText(x,a.homeName.toUpperCase(),800,F_T,ns,50,inner);x.fillText(t,cx,y0+ns*.8);
+  t=fitText(x,a.awayName.toUpperCase(),800,F_T,ns,50,inner);x.fillText(t,cx,y0+ns*1.6+rs*.8+g*2);
+  x.fillStyle=SK.STUBS[0];t=fitText(x,String(a.score||"–").replace("-","–"),800,F_T,rs,90,inner);x.fillText(t,cx,y0+ns*.8+g+rs*.8);x.textAlign="left";
+  const ty=by+mh+gap,tw=(bw-gap)/2;
+  drawTicket(x,{k:$t("Arena"),ord:a.venue||$t("Arena okänd"),sub:a.city?$t(a.city):""},bx,ty,tw,small,SK.STUBS[2],{});
+  drawTicket(x,{k:$t("MATCH NR {0}",[""]).trim(),n:f.n,stamp:f.newArena?$t("NY ARENA"):""},bx+tw+gap,ty,tw,small,SK.STUBS[4],{});
+  await foot(x,W,H,st);
   publishCard("match",cv,$t("Jag var på {0} {1} {2}{3}, {4}. Match nr {5}{6}!",[a.homeName,a.score||"–",a.awayName,a.venue?$t(" på ")+a.venue:"",fmtDate(a.date),f.n,f.newArena?$t(" och en ny arena"):""]),`match-${a.date}.png`);}
 
 // karta över besökta arenor
@@ -4617,7 +4629,7 @@ async function drawMap(){if(!document.getElementById("img-map"))return;await fon
   if(top1&&top1.n>1)drawTicket(x,{k:$t("Stamarena"),n:top1.n,sub:$t("besök på {0}",[top1.s])},bx+tw+gap,ty,tw,small,SK.STUBS[4],{});
   else if(pins.length){const lands=[...new Set(pins.map(p=>p.c).filter(Boolean))];await flagsReady();const imgs={};await Promise.all(lands.slice(0,6).map(async l=>{const id=ntIdOf(l);if(id&&FLAGS[id])imgs[l]=await imgOf(FLAGS[id]);}));
     drawTicket(x,{k:$t("Länder"),n:lands.length,flags:lands.slice(0,6)},bx+tw+gap,ty,tw,small,SK.STUBS[4],imgs);}
-  x.fillStyle=SK.ACC;x.font=`800 50px ${F_T}`;x.textAlign="right";x.fillText("GROUNDLY",W-P-20,H-(st?90:64));x.textAlign="left";
+  await foot(x,W,H,st);
   publishCard("map",cv,(isSe?$t("Mina arenor i Sverige: {0} av {1}.\n",[pins.length,seArenaTotal()]):$t("Mina arenor: {0} {1}.\n",[$tn(pins.length,"{n} arena","{n} arenor"),$tn(ct,"i {n} land","i {n} länder")]))+pins.map(p=>p.s).join(", "),`mina-arenor.png`);}
 
 // säsongskortet ligger under Matcher (det handlar om årets matcher)
@@ -5353,7 +5365,7 @@ async function drawPass(){if(!document.getElementById("img-pass"))return;await f
   const ty=by+mh+gap,tw=(bw-gap)/2;drawTicket(x,{k:$t("Arenor"),n:stamps.length,sub:$tn(lands.length,"i {n} land","i {n} länder")},bx,ty,tw,small,SK.STUBS[2],{});
   if(lands.length){await flagsReady();const imgs={};await Promise.all(lands.slice(0,6).map(async l=>{const id=ntIdOf(l);if(id&&FLAGS[id])imgs[l]=await imgOf(FLAGS[id]);}));
     drawTicket(x,{k:$t("Länder"),n:lands.length,flags:lands.slice(0,6)},bx+tw+gap,ty,tw,small,SK.STUBS[4],imgs);}
-  x.fillStyle=SK.ACC;x.font=`800 50px ${F_T}`;x.textAlign="right";x.fillText("GROUNDLY",W-P-20,H-(st?90:64));x.textAlign="left";
+  await foot(x,W,H,st);
   publishCard("pass",cv,$t("Mitt arenapass: {0} {1}.\n",[$tn(stamps.length,"{n} arena","{n} arenor"),$tn(lands.length,"i {n} land","i {n} länder")])+stamps.map(s=>s.s+(s.city?` (${$t(s.city)})`:"")).join(", "),"mitt-arenapass.png");}
 
 // ---------- fotbollsquiz ----------
@@ -8551,14 +8563,16 @@ function applyTheme(){setTimeout(rememberBg,0);const r=document.documentElement;
   r.setAttribute("data-style",uiStyle);if(bars==="light")r.setAttribute("data-bars","light");else r.removeAttribute("data-bars");}
 // kom ihåg bakgrundsfärgen så att startskärmen nästa gång får samma färg som appen
 // iPhone sparar startbilden när appen läggs till på hemskärmen (i Safari). Vi ritar den här på telefonen själv, i appens
-// bakgrundsfärg och med loggan och "Groundly" på exakt samma plats, storlek och typsnitt som startskärmen i sidan (#splash):
+// bakgrundsfärg och med loggan och namnet på exakt samma plats och i samma storlek som startskärmen i sidan (#splash):
 // loggan syns då från första stund och står still när sidan tar över.
+// ordbilden (namnet som vektor, ritas av tools/ordbild.py) läses ur startskärmen medan den finns kvar i sidan
+const ORDBILD=(p=>p?p.getAttribute("d"):"")(document.querySelector("#splash b svg path"));
 let splashC="";function iosSplash(c){try{if(navigator.standalone!==false)return;let lg="dynamisk";try{lg=/^(g-farten-mork|g-farten-vit|g-farten-gul)$/.test(logoPick)?logoPick:"dynamisk";}catch(e){}
   const key=c+"|"+lg;if(key===splashC)return;splashC=key;const im=new Image();im.onload=()=>{try{
   const d=window.devicePixelRatio||1,w=screen.width,h=screen.height,cv=document.createElement("canvas");cv.width=w*d;cv.height=h*d;const x=cv.getContext("2d");x.scale(d,d);x.fillStyle=c;x.fillRect(0,0,w,h);
   const top=h/2-88,left=(w-120)/2,r=27;x.save();x.beginPath();x.moveTo(left+r,top);x.arcTo(left+120,top,left+120,top+120,r);x.arcTo(left+120,top+120,left,top+120,r);x.arcTo(left,top+120,left,top,r);x.arcTo(left,top,left+120,top,r);x.closePath();x.clip();x.drawImage(im,left,top,120,120);x.restore();
-  const m=(c.match(/[0-9]+/g)||[0,0,0]),lum=(+m[0]*299+ +m[1]*587+ +m[2]*114)/1000;x.fillStyle=lum>150?"#0f1f14":"#fff";x.font="800 30px -apple-system,system-ui,Helvetica,sans-serif";x.textAlign="center";x.textBaseline="alphabetic";
-  const tm=x.measureText("Groundly"),asc=tm.fontBoundingBoxAscent||24,des=tm.fontBoundingBoxDescent||7;x.fillText("Groundly",w/2,top+136+(30-(asc+des))/2+asc);// som CSS: textraden 30 px hög, 16 px under loggan
+  const m=(c.match(/[0-9]+/g)||[0,0,0]),lum=(+m[0]*299+ +m[1]*587+ +m[2]*114)/1000;x.fillStyle=lum>150?"#0f1f14":"#fff";const k=Math.min(150/1414,35/327);x.translate((w-1414*k)/2,top+136+(35-327*k)/2);x.scale(k,k);x.fill(new Path2D(ORDBILD));// som i sidan: ordbilden 150×35 px, 16 px under loggan
+  try{localStorage.setItem("gl-sb","2");}catch(e){}
   const url=cv.toDataURL("image/png");document.querySelectorAll('link[rel="apple-touch-startup-image"]').forEach(l=>l.remove());
   const l=document.createElement("link");l.rel="apple-touch-startup-image";l.href=url;document.head.appendChild(l);}catch(e){}};im.src="logos/splash-"+lg+".webp";}catch(e){}}
 function rememberBg(){requestAnimationFrame(()=>{try{const c=getComputedStyle(document.body).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"){store.set("gl-bg",c);iosSplash(c);document.documentElement.style.background=c;const t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",c);}}catch(e){}});}

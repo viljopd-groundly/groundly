@@ -161,7 +161,7 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       await klick(`openCityCard("Jönköping")`); const j = await p.evaluate(() => document.querySelector("#stadList .card.sel").innerText); if (!/Stadsparksvallen/.test(j) || !/Vapenvallen/.test(j)) ut.push("orterna intill saknas");
       await klick(`document.querySelector("#stadList .cynear [data-stad]").click()`); const c = await lage(); await klick(`document.getElementById("tbBack").click()`); const c2 = await lage(); if (c.kort === "Jönköping" || !c.pil || c2.kort !== "Jönköping") ut.push("nära " + JSON.stringify([c, c2]));
       const m = await p.evaluate(() => { const s = cySoon(), o = cities().map(o => [o, cyMatches(o).filter(s).length]).sort((a, b) => b[1] - a[1])[0][0]; openCityCard(o.n); return { stad: o.n, n: cyMatches(o, cyNear(o).length && cyMatches(o, 1).filter(s).length > cyMatches(o).filter(s).length).filter(s).length }; }); await p.waitForTimeout(600);
-      if (m.n) { await klick(`document.querySelector("#stadList .cxfacts [data-city]").click()`); const v = await p.evaluate(() => ({ mode, text: document.getElementById("matchCount").innerText })); if (v.mode !== "matcher" || Math.abs(parseInt(v.text) - m.n) > 3) ut.push("matcherna " + JSON.stringify([m, v])); await klick(`document.querySelector("#matchCount [data-stad]").click()`); if ((await lage()).kort === "") ut.push("från matcherna"); }
+      if (m.n) { await klick(`document.querySelector("#stadList .cxfacts [data-city]").click()`); const v = await p.evaluate(() => { const pl = resolvePlace(); return { mode, text: document.getElementById("matchCount").innerText, spelade: MATCHES.filter(x => inDates(x) && mPast(x) && placeDist(x, pl) !== null).length }; }); if (v.mode !== "matcher" || Math.abs(parseInt(v.text) - v.spelade - m.n) > 3) /* listan räknar även dagens redan spelade matcher, kortet bara de kommande */ ut.push("matcherna " + JSON.stringify([m, v])); await klick(`document.querySelector("#matchCount [data-stad]").click()`); if ((await lage()).kort === "") ut.push("från matcherna"); }
       await klick(`goTop("stader")`); const t = await lage(); if (t.stad || t.q || t.pil) ut.push("fliken " + JSON.stringify(t));
       if (!await p.evaluate(() => { const a = upIndex(); cy30(); cyMatches(cities()[0], 1); return a === upIndex(); })) ut.push("matchindexet räknas om i onödan");
       check("städer: listan, kortet, orterna intill och vägen tillbaka", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
@@ -293,6 +293,13 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check("sök lag i Matcher", await p.evaluate(() => { const m = MATCHES.find(x => x.home && C[x.home] && x.kickoff && koDay(x.kickoff) >= today() && koDay(x.kickoff) <= addDays(today(), 25)); if (!m) return false; dFrom = today(); dTo = addDays(today(), 400); pickMQ("team", m.home, C[m.home].n); const n = +document.getElementById("matchCount").querySelector("b").textContent; const ok = n > 0 && n === MATCHES.filter(x => inDates(x) && gOkM(x) && (x.home === m.home || x.away === m.home)).length; document.getElementById("cityClear").click(); return ok && MQ === null; }));
       check("sökförslag för lag och land", await p.evaluate(() => { const h = mqHits(C[MATCHES.find(x => x.home && C[x.home]).home].n); return h.teams.length > 0; }));
       check("anonym statistik finns", await p.evaluate(() => typeof track === "function" && USAGE_KEYS.size > 50));
+      // bilderna man delar (match, säsong, karta, arenapass): alla ritas i båda formaten och har namnet i vitt längst ner, även med långa namn
+      const bild = await p.evaluate(async () => { const keep = MY.attended, fel = []; const L = MATCHES.filter(x => x.score && C[x.home] && C[x.away]).slice(0, 14).map(attendFromMatch); L[0] = { ...L[0], homeName: "Borussia Mönchengladbach", awayName: "Trinidad och Tobago (dam)", venue: "The Karl-Liebknecht-Stadion am Babelsberger Park", score: "10-10" }; MY.attended = L;
+        for (const id of ["match", "season", "map", "pass"]) { const i = document.createElement("img"); i.id = "img-" + id; document.body.appendChild(i); }
+        for (const f of ["feed", "story"]) { shareFmt = f; for (const [id, rita] of [["match", () => drawMatch(L[0])], ["season", drawSeason], ["map", drawMap], ["pass", drawPass]]) { delete STUDIO[id]; try { await rita(); } catch (e) { fel.push(id + " " + e.message); continue; }
+          const cv = STUDIO[id] && STUDIO[id].cv, H = f === "story" ? 1920 : 1350; if (!cv || cv.width !== 1080 || cv.height !== H) { fel.push(id + " " + f + " saknas"); continue; } const d = cv.getContext("2d").getImageData(142, H - (f === "story" ? 126 : 96), 260, 60).data; let vit = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 245 && d[k + 1] > 245 && d[k + 2] > 245) vit++; if (vit < 1500) fel.push(id + " " + f + " utan namn " + vit); } }
+        MY.attended = keep; shareFmt = "feed"; document.querySelectorAll("body>img[id^=img-]").forEach(e => e.remove()); return fel; });
+      check("bilderna man delar ritas i båda formaten med namnet", !bild.length, bild.join(", "));
       check("logga/kalender: inga sidfel", !errs.length, errs.slice(0, 2).join(" | "));
       await ctx.close();
     }
@@ -302,6 +309,13 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       for (const m of ["hem", "matcher", "resa", "forum", "mine"]) { await p.evaluate(m => setMode(m), m); await p.waitForTimeout(150); }
       check("utloggad: alla vyer", !errs.length, errs.slice(0, 2).join(" | "));
       await ctx.close();
+    }
+    // 4b. Startskärmen: namnet ritas som vektor direkt i sidan. Den som lade till appen på iPhone före bytet (dec 2026) behåller texten som finns i telefonens sparade startbild
+    {
+      const r = []; for (const gammal of [false, true]) { const ctx = await b.newContext({ ...devices["iPhone 13"] }); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await ctx.route(/js\/(app|data)\./, r => r.abort());
+        await ctx.addInitScript(g => { Object.defineProperty(navigator, "standalone", { get: () => true }); if (g) localStorage.setItem("gl-bg", "rgb(239, 243, 238)"); }, gammal);
+        const p = await ctx.newPage(); for (let i = 0; i < 2; i++) { await p.goto(URL, { waitUntil: "domcontentloaded" }); r.push(await p.evaluate(() => { const e = document.querySelector("#splash b"), g = e && e.querySelector("svg path"); return !e ? "saknas" : g ? (g.getBoundingClientRect().width > 140 ? "bild" : "tom bild") : e.textContent; })); } await ctx.close(); }
+      check("startskärmen: samma namn som i iPhones startbild", r.join() === "bild,bild,Groundly,Groundly", r.join());
     }
     // 5. Andra språk: samma quiz som på svenska, och inga svenska namn som slinker igenom ur datan
     {
