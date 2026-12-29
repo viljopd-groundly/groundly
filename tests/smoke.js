@@ -208,9 +208,11 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       await p.evaluate(() => document.querySelector("[data-tripsave]").click()); await p.waitForTimeout(300);
       check("resa: spara", await p.evaluate(() => myTrips().length === 1));
       await p.evaluate(() => { document.querySelectorAll("#resaList [data-wishm]")[0].click(); }); await p.waitForTimeout(300);
-      await p.evaluate(() => { const b = document.querySelector("#resaList [data-tixm]"); b && b.click(); }); await p.waitForTimeout(300);
-      check("resa: Vill gå + Har biljett", await p.evaluate(() => MY.wishMatches.length === 1 && MY.wishMatches[0].tix === true));
-      await p.evaluate(() => { RESA = { ...RESA, city: "" }; renderResa(); });
+      // i planeraren två knappar per match även när den är tillagd (lagnamnen och serien är också knappar, de räknas inte); biljetten bockas av i den sparade resan
+      const kn = await p.evaluate(() => [...document.querySelectorAll("#resaList .mrow .mp.mpr button, #resaList .mrow .mpr button")].length ? Math.max(...[...document.querySelectorAll("#resaList .mrow")].map(r => r.querySelectorAll(".mpr button").length)) : -1);
+      await p.evaluate(() => { RESA = { ...RESA, city: "" }; renderResa(); }); await p.waitForTimeout(200);
+      await p.evaluate(() => { const b = document.querySelector(".trip [data-tixm]"); b && b.click(); }); await p.waitForTimeout(300);
+      check("resa: två knappar per match, Har biljett i den sparade resan", kn === 2 && await p.evaluate(() => MY.wishMatches.length === 1 && MY.wishMatches[0].tix === true), "knappar " + kn);
       const card = await p.evaluate(() => { const t = document.querySelector(".trip"); return t && !t.classList.contains("closed") && !!t.querySelector(".tripcheck"); });
       check("resa: kort med Att boka", card);
       await p.evaluate(() => document.querySelector("[data-tripbk$=':h']").click()); await p.waitForTimeout(200);
