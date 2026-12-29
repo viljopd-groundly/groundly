@@ -112,9 +112,12 @@ async function hitta(r) {
   const BARA = (() => { try { return new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "tools", "web4_only.json"), "utf8"))); } catch (e) { return null; } })();
   const L = C.filter(r => (!BARA || BARA.has(r[0])) && !FORE[r[0]] && !/landslag/i.test(r[6] || "") && !W[r[0]] && !/\bII\b/.test(r[1]) && (!LAND.length || LAND.includes(r[3]))); console.log("klubbar:", L.length);
   const ut = { ...FORE }; let i = 0, klar = 0, artik = 0;
-  const jobb = async () => { while (i < L.length) { const r = L[i++]; try { const x = await hitta(r); if (x) { ut[r[0]] = x; artik++; } } catch (e) { console.log("fel", r[1], e.message); } if (++klar % 100 === 0) { console.log(klar, "artiklar", artik, "adresser", Object.values(ut).filter(x => x.u).length); fs.writeFileSync(UT, JSON.stringify(ut)); } } };
+  const SLUT = Date.now() + 35 * 60e3; // sparar det som hunnits efter 35 minuter
+  const jobb = async () => { while (i < L.length && Date.now() < SLUT) { const r = L[i++]; try { const x = await hitta(r); if (x) { ut[r[0]] = x; artik++; } } catch (e) { console.log("fel", r[1], e.message); } if (++klar % 100 === 0) { console.log(klar, "artiklar", artik, "adresser", Object.values(ut).filter(x => x.u).length); fs.writeFileSync(UT, JSON.stringify(ut)); } } };
   await Promise.all(Array.from({ length: 12 }, jobb)); fs.writeFileSync(UT, JSON.stringify(ut, null, 1));
   // TheSportsDB för de närmaste länderna, där Wikipedia inte räckte
+  // (gratisnyckeln säger ofta stopp: körs bara med SPORTSDB=1)
+  if (!process.env.SPORTSDB) { const V = Object.values(ut).filter(x => x.u); console.log("artiklar", artik, "adresser", V.length, "lever", V.filter(x => x.st === "ok").length); process.exit(0); }
   const NARA = new Set(["Sverige", "Norge", "Danmark", "Finland", "Island", "England", "Skottland", "Tyskland", "Österrike", "Italien", "Spanien"]), kvar = C.filter(r => !/landslag/i.test(r[6] || "") && !W[r[0]] && !/\bII\b/.test(r[1]) && NARA.has(r[3]) && (!ut[r[0]] || !ut[r[0]].u || /^död/.test(ut[r[0]].st) || ut[r[0]].park)).slice(0, 170); console.log("sportsdb:", kvar.length);
   for (const r of kvar) {
     try { let s; for (let k = 0; k < 3; k++) { s = await fetch("https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=" + encodeURIComponent(r[1].replace(/\s*\(dam\)/, "")), { headers: { "User-Agent": UA } }); if (s.status !== 429) break; await sov(21000); } const j = s.ok ? await s.json() : null; if (!s.ok) console.log("sportsdb", s.status);

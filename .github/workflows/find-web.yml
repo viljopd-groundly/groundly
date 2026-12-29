@@ -13,7 +13,8 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: node --max-old-space-size=6000 scripts/find-web4.js /tmp/web4.json
-      - run: |
+      - if: always()
+        run: |
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
           cp /tmp/web4.json tools/web4_raw.json
