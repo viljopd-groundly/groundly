@@ -1,4 +1,5 @@
 // Rättningar av arena, ort och antal platser: klubbens id -> [arena, ort, platser]. Läggs på sist i src/clubs.js, så att de står kvar när listorna hämtas på nytt.
+// (Filen får inte heta clubs…: tools/update-leagues.js läser alla src/clubs*.js som klubblistor.)
 // Mest arenor som delas av två klubbar men som källan hade under två namn, på två orter eller med olika antal platser (granskat 2026-12-29).
 // Orten är där arenan ligger, för det är dit man ska resa: Sassuolo spelar i Reggio Emilia.
 module.exports = {

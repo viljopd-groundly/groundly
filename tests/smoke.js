@@ -178,6 +178,15 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       }
       check("stadssidorna på webben stämmer med appen", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
+    // 1m. Rättningar som är godkända i appen (src/overrides.json) gäller i grunddatan och på klubbsidorna på webben, och nattjobbet som flyttar klubbar mellan serier kan läsa och ändra klubblistan
+    {
+      const fs = require("fs"), path = require("path"), ROT = path.join(__dirname, ".."), ut = [], OV = JSON.parse(fs.readFileSync(path.join(ROT, "src", "overrides.json"), "utf8")), { p, ctx, errs } = await page(b, { user: false }), KD = path.join(ROT, "site", "klubb");
+      const med = Object.entries(OV).filter(([, o]) => o.cap), app = await p.evaluate(ids => Object.fromEntries(ids.map(id => [id, (CLUBS.find(r => r[0] === id) || [])[9]])), med.map(x => x[0]));
+      for (const [id, o] of med) if (app[id] !== o.cap) ut.push(`${id}: ${app[id]} i appen, ${o.cap} godkänt`);
+      if (fs.existsSync(KD) && med.length) { const kvar = new Map(med.map(([id, o]) => ["?klubb=" + encodeURIComponent(id) + '"', [id, o.cap]])); for (const d of fs.readdirSync(KD)) { const f = path.join(KD, d, "index.html"); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, "utf8"); for (const [k, [id, cap]] of kvar) if (h.includes(k)) { kvar.delete(k); if (!h.replace(/[\s\u00a0\u202f]/g, "").includes(">" + cap + "<")) ut.push(id + ": webbsidan visar inte " + cap); } if (!kvar.size) break; } if (kvar.size) ut.push("hittar inte sidan för " + [...kvar.values()].map(x => x[0]).join(", ")); }
+      try { const { editRow } = require("../tools/update-leagues.js"), SRC = path.join(ROT, "src"); let n = 0; for (const f of fs.readdirSync(SRC).filter(f => /^clubs.*\.js$/.test(f) && f !== "clubs.js")) { const L = require(path.join(SRC, f)), T = fs.readFileSync(path.join(SRC, f), "utf8"); if (!Array.isArray(L)) { ut.push(f + " är ingen klubblista"); continue; } for (const c of L.filter(c => Array.isArray(c) && c[6] && c[7] != null).slice(0, 5)) { editRow(T, c, "Testserie", 9, 1); n++; } } if (n < 50) ut.push("bara " + n + " rader provade"); } catch (e) { ut.push("nattjobbet: " + e.message); }
+      check("godkända rättningar på webben, och nattjobbet kan flytta klubbar", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).slice(0, 4).join(" | ")); await ctx.close();
+    }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {
       const { p, ctx, errs } = await page(b, { fs: { "users/uidT/data/logg": { attended: [], since: "2025-01-01", wishMatches: [], wishClubs: [] }, "profiles/u2": { name: "Adrian" }, "forum/u2": { posts: [{ id: "p1", title: "Bästa läktaren?", body: "Vad tycker ni?", club: "mff", kind: "fraga", at: "2026-12-18T10:00:00Z" }] } } });

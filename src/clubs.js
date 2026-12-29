@@ -146,7 +146,7 @@ module.exports = [
 ["öst","Östers IF","oster öster","Sverige","Växjö",1930,"Superettan",2,"Spiris Arena",12000,"Öster",["4 SM-guld"],1],
 ["öfk","Östersunds FK","ostersund ofk","Sverige","Östersund",1996,"Superettan",2,"Jämtkraft Arena",8466,"ÖFK",["Svenska cupen 2017"],1],
 // ---- Ettan
-["jsö","Jönköpings Södra IF","j-södra j-sodra jönköping jonkoping","Sverige","Jönköping",1922,"Ettan Södra",3,"Stadsparksvallen",5000,"J-Södra",["Tvåa i Allsvenskan 1949/50","Vann Superettan 2015","Senast i Allsvenskan 2017"],1],
+["jsö","Jönköpings Södra IF","j-södra j-sodra jönköping jonkoping","Sverige","Jönköping",1922,"Ettan Södra",3,"Stadsparksvallen",7300,"J-Södra",["Tvåa i Allsvenskan 1949/50","Vann Superettan 2015","Senast i Allsvenskan 2017"],1],
 ["tff","Trelleborgs FF","trelleborg","Sverige","Trelleborg",1926,"Superettan",2,"Vångavallen",10000,"TFF",[],1],
 ["utb","Utsiktens BK","utsikten","Sverige","Göteborg",1935,"Division 2 Västra Götaland",4,"Nordic Wellness Arena",6316,"Utsikten",[],1],
 // ---- Övriga Europa
@@ -235,5 +235,8 @@ module.exports.push(...require("./clubs_ncam.js"));
 module.exports.push(...require("./clubs_asia.js"));
 module.exports.push(...require("./clubs_sam.js"));
 module.exports.push(...require("./clubs_x26.js"));
-// arenor som bytt namn (src/renamed.js) och rättningar klubb för klubb (src/clubs_fix.js), även när listorna ovan hämtas på nytt
-{ const N = require("./renamed.js"), F = require("./clubs_fix.js"); for (const r of module.exports) { if (Object.hasOwn(N, r[8])) r[8] = N[r[8]]; const f = Object.hasOwn(F, r[0]) && F[r[0]]; if (f) { r[8] = f[0]; r[4] = f[1]; r[9] = f[2]; } } }
+// Ovanpå listorna, även när de hämtas på nytt: arenor som bytt namn (src/renamed.js), rättningar klubb för klubb (src/fix_clubs.js)
+// och rättningar som är godkända i appen (src/overrides.json, hämtas före varje bygge av scripts/fetch-overrides.js).
+// Raden kopieras och originalet sparas i raw: tools/update-leagues.js ändrar i filerna och måste se raden som den står där.
+{ const N = require("./renamed.js"), F = require("./fix_clubs.js"), O = require("./overrides.js"), L = module.exports, raw = L.raw = {}, serie = {}; for (const r of L) if (r[6] && r[7] != null) serie[r[6]] = serie[r[6]] || r[7];
+  L.forEach((r, i) => { const q = r.slice(), f = Object.hasOwn(F, r[0]) && F[r[0]]; if (Object.hasOwn(N, q[8])) q[8] = N[q[8]]; if (f) { q[8] = f[0]; q[4] = f[1]; q[9] = f[2]; } O.rad(q, serie); if (q.some((x, k) => x !== r[k])) { raw[r[0]] = r; L[i] = q; } }); }

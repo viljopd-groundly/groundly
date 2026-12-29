@@ -33,7 +33,7 @@ function editRow(text, c, l, t, v) {
 module.exports = { plan, editRow };
 if (require.main === module) {
   const files = fs.readdirSync(SRC).filter(f => /^clubs.*\.js$/.test(f)), C = {}, F = {}, T = {};
-  for (const f of files) { T[f] = fs.readFileSync(path.join(SRC, f), "utf8"); for (const c of require(path.join(SRC, f))) if (Array.isArray(c)) { C[c[0]] = c; F[c[0]] = f; } }
+  for (const f of files) { T[f] = fs.readFileSync(path.join(SRC, f), "utf8"); const L = require(path.join(SRC, f)); if (!Array.isArray(L)) continue; for (const c of L) if (Array.isArray(c)) { C[c[0]] = (L.raw || {})[c[0]] || c; F[c[0]] = f; } } // raw = raden som den står i filen, utan rättningarna (src/clubs.js)
   const WL = new Set(require(path.join(SRC, "clubs_women.js")).leagues.concat(require(path.join(SRC, "clubs_x26.js")).wleagues || []));
   const ST = read("standings.json").leagues, rows = read("fixtures.json").rows, today = new Date().toISOString().slice(0, 10);
   const { moves, lost } = plan(C, ST, rows, today, WL), all = [...moves, ...lost], done = [], fel = [];

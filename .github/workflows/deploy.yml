@@ -89,13 +89,18 @@ jobs:
           npm i --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/sharp" sharp@0.33.5 >/dev/null 2>&1 || echo "sharp kunde inte installeras"
           [ -f tools/logo_ids.json ] && NODE_PATH="$RUNNER_TEMP/sharp/node_modules" node tools/fetch-logos.js | tee -a "$GITHUB_STEP_SUMMARY" || echo "inga klubbmärken att hämta"
 
+      # rättningar som godkänts i appen (antal platser, arena, biljettlänk m.m.) gäller på webbsidorna också. Hämtas inför varje publicering
+      - name: Godkända rättningar
+        continue-on-error: true
+        run: node scripts/fetch-overrides.js | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Spara nya data i repot
         if: github.event_name != 'push'
         run: |
           rm -f tools/prev_events.json
           git config user.name "groundly-bot"
           git config user.email "groundly-bot@users.noreply.github.com"
-          git add src/clubs*.js site/data site/archive site/logos/c tools/last-run.json $(ls tools/ev_assist.json tools/logo_ids.json tools/logo_bad.json tools/nat_ids.json tools/league-log.json 2>/dev/null)
+          git add src/clubs*.js src/overrides.json site/data site/archive site/logos/c tools/last-run.json $(ls tools/ev_assist.json tools/logo_ids.json tools/logo_bad.json tools/nat_ids.json tools/league-log.json 2>/dev/null)
           git diff --cached --quiet || git commit -m "Nattuppdatering $(date -u +%F)"
           # någon kan ha pushat under körningen (t.ex. en kodändring) – lägg datan ovanpå
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done

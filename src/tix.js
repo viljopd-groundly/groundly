@@ -13,4 +13,5 @@ const bare = u => { try { const x = new URL(u); return x.pathname === "/" && !/^
 try { for (const g of require("./guides.js")) for (const a of g.arenas || []) if (a.club && a.tickets && !HAND[a.club] && !(bare(a.tickets[1]) && all[a.club])) all[a.club] = a.tickets[1]; } catch (e) {}
 // damlag utan egen sida: klubbens gemensamma biljettsida (men inte en sida som bara gäller herrlaget)
 try { const P = require("./clubs_women.js").parents || {}; for (const w in P) if (!all[w] && all[P[w]] && !/mens?[-/]|\/men$|maschile|herr|masculin/i.test(all[P[w]])) all[w] = all[P[w]]; } catch (e) {}
+Object.assign(all, require("./overrides.js").tix); // rättningar som är godkända i appen
 module.exports = all;
