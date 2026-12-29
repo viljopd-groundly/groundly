@@ -96,6 +96,11 @@ module.exports = {
   vand: nyckel => [...String(nyckel)].reduce((a, c) => a + c.charCodeAt(0), 0) % 2,
   // bitarna som appen sätter ihop: himlen, omgivningen per storlek, arenan per storlek och publiken
   delar: () => ({ bak: STORLEK.map(k => BAK[k]()), stad: Object.fromEntries(require("./guides.js").map(g => [g.city, stad(g.slug)]).filter(x => x[1]).map(([c, s]) => [c, KANT + s])), arena: STORLEK.map(k => ARENA[k]()), fram: r(-250, 204, 1400, 46, MARK) + fram() }),
+  // stadens bild, som cyPic på stadskortet i appen: siluetten och stadens arenor framför (storlekarna, störst först), den största i mitten
+  stadsbild: (T, vand, ort, d = module.exports.delar()) => { const n = T.length, k = Math.max(1, ...T), s = ort && d.stad[ort], hus = `${d.bak[k]}<g transform="translate(395 0)">${d.bak[k]}</g>`;
+    const P = n < 2 ? [[450, .8]] : n === 2 ? [[330, .58], [640, .46]] : [[450, .52], [214, .38], [686, .38], [-20, .36], [920, .36], [-236, .34], [1136, .34]];
+    const ar = i => { const q = P[i][1] * (T[i] === 1 ? 1.12 : 1); return `<use href="#a${T[i]}" transform="translate(${(P[i][0] - q * 450).toFixed(1)} ${(204 * (1 - q)).toFixed(1)}) scale(${q.toFixed(3)})"/>`; };
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 0 1400 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>${[...new Set(T)].map(t => `<g id="a${t}">${d.arena[t]}</g>`).join("")}</defs>${r(-250, 0, 1400, 250, G0)}<circle cx="450" cy="262" r="262" fill="${G1}"/><g fill="${G2}"${vand && !s ? ' transform="translate(900) scale(-1 1)"' : ""}>${s ? `<g transform="translate(0 61) scale(1 .7)">${hus}</g>${s}` : hus}</g>${T.map((_, i) => ar(n - 1 - i)).join("")}${d.fram.replace(/<g transform="translate\((148|752) 1\d\d\) scale\(-?1 1\)">.*?<\/g>/g, "")}</svg>`; },
   // hela bilden (storlek 0 till 3). vand = omgivningen spegelvänd, så att inte alla arenor får samma bild. En stad med guide har sin egen siluett
   bild: (k, vand, ort, d = module.exports.delar()) => { const s = ort && d.stad[ort]; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 0 1400 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${r(-250, 0, 1400, 250, G0)}<circle cx="450" cy="262" r="262" fill="${G1}"/><g fill="${G2}"${vand && !s ? ' transform="translate(900) scale(-1 1)"' : ""}>${s || d.bak[k]}</g>${d.arena[k]}${d.fram}</svg>`; },
 };

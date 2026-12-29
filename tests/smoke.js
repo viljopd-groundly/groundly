@@ -66,16 +66,16 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       }
       check("sidhuvudet och arenabilden på breda skärmar", ut.every(x => /:0\/true$/.test(x)) && !errs.length, ut.join(" ") + (errs[0] ? " " + errs[0] : "")); await ctx.close();
     }
-    // 1f. De färdiga sidorna: klubb, arena (med bild), serie, land och guide laddar allt de behöver och är inte bredare än mobilen
+    // 1f. De färdiga sidorna: klubb, arena och stad (med bild), serie, land och guide laddar allt de behöver och är inte bredare än mobilen
     {
       const { ctx } = await page(b, { user: false }), ut = [];
-      for (const v of ["klubb/liverpool/", "arena/anfield/", "en/stadium/anfield/", "serie/premier-league/", "land/england/", "guide/liverpool/"]) {
+      for (const v of ["klubb/liverpool/", "arena/anfield/", "en/stadium/anfield/", "stad/liverpool/", "en/city/london/", "stad/", "serie/premier-league/", "land/england/", "guide/liverpool/"]) {
         const p = await ctx.newPage(), fel = []; p.on("response", r => { if (r.status() >= 400) fel.push(r.status() + " " + r.url().slice(-60)); }); p.on("pageerror", e => fel.push(e.message));
         await p.goto(URL + v); await p.waitForTimeout(300);
         const r = await p.evaluate(() => { const i = document.querySelector("img.apic"); return { h1: !!document.querySelector("h1"), bred: document.documentElement.scrollWidth - innerWidth, bild: i ? i.complete && i.naturalWidth > 0 : null }; });
-        if (!r.h1 || r.bred > 1 || fel.length || (/anfield/.test(v) ? !r.bild : r.bild === false)) ut.push(v + " " + JSON.stringify(r) + " " + fel.slice(0, 2).join(" ")); await p.close();
+        if (!r.h1 || r.bred > 1 || fel.length || (/anfield|(stad|city)\/./.test(v) ? !r.bild : r.bild === false)) ut.push(v + " " + JSON.stringify(r) + " " + fel.slice(0, 2).join(" ")); await p.close();
       }
-      check("de färdiga sidorna: klubb, arena, serie, land och guide", !ut.length, ut.join(" | ")); await ctx.close();
+      check("de färdiga sidorna: klubb, arena, stad, serie, land och guide", !ut.length, ut.join(" | ")); await ctx.close();
     }
     // 1g. Spöktangentbordet på iPhone: efter en annan app tror telefonen att tangentbordet täcker hela skärmen (visualViewport.height = -47).
     // Menyn, toppraden och öppna rutor ska ändå ligga rätt, och sidan får inte skrolla i väg av sig själv.
@@ -165,6 +165,18 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       await klick(`goTop("stader")`); const t = await lage(); if (t.stad || t.q || t.pil) ut.push("fliken " + JSON.stringify(t));
       if (!await p.evaluate(() => { const a = upIndex(); cy30(); cyMatches(cities()[0], 1); return a === upIndex(); })) ut.push("matchindexet räknas om i onödan");
       check("städer: listan, kortet, orterna intill och vägen tillbaka", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
+    }
+    // 1l. Stadssidorna på webben: samma städer, och lika många arenor och klubbar, som på stadskorten i appen. "Planera en resa till …" öppnar planeraren med staden och en väg tillbaka till sidan
+    {
+      const fs = require("fs"), dir = require("path").join(__dirname, "..", "site", "stad"), ut = [], { p, ctx, errs } = await page(b, { user: false });
+      if (fs.existsSync(dir)) {
+        const app = await p.evaluate(() => cities().filter(o => o.ar.length > 1).map(o => [o.n, o.ar.length + "," + o.cl.length])), web = {};
+        for (const d of fs.readdirSync(dir)) { const f = dir + "/" + d + "/index.html"; if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, "utf8"), n = /\?stad=([^"&]+)/.exec(h), q = /<p class="sub">.*? · (\d+) arenor · (\d+) klubb/.exec(h); if (n && q) web[decodeURIComponent(n[1])] = q[1] + "," + q[2]; }
+        const fel = app.filter(([n, a]) => web[n] !== a); if (app.length < 300 || fel.length || Object.keys(web).length !== app.length) ut.push(`${app.length} i appen, ${Object.keys(web).length} på webben, skiljer: ` + fel.slice(0, 4).map(([n, a]) => `${n} ${a}/${web[n]}`).join("; "));
+        await p.goto(URL + "stad/hamburg/"); await p.click(".cta .btn.big"); await p.waitForSelector(".tripshared [data-pgback]", { timeout: 15000 }).catch(() => {}); const t = await p.evaluate(() => (document.querySelector(".tripshared") || {}).innerText || ""); if (!t.includes("Resa till Hamburg")) ut.push("planeraren: " + t.slice(0, 80));
+        else { await p.click("[data-pgback]"); await p.waitForTimeout(900); if (!p.url().endsWith("/stad/hamburg/")) ut.push("tillbaka: " + p.url()); }
+      }
+      check("stadssidorna på webben stämmer med appen", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {

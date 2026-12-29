@@ -235,3 +235,5 @@ module.exports.push(...require("./clubs_ncam.js"));
 module.exports.push(...require("./clubs_asia.js"));
 module.exports.push(...require("./clubs_sam.js"));
 module.exports.push(...require("./clubs_x26.js"));
+// arenor som bytt namn (src/renamed.js) och rättningar klubb för klubb (src/clubs_fix.js), även när listorna ovan hämtas på nytt
+{ const N = require("./renamed.js"), F = require("./clubs_fix.js"); for (const r of module.exports) { if (Object.hasOwn(N, r[8])) r[8] = N[r[8]]; const f = Object.hasOwn(F, r[0]) && F[r[0]]; if (f) { r[8] = f[0]; r[4] = f[1]; r[9] = f[2]; } } }

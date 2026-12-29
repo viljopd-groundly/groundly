@@ -233,7 +233,7 @@ module.exports=[
 ["ma-difaajadid", "Difaâ El Jadida", "difaa el jadida", "Marocko", "El Jadida", 1956, "Botola Pro", 1, "Stade Ben Ahmed El Abdi", 15000, "", [], 1],
 ["ma-moghrebtet", "Moghreb Tétouan", "moghreb tetouan", "Marocko", "Tétouan", 1933, "Botola Pro", 1, "Stade Saniat Rmel", 15000, "", ["2 ligatitlar (senast 2014)"], 1],
 ["ma-wydad", "Wydad Casablanca", "wydad ac", "Marocko", "Casablanca", 1937, "Botola Pro", 1, "Stade Mohamed V", 45891, "", ["22 ligatitlar (senast 2022)", "3 afrikanska Champions League"], 1],
-["ma-asfar", "AS FAR", "far rabat", "Marocko", "Rabat", 1958, "Botola Pro", 1, "Stade Prince Moulay Abdallah", 68700, "", ["13 ligatitlar (senast 2023)", "Afrikanska Champions League 1985"], 1],
+["ma-asfar", "AS FAR", "far rabat", "Marocko", "Rabat", 1958, "Botola Pro", 1, "Prince Moulay Abdellah Stadium", 68700, "", ["13 ligatitlar (senast 2023)", "Afrikanska Champions League 1985"], 1],
 ["ma-kawkabmarr", "Kawkab Marrakech", "", "Marocko", "Marrakech", 1947, "Botola Pro", 1, "Stade de Marrakech", 41356, "", ["2 ligatitlar (senast 1992)"], 1],
 ["ma-hassaniaag", "Hassania Agadir", "", "Marocko", "Agadir", 1946, "Botola Pro", 1, "Stade d'Agadir", 45480, "", ["2 ligatitlar (senast 2003)"], 1],
 ["ma-ittihadtan", "Ittihad Tanger", "ir tanger", "Marocko", "Tanger", 1983, "Botola Pro", 1, "Grand Stade de Tanger", 65000, "", ["Ligatitel 2018"], 1],

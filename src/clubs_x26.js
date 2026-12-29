@@ -470,7 +470,7 @@ module.exports=[
 ["lv2-rezeknefa", "Rēzekne FA", "rezekne fa rezekne", "Lettland", "Rezekne", null, "1. līga", 2, "Sporta Aģentūras Stadions", 978, "", [], 1],
 ["lv2-smiltene", "Smiltene", "smiltene", "Lettland", "Smiltene", null, "1. līga", 2, "Tepera stadions", 1000, "", [], 1],
 ["lv2-valmierabss", "Valmiera / BSS", "valmiera bss valmiera", "Lettland", "Valmiera", null, "1. līga", 2, "Vidzemes Olimpiskais centrs", 1000, "", [], 1],
-["lv2-mettalu", "Metta / LU", "metta lu riga", "Lettland", "Riga", 2006, "1. līga", 2, "Daugavas Stadionā", 10461, "", [], 1],
+["lv2-mettalu", "Metta / LU", "metta lu riga", "Lettland", "Riga", 2006, "1. līga", 2, "Daugava Stadium", 10461, "", [], 1],
 ["lv2-marupe", "Mārupe", "marupe jaunmarupe", "Lettland", "Jaunmārupe", null, "1. līga", 2, "Jaunmārupes stadions", 1500, "", [], 1],
 ["lv2-skanste", "Skanste", "skanste riga", "Lettland", "Riga", null, "1. līga", 2, "Hanzas vidusskolas laukums", 2000, "", [], 1],
 ["lv2-rigaii", "Riga FC II", "riga fc ii riga", "Lettland", "Riga", null, "1. līga", 2, "Mežaparks Sports Village", 1500, "", [], 1],

@@ -1,6 +1,6 @@
 // Bygger reseguiderna (src/guides.js). Får hjälpfunktionerna från build-pages.js så att matcher, länkar och märken blir likadana.
 const fs = require("fs"), path = require("path");
-module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crestImg, fmtKoL, tr, enClub, page, write, ST, tzFor }) => {
+module.exports = ({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming, esc, crestImg, fmtKoL, tr, enClub, page, write, ST, tzFor, cityBtns }) => {
   const G0 = require(path.join(ROOT, "src", "guides.js")), EN = require(path.join(ROOT, "src", "guides_en.js"));
   // texterna runt guiderna; en guide utan engelsk text byggs bara på svenska
   const TXT = {
@@ -81,7 +81,7 @@ ${g.arenas.map(a => `<section class="ar">${facts(a)}<div class="at">${a.text.map
 ${g.quote ? `<figure class="qt"><h2>${esc(g.quote.h)}</h2><blockquote>${esc(g.quote.t)}</blockquote><figcaption><b>${esc(g.quote.by)}</b><br>${esc(g.quote.m)}</figcaption></figure>` : ""}
 ${(g.after ? [g.after] : []).map(e => `<h2>${esc(e.h)}</h2>${e.p.map(t => `<p class="gp">${esc(t)}</p>`).join("")}`).join("")}
 ${g.smallShow.length ? `<h2>${L.again}</h2><p class="gi">${esc(g.smallIntro || L.small(cn(g)))}</p>` : ""}
-<ul class="sm">${g.smallShow.filter(id => C[id]).map(id => { const n = upcoming.find(r => r[0] === id && C[r[1]]); return `<li>${crestImg(id, up, 30)}<div><b>${clubA(id, up)}</b><span>${C[id].s ? esc(C[id].s) + ". " : ""}${esc(g.smallNote[id] || "")}</span>${n ? `<span>${esc(L.next(fmtKo(n), C[n[1]].n))}</span>` : ""}</div></li>`; }).join("")}</ul>
+<ul class="sm">${g.smallShow.filter(id => C[id]).map(id => { const n = upcoming.find(r => r[0] === id && C[r[1]]); return `<li>${crestImg(id, up, 30)}<div><b>${clubA(id, up)}</b><span>${C[id].s ? esc(C[id].s) + ". " : ""}${esc(g.smallNote[id] || "")}</span>${n ? `<span>${esc(L.next(fmtKo(n), C[n[1]].n))}</span>` : ""}</div></li>`; }).join("")}</ul>${cityBtns(lang, g.city, [...g.arenas.map(a => a.club), ...g.smallShow], up)}
 ${more.length ? `<h2>${L.home}</h2><ul class="ml">${more.map(r => `<li class="go"><span class="when">${esc(fmtKo(r))}</span><span class="who"><span class="lag">${crestImg(r[0], up, 22)}${esc(C[r[0]].n)}</span><i class="mot">–</i><span class="lag">${crestImg(r[1], up, 22)}${esc(C[r[1]].n)}</span></span><span class="meta">${esc(tr(lang, r[5]) || "")}${r[8] ? " · " + L.prelT : ""}</span>${mLink(r)}</li>`).join("")}</ul>` : ""}
 <p class="gi">${L.note}</p>
 <p class="gi">${esc(L.upd(svDay(g.updated, { day: "numeric", month: "long", year: "numeric" })))} <a href="mailto:contact@groundly.football?subject=${encodeURIComponent(L.subj(cn(g)))}">${L.write}</a>.</p>

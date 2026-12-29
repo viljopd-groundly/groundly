@@ -16,7 +16,7 @@ N("nt-cz","Tjeckien","czechia czech republic landslag","Tjeckien","Prag",1901,"F
 N("nt-dk","Danmark","denmark danmark landslag","Danmark","Köpenhamn",1889,"Parken",38065,"De rød-hvide",["EM-guld 1992"]),
 N("nt-en","England","england three lions landslag","England","London",1863,"Wembley Stadium",90000,"Three Lions",["VM-guld 1966","EM-final 2021 och 2024"]),
 N("nt-ee","Estland","estonia eesti landslag","Estland","Tallinn",1921,"A. Le Coq Arena",null),
-N("nt-fo","Färöarna","faroe islands foroyar landslag","Färöarna","Tórshavn",1979,"Tórsvøllur",null),
+N("nt-fo","Färöarna","faroe islands foroyar landslag","Färöarna","Tórshavn",1979,"Tórsvøllur",6500),
 N("nt-fi","Finland","finland suomi huuhkajat landslag","Finland","Helsingfors",1907,"Olympiastadion Helsingfors",36200,"Huuhkajat",["EM-slutspel 2021"]),
 N("nt-fr","Frankrike","france les bleus landslag","Frankrike","Paris",1919,"Stade de France",80698,"Les Bleus",["2 VM-guld (1998, 2018)","2 EM-guld (1984, 2000)"]),
 N("nt-ge","Georgien","georgia sakartvelo landslag","Georgien","Tbilisi",1990,"Boris Paichadze Dinamo Arena",54549),

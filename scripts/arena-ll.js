@@ -15,6 +15,10 @@ for (const [k, x] of Object.entries(F)) {
   let ll = null; if (VALJ[k]) { const v = [x, ...(x.alt || [])].find(y => y.id === VALJ[k]); ll = v && v.ll; if (!ll) console.log("hittar inte valet för", k); } else if (x.steg === "A") { ll = x.ll; a++; } else if (JA.includes(k)) ll = x.ll;
   if (!ll) continue; if (x.steg !== "A") b++; ut[k] = ll.map(v => +v.toFixed(4));
 }
+// arenor som bytt namn (src/renamed.js) behåller sitt läge under det nya namnet
+{ const { key } = require("./find-arena-ll.js"); for (const [old, nu] of Object.entries(require("../src/renamed.js"))) for (const k of Object.keys(ut)) { const ort = k.slice(k.indexOf("|") + 1); if (k === key(old, ort)) { const n = key(nu, ort); if (!ut[n]) ut[n] = ut[k]; } } }
+// samma arena, för klubbar från orterna runt omkring
+for (const ort of ["Hidd", "Malkiya"]) ut["bahrain-national-stadium|" + ort] = ut["bahrain-national-stadium|Manama"];
 if (okand.size) console.log("finns inte längre:", [...okand].join(", "));
 fs.writeFileSync(path.join(ROOT, "src", "arena_ll.json"), "{\n" + Object.entries(ut).sort((p, q) => p[0].localeCompare(q[0])).map(([k, v]) => JSON.stringify(k) + ":" + JSON.stringify(v)).join(",\n") + "\n}\n");
 console.log("arenor med eget läge:", Object.keys(ut).length, "av", Object.keys(F).length, `(${a} säkra, ${b} granskade)`);

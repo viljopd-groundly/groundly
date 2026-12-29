@@ -1,13 +1,13 @@
-// Enkla, statiska sidor som Google kan hitta: en per klubb, arena, serie och land + sitemap.xml.
+// Enkla, statiska sidor som Google kan hitta: en per klubb, arena, stad (med minst två arenor), serie och land + sitemap.xml.
 // Byggs vid varje publicering (efter nattens data), så kommande matcher och tabeller är färska.
-//   site/klubb/<namn>/   site/arena/<namn>/   site/serie/<namn>/   site/land/<namn>/   site/klubbar/
+//   site/klubb/<namn>/   site/arena/<namn>/   site/stad/<namn>/   site/serie/<namn>/   site/land/<namn>/   site/klubbar/
 // Sidorna finns på svenska och engelska (en/…) och länkar in i appen (?klubb=<id>, ?arena=<klubbens id>), som tar över för planering och loggning.
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, ".."), SITE = path.join(ROOT, "site");
 const CFG = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")); } catch (e) { return {}; } })();
 const BASE = String(process.env.SITE_URL || CFG.url || "https://groundly.football/").replace(/\/?$/, "/");
 const { calFile } = require("./build-cal.js");
-const DIRS = ["klubb", "arena", "serie", "land", "klubbar", "guide", "p", "en"];
+const DIRS = ["klubb", "arena", "stad", "serie", "land", "klubbar", "guide", "p", "en"];
 for (const d of DIRS) fs.rmSync(path.join(SITE, d), { recursive: true, force: true });
 
 // ---------- data ----------
@@ -89,17 +89,53 @@ const tierTxt = t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "";
 const nf = n => Number(n).toLocaleString("sv-SE");
 
 // ---------- adresser ----------
-const clubSlug = {}, arenaSlug = {}, leagueSlug = {}, countrySlug = {};
+const clubSlug = {}, leagueSlug = {}, countrySlug = {};
 { const u = uniq(); Object.values(C).sort((a, b) => (a.t || 9) - (b.t || 9)).forEach(c => clubSlug[c.id] = u(c.n, c.city === "Guadalajara (Spanien)" ? "Guadalajara" : c.city)); } // den spanska klubben behåller sin adress från innan staden fick landet i namnet
-const arenas = {}; // nyckel: arena|stad
-for (const c of Object.values(C)) if (c.s) { const k = slug(c.s) + "|" + slug(c.city); (arenas[k] = arenas[k] || { s: c.s, city: c.city, country: c.country, cap: c.cap, clubs: [] }).clubs.push(c); if (c.cap > (arenas[k].cap || 0)) arenas[k].cap = c.cap; }
-{ const u = uniq(); Object.entries(arenas).sort((a, b) => (b[1].cap || 0) - (a[1].cap || 0)).forEach(([k, a]) => { arenaSlug[k] = u(a.s, a.city); a.slug = arenaSlug[k]; }); }
+// damlag som heter exakt som ett herrlag får "(dam)" i namnet, som i appen. Adressen (ovan) är kvar som den var
+{ const nk = x => String(x || "").toLowerCase().trim(), men = new Set(Object.values(C).filter(c => !WL.has(c.l)).map(c => nk(c.n))); for (const c of Object.values(C)) if (WL.has(c.l) && !/\(dam\)/.test(c.n) && men.has(nk(c.n))) c.n += " (dam)"; }
+// Samma regel som arenas() i src/template.html: samma namn i samma land är samma arena om orten eller antalet platser är lika.
+// Delar klubbar från olika orter på arenan (Bahrain National Stadium) hör den till orten som ligger närmast
+const GEO = require("../src/geo.js"), vag = (a, b) => { const r = x => x * Math.PI / 180, h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25; }; // uppskattad bilväg i km
+const arenas = [], arenaAt = {};
+{ const by = new Map(), LL = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "src", "arena_ll.json"), "utf8")); } catch (e) { return {}; } })(), { key } = require("./find-arena-ll.js"), nm = s => slug(s).replace(/-/g, " "), lika = (a, b) => { a = nm(a); b = nm(b); return a === b || a.startsWith(b) || b.startsWith(a); };
+  for (const c of Object.values(C)) if (c.s) { const k = slug(c.s); if (!by.has(k)) by.set(k, []); const L = by.get(k);
+    let a = L.find(a => a.city === c.city || a.country === c.country && (lika(a.city, c.city) || (c.cap && a.clubs.some(o => o.cap === c.cap)) || !c.cap || a.clubs.every(o => !o.cap))); if (!a) { a = { s: c.s, city: c.city, country: c.country, cap: c.cap, clubs: [] }; L.push(a); arenas.push(a); }
+    a.clubs.push(c); if (c.cap > (a.cap || 0)) a.cap = c.cap; arenaAt[c.id] = a; }
+  for (const a of arenas) if (a.clubs.some(c => c.city !== a.city)) { let b = null; for (const c of a.clubs) { const ll = LL[key(a.s, c.city)], g = GEO[c.city]; if (ll && g && (!b || vag(ll, g) < b[0])) b = [vag(ll, g), c.city]; } if (b) a.city = b[1]; }
+  // sudanesiska klubbar i Kigali: arenan ligger i det land som flest av klubbarna kommer från
+  for (const a of arenas) if (a.clubs.some(c => c.country !== a.country)) { const n = {}; for (const c of a.clubs) n[c.country] = (n[c.country] || 0) + 1; a.country = Object.entries(n).sort((p, q) => q[1] - p[1])[0][0]; }
+  const u = uniq(); arenas.slice().sort((a, b) => (b.cap || 0) - (a.cap || 0)).forEach(a => a.slug = u(a.s, a.city)); }
 // bilden överst på arenasidorna, samma som på arenakortet i appen (src/arenabild.js): ett fåtal filer som alla sidor delar
 const AB = require("../src/arenabild.js"), ABD = AB.delar(), GSLUG = Object.fromEntries(require("../src/guides.js").filter(g => ABD.stad[g.city]).map(g => [g.city, g.slug]));
 { const d = path.join(SITE, "p", "arena"); fs.mkdirSync(d, { recursive: true });
   AB.STORLEK.forEach((namn, k) => { for (const v of [0, 1]) fs.writeFileSync(path.join(d, namn + (v ? "-2" : "") + ".svg"), AB.bild(k, v, null, ABD)); for (const [ort, sl] of Object.entries(GSLUG)) fs.writeFileSync(path.join(d, sl + "-" + namn + ".svg"), AB.bild(k, 0, ort, ABD)); }); }
 const arenaBild = a => { const namn = AB.STORLEK[AB.storlek(a.cap, Math.min(...a.clubs.map(c => c.t || 9)))]; return GSLUG[a.city] ? GSLUG[a.city] + "-" + namn : namn + (AB.vand(slug(a.s).slice(0, 80)) ? "-2" : ""); };
-const arenaOf = c => c.s ? arenas[slug(c.s) + "|" + slug(c.city)] : null;
+const arenaOf = c => arenaAt[c.id] || null;
+// ---------- städer ----------
+// Samma indelning som stadskorten i appen (cities() i src/template.html): en ort med ett längre namn (Palma de Mallorca) hör till staden,
+// och orterna intill ligger inom 2,5 mil uppskattad bilväg. Städer med minst två arenor får en egen sida.
+const NEAR_KM = 25;
+const cities = (() => {
+  const by = {}, at = n => by[n] = by[n] || { n, ar: [], cl: [], names: [n] }, ord = n => " " + slug(n).replace(/-/g, " ") + " ";
+  for (const a of arenas) if (a.city) at(a.city).ar.push(a);
+  for (const c of Object.values(C)) if (c.city) at(c.city).cl.push(c);
+  // klubbar utan seriesystem (Clapton CFC) och landslagets arena om ingen klubb i listan spelar där (Wembley). De har inga egna sidor, länken går till kortet i appen
+  for (const r of rows) if (r[7] == null && r[4] && !/landslag/i.test(r[6])) { const c = { id: r[0], n: r[1], country: r[3], city: r[4], l: r[6], s: r[8], cap: r[9] }; at(r[4]).cl.push(c); if (r[8]) at(r[4]).ar.push({ s: r[8], city: r[4], country: r[3], cap: r[9], clubs: [c], app: r[0] }); }
+  for (const r of rows) if (/^nt-/.test(r[0]) && r[6] === "Landslag" && r[8] && r[4] && !arenas.some(a => a.country === r[3] && slug(a.s) === slug(r[8]))) at(r[4]).ar.push({ s: r[8], city: r[4], country: r[3], cap: r[9], clubs: [], nat: r[0], land: r[1], app: r[0] });
+  for (const n of Object.keys(by)) { const m = Object.keys(by).filter(k => k !== n && ord(k).length < ord(n).length && ord(n).includes(ord(k)) && GEO[k] && GEO[n] && vag(GEO[k], GEO[n]) <= NEAR_KM)[0];
+    if (m) { by[m].ar.push(...by[n].ar); by[m].cl.push(...by[n].cl); by[m].names.push(...by[n].names); delete by[n]; } }
+  const L = Object.values(by).filter(o => GEO[o.n]);
+  for (const o of L) { const l = {}; for (const x of [...o.cl, ...o.ar]) l[x.country] = (l[x.country] || 0) + 1; o.country = Object.entries(l).sort((a, b) => b[1] - a[1])[0][0];
+    o.ar.sort((a, b) => (b.cap || 0) - (a.cap || 0) || a.s.localeCompare(b.s, "sv")); o.cl.sort((a, b) => (a.t || 9) - (b.t || 9) || WL.has(a.l) - WL.has(b.l) || (b.cap || 0) - (a.cap || 0) || a.n.localeCompare(b.n, "sv")); }
+  for (const o of L) o.near = L.filter(p => p !== o && vag(GEO[o.n], GEO[p.n]) <= NEAR_KM).sort((a, b) => vag(GEO[o.n], GEO[a.n]) - vag(GEO[o.n], GEO[b.n]));
+  return L; })();
+const cityPages = cities.filter(o => o.ar.length > 1).sort((a, b) => b.ar.length - a.ar.length), cityOf = {}; for (const o of cityPages) for (const n of o.names) cityOf[n] = o;
+// bilden överst: samma arenastorlekar ger samma fil, och städer med en guide har sin egen siluett
+{ const d = path.join(SITE, "p", "stad"); fs.mkdirSync(d, { recursive: true }); const gjort = new Set();
+  for (const o of cityPages) { const T = o.ar.slice(0, 7).map(a => AB.storlek(a.cap, Math.min(9, ...a.clubs.map(c => c.t || 9)))), v = AB.vand(slug(o.n)); o.bild = GSLUG[o.n] || T.join("") + (v ? "-2" : "");
+    if (!gjort.has(o.bild)) { gjort.add(o.bild); fs.writeFileSync(path.join(d, o.bild + ".svg"), AB.stadsbild(T, v, o.n, ABD)); } } }
+// landets flagga vid landslagets arena (samma bilder som i appen)
+{ const F = read("flags.json") || {}, d = path.join(SITE, "p", "flagga"); for (const o of cityPages) for (const a of o.ar) { const m = a.nat && /^data:image\/webp;base64,(.+)$/.exec(F[a.nat] || ""); if (m) { fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, a.nat + ".webp"), Buffer.from(m[1], "base64")); a.flagga = a.nat + ".webp"; } } }
 const leagues = {};
 // klubbar som gått i konkurs eller bytt namn: serien står kvar på klubbsidan men de räknas inte till seriens lag
 const GONE = new Set(["kifw", "iksuw", "lskw", "no-lysekloste"]);
@@ -118,14 +154,19 @@ const { EN, jsonOf, tr, enClub, trSlug } = require("./names-en.js");
 const nfL = (v, lang) => Number(v).toLocaleString(lang === "en" ? "en-GB" : "sv-SE");
 const TZC = jsonOf(/const TZ_COUNTRY=(\{.*?\});/), TZCITY = jsonOf(/const TZ_CITY=(\{.*?\});/);
 const tzFor = id => { const c = C[id]; return (c && (TZCITY[c.city] || TZC[c.country])) || "UTC"; };
-const DIR = { sv: { club: "klubb", arena: "arena", league: "serie", country: "land", all: "klubbar" }, en: { club: "en/club", arena: "en/stadium", league: "en/league", country: "en/country", all: "en/clubs" } };
+const DIR = { sv: { club: "klubb", arena: "arena", city: "stad", league: "serie", country: "land", all: "klubbar" }, en: { club: "en/club", arena: "en/stadium", city: "en/city", league: "en/league", country: "en/country", all: "en/clubs" } };
 // engelska adresser för serier och länder (klubbar och arenor har samma namn på båda språken)
 const leagueSlugEn = {}, countrySlugEn = {};
 { const u = uniq(); Object.values(leagues).sort((a, b) => (a.t || 9) - (b.t || 9)).forEach(L => { leagueSlugEn[L.l] = u(trSlug(L.l), trSlug(L.country)); }); }
 { const u = uniq(); Object.values(countries).forEach(k => { countrySlugEn[k.n] = u(trSlug(k.n)); }); }
-const SL = { sv: { league: leagueSlug, country: countrySlug }, en: { league: leagueSlugEn, country: countrySlugEn } };
+const citySlug = {}, citySlugEn = {}; // Köpenhamn: stad/kopenhamn/ och en/city/copenhagen/
+{ const u = uniq(), e = uniq(); for (const o of cityPages) { citySlug[o.n] = u(o.n); citySlugEn[o.n] = e(trSlug(o.n)); } }
+const SL = { sv: { league: leagueSlug, country: countrySlug, city: citySlug }, en: { league: leagueSlugEn, country: countrySlugEn, city: citySlugEn } };
 // "in the USA", "in the Netherlands"
 const the = k => /^(USA|Netherlands|United |Dominican Republic|Philippines|Gambia|Maldives|Central African|Seychelles|Bahamas|Comoros|DR Congo|US )|Islands$/.test(k) ? "the " + k : k;
+// "A, B och C" och den längsta beskrivningen med högst tre namn som får plats i Googles träfflista
+const rada = (L, och) => L.length > 1 ? L.slice(0, -1).join(", ") + ` ${och} ` + L[L.length - 1] : L[0] || "";
+const korta = f => [3, 2, 1].map(f).find(t => t.length <= 165) || f(1);
 const X = {
   sv: { locale: "sv-SE", ha: ["Hemma", "Borta"], prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
     foot1: "– planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
@@ -142,7 +183,14 @@ const X = {
     football: k => `Fotboll i ${k}`, nClubsLeagues: (c, l) => `${c} klubbar · ${l} serier`, leagues: "Serier", biggest: "Största arenorna",
     countryTitle: k => `Fotboll i ${k} – serier, klubbar och arenor | Groundly`, countryDesc: k => `Alla serier, klubbar och arenor i ${k} på Groundly: tabeller, kommande matcher och resväg för din fotbollsresa.`,
     allTitle: "Klubbar, arenor och serier i hela världen | Groundly", allDesc: (c, a, l) => `${c} klubbar och ${a} arenor i ${l} länder – med kommande matcher, tabeller och resväg.`,
-    allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => n === 1 ? "1 klubb" : `${n} klubbar` },
+    allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => n === 1 ? "1 klubb" : `${n} klubbar`,
+    city: { h: p => `Fotboll i ${p}`, title: p => `Fotboll i ${p}: arenor, klubbar och matcher | Groundly`, nAr: n => n === 1 ? "1 arena" : `${n} arenor`, all: "Fotbollsstäder", och: "och", open: p => `Öppna ${p} i appen`,
+      desc: (p, o) => korta(k => `${X.sv.city.nAr(o.ar.length)} och ${X.sv.nClubs(o.cl.length)} i ${p}: ${o.ar.length > k ? o.ar.slice(0, k).map(a => a.s).join(", ") + " med flera" : rada(o.ar.map(a => a.s), "och")}. Se kommande matcher, vilka lag som spelar var och planera din fotbollsresa.`),
+      ar: p => `Arenor i ${p}`, lag: (N, k) => N.length > k ? rada([...N.slice(0, k), N.length - k === 1 ? "ett lag till" : `${N.length - k} lag till`], "och") : rada(N, "och"), fler: n => n === 1 ? "Och 1 arena till." : `Och ${n} arenor till.`, near: "Arenor intill", nearSub: "inom 2,5 mil", ma: (p, n) => `Matcher i ${p}${n ? " och orterna intill" : ""}`, maNote: "Schemat uppdateras varje natt.", more: "Fler matcher i appen", cl: p => `Klubbar i ${p}`, close: p => `Fler städer nära ${p}`, mer: p => `Fler arenor i ${p}`, alla: p => `Alla arenor och matcher i ${p}`, km: v => `${v < 95 ? String(Math.max(1, Math.round(v)) / 10).replace(".", ",") : Math.round(v / 10)} mil`,
+      lead: d => [`I ${d.p} finns ${X.sv.city.nAr(d.n)} och ${X.sv.nClubs(d.k)} på Groundly. ` + (!d.a.cap ? `På ${d.a.s} spelar ${d.lag(d.a)}, och ${d.b.s} är hemmaplan för ${d.lag(d.b)}.` : `Störst är ${d.a.s} med ${nf(d.a.cap)} platser${d.a.nat ? ", där landslaget spelar" : `, hemmaplan för ${d.lag(d.a)}`}.${!d.tva ? "" : ` Därefter kommer ${d.b.s}${d.b.cap ? /\)$/.test(d.b.s) ? ` med ${nf(d.b.cap)} platser` : ` (${nf(d.b.cap)})` : ""}${d.b.nat ? ", där landslaget spelar" : `${/\)$/.test(d.b.s) ? "," : ""} där ${d.lag(d.b)} håller till`}.`}`),
+        d.nx ? `Nästa match i stan: ${d.nx}.${d.m30 > 1 ? ` De närmaste 30 dagarna spelas ${d.m30} matcher i ${d.p}${d.i30 ? ` och ${d.i30} i orterna intill` : ""}.` : ""}` : `Just nu finns ingen match i ${d.p} i schemat.${d.i30 ? ` I orterna intill spelas ${d.i30 === 1 ? "1 match" : d.i30 + " matcher"} de närmaste 30 dagarna.` : ""}`,
+        d.nn === 1 ? `Tätt intill ligger ${d.nar} i ${d.orter}.` : d.nn ? `Tätt intill, inom 2,5 mil, finns ${d.nn} arenor till i ${d.orter}.` : ""] },
+    allC: { h: "Fotbollsstäder", title: n => `Fotbollsstäder: arenor, klubbar och matcher i ${n} städer | Groundly`, desc: (n, l) => `${n} städer i ${l} länder med minst två fotbollsarenor. Se arenorna, klubbarna och matcherna i varje stad och planera din fotbollsresa.`, sub: (n, l) => `${n} städer i ${l} länder, alla med minst två arenor. Siffran visar hur många.`, ovr: "Fler länder", link: "Fotbollsstäder", sec: "Städer med flera arenor" } },
   en: { locale: "en-GB", ha: ["Home", "Away"], prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
     foot1: "– plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
     foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations. German kick-off times partly from OpenLigaDB (ODbL).",
@@ -158,7 +206,14 @@ const X = {
     football: k => `Football in ${the(k)}`, nClubsLeagues: (c, l) => `${c} clubs · ${l} leagues`, leagues: "Leagues", biggest: "Biggest stadiums",
     countryTitle: k => `Football in ${the(k)} – leagues, clubs and stadiums | Groundly`, countryDesc: k => `All leagues, clubs and stadiums in ${the(k)} on Groundly: tables, upcoming fixtures and directions for your football trip.`,
     allTitle: "Clubs, stadiums and leagues around the world | Groundly", allDesc: (c, a, l) => `${c} clubs and ${a} stadiums in ${l} countries – with upcoming fixtures, tables and directions.`,
-    allH1: "Clubs and stadiums", allSub: (c, a, l) => `${c} clubs · ${a} stadiums · ${l} countries`, nClubs: n => n === 1 ? "1 club" : `${n} clubs` },
+    allH1: "Clubs and stadiums", allSub: (c, a, l) => `${c} clubs · ${a} stadiums · ${l} countries`, nClubs: n => n === 1 ? "1 club" : `${n} clubs`,
+    city: { h: p => `Football in ${p}`, title: p => `Football in ${p}: stadiums, clubs and fixtures | Groundly`, nAr: n => n === 1 ? "1 stadium" : `${n} stadiums`, all: "Football cities", och: "and", open: p => `Open ${p} in the app`,
+      desc: (p, o) => korta(k => `${X.en.city.nAr(o.ar.length)} and ${X.en.nClubs(o.cl.length)} in ${p}: ${o.ar.length > k ? o.ar.slice(0, k).map(a => a.s).join(", ") + " and more" : rada(o.ar.map(a => a.s), "and")}. See upcoming fixtures, who plays where and plan your football trip.`),
+      ar: p => `Stadiums in ${p}`, lag: (N, k) => N.length > k ? rada([...N.slice(0, k), N.length - k === 1 ? "one more team" : `${N.length - k} more teams`], "and") : rada(N, "and"), fler: n => n === 1 ? "And 1 more stadium." : `And ${n} more stadiums.`, near: "Stadiums nearby", nearSub: "within 25 km", ma: (p, n) => `Fixtures in ${p}${n ? " and nearby" : ""}`, maNote: "The schedule is updated every night.", more: "More fixtures in the app", cl: p => `Clubs in ${p}`, close: p => `More cities near ${p}`, mer: p => `More stadiums in ${p}`, alla: p => `All stadiums and fixtures in ${p}`, km: v => `${v < 100 ? Math.max(1, Math.round(v)) : Math.round(v / 10) * 10} km`,
+      lead: d => [`Groundly lists ${X.en.city.nAr(d.n)} and ${X.en.nClubs(d.k)} in ${d.p}. ` + (!d.a.cap ? `${d.a.s} is home to ${d.lag(d.a)}, and ${d.b.s} is home to ${d.lag(d.b)}.` : `The biggest is ${d.a.s} with ${nfL(d.a.cap, "en")} seats${d.a.nat ? ", where the national team play" : `, home of ${d.lag(d.a)}`}.${!d.tva ? "" : ` Next in size is ${d.b.s}${d.b.cap ? /\)$/.test(d.b.s) ? ` with ${nfL(d.b.cap, "en")} seats` : ` (${nfL(d.b.cap, "en")})` : ""}${d.b.nat ? ", where the national team play" : `, home of ${d.lag(d.b)}`}.`}`),
+        d.nx ? `Next match in town: ${d.nx}.${d.m30 > 1 ? ` Over the next 30 days there are ${d.m30} matches in ${d.p}${d.i30 ? ` and ${d.i30} nearby` : ""}.` : ""}` : `There is no match in ${d.p} in the schedule right now.${d.i30 ? ` Nearby there ${d.i30 === 1 ? "is 1 match" : `are ${d.i30} matches`} over the next 30 days.` : ""}`,
+        d.nn === 1 ? `Right next door you will find ${d.nar} in ${d.orter}.` : d.nn ? `Right next door, within 25 km, there are ${d.nn} more stadiums in ${d.orter}.` : ""] },
+    allC: { h: "Football cities", title: n => `Football cities: stadiums, clubs and fixtures in ${n} cities | Groundly`, desc: (n, l) => `${n} cities in ${l} countries with at least two football stadiums. See the stadiums, clubs and fixtures in each city and plan your football trip.`, sub: (n, l) => `${n} cities in ${l} countries, all with at least two stadiums. The number shows how many.`, ovr: "More countries", link: "Football cities", sec: "Cities with several stadiums" } },
 };
 const fmtKoL = (r, lang) => {
   if (lang === "sv") return fmtKo(r);
@@ -186,11 +241,11 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 <script>/* redan i appen (hemskärmen, eller hit från appen i samma flik): ingen "Öppna appen" */(function(){var a=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;try{var r=document.referrer;if(r&&new URL(r).href.split(/[?#]/)[0]===new URL("${up}",location.href).href.split(/[?#]/)[0])sessionStorage.setItem("gl-inapp","1");a=a||sessionStorage.getItem("gl-inapp")==="1"}catch(e){}if(a)document.documentElement.classList.add("inapp")})();</script>
 <header class="top"><a class="back"${cls === "guide" ? "" : " hidden"} href="${up}${cls === "guide" ? "?go=inspiration" : ""}" aria-label="${lang === "en" ? "Back" : "Tillbaka"}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="brand" href="${up}${lang === "en" ? "?lang=en" : ""}"><img src="${up}icon-192.png" width="32" height="32" alt=""><span><b>Ground</b>ly</span></a><span class="hd">${alt ? `<a class="lang" href="${up}${lang === "sv" ? alt : alt}/" hreflang="${lang === "sv" ? "en" : "sv"}" lang="${lang === "sv" ? "en" : "sv"}">${lang === "sv" ? "English" : "Svenska"}</a>` : ""}<a class="btn oapp" href="${up}${open ? `?${open}${lang === "en" ? "&lang=en" : ""}` : lang === "en" ? "?lang=en" : ""}">${x.open}</a></span></header>
 <main>${cr}${body}</main>
-<footer><p><a href="${up}">Groundly</a> ${cls === "guide" ? x.foot1.replace("svensk tid", "arenans lokala tid") : x.foot1}${HASG ? ` <a href="${up}${lang === "en" ? "en/guide/" : "guide/"}">${lang === "en" ? "Football guides" : "Fotbollsguider"}</a>` : ""}</p>
+<footer><p><a href="${up}">Groundly</a> ${cls === "guide" ? x.foot1.replace("svensk tid", "arenans lokala tid") : x.foot1}${HASG ? ` <a href="${up}${lang === "en" ? "en/guide/" : "guide/"}">${lang === "en" ? "Football guides" : "Fotbollsguider"}</a>` : ""} · <a href="${up}${DIR[lang].city}/">${x.allC.link}</a></p>
 <p>${x.foot2}</p>
 <p>${x.contact}: <a href="mailto:contact@groundly.football">contact@groundly.football</a></p></footer>
 <script>/* tillbaka: från en annan Groundly-sida går pilen ett steg bakåt, annars till appen (hemskärmsappen har ingen egen bakåtknapp) */(function(){var b=document.querySelector(".back"),r=document.referrer,root=new URL(b.getAttribute("href"),location.href);root.search="";if(location.hash==="#hem")b.href=root.href+"?go=hem";if(document.documentElement.classList.contains("inapp"))b.hidden=false;if(!r||r.indexOf(root.href)!==0)return;b.hidden=false;if(new URL(r).pathname!==root.pathname)b.addEventListener("click",function(e){if(history.length>1){e.preventDefault();history.back();}});})();</script>
-${lang === "en" ? `<script>/* har man redan valt språk i appen behålls det när man går in i den */try{if(localStorage.getItem("fk-lang"))document.querySelectorAll('a[href*="lang=en"]').forEach(function(a){a.href=a.getAttribute("href").replace(/([?&])lang=en&?/,"$1").replace(/[?&]$/,"")})}catch(e){}</script>` : ""}<script>/* kom besökaren via en märkt länk (?src=club m.fl.) följer märkningen med in i appen, så att statistiken ser varifrån */(function(){var s=new URLSearchParams(location.search).get("src");if(!s||!/^[a-z]{1,12}$/.test(s))return;document.querySelectorAll('a[href*="?klubb="],a[href*="?arena="],a[href*="?resa="]').forEach(function(a){a.href+="&src="+s;});})();</script></body></html>`;
+${lang === "en" ? `<script>/* har man redan valt språk i appen behålls det när man går in i den */try{if(localStorage.getItem("fk-lang"))document.querySelectorAll('a[href*="lang=en"]').forEach(function(a){a.href=a.getAttribute("href").replace(/([?&])lang=en&?/,"$1").replace(/[?&]$/,"")})}catch(e){}</script>` : ""}<script>/* kom besökaren via en märkt länk (?src=club m.fl.) följer märkningen med in i appen, så att statistiken ser varifrån */(function(){var s=new URLSearchParams(location.search).get("src");if(!s||!/^[a-z]{1,12}$/.test(s))return;document.querySelectorAll('a[href*="?klubb="],a[href*="?arena="],a[href*="?stad="],a[href*="?resa="]').forEach(function(a){a.href+="&src="+s;});})();</script></body></html>`;
 };
 // "Läs guiden till …" på svenska klubb- och arenasidor i guidens stad
 const GUIDE = {}; for (const g of require("../src/guides.js")) if (!g.draft) for (const id of [...Object.keys(g.main), ...g.small, ...Object.keys(g.near || {}), ...(g.also || [])]) GUIDE[id] = g;
@@ -212,9 +267,9 @@ const planApp = (up, id, r) => { const c = C[r ? r[0] : id]; if (!c || !c.city |
   const p = r ? [c.city, dayPlus(r[3], -1), dayPlus(r[3], 1), 50, `of-${r[7]}-${r[0]}-${r[1]}`] : [c.city, t0, dayPlus(t0, 13), 50, ""];
   return `${up}?resa=${encodeURIComponent(p.join("|"))}&till=${encodeURIComponent(c.id)}${lang === "en" ? "&lang=en" : ""}`; };
 const clubLink = (id, up) => C[id] ? `<a href="${up}${D.club}/${clubSlug[id]}/">${esc(C[id].n)}</a>` : esc(id);
-const matchList = (list, up, me) => `<ul class="ml">${list.map(r => {
+const matchList = (list, up, me, plats) => `<ul class="ml${plats ? " mp" : ""}">${list.map(r => {
   const home = r[0] === me, opp = home ? r[1] : r[0], o = C[opp];
-  return `<li><span class="when">${esc(fmtKoL(r, lang))}${me ? " · " + x.ha[home ? 0 : 1] : ""}</span><span class="who">${me ? `<span class="lag">${crestImg(opp, up, 22)}${o ? clubLink(opp, up) : esc(opp)}</span>` : `<span class="lag">${crestImg(r[0], up, 22)}${clubLink(r[0], up)}</span><i class="mot">–</i><span class="lag">${crestImg(r[1], up, 22)}${clubLink(r[1], up)}</span>`}</span><span class="meta">${esc(t(r[5]) || "")}${r[4] ? " · " + esc(r[4]) : ""}${r[8] ? " · " + x.prel : ""}</span></li>`;
+  return `<li><span class="when">${esc(fmtKoL(r, lang))}${me ? " · " + x.ha[home ? 0 : 1] : ""}</span>${plats ? `<span class="pl">${plats(r)}</span>` : ""}<span class="who">${me ? `<span class="lag">${crestImg(opp, up, 22)}${o ? clubLink(opp, up) : esc(opp)}</span>` : `<span class="lag">${crestImg(r[0], up, 22)}${clubLink(r[0], up)}</span><i class="mot">–</i><span class="lag">${crestImg(r[1], up, 22)}${clubLink(r[1], up)}</span>`}</span><span class="meta">${esc(t(r[5]) || "")}${r[4] ? " · " + esc(r[4]) : ""}${r[8] ? " · " + x.prel : ""}</span></li>`;
 }).join("")}</ul>`;
 const resList = (list, up, me) => `<ul class="ml">${list.map(r => { const [gh, ga] = String(r[4]).split(/[–-]/).map(Number); const home = r[0] === me, opp = home ? r[1] : r[0]; const my = home ? gh : ga, th = home ? ga : gh; const res = my > th ? x.res.W : my < th ? x.res.L : x.res.D, rc = my > th ? "V" : my < th ? "F" : "O";
   return `<li><span class="when">${esc(new Date((r[3] || "") + "T12:00:00Z").toLocaleDateString(x.locale, { day: "numeric", month: "short", timeZone: "UTC" }))} · ${x.ha[home ? 0 : 1]}</span><span class="who"><span class="lag">${crestImg(opp, up, 22)}${clubLink(opp, up)}</span></span><span class="res r${rc}" title="${res}">${esc(r[4])}</span></li>`; }).join("")}</ul>`;
@@ -226,6 +281,12 @@ const table = (lname, up, last) => { const s = ST[lname];
   if (!started(lname)) { const run = running(lname), g = run && finalTable(run, true); if (run) return g ? `<h2>${x.table} <small>${esc(g.season)}</small></h2>${tblHtml(g.rows, up, zFin(run, g))}` : "";
     const f = last && finalTable(last); return f ? `<h2>${x.final}${f.l !== lname || last !== lastSeasonOf(lname) ? " " + esc(t(f.l)) : ""} <small>${esc(f.season)}</small></h2>${tblHtml(f.rows, up, zFin(last, f))}` : ""; }
   return s.groups.slice(0, 3).map(g => `<h2>${x.table}${s.groups.length > 1 && g.name ? " – " + esc(g.name) : ""} ${s.season ? `<small>${esc(seasonLabel(lname))}</small>` : ""}</h2>${tblHtml(g.rows, up, zOff(lname, g, s))}`).join(""); };
+// länk till stadens sida, om staden har en
+const cityLink = (name, country, up, txt) => { const o = cityOf[name], n = esc(txt || ort({ city: name, country }, t)); return o ? `<a href="${up}${D.city}/${SL[lang].city[o.n]}/">${n}</a>` : n; };
+// arenorna på stads- och arenasidorna: märket, namnet, lagen som spelar där och antalet platser
+const lagen = (a, n = 2) => x.city.lag(a.clubs.filter(c => !(WL.has(c.l) && a.clubs.some(d => d.id === crestOf(c.id) && d.id !== c.id))).map(c => c.n), n);
+const iApp = (up, k, v) => `${up}?${k}=${encodeURIComponent(v)}${lang === "en" ? "&lang=en" : ""}`;
+const arList = (A, up, ortTxt) => `<ul class="arl">${A.map(([a, o]) => `<li>${a.clubs.length ? crestImg(a.clubs[0].id, up, 30) : a.flagga ? `<img class="crest fl" src="${up}p/flagga/${a.flagga}" width="30" height="30" alt="" loading="lazy">` : ""}<span class="t">${a.slug ? `<a href="${up}${D.arena}/${a.slug}/">${esc(a.s)}</a>` : `<a rel="nofollow" href="${iApp(up, "arena", a.app)}">${esc(a.s)}</a>`}<span class="meta">${[esc(a.nat ? t(a.land) : lagen(a)), ortTxt ? cityLink(o.n, o.country, up) : ""].filter(Boolean).join(" · ")}</span></span>${a.cap ? `<span class="cap">${nfL(a.cap, lang)}</span>` : ""}</li>`).join("")}</ul>`;
 const ctryLink = (n, up) => countries[n] ? `<a href="${up}${D.country}/${cSlug[n]}/">${esc(t(n))}</a>` : esc(t(n));
 
 // ---------- klubbsidor ----------
@@ -233,7 +294,7 @@ for (const c of Object.values(C)) {
   const dir = D.club + "/" + clubSlug[c.id], alt = OD.club + "/" + clubSlug[c.id], up = "../".repeat(dir.split("/").length), a = arenaOf(c), L = leagues[c.l];
   const next = (byTeam[c.id] || []).slice(0, 8), home = (byTeam[c.id] || []).find(r => r[0] === c.id), last = lastByTeam[c.id] || [];
   const desc = x.clubDesc(c, home, home ? fmtKoL(home, lang) : "");
-  const facts = [[x.f.country, ctryLink(c.country, up)], [x.f.city, esc(ort({ city: homeCity(c), country: c.country }, t))], [x.f.league, L ? `<a href="${up}${D.league}/${lSlug[c.l]}/">${esc(t(c.l))}</a>${c.t ? ` <span class="meta">(${x.tier(c.t)})</span>` : ""}` : esc(t(c.l) || "")],
+  const facts = [[x.f.country, ctryLink(c.country, up)], [x.f.city, homeCity(c) ? cityLink(homeCity(c), c.country, up) : ""], [x.f.league, L ? `<a href="${up}${D.league}/${lSlug[c.l]}/">${esc(t(c.l))}</a>${c.t ? ` <span class="meta">(${x.tier(c.t)})</span>` : ""}` : esc(t(c.l) || "")],
     [x.f.arena, a ? `<a href="${up}${D.arena}/${a.slug}/">${esc(c.s)}</a>${esc(arenaIn(c, t))}` : esc((c.s || "") + arenaIn(c, t))], [x.f.cap, c.cap ? nfL(c.cap, lang) : ""], [x.f.founded, c.f || ""], [x.f.nick, esc(lang === "en" && EN[c.nick + "|smeknamn"] || c.nick || "")]].filter(v => v[1]);
   const body = `<section class="hero">${crestImg(c.id, up, 64)}<div><h1>${esc(c.n)}</h1><p class="sub">${esc([ort({ city: homeCity(c), country: c.country }, t), t(c.country)].filter(Boolean).join(", "))}${c.l ? " · " + esc(t(c.l)) : ""}</p></div></section>
 <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
@@ -250,17 +311,45 @@ ${c.l && ST[c.l] ? table(c.l, up, c.lastSeason) : ""}`;
 for (const [old, id] of [["if-sylvia", "sylvia"]]) if (C[id] && clubSlug[id] !== old) { const d = path.join(SITE, D.club, old); fs.mkdirSync(d, { recursive: true });
   fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(C[id].n)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.club}/${clubSlug[id]}/"><meta http-equiv="refresh" content="0; url=../${clubSlug[id]}/"></head><body><a href="../${clubSlug[id]}/">${esc(C[id].n)}</a></body></html>`); }
 // ---------- arenasidor ----------
-for (const a of Object.values(arenas)) {
+for (const a of arenas) {
   const dir = D.arena + "/" + a.slug, alt = OD.arena + "/" + a.slug, up = "../".repeat(dir.split("/").length), ids = new Set(a.clubs.map(c => c.id));
-  const next = upcoming.filter(r => ids.has(r[0])).slice(0, 10);
+  const next = upcoming.filter(r => ids.has(r[0])).slice(0, 10), co = cityOf[a.city], op = co && ort({ city: co.n, country: co.country }, t);
   const desc = x.arenaDesc(a, next.length ? fmtKoL(next[0], lang) : "", next[0]);
-  const body = `<img class="apic" src="${up}p/arena/${arenaBild(a)}.svg" width="1400" height="250" alt=""><section class="hero"><div><h1>${esc(a.s)}</h1><p class="sub">${esc([ort(a, t), t(a.country)].filter(Boolean).join(", "))}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
+  const body = `<img class="apic" src="${up}p/arena/${arenaBild(a)}.svg" width="1400" height="250" alt=""><section class="hero"><div><h1>${esc(a.s)}</h1><p class="sub">${[a.city ? cityLink(a.city, a.country, up) : "", esc(t(a.country))].filter(Boolean).join(", ")}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
 <h2>${x.homeTeams}</h2><ul class="clubs">${a.clubs.map(c => `<li>${crestImg(c.id, up, 28)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(c.l) || "")}</span></li>`).join("")}</ul>
 <p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, a.clubs[0].id, next[0])}">${x.planHere}</a></p>${guideLine(lang, a.clubs.map(c => c.id), up)}
-${next.length ? `<h2>${esc(x.upcomingAt(a.s))}</h2>${matchList(next, up, null)}` : `<p class="meta">${x.none}</p>`}`;
+${next.length ? `<h2>${esc(x.upcomingAt(a.s))}</h2>${matchList(next, up, null)}` : `<p class="meta">${x.none}</p>`}${co ? `<h2>${esc(x.city.mer(op))}</h2>${arList(co.ar.filter(b => b !== a).slice(0, 5).map(b => [b, co]), up)}<p class="till"><a href="${up}${D.city}/${SL[lang].city[co.n]}/">${esc(x.city.alla(op))}</a></p>` : ""}`;
   const ld = { "@context": "https://schema.org", "@type": "StadiumOrArena", name: a.s, url: BASE + dir + "/", address: { "@type": "PostalAddress", addressLocality: ort(a, t), addressCountry: t(a.country) }, ...(a.cap ? { maximumAttendeeCapacity: a.cap } : {}) };
   write(dir, page(lang, dir, alt, x.arenaTitle(a, ort(a, t) || t(a.country)), desc, body, { ld, open: "arena=" + encodeURIComponent(a.clubs[0].id), crumbs: [[t(a.country), countries[a.country] ? `${D.country}/${cSlug[a.country]}/` : ""], [a.s]] }), ((a.cap || 0) > 20000 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
 }
+// ---------- stadssidor ----------
+const idag = new Date().toISOString().slice(0, 10), om30 = dayPlus(idag, 29);
+for (const o of cityPages) {
+  const dir = D.city + "/" + SL[lang].city[o.n], alt = OD.city + "/" + SL[other].city[o.n], up = "../".repeat(dir.split("/").length), p = ort({ city: o.n, country: o.country }, t), pl = / \(.*\)$/.test(o.n) ? `${p}, ${t(o.country)}` : p;
+  const egna = new Set(o.names), intill = new Set(o.near.flatMap(q => q.names)), near = o.near.flatMap(q => q.ar.map(a => [a, q])).sort((a, b) => (b[0].cap || 0) - (a[0].cap || 0));
+  const own = upcoming.filter(r => C[r[0]] && egna.has(C[r[0]].city)), all = near.length ? upcoming.filter(r => C[r[0]] && (egna.has(C[r[0]].city) || intill.has(C[r[0]].city))) : own, nx = own[0], cn = id => (C[id] || {}).n || id;
+  const nxt = nx ? `${cn(nx[0])} ${lang === "en" ? "v" : "mot"} ${cn(nx[1])}, ${fmtKoL(nx[8] ? [nx[0], nx[1], null, nx[3]] : nx, lang).replace(/\.$/, "")}` : "", orter = [...new Set(near.map(q => q[1]))].map(q => ort({ city: q.n, country: q.country }, t)), n30 = L => L.filter(r => (r[2] || r[3]).slice(0, 10) <= om30).length;
+  // "därefter kommer" bara när ingen arena med lag i de två högsta serierna saknar antal platser
+  const lead = x.city.lead({ p, n: o.ar.length, k: o.cl.length, a: o.ar[0], b: o.ar[1], tva: !o.ar.some(a => !a.cap && a.clubs.some(c => c.t < 3)), lag: a => lagen(a), nx: nxt, m30: n30(own), i30: n30(all) - n30(own), nn: near.length, nar: near.length === 1 ? near[0][0].s : "", orter: rada(orter.length > 4 ? [...orter.slice(0, 3), lang === "en" ? `${orter.length - 3} more places` : `${orter.length - 3} orter till`] : orter, x.city.och) }).filter(Boolean);
+  const plats = r => { const c = C[r[0]]; return esc([c.s, egna.has(c.city) ? "" : ort(c, t)].filter(Boolean).join(", ") || p); }, f0 = nx ? dayPlus(nx[3], -1) : idag, fr = f0 > idag ? f0 : idag, lq = lang === "en" ? "&lang=en" : "";
+  const grann = cityPages.filter(q => q !== o).map(q => [q, vag(GEO[o.n], GEO[q.n])]).filter(q => q[1] <= 300).sort((a, b) => a[1] - b[1]).slice(0, 8);
+  const body = `<img class="apic" src="${up}p/stad/${o.bild}.svg" width="1400" height="250" alt=""><section class="hero"><div><h1>${esc(x.city.h(p))}</h1><p class="sub">${ctryLink(o.country, up)} · ${x.city.nAr(o.ar.length)} · ${x.nClubs(o.cl.length)}</p></div></section>
+${lead.map(q => `<p class="lead">${esc(q)}</p>`).join("")}
+<p class="cta"><a class="btn big" rel="nofollow" href="${up}?resa=${encodeURIComponent([o.n, fr, dayPlus(fr, 13), 50, ""].join("|"))}&till=stad${lq}">${esc(x.planTo(p))}</a> <a class="btn ghost" rel="nofollow" href="${iApp(up, "stad", o.n)}">${esc(x.city.open(p))}</a></p>${guideLine(lang, o.cl.map(c => c.id), up)}
+<h2>${esc(x.city.ar(p))}</h2>${arList(o.ar.map(a => [a, o]), up)}
+${near.length ? `<h2>${x.city.near} <small>${x.city.nearSub}</small></h2>${arList(near.slice(0, 12), up, true)}${near.length > 12 ? `<p class="meta till">${x.city.fler(near.length - 12)} <a rel="nofollow" href="${iApp(up, "stad", o.n)}">${esc(x.city.open(p))}</a></p>` : ""}` : ""}
+${all.length ? `<h2>${esc(x.city.ma(p, all.length > own.length))}</h2>${matchList(all.slice(0, 15), up, null, plats)}<p class="meta till">${x.city.maNote}${all.length > 15 ? ` <a rel="nofollow" href="${iApp(up, "stad", o.n)}">${x.city.more}</a>` : ""}</p>` : ""}
+<h2>${esc(x.city.cl(p))}</h2><ul class="clubs">${o.cl.map(c => `<li>${crestImg(c.id, up, 28)}${clubSlug[c.id] ? clubLink(c.id, up) : `<a rel="nofollow" href="${iApp(up, "klubb", c.id)}">${esc(c.n)}</a>`} <span class="meta">${esc(t(c.l) || "")}</span></li>`).join("")}</ul>
+${grann.length ? `<h2>${esc(x.city.close(p))}</h2><ul class="clubs cols">${grann.map(([q, v]) => `<li>${cityLink(q.n, q.country, up)} <span class="meta">${x.city.nAr(q.ar.length)}, ${x.city.km(v)}</span></li>`).join("")}</ul>` : ""}`;
+  const ld = { "@context": "https://schema.org", "@type": "City", name: p, url: BASE + dir + "/", containedInPlace: { "@type": "Country", name: t(o.country) }, geo: { "@type": "GeoCoordinates", latitude: GEO[o.n][0], longitude: GEO[o.n][1] },
+    containsPlace: o.ar.map(a => ({ "@type": "StadiumOrArena", name: a.s, ...(a.slug ? { url: `${BASE}${D.arena}/${a.slug}/` } : {}), address: { "@type": "PostalAddress", addressLocality: p, addressCountry: t(o.country) }, ...(a.cap ? { maximumAttendeeCapacity: a.cap } : {}) })) };
+  write(dir, page(lang, dir, alt, x.city.title(pl), x.city.desc(p, o), body, { ld, open: "stad=" + encodeURIComponent(o.n), crumbs: [[t(o.country), countries[o.country] ? `${D.country}/${cSlug[o.country]}/` : ""], [p]] }), (o.ar.length > 9 ? 0.9 : o.ar.length > 4 ? 0.8 : 0.7) - (lang === "en" ? 0.1 : 0));
+}
+{ // översikten: alla städer med en egen sida, land för land. Länder med en eller två städer samlas sist
+  const dir = D.city, alt = OD.city, up = "../".repeat(dir.split("/").length), by = {}; for (const o of cityPages) (by[o.country] = by[o.country] || []).push(o);
+  const L = Object.entries(by).sort((a, b) => b[1].length - a[1].length || t(a[0]).localeCompare(t(b[0]), lang)), nm = o => ort({ city: o.n, country: o.country }, t), stor = L.filter(k => k[1].length > 2), ovr = L.filter(k => k[1].length < 3).flatMap(k => k[1]).sort((a, b) => nm(a).localeCompare(nm(b), lang));
+  const knapp = (o, land) => `<li><a href="${up}${dir}/${SL[lang].city[o.n]}/">${esc(nm(o))} <span class="meta">${land && t(o.country) !== nm(o) ? esc(t(o.country)) + " " : ""}${o.ar.length}</span></a></li>`;
+  write(dir, page(lang, dir, alt, x.allC.title(cityPages.length), x.allC.desc(cityPages.length, L.length), `<h1>${x.allC.h}</h1><p class="sub">${x.allC.sub(cityPages.length, L.length)}</p>${stor.map(([k, os]) => `<h2>${ctryLink(k, up)}</h2><ul class="orter">${os.map(o => knapp(o)).join("")}</ul>`).join("")}<h2>${x.allC.ovr}</h2><ul class="orter">${ovr.map(o => knapp(o, true)).join("")}</ul>`, { crumbs: [[x.allC.h]] }), 0.7 - (lang === "en" ? 0.1 : 0)); }
 // ---------- seriesidor ----------
 for (const L of Object.values(leagues)) {
   const dir = D.league + "/" + lSlug[L.l], alt = OD.league + "/" + SL[other].league[L.l], up = "../".repeat(dir.split("/").length), ids = new Set(L.clubs.map(c => c.id));
@@ -277,17 +366,19 @@ for (const k of Object.values(countries)) {
   const dir = D.country + "/" + cSlug[k.n], alt = OD.country + "/" + SL[other].country[k.n], up = "../".repeat(dir.split("/").length);
   // serier där bara någon enstaka klubb finns med (t.ex. Division 1 dam) tas inte med i listan, om landet har större serier
   const la = [...k.leagues].filter(Boolean).map(l => leagues[l]).filter(L => L && L.country === k.n), lb = la.filter(L => L.clubs.length > 3), ls = (lb.length ? lb : la).sort((a, b) => (a.t || 9) - (b.t || 9) || a.l.localeCompare(b.l, "sv"));
-  const ar = Object.values(arenas).filter(a => a.country === k.n).sort((a, b) => (b.cap || 0) - (a.cap || 0)).slice(0, 12);
+  const cs = cityPages.filter(o => o.country === k.n);
+  const ar = arenas.filter(a => a.country === k.n).sort((a, b) => (b.cap || 0) - (a.cap || 0)).slice(0, 12);
   const body = `<section class="hero"><div class="pin">⚽</div><div><h1>${esc(x.football(t(k.n)))}</h1><p class="sub">${x.nClubsLeagues(k.clubs, ls.length)}</p></div></section>
 <h2>${x.leagues}</h2><ul class="clubs">${ls.map(L => `<li><a href="${up}${D.league}/${lSlug[L.l]}/">${esc(t(L.l))}</a> <span class="meta">${x.tier(L.t)} · ${x.nTeams(L.clubs.length)}</span></li>`).join("")}</ul>
+${cs.length ? `<h2>${x.allC.sec}</h2><ul class="orter">${cs.map(o => `<li><a href="${up}${D.city}/${SL[lang].city[o.n]}/">${esc(ort({ city: o.n, country: o.country }, t))} <span class="meta">${o.ar.length}</span></a></li>`).join("")}</ul>` : ""}
 ${ar.length ? `<h2>${x.biggest}</h2><ul class="clubs">${ar.map(a => `<li><a href="${up}${D.arena}/${a.slug}/">${esc(a.s)}</a> <span class="meta">${esc(ort(a, t) || "")}${a.cap ? " · " + nfL(a.cap, lang) : ""}</span></li>`).join("")}</ul>` : ""}`;
   write(dir, page(lang, dir, alt, x.countryTitle(t(k.n)), x.countryDesc(t(k.n)), body, { crumbs: [[t(k.n)]] }), 0.6 - (lang === "en" ? 0.1 : 0));
 }
 {
   const dir = D.all, alt = OD.all, up = "../".repeat(dir.split("/").length), list = Object.values(countries).sort((a, b) => b.clubs - a.clubs);
-  const nc = nfL(Object.keys(C).length, lang), na = nfL(Object.keys(arenas).length, lang);
+  const nc = nfL(Object.keys(C).length, lang), na = nfL(arenas.length, lang);
   write(dir, page(lang, dir, alt, x.allTitle, x.allDesc(nc, na, list.length),
-    `<h1>${x.allH1}</h1><p class="sub">${x.allSub(nc, na, list.length)}</p><ul class="clubs cols">${list.map(k => `<li><a href="${up}${D.country}/${cSlug[k.n]}/">${esc(t(k.n))}</a> <span class="meta">${x.nClubs(k.clubs)}</span></li>`).join("")}</ul>`), 0.7 - (lang === "en" ? 0.1 : 0));
+    `<h1>${x.allH1}</h1><p class="sub">${x.allSub(nc, na, list.length)}</p><p class="cta"><a class="btn ghost" href="${up}${D.city}/">${x.allC.sec}</a></p><ul class="clubs cols">${list.map(k => `<li><a href="${up}${D.country}/${cSlug[k.n]}/">${esc(t(k.n))}</a> <span class="meta">${x.nClubs(k.clubs)}</span></li>`).join("")}</ul>`), 0.7 - (lang === "en" ? 0.1 : 0));
 }
 // sidan som visas när en adress inte finns (GitHub Pages: 404.html). <base> gör att länkarna fungerar oavsett var man hamnat
 if (lang === "sv") {
@@ -298,12 +389,18 @@ if (lang === "sv") {
 }
 // arenor som bytt namn (src/renamed.js): den gamla adressen skickar vidare till den nya och tas inte med i sitemap
 for (const [old, now] of Object.entries(require(path.join(__dirname, "..", "src", "renamed.js")))) {
-  for (const a of Object.values(arenas).filter(y => y.s === now)) {
-    const os = slug(old); if (!os || os === a.slug || Object.values(arenas).some(y => y.slug === os)) continue;
+  for (const a of arenas.filter(y => y.s === now)) {
+    const os = slug(old); if (!os || os === a.slug || arenas.some(y => y.slug === os)) continue;
     const d = path.join(SITE, D.arena, os); fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(now)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(now)}</a></body></html>`);
   }
 }
+// arenor som hade en sida per ort men är en och samma (2026-12-29): gammal adress -> en av klubbarna som spelar där
+for (const [os, id] of Object.entries({ "al-ahed-stadium-aley": "lb-alakhaaalahl", "al-seeb-stadium-al-musannah": "om-almusannah", "al-seeb-stadium-fanja": "om-fanja", "al-seeb-stadium-samail": "om-samail", "extra-arena-ranheim": "no4-ranheimii", "football-centre-mff-khovd": "mn-khovd",
+  "red-bull-arena-wals-siezenheim": "at2-liefering", "sohar-regional-sports-complex-sohar": "om-sohar", "sportpark-de-toekomst-amsterdam": "jaja", "stad-al-bahrayn-al-watani-bahrain-national-stadium-hidd": "bh-alhidd", "stad-al-bahrayn-al-watani-bahrain-national-stadium-malkiya": "bh-malkiya",
+  "stad-al-bahrayn-al-watani-bahrain-national-stadium-muharraq": "bh-almuharraq", "stad-al-bahrayn-al-watani-bahrain-national-stadium-riffa": "bh-riffa", "stadio-comunale-fiorenzuola-d-arda": "it4-fiorenzuola", "strommen-stadion-strommen": "no-lrenskogif", "kigali-pele-stadium-kigali": "rw-apr" })) {
+  const a = arenaAt[id]; if (!a || a.slug === os || arenas.some(y => y.slug === os)) continue; const d = path.join(SITE, D.arena, os); fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(a.s)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(a.s)}</a></body></html>`); }
 // klubbar vars namn var fel eller har ändrats: samma sak, gammal adress -> klubbens id
 for (const [os, id] of Object.entries({ "motala-aik-fk": "motala" })) { const c = C[id], ny = clubSlug[id]; if (!c || !ny || os === ny) continue;
   const d = path.join(SITE, D.club, os); fs.mkdirSync(d, { recursive: true });
@@ -337,15 +434,22 @@ h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS
 .res{color:#fff;font-weight:800;padding:2px 9px;border-radius:8px}.rV{background:#1f6a3e}.rF{background:#6a1f2a}.rO{background:#3a4560}
 .clubs li{display:flex;align-items:center;gap:9px;padding:6px 2px;border-bottom:1px solid var(--line)}.clubs a{font-weight:600}.clubs li .meta{white-space:nowrap}.clubs.cols li:not(:has(img)){flex-wrap:wrap;row-gap:2px}.cols{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:20px}
 .gline{background:#01381f;border-radius:14px;padding:14px 16px;margin:0 0 8px;display:grid;gap:2px}.gline a{color:#6FD08C;font-weight:700;font-size:16px}.gline .meta{color:#cfe3d6}
-.crest{object-fit:contain;flex:none}.ini{display:inline-grid;place-items:center;border-radius:50%;background:#26324d;color:#e8edf5;font-size:10px;font-weight:700}
+.lead{max-width:46em;margin:0 0 10px;font-size:16px}.till{margin:12px 0 0}.till a{font-weight:600}
+.arl{list-style:none;padding:0;margin:0;display:grid;gap:6px}.arl li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px 9px 12px}.arl .t{flex:1;min-width:0;display:grid;gap:1px}.arl .t>a{font-weight:600;color:var(--fg);overflow-wrap:anywhere}.arl .cap{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.fl{border-radius:50%}.ml.mp li{grid-template-columns:minmax(0,270px) 1fr auto;row-gap:0}.pl{color:var(--muted);font-size:13px}.ml.mp .when{grid-area:1/1}.ml.mp .pl{grid-area:2/1}.ml.mp .who{grid-area:1/2/3/3}.ml.mp .meta{grid-area:1/3/3/4}
+@media(min-width:760px){.arl{grid-template-columns:1fr 1fr}}
+.orter{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.orter a{display:flex;align-items:baseline;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-weight:600;color:var(--fg)}.orter .meta{font-weight:400}
+.crest{object-fit:contain;flex:none}:root[data-theme="dark"] img.crest:not(.fl){filter:drop-shadow(0 0 .8px rgba(255,255,255,.95)) drop-shadow(0 0 .8px rgba(255,255,255,.6))}.ini{display:inline-grid;place-items:center;border-radius:50%;background:#26324d;color:#e8edf5;font-size:10px;font-weight:700}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.tbl .l{text-align:left}.tbl td.l>span{display:flex;align-items:center;gap:7px}.tbl td.l a{color:var(--fg)}.tbl th{color:var(--muted);font-weight:600;font-size:12px}.tbl tr.zl td{border-top:2px solid color-mix(in srgb,var(--fg) 32%,transparent)}.tzleg{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}.tzleg li{display:inline-flex;align-items:baseline;gap:6px;padding:0;border:0}.tzleg b{color:var(--fg)}
 footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
-@media(max-width:560px){.hero h1{font-size:clamp(28px,8.4vw,36px)}}@media(max-width:420px){.brand{font-size:22px;gap:8px}.hd{gap:10px}.top .btn{padding:7px 12px;font-size:13px}}@media(max-width:360px){.top{padding:10px 12px;gap:8px}.brand{font-size:19px;gap:6px}.brand img{width:28px;height:28px}.hd{gap:8px}.lang{font-size:12px}.top .btn{padding:6px 10px;font-size:12px}}@media(max-width:560px){.ml li{grid-template-columns:1fr auto}.ml .when{grid-column:1/-1}.who:has(.lag){flex-direction:column;align-items:flex-start;gap:6px}.mot{display:none}.ml li:has(.mot){grid-template-columns:auto 1fr}.ml li:has(.mot) .when{grid-column:1}.ml li:has(.mot) .who{grid-area:2/1/3/3}.ml li:has(.mot) .meta{grid-area:1/2;text-align:right}}
+@media(max-width:560px){.hero h1{font-size:clamp(28px,8.4vw,36px)}}@media(max-width:420px){.brand{font-size:22px;gap:8px}.hd{gap:10px}.top .btn{padding:7px 12px;font-size:13px}}@media(max-width:360px){.top{padding:10px 12px;gap:8px}.brand{font-size:19px;gap:6px}.brand img{width:28px;height:28px}.hd{gap:8px}.lang{font-size:12px}.top .btn{padding:6px 10px;font-size:12px}}@media(max-width:560px){.ml li{grid-template-columns:1fr auto}.ml .when{grid-column:1/-1}.who:has(.lag){flex-direction:column;align-items:flex-start;gap:6px}.mot{display:none}.ml li:has(.mot){grid-template-columns:auto 1fr}.ml li:has(.mot) .when{grid-column:1}.ml li:has(.mot) .who{grid-area:2/1/3/3}.ml li:has(.mot) .meta{grid-area:1/2;text-align:right}.ml.mp li{row-gap:8px}.ml.mp .pl{grid-area:3/1/4/3}}
 `);
 // ---------- reseguider ----------
-require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: allRows.map(fixRow).filter(r => r[2] ? Date.parse(r[2]) > now - 2 * 36e5 : r[3] >= new Date().toISOString().slice(0, 10)).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3]))), esc, crestImg, fmtKoL, tr, enClub, page, write, ST, tzFor });
+// guidens städer (guidens egen stad först, sedan klubbarnas) som knappar till stadssidorna
+const cityBtns = (lang, stad, ids, up) => { const L = [...new Set([stad, ...ids.map(id => (C[id] || {}).city)].map(n => cityOf[n]).filter(Boolean))].filter((o, i, A) => !A.slice(0, i).some(q => q.near.includes(o))).slice(0, 3); // orter intill (Norderstedt) finns redan på stadens sida
+  return L.length ? `<p class="cta">${L.map(o => `<a class="btn ghost" href="${up}${DIR[lang].city}/${SL[lang].city[o.n]}/">${esc(X[lang].city.alla(ort({ city: o.n, country: o.country }, v => tr(lang, v))))}</a>`).join(" ")}</p>` : ""; };
+require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: allRows.map(fixRow).filter(r => r[2] ? Date.parse(r[2]) > now - 2 * 36e5 : r[3] >= new Date().toISOString().slice(0, 10)).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3]))), esc, crestImg, fmtKoL, tr, enClub, page, write, ST, tzFor, cityBtns });
 const today = new Date().toISOString().slice(0, 10);
 const urls = [["", 1.0], ...out];
 fs.writeFileSync(path.join(SITE, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(BASE + u.split("/").map(encodeURIComponent).join("/"))}</loc><lastmod>${today}</lastmod><priority>${p.toFixed(1)}</priority></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync(path.join(SITE, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`);
-console.log(`sidor: ${Object.keys(C).length} klubbar, ${Object.keys(arenas).length} arenor, ${Object.keys(leagues).length} serier, ${Object.keys(countries).length} länder, på svenska och engelska (${out.length} sidor i sitemap.xml)`);
+console.log(`sidor: ${Object.keys(C).length} klubbar, ${arenas.length} arenor, ${cityPages.length} städer, ${Object.keys(leagues).length} serier, ${Object.keys(countries).length} länder, på svenska och engelska (${out.length} sidor i sitemap.xml)`);
