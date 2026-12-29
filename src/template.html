@@ -574,10 +574,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 /* Klubbar, Landslag, Arenor och Tips på dator: korten i två spalter (rubriker, knappar och tomma lägen över hela bredden) */
 @media (min-width:1024px){#clubList,#ntList,#arenaList,#stadList,#tipsList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:start}
  #clubList>*,#ntList>*,#arenaList>*,#stadList>*,#tipsList>*{grid-column:1/-1;margin:0}
- #clubList>.card,#ntList>.card,#stadList>.card,#arenaList>.tip.arena,#tipsList>article.tip{grid-column:auto}
- #clubList,#ntList,#stadList{grid-auto-flow:row dense}#clubList>.card.sel,#ntList>.card.sel,#stadList>.card.sel{grid-column:1/-1}
+ #clubList>.card,#ntList>.card,#stadList>.card,#arenaList>.card,#tipsList>article.tip{grid-column:auto}
+ #clubList,#ntList,#stadList,#arenaList{grid-auto-flow:row dense}#clubList>.card.sel,#ntList>.card.sel,#stadList>.card.sel,#arenaList>.card.ax{grid-column:1/-1}
  /* korten bredvid varandra lika höga; knapparna längst ner hamnar i botten */
- #arenaList,#tipsList{align-items:stretch}#tipsList>article.tip,#arenaList>.tip.arena{display:flex;flex-direction:column}#tipsList>article.tip>:last-child,#arenaList>.tip.arena>:last-child{margin-top:auto}}
+ #tipsList{align-items:stretch}#tipsList>article.tip{display:flex;flex-direction:column}#tipsList>article.tip>:last-child{margin-top:auto}}
 /* Forum: sorteringsval, märke vid rubriken, sidospalt på dator */
 .chipsep{flex-basis:100%;height:0}
 .ttitle .crest.sm{top:2px;margin-right:2px}
@@ -832,7 +832,7 @@ html:root article.tip.resaform{border:2px solid color-mix(in srgb,var(--accent) 
 .brand{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px}
 .brand:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 .wordmark{font-family:var(--f-display);font-weight:800;font-size:calc(22px*var(--fs));letter-spacing:-.02em;color:var(--fg)}
-.wordmark span{color:var(--accent)}
+.wordmark span{color:inherit}
 .betadot{font:600 9px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 4px;align-self:flex-start;margin-top:2px}
 .tbtitle{display:none!important;font-family:var(--f-display);font-weight:600;font-size:calc(16px*var(--fs));text-align:right;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iconbtn{all:unset;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--fg);border:1px solid var(--line);background:var(--surface)}
@@ -1076,7 +1076,7 @@ body:has(#backPill:not([hidden])) .wrap::after{content:"";display:block;height:6
 .pdets{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:flex-start}.pdets{flex-wrap:nowrap}.pdets details{flex:1 1 0;min-width:0}.pdets .pseen summary{text-align:right}.pdets .pseen[open] summary{text-align:left}
 /* rita bara kort som syns på skärmen (snabbare långa listor) */
 /* uppskattad höjd nära den verkliga: annars hoppar sidan när korten ritas (Safari saknar scroll-förankring, det kändes som hack) */
-#tipsList>.tip{content-visibility:auto;contain-intrinsic-size:auto 380px}#repList>.rep{content-visibility:auto;contain-intrinsic-size:auto 300px}#arenaList>.tip,#clubList>.card{content-visibility:visible}
+#tipsList>.tip{content-visibility:auto;contain-intrinsic-size:auto 380px}#repList>.rep{content-visibility:auto;contain-intrinsic-size:auto 300px}#clubList>.card{content-visibility:visible}
 /* matchlistan: rader utanför skärmen räknas inte om när man scrollar (det laggade) */
 #matchList>.mrow{content-visibility:auto;contain-intrinsic-size:auto 84px}
 /* det öppna kortet ritas alltid fullt, annars krymper sidan en bildruta när listan ritas om och skärmen hoppar */
@@ -1212,9 +1212,9 @@ button.wchip{font-family:inherit;cursor:pointer;color:var(--fg)}
 /* större text: bara ikonen i etiketten, så att klubbnamnet får plats */
 :root[data-fs] .ccb{padding:5px}:root[data-fs] .ccb .ccl{display:none}:root[data-fs] .ccb .ic{width:14px;height:14px}
 @media (max-width:1023px){
- #clubList>.card.cc,#ntList>.card.cc,#stadList>.card.cc{box-shadow:none}
- #clubList>.card.cc+.card.cc,#ntList>.card.cc+.card.cc,#stadList>.card.cc+.card.cc{margin-top:-10px;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
- #clubList>.card.cc:has(+.card.cc),#ntList>.card.cc:has(+.card.cc),#stadList>.card.cc:has(+.card.cc){border-bottom-left-radius:0;border-bottom-right-radius:0}
+ #clubList>.card.cc,#ntList>.card.cc,#stadList>.card.cc,#arenaList>.card.cc{box-shadow:none}
+ #clubList>.card.cc+.card.cc,#ntList>.card.cc+.card.cc,#stadList>.card.cc+.card.cc,#arenaList>.card.cc+.card.cc{margin-top:-10px;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+ #clubList>.card.cc:has(+.card.cc),#ntList>.card.cc:has(+.card.cc),#stadList>.card.cc:has(+.card.cc),#arenaList>.card.cc:has(+.card.cc){border-bottom-left-radius:0;border-bottom-right-radius:0}
 }
 /* öppet klubbkort: rutor med siffror och nästa match */
 .card.cx .main .name{font-size:calc(22px*var(--fs))}.card.cx .main .name.lng{font-size:calc(19px*var(--fs))}.card.cx .main .name.lng2{font-size:calc(16.5px*var(--fs))}
@@ -1241,10 +1241,16 @@ button.cxb>.ic,.cxb>summary>.ic{width:15px;height:15px;color:var(--muted);flex:n
 .axpic{grid-column:1/-1;height:clamp(112px,34vw,200px);margin:-15px -14px 6px;overflow:hidden;border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;background:#063a24}.axpic svg{display:block;width:100%;height:100%}
 .axn{all:unset;cursor:pointer}.axn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}@media(hover:hover){.axn:hover{color:var(--accent)}}
 button.cxb.axc{padding-left:10px}.axt{flex:1;min-width:0}.axt b,.axt small{display:block;overflow-wrap:anywhere}.axt small{color:var(--muted);font-size:calc(13px*var(--fs))}.axm{gap:6px 10px}.axm .cxt{grid-column:1}.axs{font-weight:600;font-size:calc(15px*var(--fs));font-variant-numeric:tabular-nums;color:var(--muted)}.axs.w{color:var(--fg);font-weight:800}.cxs .rsplit{margin-top:12px}
+/* samma rubriker överallt: matchrutan som korten, dagar och månader i listorna som reseplaneraren, siffrorna på Hem som i Min fotboll */
+#msOv .msbox h3{margin:14px 0 0;font:800 calc(19px*var(--fs))/1.15 var(--f-display);text-transform:uppercase;letter-spacing:.005em}#msOv .cxsh.mssh{margin:14px 0 0}#msOv .cxsh.mssh h3{margin:0}#msOv .detail dt{text-transform:none;letter-spacing:0;font-size:calc(13px*var(--fs));padding-top:1px}
+.day{margin:14px 0 0;font-weight:800;font-size:calc(18px*var(--fs));text-transform:uppercase;letter-spacing:.005em}.day span{text-transform:none;letter-spacing:0;font-size:calc(13px*var(--fs))}
+.mmonth{font:800 calc(18px*var(--fs))/1.2 var(--f-display);letter-spacing:.005em;color:var(--fg)}
+.stats b{font:800 calc(28px*var(--fs))/1.05 var(--f-display)}
+.match.mrow>.mp.mpr{grid-column:1/-1;margin-top:8px}.tip.hot .sechead{margin-bottom:0}
 /* städer: raden i listan och delarna på stadskortet */
 .cyav{flex:none;width:44px;height:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center}.cyav>*{margin:0!important}.cyav.n3>:first-child{margin:0 12px!important}.card.cc.cyr .crow{gap:12px}.card.cc .cside.cyside{align-items:flex-end;align-self:center;gap:2px;color:var(--muted);font-size:calc(13px*var(--fs));white-space:nowrap;font-variant-numeric:tabular-nums}.cyv{display:inline-flex;align-items:center;gap:4px;color:var(--pitch);font-weight:600;font-size:calc(13px*var(--fs));white-space:nowrap}.cyv .ic{width:15px;height:15px}
 .cyseg{display:flex;gap:3px;margin:0 0 10px}.cyseg i{flex:1;height:8px;border-radius:3px;background:var(--line)}.cyseg i.on{background:var(--accent)}.cycount{color:var(--muted);font-size:calc(13px*var(--fs));white-space:nowrap}.cycount b{color:var(--fg)}.cycap{flex:none;color:var(--muted);font-size:calc(14px*var(--fs));font-variant-numeric:tabular-nums;white-space:nowrap}
-.cxs>p.cymore{margin:8px 0 0}.cxs>p.cyin{margin:-4px 0 8px}.cysub{margin:16px 0 8px;font:600 calc(15px*var(--fs))/1.4 var(--f-body)}.cysub:first-child{margin-top:0}.cysub small{margin-left:4px;font-weight:400;color:var(--muted);font-size:calc(13px*var(--fs))}div.cxb.axc{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px 8px 10px}.cxdet .cxl2{padding-top:2px}
+.cxs>p.cymore{margin:8px 0 0}.cxs>p.cyin{margin:-4px 0 8px}.cysub{margin:16px 0 8px;font:800 calc(17px*var(--fs))/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.005em}.cysub:first-child{margin-top:0}.cysub small{margin-left:4px;font:400 calc(13px*var(--fs)) var(--f-body);text-transform:none;letter-spacing:0;color:var(--muted)}div.cxb.axc{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px 8px 10px}.cxdet .cxl2{padding-top:2px}
 .cygd{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--fg)!important;text-decoration:none!important}.cygd img{flex:none;align-self:stretch;width:112px;height:auto;min-height:84px;object-fit:cover;background:#063a24}.cygd span{flex:1;min-width:0;padding:10px 0}.cygd b,.cygd small{display:block}.cygd b{font-weight:600}.cygd small{color:var(--muted);font-size:calc(13px*var(--fs))}.cygd>.ic{flex:none;width:15px;height:15px;margin-right:12px;color:var(--muted)}.cygd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.cynear{display:flex;flex-wrap:wrap;gap:8px}.cyto{display:block;margin-top:4px}
 .cxtile b{display:block;font-size:calc(19px*var(--fs));font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cxtile small{display:block;color:var(--muted);font-size:calc(10.5px*var(--fs));margin-top:3px;text-transform:uppercase;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2804,8 +2810,9 @@ function renderMatchList(){
   document.getElementById("radiusLbl").hidden=!hasQ;document.getElementById("radiusChips").hidden=!hasQ;
   const RADII=RADII_FOR();const isCustom=!RADII.some(r=>radEq(r,radius));
   // högst upp bara de fasta avstånden (plus ett eget om det är valt); eget avstånd skrivs in under Filter
-  document.getElementById("radiusChips").innerHTML=RADII.map(r=>`<button class="chip" data-radius="${r}" aria-pressed="${radEq(radius,r)}"${hasQ?"":" disabled"}>${r===0?$t("Bara orten"):milU(r)}</button>`).join("")
-    +(isCustom?`<button class="chip" data-mopenf="1" aria-pressed="true">${milU(radius)}</button>`:"");
+  // det egna avståndet står på sin plats i ordningen (2,5 mil före 5 mil), annars hamnade det sist och klipptes av på mobilen
+  document.getElementById("radiusChips").innerHTML=[...RADII,...(isCustom?[radius]:[])].sort((x,y)=>x-y).map(r=>isCustom&&r===radius?`<button class="chip" data-mopenf="1" aria-pressed="true">${milU(radius)}</button>`
+    :`<button class="chip" data-radius="${r}" aria-pressed="${radEq(radius,r)}"${hasQ?"":" disabled"}>${r===0?$t("Bara orten"):milU(r)}</button>`).join("");
   {const lb=document.getElementById("mRadLbl"),rc=document.getElementById("mRadCustom");lb.hidden=rc.hidden=!hasQ;
    // "Matcher i närheten: Inom [15] mil från Lund", så att det framgår vad siffran gör
    if(lb)lb.textContent=$t("Matcher i närheten");
@@ -3023,7 +3030,7 @@ function matchRow(m,now,km){const past=m.kickoff&&Date.parse(m.kickoff)<now-2*36
    ${m.live&&!m.live.done?liveKo(m.live):m.kickoff?(()=>{const lt=!past&&!m.score?localT(m):"";const ko=`<div class="ko${past?" past":""}">${timeOf(m.kickoff)}${past?`<small>${$t("spelad")}</small>`:isPrel(m)?`<small>${$t("prel.")}</small>`:noLive(m)?`<small>${$t("ingen live")}</small>`:""}</div>`;return lt?`<div class="kocol">${ko}<div class="kolt"><small>${$t("lokal tid")}</small><b class="num">${lt}</b></div></div>`:ko;})():`<div class="ko tbd">${esc(rangeTxt(m))}<small>${m.dateFrom&&m.dateFrom===m.dateTo?$t("tid ej klar"):$t("dag ej klar")}</small></div>`}
    ${scoredTeams(m)||`<div class="teams"><button data-open="${esc(m.home)}">${crest(m.home,m.homeName,24)}${esc(tnm(m,"home"))}${favStar(m.home)}</button><span class="vs">${m.score?`<b class="num">${esc(String(m.score).slice(0,9))}</b>`:"–"}</span><button data-open="${esc(m.away)}">${crest(m.away,m.awayName,24)}${esc(tnm(m,"away"))}${favStar(m.away)}</button></div>`}
    ${(()=>{const mt=rowMeta(m);return`<div class="venue vrow" title="${esc(mt.replace(/<[^>]+>/g,""))}">${mt}</div>`;})()}${commLine(m)}
-   <div class="mp">${km>=0?`<span class="pill km">${km<5?$t("I orten"):$t("{0} bort",[milTxt(km)])}</span>`:""}${NY&&MYBTN_CTX!=="resa"?nyRowBtn(m):`${infoBtn(m)}${myBtns(m)}${hotelLink(m)}${tripLink(m)}${calLink(m)}`}</div>
+   <div class="mp${MYBTN_CTX==="resa"?" mpr":""}">${km>=0?`<span class="pill km">${km<5?$t("I orten"):MYBTN_CTX==="resa"?milTxt(km):$t("{0} bort",[milTxt(km)])}</span>`:""}${NY&&MYBTN_CTX!=="resa"?nyRowBtn(m):MYBTN_CTX==="resa"?myBtns(m)+infoBtn(m):`${infoBtn(m)}${myBtns(m)}${hotelLink(m)}${tripLink(m)}${calLink(m)}`}</div>
   </div>`;}
 // ---------- serietabeller ----------
 let tblLeague=null,tblHL=null,tblHLJump=false,tblSeason="",TBLIDX=null;
@@ -3042,7 +3049,7 @@ function matchTblHtml(m,extra){if(tierOf(m)==="CUP"||!m.comp||!hasTable(m.comp)|
   const a=mp[m.home],b=mp[m.away];if(!a||!b||a.g!==b.g)return"";
   const row=(id,x)=>`<div class="mstr"><b class="num">${x.r}</b>${crest(id,C[id].n,20)}<span class="mstn">${esc(C[id].n)}</span><small class="num">${x.p==null?"–":$t("{0} p",[x.p])}</small></div>`;
   const rows=[[m.home,a],[m.away,b]].sort((x,y)=>x[1].r-y[1].r).map(x=>row(...x)).join("");
-  return`<h3>${$t("Tabell")} · ${esc(lgT(m.comp))}</h3><div class="mstbl">${rows}</div><div class="mstbar"><button class="link strong" data-tbl="${esc(m.comp)}" data-tblhl="${esc(m.home+","+m.away)}">${ic("table")} ${$t("Hela tabellen")}</button>${extra||""}</div>`;}
+  return`<div class="cxsh mssh"><h3>${$t("Tabell")}</h3><button class="link" data-tbl="${esc(m.comp)}" data-tblhl="${esc(m.home+","+m.away)}">${$t("Hela tabellen")} ›</button></div><div class="mstbl">${rows}</div>${extra||""}`;}
 // historiska tabeller: räknas fram ur arkivets matcher (3 p för vinst). Lag med under hälften så många matcher som
 // de flesta (t.ex. kvallag som bara spelat två kvalmatcher) räknas inte in.
 function archiveTable(d){const n=d.t.length,st=d.t.map((t,i)=>({i,name:t[0],id:t[1]||null,s:0,v:0,o:0,f:0,gm:0,im:0,p:0,form:[]}));
@@ -5686,15 +5693,11 @@ const arenaWished=x=>myState==="ready"&&x.clubs.some(c=>isWishC(c.id));
 const arenaMain=x=>x.clubs.find(c=>C[c.id]&&!isNat(c)&&!isW(c))||x.clubs.find(c=>C[c.id])||null;
 function arenaHeart(x){if(myState!=="ready"||!arenaMain(x)||arenaVisited(x))return"";const on=arenaWished(x);
   return`<button type="button" class="nyheart ahrt" data-wisha="${esc(x.rk)}" aria-pressed="${on}" aria-label="${esc(on?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}" title="${esc(on?$t("Ta bort från Vill besöka"):$t("Vill besöka arenan"))}">${ic("heart",on?"on":"")}</button>`;}
-function arenaCard(x){const s=ratingSummary(x.a);const up=arenaUpcoming(x);const c0=x.clubs[0];const pubs=pubList(c0).length;
-  const shared=x.clubs.length>1;
-  return`<article class="tip arena">${arenaHeart(x)}<div class="tip-head"><h2 class="name"><button type="button" class="axn" data-arenac="${esc(x.rk)}">${esc(x.s)}</button></h2><span class="meta">${esc(cityLbl(x))}, ${esc($t(x.c))}</span></div>
-   <div class="apills">${x.cap?`<span class="pill">${$t("{0} platser",[fmtCap(x.cap)])}</span>`:`<span class="pill">${$t("Kapacitet saknas")}</span>`}${(()=>{const sf=surfaceOf(x.clubs[0]);return sf?`<span class="pill">${esc(SURF_LBL[sf.v])}</span>`:"";})()}${shared?`<span class="pill ec">${$t("Delas av {0} klubbar",[x.clubs.length])}</span>`:""}${arenaVisited(x)?`<span class="pill t1">${$t("Besökt {0}",[OK])}</span>`:""}${x.a.n?`<span class="pill">${x.a.total!=null?STAR(1)+" "+dec(x.a.total)+" · ":""}${$t("{0} betyg",[x.a.n])}</span>`:""}</div>
-   <div class="teams">${x.clubs.map(c=>`<button data-open="${esc(c.id)}">${crest(c.id,c.n,24)}${esc(c.n)}${favStar(c.id)}</button>`).join('<span class="vs">·</span>')}</div>
-   ${up.length?`<div class="anext"><b>${$t("Nästa match:")}</b> ${esc(up[0].homeName)} – ${esc(up[0].awayName)}, ${esc(nextTxt(up[0]))}${up.length>1?` <span class="meta">${$t("(+{0} till i schemat)",[up.length-1])}</span>`:""}</div>`:""}
-   ${NY&&s.bars?`<details class="nyrate"><summary>${$t("Betyg från besökare")}</summary>${s.bars}${clubSplit(x)}${accDet(x.rk,x.a)}</details>`:s.bars+clubSplit(x)+accDet(x.rk,x.a)}
-   ${NY?`<div class="actions"><button class="btn small" data-arenac="${esc(x.rk)}">${$t("Arenafakta")}</button>${x.city?`<button class="btn small" data-nyplancity="${esc(x.city)}">${ic("trip")} ${$t("Planera resan")}</button>`:""}</div>`:""}<div class="actions"${NY?' style="display:none"':""}><button class="btn small" data-open="${esc(c0.id)}">${shared?$t("Visa arenafakta"):$t("Visa klubb och arenafakta")}</button><button class="btn small" data-tripfor="${esc(c0.id)}" aria-expanded="${tripOpen===c0.id}">${$t("Ta dig till arenan")}</button>${extLink(bookingUrl(x.s,x.city,up[0]?matchDate(up[0]):null),adLabel($t("Hotell")),"btn small")}${pubs?`<button class="btn small" data-open="${esc(c0.id)}" data-topub="1">${$t("{0} pubtips",[pubs])}</button>`:""}</div>${tripOpen===c0.id?tripPanel(C[c0.id]):""}
-  </article>`;}
+// raden i listan, som i Klubbar och Städer: klubbarnas märken (högst tre), namnet, orten och antalet platser. Till höger betyget och hjärtat, eller en bock om man varit där.
+// Nästa match, underlaget och resan finns på arenakortet
+function arenaRow(x,land){const S=new Set(),M=[];for(const c of x.clubs){const k=crestSrc(c.id)||(isNat(c)&&c.id);if(k&&!S.has(k)){S.add(k);M.push(c);if(M.length>2)break;}}if(!M.length)M.push(x.clubs[0]);
+  const meta=[[cityLbl(x),land||!x.city?$t(x.c):""].filter(Boolean).join(", "),x.cap?$t("{0} platser",[fmtCap(x.cap)]):""].filter(Boolean).join(" · "),tot=x.a&&x.a.total!=null?x.a.total:null;
+  return`<div class="card cc cyr" role="button" tabindex="0" aria-expanded="false" data-arenac="${esc(x.rk)}"><div class="main crow"><span class="cyav n${M.length}" aria-hidden="true">${M.map(c=>crest(c.id,c.n,M.length<2?34:M.length<3?22:20)).join("")}</span><div class="ctxt"><p class="name">${esc(x.s)}</p><div class="meta">${esc(meta)}</div></div><div class="cside ccright">${tot!=null?`<span class="crate ccrt" title="${esc($t("Arenabetyg"))}"><b>${dec(tot)}</b><small>${$t("Betyg")}</small></span>`:""}${arenaVisited(x)?`<span class="ccok" role="img" aria-label="${esc($t("Besökt"))}" title="${esc($t("Besökt"))}">${OK}</span>`:arenaHeart(x).replace('class="nyheart ahrt"','class="nyheart cch"')}</div></div></div>`;}
 // ---------- arenakortet: öppnas med Arenafakta och från Hemmaarena i klubbkortet. Samma delar som i klubbkortet, men för platsen och alla lag som spelar där ----------
 // bilden överst på arenakortet, i samma stil som guidernas (delarna kommer från src/arenabild.js): arenan följer antalet platser, och städer med en guide har sin egen siluett bakom
 const APIC=/*APIC*/null;
@@ -5871,6 +5874,8 @@ function cityClick(t){
 // sökning som liknar ett land: föreslå landsfiltret
 function ctrySugHtml(qv,cur,attr,hint){const nq=norm(qv||"");if(nq.length<2)return"";const hits=[...COUNTRIES].filter(([k,l])=>k!=="alla"&&k!==cur&&!k.startsWith("kont:")&&norm(l).startsWith(nq)).slice(0,3);
   return hits.length?`<div class="qsug">${hits.map(([k,l])=>`<button class="chip" data-${attr}="${esc(k)}">${ic("globe")} ${esc(l)} <small>${esc(hint)}</small></button>`).join("")}</div>`:"";}
+// ett enda land valt (inte "Alla länder" eller en världsdel): då behövs inte landet på raden
+const C_LANDER={has:v=>v!=="alla"&&!/^kont:/.test(v)};
 function renderArenas(){
   if(aCountry==="__home"){const hc=homeCountry&&homeCountry();aCountry=hc||"Sverige";}if(OLD_CTRY[aCountry])aCountry=OLD_CTRY[aCountry];if(!validCountry(aCountry))aCountry="alla";
   setSel("aCountrySel",COUNTRY_OPTS(),aCountry);
@@ -5887,7 +5892,7 @@ function renderArenas(){
   if(!list.length&&aFilt.has("wish")&&myState==="ready"&&!aq){el.innerHTML=`<div class="empty"><b>${$t("Du har inga arenor i Vill besöka än.")}</b><div>${$t("Tryck på hjärtat på en arena eller ett klubbkort så hamnar den här.")}</div></div>`;return;}
   const cs=cyHitsHtml(aq),asug=(cs?`<div class="sugg gdsug">${cs}</div>`:"")+ctrySugHtml(aq,aCountry,"aqctry",$t("Visa landets arenor"));
   if(!list.length){el.innerHTML=asug+`<div class="empty"><b>${$t("Ingen arena matchar.")}</b><div>${$t("Prova ett annat land, ta bort ett filter eller sök på stad eller klubb.")}</div></div>`;return;}
-  el.innerHTML=asug+(wide?`<p class="hint">${$t("Inga träffar i {0}. Visar träffar i alla länder.",[esc($t(aCountry))])}</p>`:"")+(aFilt.has("wish")&&myState==="ready"&&aCountry!=="alla"?`<p class="hint">${$t("Visar dina sparade arenor i alla länder.")}</p>`:"")+list.slice(0,aLimit).map(x=>x.rk===openArena?arenaOpen(x):arenaCard(x)).join("")+(list.length>aLimit?`<button class="btn" data-amore="1">${$t("Visa fler ({0} till)",[list.length-aLimit])}</button>`:"");if(openArena)fitCard("arenaList");}
+  el.innerHTML=asug+(wide?`<p class="hint">${$t("Inga träffar i {0}. Visar träffar i alla länder.",[esc($t(aCountry))])}</p>`:"")+(aFilt.has("wish")&&myState==="ready"&&aCountry!=="alla"?`<p class="hint">${$t("Visar dina sparade arenor i alla länder.")}</p>`:"")+list.slice(0,aLimit).map(x=>x.rk===openArena?arenaOpen(x):arenaRow(x,wide||aFilt.has("wish")||!C_LANDER.has(aCountry))).join("")+(list.length>aLimit?`<button class="btn" data-amore="1">${$t("Visa fler ({0} till)",[list.length-aLimit])}</button>`:"");if(openArena)fitCard("arenaList");}
 const isArenaBtn=t=>t.dataset.acountry||t.dataset.asort||t.dataset.afilt||t.dataset.amore;
 function arenaClick(t){
   if(t.dataset.acountry){aCountry=t.dataset.acountry;aSave();aLimit=40;}
@@ -5966,7 +5971,7 @@ document.getElementById("cityClear").onclick=()=>{MQ=null;cityEl.value="";cityQ=
 document.addEventListener("click",e=>{if(e.target.closest("a"))return;const t=e.target.closest("button,[data-club],[data-arenac],[data-stadc]");if(!t)return;
   if(!t.matches("button")&&e.target.closest("[data-noclose]"))return;
   if(t.dataset.arenac){const rk=t.dataset.arenac,closing=openArena===rk&&!t.matches("button"),q=()=>document.querySelector(`#arenaList .card.ax`),qi=()=>[...document.querySelectorAll("#arenaList [data-arenac]")].find(z=>z.dataset.arenac===rk);
-    openArena=closing?null:rk;renderArenas();const off=stickyOff(document.querySelector(".topbar")),el=closing?(b=>b&&b.closest("article"))(qi()):q();
+    openArena=closing?null:rk;renderArenas();const off=stickyOff(document.querySelector(".topbar")),el=closing?(b=>b&&b.closest("article,.card"))(qi()):q();
     if(el)requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top<off||r.top>innerHeight-120)window.scrollTo({top:Math.max(0,r.top+scrollY-off)});});return;}
   if(t.dataset.stadc||t.dataset.stad||t.dataset.cyfilt||t.dataset.cymore||t.dataset.cyall||t.dataset.cybox){cityClick(t);return;}
   if(t.dataset.cmore){clubLimit+=60;renderClubs();return;}
@@ -6593,7 +6598,7 @@ function hotHtml(only){loadWishCnt();loadTripCities();const cut=new Date(Date.no
   const parts=tabs.map(t=>({t,...one(t[0])})).filter(x=>x.body||x.t[0]==="pepp");if(hotIdx>=parts.length)hotIdx=0;
   const cards=parts.map(({t:[k,l,d],body,note})=>{return`<section class="hotcard wkcard" aria-label="${esc(l)}"><h3>${l}</h3>${note||`<p class="meta">${d}</p>`}${body?`<ol class="hotlist">${body}</ol>`:note?"":`<p class="meta">${k==="pepp"&&dbState==="loading"?$t("Hämtar matchschemat…"):$t("Ingen har loggat något här än.")}</p>`}</section>`;}).join("");
   requestAnimationFrame(()=>{const r=document.querySelector(".hot .wkrow");if(r&&hotIdx)r.scrollLeft=hotIdx*(r.clientWidth+12);});
-  return`<article class="tip hot"><div class="lbl">${ic("flame")} ${$t("Hett just nu")}</div>
+  return`<article class="tip hot"><div class="sechead"><h2 class="name">${$t("Hett just nu")}</h2></div>
     <div class="wkrow">${cards}</div><div class="wkdots" aria-hidden="true">${parts.length>1?parts.map((_,i)=>`<i${i===hotIdx?' class="on"':""}></i>`).join(""):""}</div></article>`;}
 function renderFlode(){const el=document.getElementById("flodeList");if(!el)return;
   const all=flodeEvents();

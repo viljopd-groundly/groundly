@@ -37,7 +37,7 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
     // 1b. Arenakortet: öppnas från listan, hemmalaget leder till klubbkortet, klubbkortet tillbaka till arenan och pilen hela vägen ut
     {
       const { p, ctx, errs } = await page(b); const tap = async s => { await p.locator(s).first().click(); await p.waitForTimeout(500); };
-      await p.evaluate(() => goTop("arenor")); await p.waitForTimeout(400); await tap("#arenaList article .btn[data-arenac]");
+      await p.evaluate(() => goTop("arenor")); await p.waitForTimeout(400); await tap("#arenaList .card.cyr[data-arenac]");
       const kort = await p.evaluate(() => { const c = document.querySelector("#arenaList .card.ax"); return c && c.querySelectorAll(".axc").length > 0 && !!c.querySelector(".prep"); });
       await tap("#arenaList .card.ax .axc"); const klubb = await p.evaluate(() => (mode === "klubbar" || mode === "landslag") && !!openClub);
       await tap("#tbBack"); const ater = await p.evaluate(() => mode === "arenor" && !!document.querySelector("#arenaList .card.ax")); await tap("#tbBack");

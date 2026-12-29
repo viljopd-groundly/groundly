@@ -105,7 +105,7 @@ addEventListener("pageshow",function(e){if(e.persisted)document.querySelectorAll
   }
   for (const c of Object.values(C)) c.n = c.n0;
   // stil (egen fil, så att klubbsidornas stil inte växer)
-  fs.writeFileSync(path.join(SITE, "p", "guide.css"), `.guide main{max-width:1000px}.guide h1{margin:14px 0 6px}.guide .sub{margin:0}.guide h2{font:800 26px/1.1 BS,sans-serif;margin:36px 0 8px}.guide h3{font:800 19px/1.2 BS,sans-serif;text-transform:uppercase;margin:0 0 10px}
+  fs.writeFileSync(path.join(SITE, "p", "guide.css"), `.guide h1{margin:14px 0 6px}.guide .sub{margin:0}.guide h2{font:800 26px/1.1 BS,sans-serif;margin:36px 0 8px}.guide h3{font:800 19px/1.2 BS,sans-serif;text-transform:uppercase;margin:0 0 10px}
 .gh{background:#01381f;color:#e8edf5;border-radius:16px;overflow:hidden;display:grid;align-items:end}.gt{padding:20px 18px 6px}.gt p{margin:0}.gt>p:first-child{color:#f39015;font-weight:700}.gh h1{font-size:clamp(60px,19vw,150px);line-height:.95;margin:2px 0 10px}.gh h1.lg{font-size:clamp(52px,16.4vw,150px)}.gh h1 small{display:block;font-size:.34em;line-height:1.15;font-weight:700;color:#cfe5d6}.gt .gl{font-size:16px;max-width:34em}.sil{display:block;width:100%;height:auto;overflow:visible}.guide footer{max-width:1000px}
 .gp{max-width:42em;margin:0 0 12px}.gi{color:var(--sub);margin:0 0 14px}.guide h2+.ml{margin-top:14px}.ml+.gi{margin-top:18px}
 .wk{display:grid;gap:26px}.wk h3{margin-bottom:10px}.wk ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}

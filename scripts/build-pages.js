@@ -134,8 +134,12 @@ const cityPages = cities.filter(o => o.ar.length > 1).sort((a, b) => b.ar.length
 { const d = path.join(SITE, "p", "stad"); fs.mkdirSync(d, { recursive: true }); const gjort = new Set();
   for (const o of cityPages) { const T = o.ar.slice(0, 7).map(a => AB.storlek(a.cap, Math.min(9, ...a.clubs.map(c => c.t || 9)))), v = AB.vand(slug(o.n)); o.bild = GSLUG[o.n] || T.join("") + (v ? "-2" : "");
     if (!gjort.has(o.bild)) { gjort.add(o.bild); fs.writeFileSync(path.join(d, o.bild + ".svg"), AB.stadsbild(T, v, o.n, ABD)); } } }
-// landets flagga vid landslagets arena (samma bilder som i appen)
-{ const F = read("flags.json") || {}, d = path.join(SITE, "p", "flagga"); for (const o of cityPages) for (const a of o.ar) { const m = a.nat && /^data:image\/webp;base64,(.+)$/.exec(F[a.nat] || ""); if (m) { fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, a.nat + ".webp"), Buffer.from(m[1], "base64")); a.flagga = a.nat + ".webp"; } } }
+// ländernas flaggor, samma bilder som i appen: på lands- och seriesidorna och vid landslagens arenor
+const FLAGGA = {};
+{ const F = read("flags.json") || {}, d = path.join(SITE, "p", "flagga"); fs.mkdirSync(d, { recursive: true });
+  for (const r of rows) { const m = /^nt-/.test(r[0]) && r[6] === "Landslag" && /^data:image\/webp;base64,(.+)$/.exec(F[r[0]] || ""); if (m) { fs.writeFileSync(path.join(d, r[0] + ".webp"), Buffer.from(m[1], "base64")); FLAGGA[r[3]] = r[0] + ".webp"; } }
+  for (const o of cityPages) for (const a of o.ar) if (a.nat && FLAGGA[a.country]) a.flagga = FLAGGA[a.country]; }
+const flagga = (land, up) => FLAGGA[land] ? `<img class="flagga" src="${up}p/flagga/${FLAGGA[land]}" width="64" height="64" alt="">` : "";
 const leagues = {};
 // klubbar som gått i konkurs eller bytt namn: serien står kvar på klubbsidan men de räknas inte till seriens lag
 const GONE = new Set(["kifw", "iksuw", "lskw", "no-lysekloste"]);
@@ -169,20 +173,20 @@ const rada = (L, och) => L.length > 1 ? L.slice(0, -1).join(", ") + ` ${och} ` +
 const korta = f => [3, 2, 1].map(f).find(t => t.length <= 165) || f(1);
 const X = {
   sv: { locale: "sv-SE", ha: ["Hemma", "Borta"], prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
-    foot1: "– planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
+    foot1: "Planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
     foot2: "Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund. Tyska avsparkstider delvis från OpenLigaDB (ODbL).",
     tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", final: "Sluttabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
     clubDesc: (c, home, hk) => `${c.n} från ${homeCity(c) || c.country}${c.s ? ` spelar på ${c.s}${arenaIn(c, v => v)}` : ""}${c.l ? ` (${c.l})` : ""}.${home ? ` Nästa hemmamatch: ${hk} mot ${(C[home[1]] || {}).n || home[1]}.` : ""} Se arenan, kommande matcher och planera din fotbollsresa.`,
-    f: { country: "Land", city: "Stad", league: "Serie", arena: "Arena", cap: "Publikkapacitet", founded: "Grundad", nick: "Smeknamn" },
+    f: { country: "Land", city: "Stad", league: "Serie", arena: "Arena", cap: "Kapacitet", founded: "Grundad", nick: "Smeknamn" },
     planTo: n => `Planera en resa till ${n}`, tix: "Biljetter hos klubben", cal: "Lägg till matcherna i kalendern", upcoming: "Kommande matcher", none: "Inga kommande matcher i schemat just nu.", latest: "Senaste resultat",
-    clubTitle: n => `${n} – arena, matcher och resa | Groundly`,
-    arenaDesc: (a, nk, next) => `${a.s} i ${a.city || a.country}${a.cap ? ` tar ${nf(a.cap)} åskådare` : ""}. Hemmaarena för ${a.clubs.map(c => c.n).join(" och ")}.${next ? ` Nästa match: ${nk}, ${(C[next[0]] || {}).n} mot ${(C[next[1]] || {}).n || next[1]}.` : ""} Planera din fotbollsresa med Groundly.`,
-    seats: n => nf(n) + " platser", homeTeams: "Hemmalag", planHere: "Planera en resa hit", upcomingAt: s => `Kommande matcher på ${s}`, arenaTitle: (a, p) => `${a.s}, ${p} – matcher och resa | Groundly`,
-    leagueDesc: (L, n, tb) => `${L.l} – ${L.country}${L.t ? `, ${X.sv.tier(L.t)}` : ""}. ${n} lag${tb ? ", tabell" : ""} och kommande matcher. Planera din fotbollsresa med Groundly.`,
-    nTeams: n => `${n} lag`, teams: "Lagen", leagueTitle: l => `${l} – tabell, lag och matcher | Groundly`,
+    clubTitle: n => `${n}: arena, matcher och resa | Groundly`,
+    arenaDesc: (a, nk, next, lag) => `${a.s} i ${a.city || a.country}${a.cap ? ` tar ${nf(a.cap)} åskådare` : ""}. Hemmaarena för ${lag}.${next ? ` Nästa match: ${nk}, ${(C[next[0]] || {}).n} mot ${(C[next[1]] || {}).n || next[1]}.` : ""} Planera din fotbollsresa med Groundly.`,
+    seats: n => nf(n) + " platser", homeTeams: "Hemmalag", planHere: "Planera en resa hit", upcomingAt: s => `Kommande matcher på ${s}`, arenaTitle: (a, p) => `${a.s}, ${p}: matcher och resa | Groundly`,
+    leagueDesc: (L, n, tb) => `${L.l}, ${L.country}${L.t ? `, ${X.sv.tier(L.t)}` : ""}. ${n} lag${tb ? ", tabell" : ""} och kommande matcher. Planera din fotbollsresa med Groundly.`,
+    nTeams: n => `${n} lag`, teams: "Lagen", leagueTitle: l => `${l}: tabell, lag och matcher | Groundly`,
     football: k => `Fotboll i ${k}`, nClubsLeagues: (c, l) => `${c} klubbar · ${l} serier`, leagues: "Serier", biggest: "Största arenorna",
-    countryTitle: k => `Fotboll i ${k} – serier, klubbar och arenor | Groundly`, countryDesc: k => `Alla serier, klubbar och arenor i ${k} på Groundly: tabeller, kommande matcher och resväg för din fotbollsresa.`,
-    allTitle: "Klubbar, arenor och serier i hela världen | Groundly", allDesc: (c, a, l) => `${c} klubbar och ${a} arenor i ${l} länder – med kommande matcher, tabeller och resväg.`,
+    countryTitle: k => `Fotboll i ${k}: serier, klubbar och arenor | Groundly`, countryDesc: k => `Alla serier, klubbar och arenor i ${k} på Groundly: tabeller, kommande matcher och resväg för din fotbollsresa.`,
+    allTitle: "Klubbar, arenor och serier i hela världen | Groundly", allDesc: (c, a, l) => `${c} klubbar och ${a} arenor i ${l} länder, med kommande matcher, tabeller och resväg.`,
     allH1: "Klubbar och arenor", allSub: (c, a, l) => `${c} klubbar · ${a} arenor · ${l} länder`, nClubs: n => n === 1 ? "1 klubb" : `${n} klubbar`,
     city: { h: p => `Fotboll i ${p}`, title: p => `Fotboll i ${p}: arenor, klubbar och matcher | Groundly`, nAr: n => n === 1 ? "1 arena" : `${n} arenor`, all: "Fotbollsstäder", och: "och", open: p => `Öppna ${p} i appen`,
       desc: (p, o) => korta(k => `${X.sv.city.nAr(o.ar.length)} och ${X.sv.nClubs(o.cl.length)} i ${p}: ${o.ar.length > k ? o.ar.slice(0, k).map(a => a.s).join(", ") + " med flera" : rada(o.ar.map(a => a.s), "och")}. Se kommande matcher, vilka lag som spelar var och planera din fotbollsresa.`),
@@ -192,20 +196,20 @@ const X = {
         d.nn === 1 ? `Tätt intill ligger ${d.nar} i ${d.orter}.` : d.nn ? `Tätt intill, inom 2,5 mil, finns ${d.nn} arenor till i ${d.orter}.` : ""] },
     allC: { h: "Fotbollsstäder", title: n => `Fotbollsstäder: arenor, klubbar och matcher i ${n} städer | Groundly`, desc: (n, l) => `${n} städer i ${l} länder med minst två fotbollsarenor. Se arenorna, klubbarna och matcherna i varje stad och planera din fotbollsresa.`, sub: (n, l) => `${n} städer i ${l} länder, alla med minst två arenor. Siffran visar hur många.`, ovr: "Fler länder", link: "Fotbollsstäder", sec: "Städer med flera arenor" } },
   en: { locale: "en-GB", ha: ["Home", "Away"], prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
-    foot1: "– plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
+    foot1: "Plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
     foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations. German kick-off times partly from OpenLigaDB (ODbL).",
     tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", final: "Final table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
     clubDesc: (c, home, hk) => `${c.n} from ${tr("en", homeCity(c)) || tr("en", c.country)}${c.s ? ` play at ${c.s}${arenaIn(c, v => tr("en", v))}` : ""}${c.l ? ` (${tr("en", c.l)})` : ""}.${home ? ` Next home match: ${hk} against ${(C[home[1]] || {}).n || home[1]}.` : ""} See the stadium, upcoming fixtures and plan your football trip.`,
     f: { country: "Country", city: "City", league: "League", arena: "Stadium", cap: "Capacity", founded: "Founded", nick: "Nickname" },
     planTo: n => `Plan a trip to ${n}`, tix: "Tickets from the club", cal: "Add fixtures to your calendar", upcoming: "Upcoming fixtures", none: "No upcoming fixtures in the schedule right now.", latest: "Latest results",
-    clubTitle: n => `${n} – stadium, fixtures and travel | Groundly`,
-    arenaDesc: (a, nk, next) => `${a.s} in ${tr("en", a.city) || tr("en", a.country)}${a.cap ? ` holds ${nfL(a.cap, "en")} spectators` : ""}. Home ground of ${a.clubs.map(c => c.n).join(" and ")}.${next ? ` Next match: ${nk}, ${(C[next[0]] || {}).n} v ${(C[next[1]] || {}).n || next[1]}.` : ""} Plan your football trip with Groundly.`,
-    seats: n => nfL(n, "en") + " seats", homeTeams: "Home teams", planHere: "Plan a trip here", upcomingAt: s => `Upcoming fixtures at ${s}`, arenaTitle: (a, p) => `${a.s}, ${p} – fixtures and travel | Groundly`,
-    leagueDesc: (L, n, tb) => `${tr("en", L.l)} – ${tr("en", L.country)}${L.t ? `, ${X.en.tier(L.t)}` : ""}. ${n} teams${tb ? ", table" : ""} and upcoming fixtures. Plan your football trip with Groundly.`,
-    nTeams: n => `${n} teams`, teams: "Teams", leagueTitle: l => `${l} – table, teams and fixtures | Groundly`,
+    clubTitle: n => `${n}: stadium, fixtures and travel | Groundly`,
+    arenaDesc: (a, nk, next, lag) => `${a.s} in ${tr("en", a.city) || tr("en", a.country)}${a.cap ? ` holds ${nfL(a.cap, "en")} spectators` : ""}. Home ground of ${lag}.${next ? ` Next match: ${nk}, ${(C[next[0]] || {}).n} v ${(C[next[1]] || {}).n || next[1]}.` : ""} Plan your football trip with Groundly.`,
+    seats: n => nfL(n, "en") + " seats", homeTeams: "Home teams", planHere: "Plan a trip here", upcomingAt: s => `Upcoming fixtures at ${s}`, arenaTitle: (a, p) => `${a.s}, ${p}: fixtures and travel | Groundly`,
+    leagueDesc: (L, n, tb) => `${tr("en", L.l)}, ${tr("en", L.country)}${L.t ? `, ${X.en.tier(L.t)}` : ""}. ${n} teams${tb ? ", table" : ""} and upcoming fixtures. Plan your football trip with Groundly.`,
+    nTeams: n => `${n} teams`, teams: "Teams", leagueTitle: l => `${l}: table, teams and fixtures | Groundly`,
     football: k => `Football in ${the(k)}`, nClubsLeagues: (c, l) => `${c} clubs · ${l} leagues`, leagues: "Leagues", biggest: "Biggest stadiums",
-    countryTitle: k => `Football in ${the(k)} – leagues, clubs and stadiums | Groundly`, countryDesc: k => `All leagues, clubs and stadiums in ${the(k)} on Groundly: tables, upcoming fixtures and directions for your football trip.`,
-    allTitle: "Clubs, stadiums and leagues around the world | Groundly", allDesc: (c, a, l) => `${c} clubs and ${a} stadiums in ${l} countries – with upcoming fixtures, tables and directions.`,
+    countryTitle: k => `Football in ${the(k)}: leagues, clubs and stadiums | Groundly`, countryDesc: k => `All leagues, clubs and stadiums in ${the(k)} on Groundly: tables, upcoming fixtures and directions for your football trip.`,
+    allTitle: "Clubs, stadiums and leagues around the world | Groundly", allDesc: (c, a, l) => `${c} clubs and ${a} stadiums in ${l} countries, with upcoming fixtures, tables and directions.`,
     allH1: "Clubs and stadiums", allSub: (c, a, l) => `${c} clubs · ${a} stadiums · ${l} countries`, nClubs: n => n === 1 ? "1 club" : `${n} clubs`,
     city: { h: p => `Football in ${p}`, title: p => `Football in ${p}: stadiums, clubs and fixtures | Groundly`, nAr: n => n === 1 ? "1 stadium" : `${n} stadiums`, all: "Football cities", och: "and", open: p => `Open ${p} in the app`,
       desc: (p, o) => korta(k => `${X.en.city.nAr(o.ar.length)} and ${X.en.nClubs(o.cl.length)} in ${p}: ${o.ar.length > k ? o.ar.slice(0, k).map(a => a.s).join(", ") + " and more" : rada(o.ar.map(a => a.s), "and")}. See upcoming fixtures, who plays where and plan your football trip.`),
@@ -241,7 +245,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 <script>/* redan i appen (hemskärmen, eller hit från appen i samma flik): ingen "Öppna appen" */(function(){var a=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;try{var r=document.referrer;if(r&&new URL(r).href.split(/[?#]/)[0]===new URL("${up}",location.href).href.split(/[?#]/)[0])sessionStorage.setItem("gl-inapp","1");a=a||sessionStorage.getItem("gl-inapp")==="1"}catch(e){}if(a)document.documentElement.classList.add("inapp")})();</script>
 <header class="top"><a class="back"${cls === "guide" ? "" : " hidden"} href="${up}${cls === "guide" ? "?go=inspiration" : ""}" aria-label="${lang === "en" ? "Back" : "Tillbaka"}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="brand" href="${up}${lang === "en" ? "?lang=en" : ""}"><img src="${up}icon-192.png" width="32" height="32" alt=""><span><b>Ground</b>ly</span></a><span class="hd">${alt ? `<a class="lang" href="${up}${lang === "sv" ? alt : alt}/" hreflang="${lang === "sv" ? "en" : "sv"}" lang="${lang === "sv" ? "en" : "sv"}">${lang === "sv" ? "English" : "Svenska"}</a>` : ""}<a class="btn oapp" href="${up}${open ? `?${open}${lang === "en" ? "&lang=en" : ""}` : lang === "en" ? "?lang=en" : ""}">${x.open}</a></span></header>
 <main>${cr}${body}</main>
-<footer><p><a href="${up}">Groundly</a> ${cls === "guide" ? x.foot1.replace("svensk tid", "arenans lokala tid") : x.foot1}${HASG ? ` <a href="${up}${lang === "en" ? "en/guide/" : "guide/"}">${lang === "en" ? "Football guides" : "Fotbollsguider"}</a>` : ""} · <a href="${up}${DIR[lang].city}/">${x.allC.link}</a></p>
+<footer><p><b>Groundly.</b> ${cls === "guide" ? x.foot1.replace("svensk tid", "arenans lokala tid") : x.foot1}${HASG ? ` <a href="${up}${lang === "en" ? "en/guide/" : "guide/"}">${lang === "en" ? "Football guides" : "Fotbollsguider"}</a>` : ""} · <a href="${up}${DIR[lang].city}/">${x.allC.link}</a></p>
 <p>${x.foot2}</p>
 <p>${x.contact}: <a href="mailto:contact@groundly.football">contact@groundly.football</a></p></footer>
 <script>/* tillbaka: från en annan Groundly-sida går pilen ett steg bakåt, annars till appen (hemskärmsappen har ingen egen bakåtknapp) */(function(){var b=document.querySelector(".back"),r=document.referrer,root=new URL(b.getAttribute("href"),location.href);root.search="";if(location.hash==="#hem")b.href=root.href+"?go=hem";if(document.documentElement.classList.contains("inapp"))b.hidden=false;if(!r||r.indexOf(root.href)!==0)return;b.hidden=false;if(new URL(r).pathname!==root.pathname)b.addEventListener("click",function(e){if(history.length>1){e.preventDefault();history.back();}});})();</script>
@@ -280,7 +284,7 @@ const zOff = (lname, g, s) => { const T = (leagues[lname] || {}).t, z = tblZones
 const table = (lname, up, last) => { const s = ST[lname];
   if (!started(lname)) { const run = running(lname), g = run && finalTable(run, true); if (run) return g ? `<h2>${x.table} <small>${esc(g.season)}</small></h2>${tblHtml(g.rows, up, zFin(run, g))}` : "";
     const f = last && finalTable(last); return f ? `<h2>${x.final}${f.l !== lname || last !== lastSeasonOf(lname) ? " " + esc(t(f.l)) : ""} <small>${esc(f.season)}</small></h2>${tblHtml(f.rows, up, zFin(last, f))}` : ""; }
-  return s.groups.slice(0, 3).map(g => `<h2>${x.table}${s.groups.length > 1 && g.name ? " – " + esc(g.name) : ""} ${s.season ? `<small>${esc(seasonLabel(lname))}</small>` : ""}</h2>${tblHtml(g.rows, up, zOff(lname, g, s))}`).join(""); };
+  return s.groups.slice(0, 3).map(g => `<h2>${x.table}${s.groups.length > 1 && g.name ? ", " + esc(g.name) : ""} ${s.season ? `<small>${esc(seasonLabel(lname))}</small>` : ""}</h2>${tblHtml(g.rows, up, zOff(lname, g, s))}`).join(""); };
 // länk till stadens sida, om staden har en
 const cityLink = (name, country, up, txt) => { const o = cityOf[name], n = esc(txt || ort({ city: name, country }, t)); return o ? `<a href="${up}${D.city}/${SL[lang].city[o.n]}/">${n}</a>` : n; };
 // arenorna på stads- och arenasidorna: märket, namnet, lagen som spelar där och antalet platser
@@ -290,6 +294,9 @@ const arList = (A, up, ortTxt) => `<ul class="arl">${A.map(([a, o]) => `<li>${a.
 const ctryLink = (n, up) => countries[n] ? `<a href="${up}${D.country}/${cSlug[n]}/">${esc(t(n))}</a>` : esc(t(n));
 
 // ---------- klubbsidor ----------
+// heter två klubbar likadant (Fram, Al Nasr …) står staden med i sidans titel
+const sammaNamn = {}; for (const c of Object.values(C)) sammaNamn[c.n.toLowerCase()] = (sammaNamn[c.n.toLowerCase()] || 0) + 1;
+const titelNamn = c => sammaNamn[c.n.toLowerCase()] > 1 ? `${c.n}, ${ort({ city: homeCity(c), country: c.country }, t) || t(c.country)}` : c.n;
 for (const c of Object.values(C)) {
   const dir = D.club + "/" + clubSlug[c.id], alt = OD.club + "/" + clubSlug[c.id], up = "../".repeat(dir.split("/").length), a = arenaOf(c), L = leagues[c.l];
   const next = (byTeam[c.id] || []).slice(0, 8), home = (byTeam[c.id] || []).find(r => r[0] === c.id), last = lastByTeam[c.id] || [];
@@ -305,7 +312,7 @@ ${c.l && ST[c.l] ? table(c.l, up, c.lastSeason) : ""}`;
   const ld = { "@context": "https://schema.org", "@type": "SportsTeam", name: c.n, sport: "Soccer", url: BASE + dir + "/", ...(c.f ? { foundingDate: String(c.f) } : {}), ...(logos.has(c.id) ? { logo: BASE + "logos/c/" + encodeURIComponent(c.id) + ".png" } : {}),
     ...(c.s ? { location: { "@type": "StadiumOrArena", name: c.s, address: { "@type": "PostalAddress", addressLocality: ort(c, t), addressCountry: t(c.country) }, ...(c.cap ? { maximumAttendeeCapacity: c.cap } : {}) } } : {}),
     ...(c.l ? { memberOf: { "@type": "SportsOrganization", name: t(c.l) } } : {}) };
-  write(dir, page(lang, dir, alt, x.clubTitle(c.n), desc, body, { ld, open: "klubb=" + encodeURIComponent(c.id), crumbs: [[t(c.country), countries[c.country] ? `${D.country}/${cSlug[c.country]}/` : ""], ...(L ? [[t(c.l), `${D.league}/${lSlug[c.l]}/`]] : []), [c.n]] }), (c.t === 1 ? 0.8 : c.t === 2 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
+  write(dir, page(lang, dir, alt, x.clubTitle(titelNamn(c)), desc, body, { ld, open: "klubb=" + encodeURIComponent(c.id), crumbs: [[t(c.country), countries[c.country] ? `${D.country}/${cSlug[c.country]}/` : ""], ...(L ? [[t(c.l), `${D.league}/${lSlug[c.l]}/`]] : []), [c.n]] }), (c.t === 1 ? 0.8 : c.t === 2 ? 0.7 : 0.5) - (lang === "en" ? 0.1 : 0));
 }
 // klubbar som bytt namn: den gamla adressen skickar vidare
 for (const [old, id] of [["if-sylvia", "sylvia"]]) if (C[id] && clubSlug[id] !== old) { const d = path.join(SITE, D.club, old); fs.mkdirSync(d, { recursive: true });
@@ -314,7 +321,7 @@ for (const [old, id] of [["if-sylvia", "sylvia"]]) if (C[id] && clubSlug[id] !==
 for (const a of arenas) {
   const dir = D.arena + "/" + a.slug, alt = OD.arena + "/" + a.slug, up = "../".repeat(dir.split("/").length), ids = new Set(a.clubs.map(c => c.id));
   const next = upcoming.filter(r => ids.has(r[0])).slice(0, 10), co = cityOf[a.city], op = co && ort({ city: co.n, country: co.country }, t);
-  const desc = x.arenaDesc(a, next.length ? fmtKoL(next[0], lang) : "", next[0]);
+  const desc = x.arenaDesc(a, next.length ? fmtKoL(next[0], lang) : "", next[0], lagen(a, 3));
   const body = `<img class="apic" src="${up}p/arena/${arenaBild(a)}.svg" width="1400" height="250" alt=""><section class="hero"><div><h1>${esc(a.s)}</h1><p class="sub">${[a.city ? cityLink(a.city, a.country, up) : "", esc(t(a.country))].filter(Boolean).join(", ")}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
 <h2>${x.homeTeams}</h2><ul class="clubs">${a.clubs.map(c => `<li>${crestImg(c.id, up, 28)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(c.l) || "")}</span></li>`).join("")}</ul>
 <p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, a.clubs[0].id, next[0])}">${x.planHere}</a></p>${guideLine(lang, a.clubs.map(c => c.id), up)}
@@ -355,7 +362,7 @@ for (const L of Object.values(leagues)) {
   const dir = D.league + "/" + lSlug[L.l], alt = OD.league + "/" + SL[other].league[L.l], up = "../".repeat(dir.split("/").length), ids = new Set(L.clubs.map(c => c.id));
   // seriens egna matcher; bara om schemat saknar dem visas andra matcher mellan seriens lag (cup, slutspel under annat namn)
   const own = upcoming.filter(r => r[5] === L.l), next = (own.length ? own : upcoming.filter(r => ids.has(r[0]) && ids.has(r[1]))).slice(0, 12);
-  const body = `<section class="hero"><div class="pin">🏆</div><div><h1>${esc(t(L.l))}</h1><p class="sub">${esc(t(L.country))}${L.t ? " · " + x.tier(L.t) : ""} · ${x.nTeams(L.clubs.length)}</p></div></section>
+  const body = `<section class="hero">${flagga(L.country, up)}<div><h1>${esc(t(L.l))}</h1><p class="sub">${esc(t(L.country))}${L.t ? " · " + x.tier(L.t) : ""} · ${x.nTeams(L.clubs.length)}</p></div></section>
 ${ST[L.l] ? table(L.l, up, lastSeasonOf(L.l)) : ""}
 ${next.length ? `<h2>${x.upcoming}</h2>${matchList(next, up, null)}` : ""}
 <h2>${x.teams}</h2><ul class="clubs">${L.clubs.slice().sort((a, b) => a.n.localeCompare(b.n, "sv")).map(c => `<li>${crestImg(c.id, up, 24)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(homeCity(c)) || "")}</span></li>`).join("")}</ul>`;
@@ -368,7 +375,7 @@ for (const k of Object.values(countries)) {
   const la = [...k.leagues].filter(Boolean).map(l => leagues[l]).filter(L => L && L.country === k.n), lb = la.filter(L => L.clubs.length > 3), ls = (lb.length ? lb : la).sort((a, b) => (a.t || 9) - (b.t || 9) || a.l.localeCompare(b.l, "sv"));
   const cs = cityPages.filter(o => o.country === k.n);
   const ar = arenas.filter(a => a.country === k.n).sort((a, b) => (b.cap || 0) - (a.cap || 0)).slice(0, 12);
-  const body = `<section class="hero"><div class="pin">⚽</div><div><h1>${esc(x.football(t(k.n)))}</h1><p class="sub">${x.nClubsLeagues(k.clubs, ls.length)}</p></div></section>
+  const body = `<section class="hero">${flagga(k.n, up)}<div><h1>${esc(x.football(t(k.n)))}</h1><p class="sub">${x.nClubsLeagues(k.clubs, ls.length)}</p></div></section>
 <h2>${x.leagues}</h2><ul class="clubs">${ls.map(L => `<li><a href="${up}${D.league}/${lSlug[L.l]}/">${esc(t(L.l))}</a> <span class="meta">${x.tier(L.t)} · ${x.nTeams(L.clubs.length)}</span></li>`).join("")}</ul>
 ${cs.length ? `<h2>${x.allC.sec}</h2><ul class="orter">${cs.map(o => `<li><a href="${up}${D.city}/${SL[lang].city[o.n]}/">${esc(ort({ city: o.n, country: o.country }, t))} <span class="meta">${o.ar.length}</span></a></li>`).join("")}</ul>` : ""}
 ${ar.length ? `<h2>${x.biggest}</h2><ul class="clubs">${ar.map(a => `<li><a href="${up}${D.arena}/${a.slug}/">${esc(a.s)}</a> <span class="meta">${esc(ort(a, t) || "")}${a.cap ? " · " + nfL(a.cap, lang) : ""}</span></li>`).join("")}</ul>` : ""}`;
@@ -384,7 +391,7 @@ ${ar.length ? `<h2>${x.biggest}</h2><ul class="clubs">${ar.map(a => `<li><a href
 if (lang === "sv") {
   const nf = (h, sub, a) => `<h1>${h}</h1><p class="sub">${sub}</p><p class="cta">${a.map(([u, n], i) => `<a class="btn ${i ? "ghost" : "big"}" href="${u}">${n}</a>`).join("")}</p>`;
   const b = `<div id="nf-sv">${nf("Offside!", "Sidan finns inte, eller så har den flyttat.", [["./", "Öppna appen"], ["klubbar/", "Klubbar och arenor"], ...(HASG ? [["guide/", "Fotbollsguider"]] : [])])}</div><div id="nf-en" lang="en" hidden>${nf("Offside!", "This page doesn't exist, or it has moved.", [["./?lang=en", "Open the app"], ["en/clubs/", "Clubs and stadiums"], ...(HASG ? [["en/guide/", "Football guides"]] : [])])}</div>
-<script>if(location.pathname.indexOf("/en/")===0||!/^(sv|nb|nn|no|da)/i.test(navigator.language||"sv")){document.getElementById("nf-en").hidden=false;document.getElementById("nf-sv").hidden=true}</script>`;
+<script>if(location.pathname.indexOf("/en/")===0||!/^(sv|nb|nn|no|da)/i.test(navigator.language||"sv")){document.getElementById("nf-en").hidden=false;document.getElementById("nf-sv").hidden=true;document.documentElement.lang="en";addEventListener("DOMContentLoaded",function(){document.querySelector("footer").innerHTML=document.getElementById("nf-fot").innerHTML;document.querySelector(".top .oapp").textContent=${JSON.stringify(X.en.open)}})}</script><template id="nf-fot"><p><b>Groundly.</b> ${X.en.foot1}${HASG ? ` <a href="en/guide/">Football guides</a>` : ""} · <a href="${DIR.en.city}/">${X.en.allC.link}</a></p><p>${X.en.foot2}</p><p>${X.en.contact}: <a href="mailto:contact@groundly.football">contact@groundly.football</a></p></template>`;
   fs.writeFileSync(path.join(SITE, "404.html"), page("sv", "", null, "Sidan finns inte | Groundly", "Sidan finns inte, eller så har den flyttat.", b, { noindex: true }).replace('<meta charset="utf-8">', '<meta charset="utf-8"><base href="/">').replace(/<link rel="canonical"[^>]*>/, ""));
 }
 // arenor som bytt namn (src/renamed.js): den gamla adressen skickar vidare till den nya och tas inte med i sitemap
@@ -415,36 +422,39 @@ for (const c of Object.values(C)) c.n = c.n0; // guiderna sköter sina egna namn
 fs.mkdirSync(path.join(SITE, "p"), { recursive: true });
 fs.writeFileSync(path.join(SITE, "p", "style.css"), `@font-face{font-family:BS;src:url(../fonts/BigShoulders.woff) format("woff");font-display:swap}
 @font-face{font-family:PS;src:url(../fonts/PublicSans.woff) format("woff");font-display:swap}
-:root{--bg:#eff3ee;--surface:#fff;--line:#d3dfd6;--fg:#10231a;--muted:#566b5e;--accent:#1d6b3b;--btn:#1f7a45;--btnfg:#fff;--top:#173d2b;--topline:#173d2b;--sub:#47594e;--hair:#cddbd1;--tk:#fff;--tkline:#c3d6c9;color-scheme:light}
+:root{--bg:#eff3ee;--surface:#fff;--line:#d3dfd6;--fg:#10231a;--muted:#566b5e;--accent:#1f7a45;--btn:#1f7a45;--btnfg:#fff;--top:#173d2b;--topline:#173d2b;--sub:#47594e;--hair:#cddbd1;--tk:#fff;--tkline:#c3d6c9;color-scheme:light}
 :root[data-theme="dark"]{--bg:#0b1224;--surface:#152038;--line:#26324d;--fg:#e8edf5;--muted:#8f9bb3;--accent:#6FD08C;--btn:#6FD08C;--btnfg:#0b1a12;--top:rgba(11,18,36,.92);--topline:#1f6a3e;--sub:#b4bed0;--hair:#2f3d5e;--tk:#e9f3ec;--tkline:#e9f3ec;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 PS,system-ui,sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--top);backdrop-filter:blur(8px);border-bottom:2px solid var(--topline);z-index:2}
+.top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px max(16px,calc((100% - 968px)/2));background:var(--top);backdrop-filter:blur(8px);border-bottom:2px solid var(--topline);z-index:2}
 .back{display:grid;place-items:center;width:44px;height:44px;margin:-6px -4px -6px -8px;border-radius:50%;color:#fff;flex:none}.back[hidden]{display:none}.inapp .oapp{display:none}.back:hover{background:rgba(255,255,255,.14)}.top .brand{margin-right:auto}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;font:800 26px BS,sans-serif;text-transform:uppercase;letter-spacing:.5px}.brand img{border-radius:8px}.brand b{color:#6FD08C}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font:800 26px BS,sans-serif;text-transform:uppercase;letter-spacing:.5px}.brand img{border-radius:8px}.brand b{font-weight:inherit}
 .hd{display:flex;align-items:center;gap:14px}.lang{color:#fff;font-size:13px;font-weight:600;white-space:nowrap}.top{gap:12px}.top .btn{white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:8px 16px;border:1px solid var(--btn);border-radius:10px;background:var(--btn);color:var(--btnfg);font:600 15px/1.25 PS,system-ui,sans-serif}.top .btn{background:#6fd08c;border-color:#6fd08c;color:#0b1a12;min-height:38px;font-size:14px}.btn:hover{text-decoration:none;filter:brightness(1.08)}
 .btn.big{min-height:46px;padding:10px 18px}.btn.ghost{background:var(--surface);color:var(--fg);border-color:var(--line)}
-main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
 .hero{display:flex;align-items:center;gap:18px;margin:6px 0 18px}.hero>div{min-width:0}.hero h1{font:800 46px/1 BS,sans-serif;text-transform:uppercase;margin:0;overflow-wrap:anywhere;hyphens:auto}.sub{color:var(--muted);margin:6px 0 0}
 .apic{display:block;width:100%;height:clamp(118px,34vw,200px);object-fit:cover;object-position:50% 100%;border-radius:14px;margin:10px 0 18px;background:#063a24}.apic+.hero{margin-top:0}
-.pin{width:64px;height:64px;border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:30px;color:var(--accent);flex:none}
-h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase}h2{font:800 26px BS,sans-serif;text-transform:uppercase;margin:30px 0 10px}h2 small{color:var(--muted);font:500 13px PS,sans-serif;text-transform:none}
+.flagga{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 1px var(--line);flex:none}@media(max-width:560px){.flagga{width:56px;height:56px}}
+h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase;margin:14px 0 6px}h2 a{color:inherit}h2{font:800 26px BS,sans-serif;text-transform:uppercase;margin:30px 0 10px}h2 small{color:var(--muted);font:500 13px PS,sans-serif;text-transform:none}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0}.facts div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:2px 0 0;font-weight:600}@media(max-width:497px){.facts div:last-child:nth-child(odd){grid-column:1/-1}}
 .sub+.clubs{margin-top:16px}.cta{margin:22px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ml,.clubs{list-style:none;padding:0;margin:0;display:grid;gap:6px}.ml li{display:grid;grid-template-columns:185px 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .when{color:var(--muted);font-size:13px}.who{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600}.who a{color:var(--fg)}.lag{display:flex;align-items:center;gap:8px;min-width:0}.lag .crest{width:22px;height:22px}.mot{font-style:normal}.meta{color:var(--muted);font-size:13px}
 .res{color:#fff;font-weight:800;padding:2px 9px;border-radius:8px}.rV{background:#1f6a3e}.rF{background:#6a1f2a}.rO{background:#3a4560}
-.clubs li{display:flex;align-items:center;gap:9px;padding:6px 2px;border-bottom:1px solid var(--line)}.clubs a{font-weight:600}.clubs li .meta{white-space:nowrap}.clubs.cols li:not(:has(img)){flex-wrap:wrap;row-gap:2px}.cols{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:20px}
+/* listor: ett vitt kort med rader, som i appen. Hela raden går att trycka på */
+.clubs{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 14px;overflow:hidden}.clubs li{position:relative;display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:-1px}.clubs a{font-weight:600;color:var(--fg);min-width:0}.clubs li .meta{margin-left:auto;text-align:right}
+.clubs li>a::after,.arl .t>a::after{content:"";position:absolute;inset:0}.arl .meta a{position:relative;z-index:1}@media(hover:hover){.clubs li:hover>a,.arl li:hover .t>a{color:var(--accent)}}
+@media(min-width:760px){.clubs{grid-template-columns:1fr 1fr;column-gap:36px}.clubs.cols{grid-template-columns:repeat(3,1fr)}.clubs:has(>li:only-child){grid-template-columns:1fr}}
 .gline{background:#01381f;border-radius:14px;padding:14px 16px;margin:0 0 8px;display:grid;gap:2px}.gline a{color:#6FD08C;font-weight:700;font-size:16px}.gline .meta{color:#cfe3d6}
 .lead{max-width:46em;margin:0 0 10px;font-size:16px}.till{margin:12px 0 0}.till a{font-weight:600}
-.arl{list-style:none;padding:0;margin:0;display:grid;gap:6px}.arl li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px 9px 12px}.arl .t{flex:1;min-width:0;display:grid;gap:1px}.arl .t>a{font-weight:600;color:var(--fg);overflow-wrap:anywhere}.arl .cap{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.fl{border-radius:50%}.ml.mp li{grid-template-columns:minmax(0,270px) 1fr auto;row-gap:0}.pl{color:var(--muted);font-size:13px}.ml.mp .when{grid-area:1/1}.ml.mp .pl{grid-area:2/1}.ml.mp .who{grid-area:1/2/3/3}.ml.mp .meta{grid-area:1/3/3/4}
+.arl{list-style:none;padding:0;margin:0;display:grid;gap:6px}.arl li{position:relative;display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px 9px 12px}.arl .t{flex:1;min-width:0;display:grid;gap:1px}.arl .t>a{font-weight:600;color:var(--fg);overflow-wrap:anywhere}.arl .cap{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.fl{border-radius:50%}.ml.mp li{grid-template-columns:minmax(0,270px) 1fr auto;row-gap:0}.pl{color:var(--muted);font-size:13px}.ml.mp .when{grid-area:1/1}.ml.mp .pl{grid-area:2/1}.ml.mp .who{grid-area:1/2/3/3}.ml.mp .meta{grid-area:1/3/3/4}
 @media(min-width:760px){.arl{grid-template-columns:1fr 1fr}}
 .orter{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.orter a{display:flex;align-items:baseline;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-weight:600;color:var(--fg)}.orter .meta{font-weight:400}
 .crest{object-fit:contain;flex:none}:root[data-theme="dark"] img.crest:not(.fl){filter:drop-shadow(0 0 .8px rgba(255,255,255,.95)) drop-shadow(0 0 .8px rgba(255,255,255,.6))}.ini{display:inline-grid;place-items:center;border-radius:50%;background:#26324d;color:#e8edf5;font-size:10px;font-weight:700}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.tbl .l{text-align:left}.tbl td.l>span{display:flex;align-items:center;gap:7px}.tbl td.l a{color:var(--fg)}.tbl th{color:var(--muted);font-weight:600;font-size:12px}.tbl tr.zl td{border-top:2px solid color-mix(in srgb,var(--fg) 32%,transparent)}.tzleg{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}.tzleg li{display:inline-flex;align-items:baseline;gap:6px;padding:0;border:0}.tzleg b{color:var(--fg)}
-footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:4px 6px}.tbl tr:last-child td,.tbl tr:has(+.zl) td{border-bottom:0}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.tbl .l{text-align:left}.tbl td.l>span{display:flex;align-items:center;gap:7px}.tbl td.l a{color:var(--fg)}.tbl th{color:var(--muted);font-weight:600;font-size:12px}.tbl tr.zl td{border-top:2px solid color-mix(in srgb,var(--fg) 32%,transparent)}.tzleg{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}.tzleg li{display:inline-flex;align-items:baseline;gap:6px;padding:0;border:0}.tzleg b{color:var(--fg)}
+footer{max-width:1000px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:560px){.hero h1{font-size:clamp(28px,8.4vw,36px)}}@media(max-width:420px){.brand{font-size:22px;gap:8px}.hd{gap:10px}.top .btn{padding:7px 12px;font-size:13px}}@media(max-width:360px){.top{padding:10px 12px;gap:8px}.brand{font-size:19px;gap:6px}.brand img{width:28px;height:28px}.hd{gap:8px}.lang{font-size:12px}.top .btn{padding:6px 10px;font-size:12px}}@media(max-width:560px){.ml li{grid-template-columns:1fr auto}.ml .when{grid-column:1/-1}.who:has(.lag){flex-direction:column;align-items:flex-start;gap:6px}.mot{display:none}.ml li:has(.mot){grid-template-columns:auto 1fr}.ml li:has(.mot) .when{grid-column:1}.ml li:has(.mot) .who{grid-area:2/1/3/3}.ml li:has(.mot) .meta{grid-area:1/2;text-align:right}.ml.mp li{row-gap:8px}.ml.mp .pl{grid-area:3/1/4/3}}
 `);
 // ---------- reseguider ----------
