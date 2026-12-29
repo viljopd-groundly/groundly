@@ -906,7 +906,7 @@ module.exports=[
 ["tr3-sebatgenclik", "Sebat Gençlikspor", "sebat genclikspor trabzon", "Turkiet", "Trabzon", 2018, "2. Lig Vita gruppen", 3, "Ortahisar Yavuz Selim Stadı", 3500, "", [], 1],
 ["tr3-corluspor194", "Çorluspor 1947", "corluspor 1947 corlu", "Turkiet", "Çorlu", 1991, "2. Lig Vita gruppen", 3, "General Basri Saran Stadyumu", 5000, "", [], 1],
 // ---- Tyskland, Oberliga Hamburg
-["de5-tusdassendor", "Tus Dassendorf", "tus dassendorf dassendorf", "Tyskland", "Dassendorf", 1948, "Oberliga Hamburg", 5, "Sportplatz Dassendorf", 2000, "", [], 1],
+["de5-tusdassendor", "TuS Dassendorf", "tus dassendorf dassendorf", "Tyskland", "Dassendorf", 1948, "Oberliga Hamburg", 5, "Sportplatz Dassendorf", 2000, "", [], 1],
 ["de5-buchholz", "Buchholz", "buchholz buchholz in der nordheide", "Tyskland", "Buchholz in der Nordheide", 1908, "Oberliga Hamburg", 5, "Otto-Koch-Kampfbahn", 3000, "", [], 1],
 ["de5-niendorferts", "Niendorfer TSV", "niendorfer tsv hamburg", "Tyskland", "Hamburg", null, "Oberliga Hamburg", 5, "Sportanlage Sachsenweg", 3500, "", [], 1],
 ["de5-paloma", "Paloma", "paloma hamburg", "Tyskland", "Hamburg", null, "Oberliga Hamburg", 5, "Jonny Rehbein Sportplatz", 1500, "", [], 1],
