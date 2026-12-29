@@ -291,10 +291,10 @@ module.exports=[
 ["ng-interlagos", "Inter Lagos", "inter lagos", "Nigeria", "Lagos", null, "NPFL", 1, null, null, "", [], 1],
 ["ng-ranchersbees", "Ranchers Bees", "ranchers bees", "Nigeria", "Kaduna", null, "NPFL", 1, null, null, "", [], 1],
 // ---- Sudan, Rwanda Premier League
-["rw-alhilalomdur", "Al Hilal Omdurman", "al hilal omdurman", "Sudan", "Kigali", 1930, "Rwanda Premier League", 1, "Al-Hilal Stadium", 25000, "", [], 1],
-["rw-almerreikh", "Al Merreikh", "al merreikh", "Sudan", "Kigali", 1908, "Rwanda Premier League", 1, "Al-Merreikh Stadium", 43645, "", [], 1],
+["rw-alhilalomdur", "Al Hilal Omdurman", "al hilal omdurman", "Sudan", "Kigali", 1930, "Rwanda Premier League", 1, "Kigali Pelé Stadium", 22000, "", [], 1],
+["rw-almerreikh", "Al Merreikh", "al merreikh", "Sudan", "Kigali", 1908, "Rwanda Premier League", 1, "Kigali Pelé Stadium", 22000, "", [], 1],
 ["rw-apr", "APR", "apr", "Rwanda", "Kigali", 1993, "Rwanda Premier League", 1, "Kigali Pelé Stadium", 22000, "", [], 1],
-["rw-askigali", "AS Kigali", "as kigali", "Rwanda", "Kigali", null, "Rwanda Premier League", 1, "Stade Régional de Nyamirambo", 22000, "", [], 1],
+["rw-askigali", "AS Kigali", "as kigali", "Rwanda", "Kigali", null, "Rwanda Premier League", 1, "Kigali Pelé Stadium", 22000, "", [], 1],
 ["rw-amagaju", "Amagaju", "amagaju", "Rwanda", "Nyamagabe", null, "Rwanda Premier League", 1, "Nyagisenyi Stadium", 6000, "", [], 1],
 ["rw-bugesera", "Bugesera", "bugesera", "Rwanda", "Nyamata", null, "Rwanda Premier League", 1, "Bugesera Stadium", 10000, "", [], 1],
 ["rw-etincelles", "Etincelles", "etincelles", "Rwanda", "Rubavu", null, "Rwanda Premier League", 1, "Stade Umuganda", 5200, "", [], 1],
@@ -306,7 +306,7 @@ module.exports=[
 ["rw-policerwanda", "Police FC (Rwanda)", "police fc rwanda police", "Rwanda", "Kigali", null, "Rwanda Premier League", 1, "Kigali Pelé Stadium", 22000, "", [], 1],
 ["rw-rayon", "Rayon Sports", "rayon sports", "Rwanda", "Kigali", 1965, "Rwanda Premier League", 1, "Kigali Pelé Stadium", 22000, "", [], 1],
 ["rw-sunrise", "Sunrise", "sunrise", "Rwanda", "Nyagatare", null, "Rwanda Premier League", 1, "Golgotha Stadium", 1000, "", [], 1],
-["rw-gasogi", "Gasogi United", "gasogi united", "Rwanda", "Kigali", null, "Rwanda Premier League", 1, "Stade Régional de Nyamirambo", 22000, "", [], 1],
+["rw-gasogi", "Gasogi United", "gasogi united", "Rwanda", "Kigali", null, "Rwanda Premier League", 1, "Kigali Pelé Stadium", 22000, "", [], 1],
 ["rw-gorilla", "Gorilla FC", "gorilla fc gorilla", "Rwanda", "Kigali", null, "Rwanda Premier League", 1, null, null, "", [], 1],
 ["rw-etoilelest", "Etoile de l'Est", "etoile de l est", "Rwanda", "Ngoma", null, "Rwanda Premier League", 1, null, null, "", [], 1],
 // ---- Senegal, Ligue 1 (Senegal)

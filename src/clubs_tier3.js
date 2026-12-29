@@ -11,7 +11,7 @@ module.exports=[["sp-cdlugo","CD Lugo","cd lugo","Spanien","Lugo",1953,"Primera 
 ["sp-racingdefe","Racing de Ferrol","racing de ferrol","Spanien","Ferrol",1919,"Primera Federación Grupo 1",3,"Estadio Municipal de A Malata",12043,null,[],1],
 ["sp-zamoracf","Zamora CF","zamora cf","Spanien","Zamora",1969,"Primera Federación Grupo 1",3,"Estadio Ruta de la Plata",7818,null,[],1],
 ["sp-arenasclub","Arenas Club","arenas club getxo","Spanien","Getxo",1909,"Primera Federación Grupo 1",3,"Estadio Municipal de Gobela",1221,null,[],1],
-["ath2","Bilbao Athletic","bilbao athletic club ii lezama","Spanien","Lezama",1964,"Primera Federación Grupo 1",3,"Instalaciones de Lezama Campo 2",2925,null,[],1],
+["ath2","Bilbao Athletic","bilbao athletic club ii lezama","Spanien","Lezama",1964,"Primera Federación Grupo 1",3,"Lezama",2925,null,[],1],
 ["sp-realunion","Real Unión","real unión irún","Spanien","Irún",1915,"Primera Federación Grupo 1",3,"Estadio Gal",6344,null,[],1],
 ["dep2","Deportivo Fabril","deportivo fabril a coruña la coruña ii","Spanien","Abegondo",1906,"Primera Federación Grupo 1",3,"Ciudad Deportiva de Abegondo",2000,null,[],1],
 ["sp-udourense","UD Ourense","ud ourense","Spanien","Ourense",2014,"Primera Federación Grupo 1",3,"Estadio O Couto",5625,null,[],1],

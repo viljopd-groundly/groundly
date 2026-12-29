@@ -82,11 +82,11 @@ module.exports=[
 // ---- Cypern, First Division (Cypern)
 ["cy-apollonlimas", "Apollon Limassol", "apollon limassol", "Cypern", "Limassol", 1954, "First Division (Cypern)", 1, "Alphamega Stadium", 10700, "", [], 1],
 ["cy-aeklarnaca", "AEK Larnaca", "aek larnaca", "Cypern", "Larnaca", 1994, "First Division (Cypern)", 1, "AEK Arena - George Karapatakis", 8000, "", [], 1],
-["cy-apoel", "APOEL", "apoel apoel nicosia", "Cypern", "Nicosia", 1926, "First Division (Cypern)", 1, "Neo GSP", 22859, "", [], 1],
+["cy-apoel", "APOEL", "apoel apoel nicosia", "Cypern", "Nicosia", 1926, "First Division (Cypern)", 1, "GSP Stadium", 22859, "", [], 1],
 ["cy-anorthosisfa", "Anorthosis Famagusta", "anorthosis famagusta anorthosis", "Cypern", "Larnaca", 1911, "First Division (Cypern)", 1, "Stadio Antonis Papadopoulos", 10230, "", [], 1],
 ["cy-aellimassol", "AEL Limassol", "ael limassol ael", "Cypern", "Limassol", 1930, "First Division (Cypern)", 1, "Alphamega Stadium", 10700, "", [], 1],
 ["cy-neasalamis", "Nea Salamis", "nea salamis", "Cypern", "Larnaca", 1948, "First Division (Cypern)", 1, "Stadio Vitex Ammochostos Epistrofi", 5500, "", [], 1],
-["cy-omonianicosi", "Omonia Nicosia", "omonia nicosia", "Cypern", "Nicosia", 1948, "First Division (Cypern)", 1, "Neo GSP", 22859, "", [], 1],
+["cy-omonianicosi", "Omonia Nicosia", "omonia nicosia", "Cypern", "Nicosia", 1948, "First Division (Cypern)", 1, "GSP Stadium", 22859, "", [], 1],
 ["cy-pafos", "Pafos FC", "pafos fc pafos", "Cypern", "Paphos", 2014, "First Division (Cypern)", 1, "Stadio Stelios Kyriakides", 9394, "", [], 1],
 ["cy-arislimassol", "Aris Limassol", "aris limassol aris", "Cypern", "Limassol", 1930, "First Division (Cypern)", 1, "Alphamega Stadium", 10700, "", [], 1],
 ["cy-karmiotissa", "Karmiotissa", "karmiotissa", "Cypern", "Limassol", 1979, "First Division (Cypern)", 1, "Dimotiko Stadio Pano Polemidias", 1500, "", [], 1],
@@ -172,7 +172,7 @@ module.exports=[
 ["kz-ulytau", "Ulytau", "ulytau", "Kazakstan", "Zjezkazgan", 2022, "Premier League (Kazakstan)", 1, "Stadion Metallurg", 5000, "", [], 1],
 ["kz-elimaisemej", "Elimai Semej", "elimai semej yelimay semey", "Kazakstan", "Semej", 2023, "Premier League (Kazakstan)", 1, "Stadion Spartak", 11000, "", ["3 ligatitlar (senast 1998)"], 1],
 // ---- Kosovo, Superliga (Kosovo)
-["xk-prishtina", "Prishtina", "prishtina", "Kosovo", "Pristina", 1922, "Superliga (Kosovo)", 1, "Stadiumi Fadil Vokrri", 13500, "", ["11 ligatitlar (senast 2021)"], 1],
+["xk-prishtina", "Prishtina", "prishtina", "Kosovo", "Pristina", 1922, "Superliga (Kosovo)", 1, "Fadil Vokrri Stadium", 13500, "", ["11 ligatitlar (senast 2021)"], 1],
 ["xk-feronikeli", "Feronikeli", "feronikeli", "Kosovo", "Drenas", 1974, "Superliga (Kosovo)", 1, "Stadiumi Rexhep Rexhepi", 2000, "", ["3 ligatitlar (senast 2019)"], 1],
 ["xk-ballkani", "Ballkani", "ballkani", "Kosovo", "Suhareka", 1947, "Superliga (Kosovo)", 1, "Stadiumi i qytetit Suharekë", 1500, "", ["3 ligatitlar (senast 2024)"], 1],
 ["xk-gjilani", "Gjilani", "gjilani", "Kosovo", "Gjilan", 1995, "Superliga (Kosovo)", 1, "Stadiumi me bar sintetik Gjilan", 1000, "", [], 1],
@@ -180,7 +180,7 @@ module.exports=[
 ["xk-drenica", "Drenica", "drenica drenica skenderaj", "Kosovo", "Skenderaj", 1958, "Superliga (Kosovo)", 1, "Stadiumi Bajram Aliu", 3000, "", [], 1],
 ["xk-dukagjini", "Dukagjini", "dukagjini", "Kosovo", "Klina", 1958, "Superliga (Kosovo)", 1, "Stadiumi 18 Qershori", 3000, "", ["Ligatitel 1994"], 1],
 ["xk-llapi", "Llapi", "llapi", "Kosovo", "Podujeva", 1932, "Superliga (Kosovo)", 1, "Stadiumi Zahir Pajaziti", 8000, "", [], 1],
-["xk-vushtrria", "Vushtrria", "vushtrria", "Kosovo", "Pristina", 1922, "Superliga (Kosovo)", 1, "Stadiumi Fadil Vokrri", 13500, "", ["Ligatitel 2014"], 1],
+["xk-vushtrria", "Vushtrria", "vushtrria", "Kosovo", "Pristina", 1922, "Superliga (Kosovo)", 1, "Fadil Vokrri Stadium", 13500, "", ["Ligatitel 2014"], 1],
 ["xk-malisheva", "Malisheva", "malisheva", "Kosovo", "Malisheva", null, "Superliga (Kosovo)", 1, "Stadiumi Liman Gegaj", 2000, "", [], 1],
 // ---- Lettland, Virslīga
 ["lv-liepaja", "FK Liepāja", "fk liepaja", "Lettland", "Liepāja", 2014, "Virslīga", 1, "Stadions Daugava", 5083, "", ["Ligatitel 2015"], 1],

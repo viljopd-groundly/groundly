@@ -29,7 +29,7 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
     // 1. Alla vyer öppnas utan fel, på svenska och engelska, i alla utseenden
     for (const [lang, look] of [["sv", ""], ["en", ""], ["sv", "ticket"], ["sv", "kit"], ["en", "modern"]]) {
       const { p, ctx, errs } = await page(b, { lang, look });
-      for (const m of ["hem", "matcher", "klubbar", "landslag", "arenor", "tabell", "tips", "quiz", "resa", "flode", "reportage", "forum", "mine", "profil"]) { await p.evaluate(m => setMode(m), m); await p.waitForTimeout(150); }
+      for (const m of ["hem", "matcher", "klubbar", "landslag", "arenor", "stader", "tabell", "tips", "quiz", "resa", "flode", "reportage", "forum", "mine", "profil"]) { await p.evaluate(m => setMode(m), m); await p.waitForTimeout(150); }
       const raw = await p.evaluate(() => document.body.innerText.includes("${$t"));
       check(`vyer ${lang}${look ? " / " + look : ""}`, !errs.length && !raw, errs.slice(0, 2).join(" | ") || (raw ? "obehandlad text" : ""));
       await ctx.close();
@@ -138,17 +138,32 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       const sida = require("path").join(__dirname, "..", "site", "serie", "ettan-sodra", "index.html"); if (require("fs").existsSync(sida)) { const h = require("fs").readFileSync(sida, "utf8"), n = (h.match(/<tr class="zl">/g) || []).length; if (n < 2 || !h.includes('class="tzleg"')) ut.push("webbsidan Ettan Södra: " + n + " streck"); }
       check("strecken i färdigspelade tabeller", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
-    // 1j. Matcher i en stad: hela ortnamnet ska stämma (Rom fick förut matcher i Tromsø), och staden på arenakortet leder direkt till listan, inte till kalendern ovanför
+    // 1j. Matcher i en stad: hela ortnamnet ska stämma (Rom fick förut matcher i Tromsø), och "Matcher i …" på arenakortet leder direkt till listan, inte till kalendern ovanför
     {
       const { p, ctx, errs } = await page(b), ut = [];
       const r = await p.evaluate(() => { const o = {}; radius = 0; for (const [q, fel, ratt] of [["Rom", "Tromsø", "Rom"], ["Nice", "Chojnice", "Nice"], ["Essen", "Tessenderlo", "Essen"], ["Hambu", "Bad Hamburg", "Hamburg"], ["Wembley", "Wemb", "London"]]) { cityQ = q; o[q] = [placeHit({ city: fel, venue: "" }), placeHit({ city: ratt, venue: q === "Wembley" ? "Wembley Stadium" : "" })]; } cityQ = "Córdoba"; o.cordoba = [placeHit({ city: "Córdoba (Argentina)", venue: "" }), placeHit({ city: "Córdoba", venue: "" })]; cityQ = ""; return o; });
       for (const [q, [fel, ratt]] of Object.entries(r)) if ((fel && q !== "Hambu") || !ratt) ut.push(q + " " + fel + " " + ratt);
       const stad = await p.evaluate(() => { const t = today(), x = arenas().find(x => x.city && cityUp(x.city) > 5 && arenaUpcoming(x).length > 5); goTop("arenor"); const q = document.getElementById("aq"); q.value = x.s; q.dispatchEvent(new Event("input", { bubbles: true })); return { rk: x.rk, city: x.city }; }); await p.waitForTimeout(700);
       await p.evaluate(rk => { const c = [...document.querySelectorAll("#arenaList [data-arenac]")].find(e => e.dataset.arenac === rk); c && c.click(); }, stad.rk); await p.waitForTimeout(600);
-      await p.evaluate(() => { const l = document.querySelector("#arenaList .cxfacts [data-city]"); l && l.click(); }); await p.waitForTimeout(900);
+      await p.evaluate(() => { const l = document.querySelector("#arenaList .card.ax .cxsh [data-city]"); l && l.click(); }); await p.waitForTimeout(900);
       const v = await p.evaluate(() => { const c = document.getElementById("matchCount"), k = c.getBoundingClientRect(), m = document.querySelector("#matchList .mrow"); return { mode, stad: cityQ, text: c.innerText.slice(0, 60), topp: Math.round(k.top), rad: m ? Math.round(m.getBoundingClientRect().top) : null, h: innerHeight }; });
       if (v.mode !== "matcher" || v.stad !== stad.city || !/^[1-9]/.test(v.text) || v.topp < 60 || v.topp > 220 || !(v.rad < v.h - 200)) ut.push(JSON.stringify([stad, v]));
       check("matcher i en stad: rätt ort och direkt till listan", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
+    }
+    // 1k. Städer: listan närmast hemma först, kortet med orterna intill, lika många matcher på kortet som i listan det leder till, och pilen tillbaka till rätt ställe
+    {
+      const { p, ctx, errs } = await page(b), ut = [], lage = () => p.evaluate(() => ({ mode, stad: openStad, q: cq, y: Math.round(scrollY), pil: !document.getElementById("tbBack").hidden, kort: (document.querySelector("#stadList .card.sel .name") || {}).textContent || "" })), klick = async f => { await p.evaluate(f); await p.waitForTimeout(600); };
+      await klick(`homeTown = "Jönköping"; goTop("stader")`);
+      const l = await p.evaluate(() => ({ n: +document.querySelector("#cyCount b").textContent, namn: [...document.querySelectorAll("#stadList .cyr .name")].slice(0, 2).map(e => e.textContent), dubb: cities().filter(o => new Set(o.ar.map(x => x.k)).size < o.ar.length).map(o => o.n), utan: cities().filter(o => !GEO[o.n]).length }));
+      if (l.n < 2000 || l.namn.join() !== "Jönköping,Huskvarna" || l.dubb.length || l.utan) ut.push("listan " + JSON.stringify(l));
+      await klick(`document.querySelectorAll("#stadList .cyr")[12].scrollIntoView({block:"center"})`); const y0 = (await lage()).y; await klick(`document.querySelectorAll("#stadList .cyr")[12].click()`); const a = await lage(); await klick(`document.getElementById("tbBack").click()`); const a2 = await lage();
+      if (!a.kort || !a.pil || a2.stad || a2.pil || Math.abs(a2.y - y0) > 3) ut.push("tillbaka " + JSON.stringify([y0, a, a2]));
+      await klick(`openCityCard("Jönköping")`); const j = await p.evaluate(() => document.querySelector("#stadList .card.sel").innerText); if (!/Stadsparksvallen/.test(j) || !/Vapenvallen/.test(j)) ut.push("orterna intill saknas");
+      await klick(`document.querySelector("#stadList .cynear [data-stad]").click()`); const c = await lage(); await klick(`document.getElementById("tbBack").click()`); const c2 = await lage(); if (c.kort === "Jönköping" || !c.pil || c2.kort !== "Jönköping") ut.push("nära " + JSON.stringify([c, c2]));
+      const m = await p.evaluate(() => { const s = cySoon(), o = cities().map(o => [o, cyMatches(o).filter(s).length]).sort((a, b) => b[1] - a[1])[0][0]; openCityCard(o.n); return { stad: o.n, n: cyMatches(o, cyNear(o).length && cyMatches(o, 1).filter(s).length > cyMatches(o).filter(s).length).filter(s).length }; }); await p.waitForTimeout(600);
+      if (m.n) { await klick(`document.querySelector("#stadList .cxfacts [data-city]").click()`); const v = await p.evaluate(() => ({ mode, text: document.getElementById("matchCount").innerText })); if (v.mode !== "matcher" || Math.abs(parseInt(v.text) - m.n) > 3) ut.push("matcherna " + JSON.stringify([m, v])); await klick(`document.querySelector("#matchCount [data-stad]").click()`); if ((await lage()).kort === "") ut.push("från matcherna"); }
+      await klick(`goTop("stader")`); const t = await lage(); if (t.stad || t.q || t.pil) ut.push("fliken " + JSON.stringify(t));
+      check("städer: listan, kortet, orterna intill och vägen tillbaka", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först
     {

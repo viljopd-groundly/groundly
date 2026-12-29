@@ -8,5 +8,8 @@ module.exports={
  "Estadio Balaídos":"Balaídos","Ipurúa":"Estadio Municipal de Ipurua","Estadio Municipal Nuevo Matapiñonera":"Estadio Nuevo Matapiñonera","Stade Jean Bouin":"Stade Jean-Bouin",
  "N1-völlurinn Hlíðarenda":"N1 völlurinn Hlíðarenda","Arena Naţională":"Arena Națională","Rajko Mitić Stadium":"Stadion Rajko Mitić","Stožice Stadium":"Stadion Stožice",
  "Estadio Rommel Fernández Gutiérrez":"Estadio Rommel Fernández","Estadio Nacional de Fútbol (UNAN)":"Estadio Nacional de Fútbol","Estadio Víctor Agustín Ugarte de Potosí":"Estadio Víctor Agustín Ugarte",
- "Stade des Martyrs de la Pentecôte":"Stade des Martyrs","Hamad bin Khalifa Stadium (Al-Ahli Stadium)":"Hamad bin Khalifa Stadium","Changlimithang National Stadium":"Changlimithang Stadium"
+ "Stade des Martyrs de la Pentecôte":"Stade des Martyrs","Hamad bin Khalifa Stadium (Al-Ahli Stadium)":"Hamad bin Khalifa Stadium","Changlimithang National Stadium":"Changlimithang Stadium",
+ // hopslagna 29 dec 2026, när städerna fick egna kort och samma arena syntes två gånger
+ "BetWright Stadium":"Brisbane Road","Neo GSP":"GSP Stadium","Stadiumi Fadil Vokrri":"Fadil Vokrri Stadium","Stade Régional de Nyamirambo":"Kigali Pelé Stadium",
+ "Instalaciones de Lezama Campo 2":"Lezama","Stadio Marc'Antonio Bentegodi":"Stadio Marcantonio Bentegodi"
 };

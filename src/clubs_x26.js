@@ -280,7 +280,7 @@ module.exports=[
 ["it4-lascaris", "Lascaris", "lascaris pianezza", "Italien", "Pianezza", null, "Serie D Girone A", 4, null, null, "", [], 1],
 ["it4-millesimo", "Millesimo", "millesimo", "Italien", "Millesimo", null, "Serie D Girone A", 4, null, null, "", [], 1],
 // ---- Italien, Serie D Girone B
-["it4-chievo", "Chievo", "chievo verona", "Italien", "Verona", 1929, "Serie D Girone B", 4, "Stadio Marc'Antonio Bentegodi", 39211, "", [], 1],
+["it4-chievo", "Chievo", "chievo verona", "Italien", "Verona", 1929, "Serie D Girone B", 4, "Stadio Aldo Olivieri", null, "", [], 1],
 ["it4-piacenza", "Piacenza", "piacenza", "Italien", "Piacenza", 1919, "Serie D Girone B", 4, "Stadio Leonardo Garilli", 21668, "", [], 1],
 ["it4-virtusverona", "Virtus Verona", "virtus verona verona", "Italien", "Verona", null, "Serie D Girone B", 4, "Stadio Comunale Gavagnin-Nocini", 1421, "", [], 1],
 ["it4-brusaporto", "Brusaporto", "brusaporto", "Italien", "Brusaporto", null, "Serie D Girone B", 4, "Campo Sportivo Comunale Brusaporto", 1500, "", [], 1],

@@ -122,6 +122,7 @@ CITY_LAND = {("Argentina", "San Juan"): "San Juan (Argentina)", ("Grekland", "Tr
              ("Spanien", "El Paso"): "El Paso (Spanien)", ("Spanien", "Guadalajara"): "Guadalajara (Spanien)", ("USA", "San José"): "San Jose", ("USA", "Birmingham"): "Birmingham (USA)"}
 # API:et har blandat ihop laget med en annan klubb (CF Naval i Reinosa): stad, arena, kapacitet, grundår
 ROW_FIX = {"Navalcarnero": ("Navalcarnero", "Estadio Mariano González", 2500, 1961),
+           "Chievo": ("Verona", "Stadio Aldo Olivieri", None, 1929),  # Bentegodi är Hellas Veronas, Chievo spelar i Serie D på Olivieri
            "Espanyol II": ("Sant Adrià de Besòs", "Ciutat Esportiva Dani Jarque", 6000, 1900)}  # samma stavning som damlaget, så att arenan blir en
 def city_of(v):
     c = ((v or {}).get("city") or "").replace("&apos;", "'")
