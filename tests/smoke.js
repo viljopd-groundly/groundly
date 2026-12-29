@@ -163,6 +163,7 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       const m = await p.evaluate(() => { const s = cySoon(), o = cities().map(o => [o, cyMatches(o).filter(s).length]).sort((a, b) => b[1] - a[1])[0][0]; openCityCard(o.n); return { stad: o.n, n: cyMatches(o, cyNear(o).length && cyMatches(o, 1).filter(s).length > cyMatches(o).filter(s).length).filter(s).length }; }); await p.waitForTimeout(600);
       if (m.n) { await klick(`document.querySelector("#stadList .cxfacts [data-city]").click()`); const v = await p.evaluate(() => ({ mode, text: document.getElementById("matchCount").innerText })); if (v.mode !== "matcher" || Math.abs(parseInt(v.text) - m.n) > 3) ut.push("matcherna " + JSON.stringify([m, v])); await klick(`document.querySelector("#matchCount [data-stad]").click()`); if ((await lage()).kort === "") ut.push("från matcherna"); }
       await klick(`goTop("stader")`); const t = await lage(); if (t.stad || t.q || t.pil) ut.push("fliken " + JSON.stringify(t));
+      if (!await p.evaluate(() => { const a = upIndex(); cy30(); cyMatches(cities()[0], 1); return a === upIndex(); })) ut.push("matchindexet räknas om i onödan");
       check("städer: listan, kortet, orterna intill och vägen tillbaka", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
     // 1c. Bakåt: pil när en tråd öppnas, "Allt om klubben" finns kvar när man kommer tillbaka, och telefonens bakåt stänger en öppen ruta först

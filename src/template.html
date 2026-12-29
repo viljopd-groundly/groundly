@@ -5769,9 +5769,9 @@ function cyNear(o){const ll=cyLL(o);return ll?cities().filter(p=>p!==o&&cyLL(p))
 // avstånd i listor: decimaler bara på korta sträckor
 const cyDist=km=>milU(UNIT==="mil"?(km<30?Math.max(1,Math.round(km))/10:Math.round(km/10)):km/10);
 // matchens stad (matcherna kan ha ett annat namn på samma ort)
-function cyIdx(){const I=cityIdx();if(!I.at||I.src!==cities()){I.at=new Map();I.src=cities();I.c30=null;}return I;}
-function cyAt(k,I){I=I||cyIdx();let o=I.at.get(k);
-  if(o===undefined){o=CITY_OF.get(k)||null;if(!o&&k)for(const w of normC(k).split(" "))for(const n of I.src.w.get(w)||[])if(!o&&samePlace(k,n))o=CITY_OF.get(n)||null;I.at.set(k,o);}return o;}
+function cyIdx(){const I=cityIdx();if(!I.cyM||I.cyL!==cities()){I.cyM=new Map();I.cyL=cities();I.c30=null;}return I;}
+function cyAt(k,I){I=I||cyIdx();let o=I.cyM.get(k);
+  if(o===undefined){o=CITY_OF.get(k)||null;if(!o&&k)for(const w of normC(k).split(" "))for(const n of I.cyL.w.get(w)||[])if(!o&&samePlace(k,n))o=CITY_OF.get(n)||null;I.cyM.set(k,o);}return o;}
 // kommande matcher i staden, och med near även i orterna intill
 function cyMatches(o,near){if(dbState!=="ready")return[];const I=cyIdx(),ll=cyLL(o),out=[];
   I.city.forEach((L,k)=>{if(cyAt(k,I)===o||(near&&ll&&GEO[k]&&roadKm(ll,GEO[k])<=CY_NEAR*10+.01))out.push(...L);});return out.sort(sortM);}
@@ -8512,7 +8512,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 {const g=new URLSearchParams(location.search).get("go");if(g==="season"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}
   let n=0;const t=()=>{if(myState==="ready"){openSeasonShare(recapYear()||new Date().getFullYear());return;}if(myState==="none"){setMode("mine");return;}if(++n<40)setTimeout(t,500);};setTimeout(t,300);}}
 {const g=new URLSearchParams(location.search).get("go");if(g==="inspiration"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}NY_RT_SET=true;NY_RT_MINE=false;RESA_TAB="top";setTimeout(()=>{try{setMode("resa");window.scrollTo({top:0});}catch(e){}},0);}
-  if(g==="mine"||g==="hem"||g==="resa"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}setTimeout(()=>{try{setMode(g);window.scrollTo({top:0});}catch(e){}},0);}}
+  if(g==="mine"||g==="hem"||g==="resa"||g==="stader"){try{const u=new URL(location.href);u.searchParams.delete("go");history.replaceState(null,"",u.toString());}catch(e){}setTimeout(()=>{try{setMode(g);window.scrollTo({top:0});}catch(e){}},0);}}
 // quizlänk från en kompis: ?q=KOD startar samma frågor, ?q=dagens öppnar quizet
 {const q=new URLSearchParams(location.search).get("q");if(q){try{const u=new URL(location.href);u.searchParams.delete("q");history.replaceState(null,"",u.toString());}catch(e){}setTimeout(()=>{if(q==="dagens"){setMode("quiz");return;}const pc=parseCode(q);if(pc){startNormal(pc.cat,pc.lvl,pc.seed,true);}setMode("quiz");try{rerenderQuizHost();}catch(e){}},0);}}
 {const sp=new URLSearchParams(location.search);const r=sp.get("r"),th=sp.get("t");
