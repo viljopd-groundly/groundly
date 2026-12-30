@@ -316,7 +316,8 @@ ${c.l && ST[c.l] ? table(c.l, up, c.lastSeason) : ""}`;
 }
 // klubbar som bytt namn: den gamla adressen skickar vidare
 for (const [old, id] of [["if-sylvia", "sylvia"]]) if (C[id] && clubSlug[id] !== old) { const d = path.join(SITE, D.club, old); fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(C[id].n)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.club}/${clubSlug[id]}/"><meta http-equiv="refresh" content="0; url=../${clubSlug[id]}/"></head><body><a href="../${clubSlug[id]}/">${esc(C[id].n)}</a></body></html>`); }
+  // flyttade adresser: vidareskickning direkt + canonical, utan noindex. Google läser det som en permanent flytt och för över det den gamla adressen byggt upp.
+  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(C[id].n)}</title><link rel="canonical" href="${BASE}${D.club}/${clubSlug[id]}/"><meta http-equiv="refresh" content="0; url=../${clubSlug[id]}/"></head><body><a href="../${clubSlug[id]}/">${esc(C[id].n)}</a></body></html>`); }
 // ---------- arenasidor ----------
 for (const a of arenas) {
   const dir = D.arena + "/" + a.slug, alt = OD.arena + "/" + a.slug, up = "../".repeat(dir.split("/").length), ids = new Set(a.clubs.map(c => c.id));
@@ -399,23 +400,23 @@ for (const [old, now] of Object.entries(require(path.join(__dirname, "..", "src"
   for (const a of arenas.filter(y => y.s === now)) {
     const os = slug(old); if (!os || os === a.slug || arenas.some(y => y.slug === os)) continue;
     const d = path.join(SITE, D.arena, os); fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(now)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(now)}</a></body></html>`);
+    fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(now)}</title><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(now)}</a></body></html>`);
   }
 }
 // klubbar som fått en annan arena eller ort genom en rättning (src/fix_clubs.js eller godkänd i appen): den gamla arenasidan skickar vidare, om ingen annan har adressen
 for (const id in rows.raw || {}) { const r = rows.raw[id], a = arenaAt[id]; if (!a || !r[8]) continue; for (const os of new Set([slug(r[8]), slug(r[8] + " " + (r[4] || ""))])) { if (os === a.slug || arenas.some(y => y.slug === os) || arenas.some(y => slug(y.s) === os)) continue;
   const d = path.join(SITE, D.arena, os); if (fs.existsSync(path.join(d, "index.html"))) continue; fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(a.s)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(a.s)}</a></body></html>`); } }
+  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(a.s)}</title><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(a.s)}</a></body></html>`); } }
 // arenor som hade en sida per ort men är en och samma (2026-12-29): gammal adress -> en av klubbarna som spelar där
 for (const [os, id] of Object.entries({ "al-ahed-stadium-aley": "lb-alakhaaalahl", "al-seeb-stadium-al-musannah": "om-almusannah", "al-seeb-stadium-fanja": "om-fanja", "al-seeb-stadium-samail": "om-samail", "extra-arena-ranheim": "no4-ranheimii", "football-centre-mff-khovd": "mn-khovd",
   "red-bull-arena-wals-siezenheim": "at2-liefering", "sohar-regional-sports-complex-sohar": "om-sohar", "sportpark-de-toekomst-amsterdam": "jaja", "stad-al-bahrayn-al-watani-bahrain-national-stadium-hidd": "bh-alhidd", "stad-al-bahrayn-al-watani-bahrain-national-stadium-malkiya": "bh-malkiya",
   "stad-al-bahrayn-al-watani-bahrain-national-stadium-muharraq": "bh-almuharraq", "stad-al-bahrayn-al-watani-bahrain-national-stadium-riffa": "bh-riffa", "stadio-comunale-fiorenzuola-d-arda": "it4-fiorenzuola", "strommen-stadion-strommen": "no-lrenskogif", "kigali-pele-stadium-kigali": "rw-apr" })) {
   const a = arenaAt[id]; if (!a || a.slug === os || arenas.some(y => y.slug === os)) continue; const d = path.join(SITE, D.arena, os); fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(a.s)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(a.s)}</a></body></html>`); }
+  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(a.s)}</title><link rel="canonical" href="${BASE}${D.arena}/${a.slug}/"><meta http-equiv="refresh" content="0; url=../${a.slug}/"></head><body><a href="../${a.slug}/">${esc(a.s)}</a></body></html>`); }
 // klubbar vars namn var fel eller har ändrats: samma sak, gammal adress -> klubbens id
 for (const [os, id] of Object.entries({ "motala-aik-fk": "motala" })) { const c = C[id], ny = clubSlug[id]; if (!c || !ny || os === ny) continue;
   const d = path.join(SITE, D.club, os); fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(c.n)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}${D.club}/${ny}/"><meta http-equiv="refresh" content="0; url=../${ny}/"></head><body><a href="../${ny}/">${esc(c.n)}</a></body></html>`); }
+  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(c.n)}</title><link rel="canonical" href="${BASE}${D.club}/${ny}/"><meta http-equiv="refresh" content="0; url=../${ny}/"></head><body><a href="../${ny}/">${esc(c.n)}</a></body></html>`); }
 }
 for (const c of Object.values(C)) c.n = c.n0; // guiderna sköter sina egna namn
 // ---------- stil, sitemap, robots ----------
