@@ -1,0 +1,76 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}"><meta name="referrer" content="strict-origin"><meta name="robots" content="noindex">
+<title>Groundly</title><meta name="theme-color" content="#173d2b"><link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>@font-face{font-family:BS;src:url(../fonts/BigShoulders.woff) format("woff");font-display:swap}
+@font-face{font-family:PS;src:url(../fonts/PublicSans.woff) format("woff");font-display:swap}
+:root{--bg:#eff3ee;--surface:#fff;--line:#d3dfd6;--fg:#10231a;--muted:#566b5e;--accent:#1f7a45;--btn:#1f7a45;--btnfg:#fff;--top:#173d2b;--topline:#173d2b;--err:#b3261e;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0b1224;--surface:#152038;--line:#26324d;--fg:#e8edf5;--muted:#8f9bb3;--accent:#6FD08C;--btn:#6FD08C;--btnfg:#0b1a12;--top:#0b1224;--topline:#1f6a3e;--err:#ff8f86;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 PS,system-ui,sans-serif;-webkit-text-size-adjust:100%}a{color:var(--accent)}
+.top{display:flex;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,calc((100% - 440px)/2)) 10px;background:var(--top);border-bottom:2px solid var(--topline)}
+.brand{display:flex;align-items:center;gap:10px;min-height:38px;color:#fff;font:800 26px/1 BS,sans-serif;text-transform:uppercase;letter-spacing:.5px;text-decoration:none}.brand img{border-radius:8px}
+main{max-width:472px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}.pic{height:112px;background:#063a24}.pic svg{display:block;width:100%;height:100%}
+.in{position:relative;padding:20px 18px 20px}.badge{position:absolute;top:-24px;left:18px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--btnfg);border:3px solid var(--surface)}.badge.old{background:#f39015;color:#01200f}.badge+h1{margin-top:14px}
+h1{margin:0 0 8px;font:800 28px/1.08 BS,sans-serif;text-transform:uppercase;outline:none;text-wrap:balance}p{margin:0 0 14px;overflow-wrap:anywhere}p:last-child{margin-bottom:0}.mut{color:var(--muted)}p b{color:var(--fg);font-weight:600}
+label{display:block;font-weight:600;font-size:13px;margin:4px 0 5px}.fld{position:relative}input{width:100%;min-height:46px;font:16px PS,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}.pw input{padding-right:76px}
+.eye{position:absolute;right:4px;top:4px;height:38px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--accent);font:600 14px PS,system-ui,sans-serif;cursor:pointer}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}.btn{display:flex;width:100%;align-items:center;justify-content:center;text-align:center;min-height:46px;margin-top:16px;padding:10px 18px;border:1px solid var(--btn);border-radius:10px;background:var(--btn);color:var(--btnfg);font:600 15px/1.25 PS,system-ui,sans-serif;text-decoration:none;cursor:pointer}.btn[disabled]{opacity:.6;cursor:default}
+.msg{min-height:21px;margin:12px 0 0;font-size:14px}.msg:empty{display:none}.err{color:var(--err)}.btn+.hint{margin-top:14px}.fot{margin:16px 4px 0;text-align:center;font-size:13px;color:var(--muted)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}</style></head><body>
+<header class="top"><a class="brand" href="../"><img src="../icon-192.png" width="32" height="32" alt=""><span>Groundly</span></a></header>
+<main><div class="card"><div class="pic">{{PIC}}</div><div class="in" id="box" aria-live="polite"><noscript><p>JavaScript behövs för den här sidan. This page needs JavaScript.</p></noscript></div></div><p class="fot" id="fot"></p></main>
+<script>/* Sidan som länkarna i inloggningsmejlen leder till: välj nytt lösenord, bekräfta adressen och (om någon bytt adress på kontot) få tillbaka den gamla.
+   Byggs av scripts/build-account.js till site/account/. Pratar direkt med Firebase Authentication och laddar inget från andra håll. */
+(function(){"use strict";
+if(window.top!==window.self)return; // aldrig inuti en annan sida
+var K={{K}},T={{T}},KEY={{KEY}},API="https://identitytoolkit.googleapis.com/v1/accounts:",MAIL="contact@groundly.football";
+var q=new URLSearchParams(location.search),mode=q.get("mode")||"",code=q.get("oobCode")||"",box=document.getElementById("box");
+var ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+// mejlets språk först, sedan appens och telefonens
+var L=(function(){var a=[q.get("lang"),ls("fk-lang"),navigator.language];for(var i=0;i<a.length;i++){var x=String(a[i]||"").toLowerCase().slice(0,2);if(x==="no"||x==="nn")x="nb";if(x==="sv"||T[x])return x}return"en"})();
+var $t=function(s){var i=L==="sv"?-1:K.indexOf(s);return i<0?s:T[L][i]||s};
+document.documentElement.lang=L;
+if(ls("fk-look")==="ticket"){document.documentElement.dataset.theme="dark";document.querySelector("meta[name=theme-color]").content="#0b1224"}
+var telefon=/iPhone|iPad|Android/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+// {0} i texten fylls i som vanlig text i fetstil, aldrig som kod
+function p(text,val,cls){var e=el("p",cls||"mut"),d=text.split("{0}");e.append(d[0]);if(d.length>1){e.append(el("b","",val||""),d[1])}return e}
+function knapp(text,href){var b=el(href?"a":"button","btn",text);if(href)b.href=href;else b.type="button";return b}
+var IK={ok:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',old:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v8M12 18.4v.1"/></svg>'};
+function visa(rubrik,delar,ikon){box.textContent="";if(ikon){var b=el("span","badge"+(ikon==="old"?" old":""));b.innerHTML=IK[ikon];box.append(b)}var h=el("h1","",rubrik);h.tabIndex=-1;box.append(h);delar.forEach(function(d){if(d)box.append(d)});document.title=rubrik+" | Groundly";h.focus({preventScroll:true})}
+function laddar(){box.textContent="";box.append(p($t("Laddar…")))}
+function stada(){try{history.replaceState(null,"",location.pathname)}catch(e){}code=""} // koden ska inte ligga kvar i adressen när den är använd
+function anropa(vad,data,medSprak){var h={"Content-Type":"application/json"};if(medSprak)h["X-Firebase-Locale"]=L;
+  return fetch(API+vad+"?key="+KEY,{method:"POST",headers:h,body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(String((j.error||{}).message||"OKANT").split(" ")[0]);return j})},function(){throw new Error("NAT")})}
+var FEL=function(e){var m=e.message;return m==="NAT"?$t("Ingen anslutning. Kontrollera nätet."):/TOO_MANY|EXCEED_LIMIT/.test(m)?$t("För många försök. Vänta en stund och försök igen."):/WEAK_PASSWORD|DOES_NOT_MEET/.test(m)?$t("Lösenordet måste ha minst 6 tecken."):/INVALID_EMAIL/.test(m)?$t("E-postadressen ser inte rätt ut."):$t("Det gick inte. Försök igen.")};
+var GAMMAL=/OOB_CODE|NOT_FOUND/;
+function form(falt,knappText,vantaText,skicka){var f=el("form"),b=knapp(knappText),m=el("p","msg err");m.setAttribute("role","alert");b.type="submit";f.noValidate=true;falt.forEach(function(x){f.append(x)});f.append(b,m);
+  var say=function(t){m.textContent=t||""},pa=function(on){b.disabled=on;b.textContent=on?vantaText:knappText};f.onsubmit=function(ev){ev.preventDefault();if(b.disabled)return;say("");skicka(say,pa)};return f}
+function hemskarm(){return telefon&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?p($t("Har du Groundly på hemskärmen? Öppna appen där och logga in."),"","hint"):null}
+function misslyckades(e){if(GAMMAL.test(e.message))return gammal();if(/USER_DISABLED/.test(e.message))return visa($t("Kontot är avstängt."),[knapp($t("Öppna Groundly"),"../")],"old");var b=knapp($t("Försök igen"));b.onclick=start;visa(FEL(e),[b],"old")}
+// nytt lösenord
+function valj(mail){var u=el("input","vh");u.type="email";u.autocomplete="username";u.value=mail||"";u.readOnly=true;u.tabIndex=-1;u.setAttribute("aria-hidden","true");
+  var l=el("label","",$t("Nytt lösenord")),w=el("div","fld pw"),i=el("input"),o=el("button","eye",$t("Visa")),h=el("p","hint",$t("Minst 6 tecken."));l.htmlFor=i.id="pw";i.type="password";i.autocomplete="new-password";i.minLength=6;i.required=true;h.id="pwh";i.setAttribute("aria-describedby","pwh");
+  o.type="button";o.onclick=function(){var v=i.type==="password";i.type=v?"text":"password";o.textContent=v?$t("Dölj"):$t("Visa");i.focus()};w.append(i,o);
+  visa($t("Välj nytt lösenord"),[p($t("Det gäller kontot {0}."),mail),form([u,l,w,h],$t("Spara lösenordet"),$t("Sparar…"),function(say,pa){
+    if(i.value.length<6){say($t("Lösenordet måste ha minst 6 tecken."));i.focus();return}pa(true);
+    anropa("resetPassword",{oobCode:code,newPassword:i.value}).then(function(r){stada();bytt(r.email||mail)},function(e){if(GAMMAL.test(e.message))return gammal(mail);pa(false);say(FEL(e))})})])}
+function bytt(mail){try{sessionStorage.setItem("gl-mail",mail||"")}catch(e){}visa($t("Lösenordet är bytt"),[p($t("Nu loggar du in med det nya lösenordet.")),knapp($t("Logga in"),"../?loggain"),hemskarm()],"ok")}
+// länken är använd eller för gammal
+function gammal(mail){stada();var hem=knapp($t("Öppna Groundly"),"../");
+  if(mode!=="resetPassword")return visa($t("Länken gäller inte längre"),[p(mode==="verifyEmail"?$t("Har du redan öppnat den är adressen bekräftad och allt är klart."):$t("Den har redan använts eller är för gammal.")),hem],"old");
+  var l=el("label","",$t("E-post")),i=el("input");l.htmlFor=i.id="mail";i.type="email";i.autocomplete="email";i.required=true;i.value=mail||"";
+  visa($t("Länken gäller inte längre"),[p($t("Den har redan använts eller är för gammal. Skriv din e-postadress så skickar vi en ny.")),form([l,i],$t("Skicka ny länk"),$t("Skickar…"),function(say,pa){var m=i.value.trim();if(!m){say($t("Skriv din e-postadress först."));i.focus();return}pa(true);nyLank(m).catch(function(e){pa(false);say(FEL(e))})})],"old")}
+function nyLank(mail){var klart=function(){visa($t("Kolla din inkorg"),[p($t("Om adressen finns får du ett mejl med en länk för att välja nytt lösenord.")),p($t("Kolla skräpposten också om det dröjer."))],"ok")};
+  return anropa("sendOobCode",{requestType:"PASSWORD_RESET",email:mail,clientType:"CLIENT_TYPE_WEB"},true).then(klart,function(e){if(/EMAIL_NOT_FOUND/.test(e.message))return klart();throw e})}
+function start(){
+  if(!code||!/^(resetPassword|verifyEmail|recoverEmail|verifyAndChangeEmail)$/.test(mode))return visa($t("Länken är inte hel"),[p($t("Öppna den från mejlet igen, eller kopiera hela adressen.")),knapp($t("Öppna Groundly"),"../")],"old");
+  laddar();
+  if(mode==="resetPassword")return anropa("resetPassword",{oobCode:code}).then(function(r){valj(r.email)}).catch(misslyckades);
+  if(mode==="verifyEmail")return anropa("update",{oobCode:code}).then(function(){stada();visa($t("Adressen är bekräftad"),[p($t("Tack, nu är kontot klart. Du kan stänga sidan och gå tillbaka till appen.")),knapp($t("Öppna Groundly"),"../")],"ok")}).catch(misslyckades);
+  return anropa("resetPassword",{oobCode:code}).then(function(r){return anropa("update",{oobCode:code}).then(function(u){stada();var byte=mode==="verifyAndChangeEmail",m=u.email||(byte?r.newEmail:r.email)||"";
+    if(byte){try{sessionStorage.setItem("gl-mail",m)}catch(e){}return visa($t("Ny e-postadress"),[p($t("Kontot använder nu {0}. Logga in med den från och med nu."),m),knapp($t("Logga in"),"../?loggain")],"ok")}
+    var fel=el("p","msg err"),b=knapp($t("Skicka länk för nytt lösenord"));fel.setAttribute("role","alert");b.onclick=function(){b.disabled=true;fel.textContent="";nyLank(m).catch(function(e){b.disabled=false;fel.textContent=FEL(e)})};
+    visa($t("Din gamla adress är tillbaka"),[p($t("Kontot använder {0} igen. Var det inte du som bytte adress? Välj ett nytt lösenord också."),m),b,fel],"ok")})}).catch(misslyckades)}
+(function(){var f=document.getElementById("fot"),d=$t("Frågor? Mejla {0}").split("{0}"),a=el("a","",MAIL);a.href="mailto:"+MAIL;f.append(d[0],a,d[1]||"")})();
+start()})();
+</script></body></html>

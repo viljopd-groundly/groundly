@@ -13,16 +13,17 @@ const STR = /"((?:[^"\\\n]|\\.)*)"/y;
 const grab = (src, i) => { STR.lastIndex = i; const m = STR.exec(src); return m ? { v: JSON.parse('"' + m[1] + '"'), end: STR.lastIndex } : null; };
 // appens skript plus runtime.js (inloggning och konto)
 const runtime = fs.readFileSync(path.join(ROOT, "site", "js", "runtime.js"), "utf8");
+const konto = fs.readFileSync(path.join(ROOT, "src", "account.html"), "utf8"); // sidan för nytt lösenord m.m.
 // appens kod ligger sedan dec 2026 i en egen fil (js/app.<hash>.js), inte längre i index.html
 const appjs = fs.readdirSync(path.join(ROOT, "site", "js")).filter(f => /^app\.[0-9a-f]+\.js$/.test(f)).map(f => fs.readFileSync(path.join(ROOT, "site", "js", f), "utf8")).join("\n");
-for (const src of [html, appjs, runtime]) for (const re of [/\$t\(\s*/g, /\$tn\([^,]+,\s*/g]) {
+for (const src of [html, appjs, runtime, konto]) for (const re of [/\$t\(\s*/g, /\$tn\([^,]+,\s*/g]) {
   let m; while ((m = re.exec(src))) {
     let p = m.index + m[0].length; const a = grab(src, p); if (!a) continue; keys.add(a.v);
     if (m[0].startsWith("$tn")) { const rest = src.slice(a.end).match(/^\s*,\s*/); if (rest) { const b = grab(src, a.end + rest[0].length); if (b) keys.add(b.v); } }
   }
 }
 // $t(villkor?"…":"…",[…]): båda texterna
-for (const src of [html, appjs, runtime]) { const re = /\$t\([^"()`]*(?:\([^"()`]*\)[^"()`]*)?\?\s*(?=")/g; let m; while ((m = re.exec(src))) { const a = grab(src, m.index + m[0].length); if (!a) continue; const c = src.slice(a.end).match(/^\s*:\s*/); const b = c && grab(src, a.end + c[0].length); if (b) { keys.add(a.v); keys.add(b.v); } } }
+for (const src of [html, appjs, runtime, konto]) { const re = /\$t\([^"()`]*(?:\([^"()`]*\)[^"()`]*)?\?\s*(?=")/g; let m; while ((m = re.exec(src))) { const a = grab(src, m.index + m[0].length); if (!a) continue; const c = src.slice(a.end).match(/^\s*:\s*/); const b = c && grab(src, a.end + c[0].length); if (b) { keys.add(a.v); keys.add(b.v); } } }
 // fast HTML (utan skript och stil)
 const body = html.replace(/<head[\s\S]*?<\/head>/, "").replace(/<title[\s\S]*?<\/title>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<div class="tagline"[^>]*>[\s\S]*?<\/div>/, "");
 const ent = s => s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');

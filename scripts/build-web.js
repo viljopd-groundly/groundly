@@ -289,6 +289,8 @@ new Function(APPJS); // appens stora skript
 try { require("child_process").execFileSync(process.execPath, [path.join(__dirname, "build-pages.js")], { stdio: "inherit" }); } catch (e) { console.warn("klubb- och arenasidorna kunde inte byggas"); if (process.env.CI) throw e; }
 // API-lag-id -> vårt lag-id, för liveresultaten (site/data/apiteams.json)
 try { const L = JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "logo_ids.json"), "utf8")); const inv = {}; for (const [our, api] of Object.entries(L)) inv[api] = our; try { Object.assign(inv, JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "nat_ids.json"), "utf8"))); } catch (e) {} fs.mkdirSync(path.join(SITE, "data"), { recursive: true }); fs.writeFileSync(path.join(SITE, "data", "apiteams.json"), JSON.stringify(inv)); } catch (e) { console.warn("apiteams.json kunde inte byggas"); }
+// sidan som länkarna i inloggningsmejlen leder till (site/account/): utan den kan ingen välja nytt lösenord, så ett fel stoppar bygget
+require("child_process").execFileSync(process.execPath, [path.join(__dirname, "build-account.js")], { stdio: "inherit" });
 // kalenderflöden per lag (site/cal/*.ics)
 try { require("child_process").execFileSync(process.execPath, [path.join(__dirname, "build-cal.js")], { stdio: "inherit" }); } catch (e) { console.warn("kalenderflödena kunde inte byggas"); }
 console.log(`site/index.html ${html.length} byte, AI ${aiOn ? "på" : "av"}, skript ok`);

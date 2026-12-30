@@ -355,6 +355,32 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check("polska: inga sidfel", !B.errs.length, B.errs.slice(0, 2).join(" | "));
       await B.ctx.close();
     }
+    // 6. Sidan som länkarna i inloggningsmejlen leder till (site/account/), med låtsassvar från Firebase
+    {
+      const svar = (r, s, j) => r.fulfill({ status: s, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(j) });
+      const utgangen = r => svar(r, 400, { error: { code: 400, message: "EXPIRED_OOB_CODE" } }), nyckel = (require("fs").readFileSync(require("path").join(__dirname, "..", "site", "js", "firebase-config.js"), "utf8").match(/apiKey:\s*"([^"]+)"/) || [])[1];
+      const konto = async (q, api, opt = {}) => {
+        const ctx = await b.newContext({ ...devices["iPhone 13"], locale: "sv-SE", ...opt }), anrop = [], errs = [];
+        await ctx.route(/^https?:\/\/(?!localhost)/, r => { const u = r.request().url(); if (!u.startsWith("https://identitytoolkit.googleapis.com/v1/accounts:")) { anrop.push("främmande " + u.slice(0, 60)); return r.abort(); } const d = JSON.parse(r.request().postData() || "{}"); anrop.push([u.split("accounts:")[1].split("?")[0], u.split("key=")[1] === nyckel, d, r.request().headers()["x-firebase-locale"] || ""]); return api(r, d); });
+        await ctx.addInitScript(() => { window.GROUNDLY_FIREBASE_BASE = "/fb"; localStorage.setItem("gl-ob", "done"); });
+        const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (/Content Security|Refused/i.test(m.text())) errs.push(m.text().slice(0, 120)); });
+        await p.goto(URL + "account/" + q); await p.waitForSelector("#box h1"); return { p, ctx, anrop, errs };
+      };
+      const h1 = p => p.evaluate(() => document.querySelector("#box h1").textContent);
+      const k = await konto("?mode=resetPassword&oobCode=KOD1&apiKey=FEL&lang=sv&continueUrl=https%3A%2F%2Fond.example%2F", (r, d) => svar(r, 200, { email: d.newPassword ? "anna@exempel.se" : "<img src=x>anna@exempel.se", requestType: "PASSWORD_RESET" })), p = k.p;
+      const f1 = [await h1(p), await p.evaluate(() => [document.querySelector("#box p b").textContent, document.querySelectorAll("#box img").length].join())];
+      await p.fill("#pw", "abc"); await p.click("#box .btn"); const kort = await p.textContent("#box .msg"), antal = k.anrop.length;
+      await p.fill("#pw", "hemligt1"); await p.click("#box .btn"); await p.waitForFunction(() => /bytt/.test(document.querySelector("#box h1").textContent));
+      const efter = await p.evaluate(() => [location.search, document.querySelector("#box .btn").getAttribute("href"), document.body.innerHTML.includes("ond.example")]);
+      check("nytt lösenord: kontot visas, för kort lösenord stoppas, det nya sparas och koden försvinner ur adressen", f1[0] === "Välj nytt lösenord" && f1[1] === "<img src=x>anna@exempel.se,0" && kort === "Lösenordet måste ha minst 6 tecken." && antal === 1 && JSON.stringify(k.anrop) === JSON.stringify([["resetPassword", true, { oobCode: "KOD1" }, ""], ["resetPassword", true, { oobCode: "KOD1", newPassword: "hemligt1" }, ""]]) && efter.join() === ",../?loggain,false" && !k.errs.length, JSON.stringify([f1, kort, antal, k.anrop, efter, k.errs]));
+      await p.click("#box .btn"); await p.waitForSelector("#gPw", { timeout: 20000 }); await p.waitForTimeout(200); const inl = await p.evaluate(() => [document.getElementById("gMail").value, document.activeElement.id, location.search].join());
+      await p.fill("#gPw", "hemligt1"); await p.click("[data-gform] .btn.primary"); await p.waitForFunction(() => typeof myId !== "undefined" && !!myId, null, { timeout: 20000 });
+      check("nytt lösenord: Logga in öppnar inloggningen med adressen ifylld, och det går att logga in", inl === "anna@exempel.se,gPw,", inl); await k.ctx.close();
+      const g = await konto("?mode=resetPassword&oobCode=KOD2&lang=de", (r, d) => d.requestType ? svar(r, 200, { email: d.email }) : utgangen(r)); const g1 = await h1(g.p); await g.p.fill("#mail", "anna@exempel.se"); await g.p.click("#box .btn"); await g.p.waitForFunction(x => document.querySelector("#box h1").textContent !== x, g1);
+      check("nytt lösenord: gammal länk ger en ny, på mejlets språk", g1 === "Der Link gilt nicht mehr" && await h1(g.p) === "Schau in dein Postfach" && JSON.stringify(g.anrop[1]) === JSON.stringify(["sendOobCode", true, { requestType: "PASSWORD_RESET", email: "anna@exempel.se", clientType: "CLIENT_TYPE_WEB" }, "de"]) && g.anrop.length === 2 && !g.errs.length, JSON.stringify([g1, g.anrop, g.errs])); await g.ctx.close();
+      const rad = []; for (const [q, api, opt] of [["?mode=verifyEmail&oobCode=K&lang=sv", r => svar(r, 200, { email: "a@b.se" })], ["?mode=verifyEmail&oobCode=K&lang=no", utgangen], ["?mode=recoverEmail&oobCode=K&lang=en", r => svar(r, 200, { email: "a@b.se" })], ["?mode=resetPassword&oobCode=K&lang=xx", r => r.abort(), { locale: "fr-FR" }], ["", utgangen]]) { const x = await konto(q, api, opt); rad.push(await h1(x.p), x.anrop.map(a => a[0]).join("+")); if (x.errs.length) rad.push(x.errs[0]); await x.ctx.close(); }
+      check("mejlens länkar: bekräfta adressen, gammal länk, få tillbaka adressen, utan nät och trasig länk", rad.join("|") === "Adressen är bekräftad|update|Lenken gjelder ikke lenger|update|Your old address is back|resetPassword+update|Pas de connexion. Vérifie le réseau.|resetPassword|Länken är inte hel|", rad.join("|"));
+    }
   } catch (e) { check("testet kraschade", false, e.message.split("\n")[0]); }
   await b.close(); srv.close();
   const bad = results.filter(r => !r.ok);

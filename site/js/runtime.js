@@ -514,7 +514,9 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
         } else await A.signInWithEmailAndPassword(auth, mail, pw);
       } catch (e) { say(MSG[e.code] || $t("Det gick inte. Försök igen."), true); }
     };
-    setTimeout(() => { const f = dlg.querySelector(up ? "#gName" : "#gMail"); if (f) f.focus(); }, 30);
+    // har man just bytt lösenord (site/account/) är adressen redan ifylld
+    const mailIn = dlg.querySelector("#gMail"); try { const m = sessionStorage.getItem("gl-mail"); if (m && !up) mailIn.value = m; } catch (e) {}
+    setTimeout(() => { const f = dlg.querySelector(up ? "#gName" : mailIn.value ? "#gPw" : "#gMail"); if (f) f.focus(); }, 30);
   }
 
   async function openAccount() {
@@ -596,6 +598,8 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
     if (t.hasAttribute("data-gacct")) { if (window.groundlyGoAccount && !t.hasAttribute("data-gacctdlg")) window.groundlyGoAccount(); else openAccount(); } else openLogin(t.dataset.glogin === "up" ? "up" : "in");
   }, true);
   window.groundlyLogin = openLogin;
+  // ?loggain: knappen "Logga in" på sidan för nytt lösenord. Adressen rensas direkt, och den som redan är inloggad märker inget.
+  try { const u = new URL(location.href); if (u.searchParams.has("loggain")) { u.searchParams.delete("loggain"); history.replaceState(null, "", u.toString()); if (!getUser()) openLogin("in"); } } catch (e) {}
 
   // ---------- påminnelser i telefonen (webbpush via Firebase Cloud Messaging) ----------
   // Slås på med vapidKey i firebase-config.js. Token och val sparas privat i users/{uid}/data/push;
