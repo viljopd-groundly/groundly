@@ -117,8 +117,6 @@ for (let [a, b] of swaps) {
   html = html.split(a).join(b);
 }
 
-// telefonens språk väljs automatiskt först när översättningarna är klara; tills dess bara via Inställningar eller ?lang=
-const AUTO_LANG = false;
 const I18NV = require("crypto").createHash("md5").update(fs.readdirSync(path.join(SRC, "i18n")).sort().map(f => fs.readFileSync(path.join(SRC, "i18n", f), "utf8")).join("|")).digest("hex").slice(0, 8);
 // ---- dokumenthuvud + runtime (claude.ai lade till skelettet automatiskt) ----
 const SITE_URL = String(process.env.SITE_URL || (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")).url; } catch (e) { return ""; } })() || "https://groundly.football/").replace(/\/?$/, "/");
@@ -228,10 +226,13 @@ try{var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute
 </script>
 <style>html.dl .wrap{visibility:hidden}#splash{position:fixed;inset:0;z-index:99999;background:var(--gbg,#0b1224);transition:opacity .3s}#splash .sp{position:absolute;left:0;right:0;top:var(--sptop,calc(50% - 88px));text-align:center}@media (orientation:landscape){#splash .sp{top:calc(50% - 88px)}}#splash .lg,#splash.varu img{display:block;margin:0 auto;width:120px;height:120px;border-radius:27px}#splash img,#splash.varu .lg{display:none}#splash b svg{display:block;margin:0 auto}#splash b i,html.sbg #splash b svg{display:none}html.sbg #splash b i{display:inline;font-style:normal}#splash b{display:block;margin-top:16px;line-height:30px;height:30px;color:var(--gfg,#fff);font:800 30px/30px -apple-system,system-ui,Helvetica,sans-serif;white-space:nowrap}#splash.ios{transition:opacity .45s ease}#splash.out{opacity:0;pointer-events:none}</style>
 <script>
-// språk: ?lang=xx, sparat val (fk-lang) eller telefonens språk; okänt språk ger engelska. Översättningen laddas före appen.
+// språk: ?lang=xx, sparat val (fk-lang) eller, vid första besöket, telefonens språk (okänt språk ger engelska). Den som använt appen på svenska
+// före bytet (dec 2026) behåller svenska, liksom den som kommer från en av våra svenska sidor (de engelska skickar med lang=en). Sökmotorer får
+// svenska eftersom startsidans texter är på svenska. Översättningen laddas före appen.
 (function(){var ok={sv:1,en:1,nb:1,da:1,de:1,es:1,fr:1,it:1,nl:1,pl:1,pt:1,fi:1,is:1},L=null; // språk som är färdigöversatta
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="no"||q==="nn")q="nb";if(q&&ok[q]){localStorage.setItem("fk-lang",q);}var st=localStorage.getItem("fk-lang");if(st&&ok[st])L=st;}catch(e){}
-if(!L&&${AUTO_LANG}){var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"sv"];for(var i=0;i<ls.length&&!L;i++){var c=String(ls[i]||"").toLowerCase().split("-")[0];if(c==="no"||c==="nn")c="nb";if(ok[c])L=c;}if(!L)L="en";}if(!L)L="sv";
+try{if(!L&&(localStorage.getItem("gl-bg")!==null||/bot|crawl|spider|lighthouse|preview/i.test(navigator.userAgent)||document.referrer.indexOf(location.origin+"/")===0&&!/\\/en\\//.test(document.referrer)))L="sv"}catch(e){}
+if(!L){var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"sv"];for(var i=0;i<ls.length&&!L;i++){var c=String(ls[i]||"").toLowerCase().split("-")[0];if(c==="no"||c==="nn")c="nb";if(ok[c])L=c;}if(!L)L="en";}try{if(!localStorage.getItem("fk-lang"))localStorage.setItem("fk-lang",L)}catch(e){}
 window.LANG=L;document.documentElement.lang=L;if(L!=="sv")document.write('<script src="i18n/'+L+'.js?v=${I18NV}"><\\/script>');})();
 </script>
 <script>
