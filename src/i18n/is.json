@@ -2148,7 +2148,6 @@
  "Loggar in…": "Skrái inn…",
  "Lösenord": "Lykilorð",
  "Lösenordet måste ha minst 6 tecken.": "Lykilorðið verður að vera minnst 6 stafir.",
- "Med ett konto kan du logga matcher, skriva i forumet, betygsätta arenor och tipsa om pubar.": "Með aðgangi geturðu skráð leiki, skrifað á spjallið, gefið völlum einkunn og bent á kráir.",
  "Namnet är sparat. Det syns efter omladdning.": "Nafnið er vistað. Það birtist eftir endurhleðslu.",
  "Om adressen finns får du ett mejl med en länk för att välja nytt lösenord.": "Ef netfangið er til færðu tölvupóst með tengli til að velja nýtt lykilorð.",
  "Premiär på Principality Stadium i Cardiff och final på Wembley. Nio arenor, alla nära varandra med tåg och färja.": "Opnunarleikur á Principality Stadium í Cardiff og úrslitaleikur á Wembley. Níu vellir, allir nálægt hver öðrum með lest og ferju.",
@@ -2820,7 +2819,6 @@
  "Visa landets klubbar och serier": "Sýna félög og deildir landsins",
  "Visa landets arenor": "Sýna velli landsins",
  "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Leikir frá mörgum tímabilum og deildum, auk alls yfirstandandi tímabils í öllum deildum sem appið fylgist með. Vantar leikinn þinn? Bættu honum við með „+ Bæta við leik“.",
- "Ny här? Skapa konto": "Ný(r) hér? Stofna aðgang",
  "Hitta matcher och planera resan": "Finndu leiki og skipuleggðu ferðina",
  "Spara matcherna du sett och samla arenor": "Vistaðu leikina sem þú hefur séð og safnaðu völlum",
  "Fråga, tipsa och läs andras matchberättelser": "Spurðu, gefðu ráð og lestu ferðasögur annarra",
@@ -3949,5 +3947,7 @@
  "Hur många har du varit på? Logga matcherna du ser, så växer din karta och din statistik.": "Hve marga hefur þú heimsótt? Skráðu leikina sem þú sérð, þá vaxa kortið og tölfræðin þín.",
  "Börja samla arenor": "Byrjaðu að safna völlum",
  "Få en egen karta över arenorna du besökt, och spara dina lag och resor.": "Fáðu þitt eigið kort af völlunum sem þú hefur heimsótt og vistaðu liðin þín og ferðirnar.",
- "Din första match": "Fyrsti leikurinn þinn"
+ "Din första match": "Fyrsti leikurinn þinn",
+ "Samla dina matcher och arenor, planera resor och följ dina lag.": "Safnaðu leikjum og völlum, skipuleggðu ferðir og fylgstu með liðunum þínum.",
+ "Ny här? Skapa konto gratis": "Ný(r) hér? Stofna ókeypis aðgang"
 }

@@ -422,7 +422,7 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
   .gdlg{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}
   .gdlg[hidden]{display:none}
   .gdlg-card{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface,#fff);color:var(--fg,#111);border-radius:16px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);font:15px/1.45 var(--f-body,system-ui)}
-  .gdlg-card h2{margin:0 0 4px;font-size:20px}
+  .gdlg-card h2{margin:0 0 6px;font:800 28px/1.1 var(--f-display,system-ui);text-transform:uppercase}
   .gdlg-card p{margin:0 0 14px;color:var(--muted,#555)}
   .gdlg-card label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
   .gdlg-card input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:inherit}
@@ -456,7 +456,7 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
   function openLogin(view = "in") {
     const up = view === "up";
     dlg.innerHTML = `<div class="gdlg-card"><button class="btn small x" data-gx>${$t("Stäng")}</button>
-      <h2>${up ? $t("Skapa konto") : $t("Logga in")}</h2><p>${up ? $t("Samla dina arenor på en karta, spara resor och följ dina lag i både mobilen och datorn. Det är gratis.") : $t("Med ett konto kan du logga matcher, skriva i forumet, betygsätta arenor och tipsa om pubar.")}</p>
+      <h2>${up ? $t("Skapa konto") : $t("Logga in")}</h2><p>${up ? $t("Samla dina arenor på en karta, spara resor och följ dina lag i både mobilen och datorn. Det är gratis.") : $t("Samla dina matcher och arenor, planera resor och följ dina lag.")}</p>
       <button class="btn primary" data-ggoogle style="width:100%">${$t("Fortsätt med Google")}</button>
       ${CONFIG.apple ? `<button class="btn" data-gapple style="width:100%;margin-top:8px;background:#000;border-color:#000;color:#fff"><svg width="15" height="18" viewBox="0 0 15 18" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path fill="currentColor" d="M12.4 9.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8C3 4.4 1.6 5.3.8 6.7c-1.7 2.9-.4 7.1 1.2 9.4.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.6-3.9zM10.2 2.8c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2-.5 2.7-1.3z"/></svg>${$t("Fortsätt med Apple")}</button>` : ""}
       <p class="terms">${$t("Genom att fortsätta godkänner du {0}. Kränkande innehåll tolereras inte.", [`<button class="link" type="button" data-privacy="1" data-terms="1">${$t("villkoren och reglerna för innehåll")}</button>`])}</p>
@@ -470,7 +470,7 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
       </form>
       <div class="msg" aria-live="polite"></div>
       <div class="row" style="justify-content:space-between">
-        <button class="link" data-gswap>${up ? $t("Har du konto? Logga in") : $t("Ny här? Skapa konto")}</button>
+        <button class="link" data-gswap>${up ? $t("Har du konto? Logga in") : $t("Ny här? Skapa konto gratis")}</button>
         ${up ? "" : `<button class="link" data-greset>${$t("Glömt lösenordet?")}</button>`}
       </div></div>`;
     dlg.hidden = false;

@@ -2183,7 +2183,6 @@
  "Loggar in…": "Logging in…",
  "Lösenord": "Password",
  "Lösenordet måste ha minst 6 tecken.": "The password must have at least 6 characters.",
- "Med ett konto kan du logga matcher, skriva i forumet, betygsätta arenor och tipsa om pubar.": "With an account you can log matches, write in the forum, rate grounds and recommend pubs.",
  "Namnet är sparat. Det syns efter omladdning.": "Your name is saved. It will show after a reload.",
  "Om adressen finns får du ett mejl med en länk för att välja nytt lösenord.": "If the address exists, you'll get an email with a link to choose a new password.",
  "Premiär på Principality Stadium i Cardiff och final på Wembley. Nio arenor, alla nära varandra med tåg och färja.": "Opening match at the Principality Stadium in Cardiff and the final at Wembley. Nine grounds, all close to each other by train and ferry.",
@@ -2853,7 +2852,6 @@
  "Visa landets klubbar och serier": "Show the country's clubs and leagues",
  "Visa landets arenor": "Show the country's grounds",
  "Matcher från många säsonger och ligor, och hela innevarande säsong i alla serier appen följer. Saknas din match lägger du till den med ”+ Lägg till match”.": "Matches from many seasons and leagues, plus the whole current season in every league the app follows. If your match is missing, add it with “+ Add match”.",
- "Ny här? Skapa konto": "New here? Create an account",
  "Hitta matcher och planera resan": "Find matches and plan the trip",
  "Fråga, tipsa och läs andras matchberättelser": "Ask, share tips and read other fans' match stories",
  "Menyrad": "Menu bar",
@@ -3793,5 +3791,7 @@
  "Hur många har du varit på? Logga matcherna du ser, så växer din karta och din statistik.": "How many have you been to? Log the matches you see and watch your map and stats grow.",
  "Börja samla arenor": "Start collecting grounds",
  "Få en egen karta över arenorna du besökt, och spara dina lag och resor.": "Get your own map of the grounds you've visited, and save your teams and trips.",
- "Din första match": "Your first match"
+ "Din första match": "Your first match",
+ "Samla dina matcher och arenor, planera resor och följ dina lag.": "Collect your matches and grounds, plan trips and follow your teams.",
+ "Ny här? Skapa konto gratis": "New here? Create a free account"
 }
