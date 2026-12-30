@@ -6829,7 +6829,7 @@ function renderHome0(){const el=document.getElementById("homeBody");if(!el)retur
   // testversionen: inloggade får ingen välkomsttext; överst nästa resa, dina lag och helgens tips
   const hasTrip=myTrips().some(t=>!tripIsDone(t));const ord=nyIn?(hasTrip?["nexttrip","myteams","weekend"]:["myteams","weekend","nexttrip"]).concat(["wishgo"],homeOrder().filter(k=>!["nexttrip","weekend","intro","wishgo"].includes(k))):(myState==="none"&&favList().length?["myteams"]:[]).concat(homeOrder());
   const gast=!nyIn&&myState!=="loading";
-  const html=gast?ob+myTeamsHtml()+gNaraHtml()+(ob?"":installHtml())+gVeckanHtml()+gVartHtml()+gSamlaHtml()+(ob?installHtml():"")
+  const html=gast?ob+myTeamsHtml()+gNaraHtml()+(ob?"":installHtml())+gVeckanHtml()+gVartHtml()+(ob&&wSteps().find(x=>!x.ok).k==="konto"?"":gSamlaHtml())+(ob?installHtml():"")
     :installHtml()+modAlertHtml()+moveHtml()+ob+yearShareHtml()+tlAskHtml()+remindHtml()+activityHtml()+ord.filter(k=>k==="myteams"||!(fresh&&k==="intro")&&homeOn(k,!!ob)).map(k=>{try{return HOME_FN[k]();}catch(e){return"";}}).join("")+homeCustBar();
   // ritas bara om när innehållet faktiskt ändrats (under laddningen anropas detta många gånger med samma innehåll; varje omritning fick sidan att hacka)
   const wide=innerWidth>=1024;if(el._html===html&&el._wide===wide&&el.childElementCount)return;el._html=html;el._wide=wide;
@@ -7853,21 +7853,22 @@ document.addEventListener("submit",e=>{if(e.target.classList&&e.target.classList
 let OBSKIP=false;try{OBSKIP=store.get("fk-obskip")==="1";}catch(e){}
 // ---------- välkommen: en fråga i taget ----------
 // Första besöket ska ge en enda sak att göra, inte flera rutor med steg: vilket lag följer du, och var bor du? Svaren sparas i telefonen
-// (lagen flyttas till kontot vid inloggning) och startsidan visar genast lagets nästa match och matcher nära dig. Nya medlemmar får en
-// tredje fråga: logga en match. "Hoppa över" gäller bara frågan man står på.
+// (lagen flyttas till kontot vid inloggning) och startsidan visar genast lagets nästa match och matcher nära dig. Sedan kommer kontot
+// som steg 3, när besökaren just fått något som är värt att spara. Nya medlemmar får i stället en tredje fråga: logga en match. "Hoppa över" gäller bara frågan man står på.
 // svensk telefon inställd på ett annat språk: svensk tidszon, regionen Sverige (en-SE, även utomlands) eller svenska som andraspråk
 const TZ_SE=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==="Europe/Stockholm"||[navigator.language,...(navigator.languages||[])].some(l=>/^sv\b|-SE$/i.test(l||""));}catch(e){return false;}})();
 let WSKIP=[];try{WSKIP=(store.get("fk-wskip")||"").split(",").filter(Boolean);}catch(e){}
 let obActive=false;// har man valt lag nu stannar frågan kvar tills man trycker Nästa, så att man hinner lägga till fler
-function wSteps(){const L=[["lag",favList().length>0&&!obActive],["ort",!!homeTown]];if(myState==="ready")L.push(["match",(MY.attended||[]).length>0]);return L.map(([k,ok])=>({k,ok:ok||WSKIP.includes(k)}));}
+function wSteps(){const L=[["lag",favList().length>0&&!obActive],["ort",!!homeTown]];L.push(myState==="ready"?["match",(MY.attended||[]).length>0]:["konto",false]);return L.map(([k,ok])=>({k,ok:ok||WSKIP.includes(k)}));}
 function onboardHtml(){if(myState==="none"?OBSKIP:myState!=="ready"||MY.onboarded)return"";const L=wSteps(),i=L.findIndex(x=>!x.ok);if(i<0)return"";const k=L[i].k,f=favList(),full=f.length>=MAXFAV;
   const chips=f.length?`<div class="obchips">${f.map(id=>`<span class="obchip">${crest(id,C[id].n,20)}<span>${esc(C[id].n)}</span><button type="button" data-obunfav="${esc(id)}" aria-label="${esc($t("Ta bort {0}",[C[id].n]))}">${NO}</button></span>`).join("")}</div>`:"";
   const fld=(form,inp,box,lab,ph,cls)=>`<form class="wform" id="${form}"><span class="rsugw"><input id="${inp}" class="${cls}" maxlength="80" aria-label="${lab}" placeholder="${ph}" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" role="combobox" aria-autocomplete="list" aria-controls="${box}" aria-expanded="false"><div id="${box}" class="rsug" role="listbox" hidden></div></span></form>`;
   const Q={lag:()=>[$t("Vilket lag följer du?"),f.length?"":$t("Då ser du lagets nästa match direkt här."),chips+(full?"":fld("obFav","obFavIn","obFavSug",$t("Sök ditt lag"),f.length?$t("Lägg till ett lag till"):$t("Sök ditt lag"),"wsok"))+(f.length?`<button type="button" class="btn primary wbtn" data-wnext="1">${$t("Nästa")}</button>`:"")],
     ort:()=>[$t("Var bor du?"),$t("Då visar vi matcher nära dig."),("geolocation"in navigator?`<button class="btn primary wbtn" type="button" data-useloc="1">${ic("mpin")} ${$t("Använd min plats")}</button>`:"")+fld("obHome","obHomeIn","obHomeSug",$t("Ort"),$t("Eller skriv din ort"),"wort")],
+    konto:()=>[$t("Börja samla arenor"),$t("Få en egen karta över arenorna du besökt, och spara dina lag och resor."),`<div class="wbtns"><button type="button" class="btn primary wbtn" data-glogin="up">${$t("Skapa konto gratis")}</button><button type="button" class="btn wbtn" data-glogin="in">${$t("Logga in")}</button></div>`],
     match:()=>[$t("Vilken match såg du senast?"),$t("Logga den, så börjar dina arenor och din statistik samlas."),`<div class="wbtns"><button type="button" class="btn primary wbtn" data-oblog="arc">${$t("Hitta i arkivet")}</button><button type="button" class="btn wbtn" data-oblog="add">${$t("Lägg till match")}</button></div>`]}[k]();
-  return`<article class="tip howto valk"><div class="wtop"><span class="wsteg">${$t("Steg {0} av {1}",[i+1,L.length])}</span><button type="button" class="wskip" data-wskip="${k}">${$t("Hoppa över")}</button></div>
-    <h2 class="name">${Q[0]}</h2>${Q[1]?`<p class="howsub">${Q[1]}</p>`:""}${Q[2]}${myState==="none"?`<div class="wlog"><p>${$t("Samla alla dina arenor på en egen karta.")}</p><div><button type="button" class="wup" data-glogin="up">${$t("Skapa konto gratis")}</button><button type="button" data-glogin="in">${$t("Logga in")}</button>${isStandalone()&&LANG!=="sv"&&TZ_SE?`<button type="button" data-lang-pick="sv" lang="sv">Visa på svenska</button>`:""}</div></div>`:""}</article>`;}
+  return`<article class="tip howto valk"><div class="wtop"><span class="wsteg">${k==="match"?$t("Din första match"):$t("Steg {0} av {1}",[i+1,L.length])}</span><button type="button" class="wskip" data-wskip="${k}">${$t("Hoppa över")}</button></div>
+    <h2 class="name">${Q[0]}</h2>${Q[1]?`<p class="howsub">${Q[1]}</p>`:""}${Q[2]}${myState==="none"&&k!=="konto"?`<div class="wlog"><p>${$t("Samla alla dina arenor på en egen karta.")}</p><div><button type="button" class="wup" data-glogin="up">${$t("Skapa konto gratis")}</button><button type="button" data-glogin="in">${$t("Logga in")}</button>${isStandalone()&&LANG!=="sv"&&TZ_SE?`<button type="button" data-lang-pick="sv" lang="sv">Visa på svenska</button>`:""}</div></div>`:""}</article>`;}
 // lagförslag medan man skriver: märke, namn och serie, eget land först. Ett tryck väljer laget
 function favSuggest(v){const nq=norm(v||"");if(nq.length<2)return[];const have=new Set(favList()),hc=homeCountry();
   const sc=c=>{const n=norm(c.n);return n.startsWith(nq)?0:n.split(/[\s\-.]+/).some(w=>w.startsWith(nq))?1:(" "+norm(c.a||"")).includes(" "+nq)||(c.nick&&norm(c.nick).startsWith(nq))?2:9;};
@@ -7877,8 +7878,7 @@ function showObSug(inp){const lag=inp.id==="obFavIn",box=document.getElementById
   box.hidden=!box.innerHTML;inp.setAttribute("aria-expanded",String(!box.hidden));}
 function obPickFav(id){if(!C[id])return;if(favList().includes(id)){toast($t("{0} finns redan bland dina lag",[C[id].n]));return;}obActive=true;const a=document.getElementById("obFavIn");if(a){a.value="";a.blur();}
   if(myState!=="ready"){saveLocFav([...new Set([...LOCFAV,id])]);syncIntro();render();}else mutate(d=>{d.favs=[...new Set([...(d.favs||[]),id])].slice(0,MAXFAV);});}
-const obKlart=()=>{if(myState==="none"&&favList().length&&homeTown&&!onboardHtml())toast($t("Klart! Nu är startsidan din."),"star");};
-function obPickOrt(v){if(!v)return;const a=document.activeElement;if(a&&a.closest&&a.closest(".valk"))a.blur();homeTown=v;store.set("fk-home",v);pushHomeSync();render();obKlart();}
+function obPickOrt(v){if(!v)return;const a=document.activeElement;if(a&&a.closest&&a.closest(".valk"))a.blur();homeTown=v;store.set("fk-home",v);pushHomeSync();render();}
 document.addEventListener("input",e=>{if(e.target&&(e.target.id==="obFavIn"||e.target.id==="obHomeIn"))showObSug(e.target);});
 // medan man skriver ritas startsidan inte om (då försvann det man skrivit när matchdatan blev klar); den kommer ikapp när fältet lämnas
 const obTyping=()=>{const a=document.activeElement;return!!(a&&(a.id==="obFavIn"||a.id==="obHomeIn"));};
