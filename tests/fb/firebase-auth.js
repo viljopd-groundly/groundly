@@ -7,7 +7,7 @@ export const signInWithPopup=async()=>{setU({uid:"uidGOOGLE123",displayName:"Vil
 export const signInWithRedirect=signInWithPopup;
 export const createUserWithEmailAndPassword=async(a,m,p)=>{setU({uid:"uidMAIL456",displayName:"",email:m});return{user:mk(cur())}};
 export const signInWithEmailAndPassword=async(a,m,p)=>{if(p!=="hemligt1"){const e=new Error("x");e.code="auth/invalid-credential";throw e;}setU({uid:"uidMAIL456",email:m});};
-export const updateProfile=async()=>{};export const sendEmailVerification=async()=>{};export const sendPasswordResetEmail=async()=>{};
+export const updateProfile=async()=>{};const mejl=(t,s)=>{(window.__mejl=window.__mejl||[]).push([t,s&&s.url||""]);if(window.__mejlFel&&s){const e=new Error("x");e.code=window.__mejlFel;throw e;}};export const sendEmailVerification=async(u,s)=>mejl("bekräfta",s);export const sendPasswordResetEmail=async(a,m,s)=>mejl("lösenord "+m,s);
 export const signOut=async()=>{localStorage.removeItem(K);cbs.forEach(c=>c(null))};
 export const deleteUser=async u=>{localStorage.removeItem(K);window.__deleted=true;cbs.forEach(c=>c(null))};
 export const reauthenticateWithPopup=async()=>{};export const reauthenticateWithCredential=async()=>{};export class EmailAuthProvider{static credential(){return{}}}

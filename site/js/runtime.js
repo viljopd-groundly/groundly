@@ -453,6 +453,10 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
   };
   const say = (t, bad) => { const m = dlg.querySelector(".msg"); if (m) { m.textContent = t; m.className = "msg" + (bad ? " err" : ""); } };
 
+  // mejlen (nytt lösenord, bekräfta adressen): när man är klar på Firebases sida leder knappen Fortsätt tillbaka till Groundly.
+  // Skulle Firebase inte godta adressen skickas mejlet ändå, utan knappen.
+  const medRetur = async (skicka, q) => { try { return await skicka({ url: "https://groundly.football/" + q }); } catch (e) { if (/continue-uri/.test(e.code || "")) return skicka(); throw e; } };
+
   function openLogin(view = "in") {
     const up = view === "up";
     dlg.innerHTML = `<div class="gdlg-card"><button class="btn small x" data-gx>${$t("Stäng")}</button>
@@ -479,7 +483,7 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
     const r = dlg.querySelector("[data-greset]");
     if (r) r.onclick = async () => {
       const mail = dlg.querySelector("#gMail").value.trim(); if (!mail) { say($t("Skriv din e-postadress först."), true); return; }
-      try { await A.sendPasswordResetEmail(auth, mail); say($t("Om adressen finns får du ett mejl med en länk för att välja nytt lösenord.")); } catch (e) { say(MSG[e.code] || $t("Det gick inte att skicka mejlet."), true); }
+      try { await medRetur(s => A.sendPasswordResetEmail(auth, mail, s), "?loggain"); say($t("Om adressen finns får du ett mejl med en länk för att välja nytt lösenord.")); } catch (e) { say(MSG[e.code] || $t("Det gick inte att skicka mejlet."), true); }
     };
     dlg.querySelector("[data-ggoogle]").onclick = async () => {
       const p = new A.GoogleAuthProvider();
@@ -510,7 +514,7 @@ function installAccountUi({ A, F, fs, auth, getUser, ensureProfile, profileName,
           const c = await A.createUserWithEmailAndPassword(auth, mail, pw);
           try { await A.updateProfile(c.user, { displayName: name }); } catch (e) {}
           await ensureProfile(c.user, name);
-          try { await A.sendEmailVerification(c.user); } catch (e) {}
+          try { await medRetur(s => A.sendEmailVerification(c.user, s), ""); } catch (e) {}
         } else await A.signInWithEmailAndPassword(auth, mail, pw);
       } catch (e) { say(MSG[e.code] || $t("Det gick inte. Försök igen."), true); }
     };
