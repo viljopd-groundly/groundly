@@ -8054,8 +8054,8 @@ const LI_FIL=/*LISTAFIL*/"js/lista.js";let LI_HAMT=null;
 const liGrupp=()=>{const m=new Map();(MY.attended||[]).forEach(a=>{if(a.li)m.set(a.li,(m.get(a.li)||0)+1);});return[...m].sort((a,b)=>b[0].localeCompare(a[0]))[0]||null;};
 // en lista som inte är klar ligger kvar i webbläsaren i två veckor: gl-lista = raderna, gl-listam = {t:tid, n:antal kvar, k:läggs in direkt efter inloggning, u:kontot}
 const liKvar=()=>{try{const m=JSON.parse(store.get("gl-listam")||"null");return m&&m.n>0&&Date.now()-m.t<14*864e5&&(!m.u||m.u===myId)?m:null;}catch(e){return null;}};
-// rutan under Lägg till match: bara tills man har en egen logg, sedan finns knappen kvar längst ner
-const liKort=()=>{const m=liKvar();return myState==="ready"&&(m||(MY.attended||[]).length<60&&!liGrupp())?`<button class="li-rad" type="button" data-liopen="1">${ic("upload")}<span><b>${m?$t("Fortsätt med din lista"):$t("Har du en gammal lista?")}</b><small>${m?$tn(m.n,"{n} match är kvar att lägga in","{n} matcher är kvar att lägga in"):$t("Lägg in alla matcher på en gång")}</small></span><i aria-hidden="true">›</i></button>`:"";};
+// rutan under Lägg till match: alltid framme för den som är inloggad (gömd för stora loggar gick den inte att hitta)
+const liKort=()=>{const m=liKvar();return myState==="ready"?`<button class="li-rad" type="button" data-liopen="1">${ic("upload")}<span><b>${m?$t("Fortsätt med din lista"):$t("Har du en gammal lista?")}</b><small>${m?$tn(m.n,"{n} match är kvar att lägga in","{n} matcher är kvar att lägga in"):$t("Lägg in alla matcher på en gång")}</small></span><i aria-hidden="true">›</i></button>`:"";};
 async function listaOppna(){if(myState==="loading"){setMode("mine");return;}
   try{await(LI_HAMT||(LI_HAMT=new Promise((ok,nej)=>{const s=document.createElement("script");s.src=LI_FIL;s.onload=ok;s.onerror=()=>{LI_HAMT=null;s.remove();nej(new Error("lista"));};document.head.appendChild(s);})));}catch(e){toast($t("Det gick inte att ladda. Kontrollera nätet och försök igen."));return;}
   liOppna();}
