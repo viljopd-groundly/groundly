@@ -355,6 +355,15 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       check("polska: inga sidfel", !B.errs.length, B.errs.slice(0, 2).join(" | "));
       await B.ctx.close();
     }
+    // Sajtkartan: alla sidor finns, ingen ber Google att låta bli, och datumen byts bara när texten är ändrad
+    {
+      const fs = require("fs"), path = require("path"), S = path.join(__dirname, "..", "site"), rader = [...fs.readFileSync(path.join(S, "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/groundly\.football\/([^<]*)<\/loc>(?:<lastmod>([^<]*)<\/lastmod>)?/g)], imorgon = new Date(Date.now() + 864e5).toISOString().slice(0, 10), fel = [];
+      for (const [, u, d] of rader) { const f = path.join(S, decodeURIComponent(u), "index.html"); if (d && (!/^20\d\d-\d\d-\d\d$/.test(d) || d >= imorgon)) fel.push(u + " " + d); if (!fs.existsSync(f)) { fel.push(u + " saknas"); continue; } const h = Buffer.alloc(3000), fd = fs.openSync(f); fs.readSync(fd, h, 0, 3000, 0); fs.closeSync(fd); if (/content="noindex"|http-equiv="refresh"/.test(h.toString("utf8"))) fel.push(u + " ska inte synas"); }
+      const { datera, spara } = require("../scripts/sajtkarta.js"), tmp = path.join(require("os").tmpdir(), `sidor-${process.pid}.gz`), sida = (t, stil = "") => `<title>A</title><header>${stil}</header><main class="${stil}"><p>${t}</p></main>`;
+      const d1 = datera([["a/", sida("ett")], ["b/", sida("två")]], "ny", "2026-01-01"); spara(tmp, d1.minne); const d2 = datera([["a/", sida("ett", "nytt utseende")], ["b/", sida("tre")], ["c/", sida("ny")]], tmp, "2026-01-05"), d3 = datera([["a/", sida("ett")]], "okand", "2026-01-05"); fs.unlinkSync(tmp);
+      check("sajtkartan: alla sidor finns och får synas i Google", rader.length > 15000 && !fel.length, rader.length + " sidor " + fel.slice(0, 3).join(", "));
+      check("sajtkartan: datumet byts bara när sidans text är ändrad", JSON.stringify([d1.datum, d2.datum, d2.andrade, d3.datum]) === JSON.stringify([{ "a/": "2026-01-01", "b/": "2026-01-01" }, { "a/": "2026-01-01", "b/": "2026-01-05", "c/": "2026-01-05" }, 2, { "a/": "" }]), JSON.stringify([d1.datum, d2.datum, d3.datum]));
+    }
     // 6. Sidan som länkarna i inloggningsmejlen leder till (site/account/), med låtsassvar från Firebase
     {
       const svar = (r, s, j) => r.fulfill({ status: s, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(j) });

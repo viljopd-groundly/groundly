@@ -105,6 +105,14 @@ jobs:
           # någon kan ha pushat under körningen (t.ex. en kodändring) – lägg datan ovanpå
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
 
+      # Sidornas förra avtryck, så att sajtkartan bara säger "ändrad" om de sidor som verkligen är det (scripts/sajtkarta.js).
+      # 404 = första gången. Går den inte att hämta byggs sajtkartan utan datum, hellre det än fel datum.
+      - name: Hämta sidornas förra avtryck
+        run: |
+          kod=$(curl -sS -L --retry 5 --retry-all-errors --retry-delay 5 --max-time 60 -o "$RUNNER_TEMP/sidor.json.gz" -w '%{http_code}' "https://groundly.football/p/sidor.json.gz?$GITHUB_RUN_ID" || true)
+          case "$kod" in 200) v="$RUNNER_TEMP/sidor.json.gz";; 404) v=ny;; *) v=okand;; esac
+          echo "svar $kod: $v"; echo "SIDOR_FORRA=$v" >> "$GITHUB_ENV"
+
       - name: Bygg sidan
         run: node scripts/build-web.js
 
