@@ -35,6 +35,8 @@ self.addEventListener("fetch", e => {
   const rest = url.pathname.startsWith(scope) ? url.pathname.slice(scope.length) : url.pathname;
   // inloggningens hjälpfiler (__/auth/, __/firebase/): alltid direkt från nätet, sparas aldrig
   if (same && rest.startsWith("__/")) return;
+  // arkivfilerna som letas igenom när någon lägger in en egen lista (upp till 600 stycken) sparas inte i telefonen
+  if (same && url.search === "?lista" && rest.startsWith("archive/")) return;
   if (req.mode === "navigate" && same && rest !== "" && rest !== "index.html") { e.respondWith((/^(en\/)?guide\//.test(rest) ? fetch(req, { cache: "no-cache" }) : fetch(req)).catch(() => caches.match(req))); return; } // guiderna: fråga alltid om det finns en nyare version
   // appen själv: sparad kopia direkt, så att appen och startskärmens logga syns på en gång (även utan täckning).
   // Appen frågar själv vid start om det finns en nyare version (__check nedan) och laddar då in den bakom startskärmen.

@@ -18,5 +18,7 @@ module.exports={
 "San Antonio":[29.425,-98.494],"Sacramento":[38.581,-121.494],"Leesburg":[39.116,-77.564],"San Isidro":[-34.471,-58.529],"Manaus":[-3.119,-60.022],"João Pessoa":[-7.115,-34.863],"São Luís":[-2.530,-44.303],"Quito":[-0.220,-78.512],"Asunción":[-25.282,-57.635],
 "Conakry":[9.509,-13.712],"Dar es Salaam":[-6.816,39.280],"Kampala":[0.314,32.581],"Accra":[5.556,-0.197],"Bloemfontein":[-29.116,26.216],"Baku":[40.367,49.835],
 // städer med samma namn i två länder
-"Birmingham (USA)":[33.518,-86.809],"Boston (England)":[52.975,-0.026],"San Juan (Argentina)":[-31.537,-68.525],"Guadalajara (Spanien)":[40.633,-3.167],"El Paso (Spanien)":[28.651,-17.881],"Hamilton (Skottland)":[55.777,-4.039],"Monastir (Italien)":[39.384,9.044],"Cham (Schweiz)":[47.180,8.459]
+"Birmingham (USA)":[33.518,-86.809],"Boston (England)":[52.975,-0.026],"San Juan (Argentina)":[-31.537,-68.525],"Guadalajara (Spanien)":[40.633,-3.167],"El Paso (Spanien)":[28.651,-17.881],"Hamilton (Skottland)":[55.777,-4.039],"Monastir (Italien)":[39.384,9.044],"Cham (Schweiz)":[47.180,8.459],
+// orter där en klubb från en annan stad haft hemmaplan en tid (VENUE_HIST i mallen)
+"Bishop Auckland":[54.663,-1.676],"Markranstädt":[51.302,12.221],"Ikast":[56.139,9.158],"Emmenbrücke":[47.073,8.287],"Völklingen":[49.251,6.859]
 };

@@ -14,8 +14,8 @@ const grab = (src, i) => { STR.lastIndex = i; const m = STR.exec(src); return m 
 // appens skript plus runtime.js (inloggning och konto)
 const runtime = fs.readFileSync(path.join(ROOT, "site", "js", "runtime.js"), "utf8");
 const konto = fs.readFileSync(path.join(ROOT, "src", "account.html"), "utf8"); // sidan för nytt lösenord m.m.
-// appens kod ligger sedan dec 2026 i en egen fil (js/app.<hash>.js), inte längre i index.html
-const appjs = fs.readdirSync(path.join(ROOT, "site", "js")).filter(f => /^app\.[0-9a-f]+\.js$/.test(f)).map(f => fs.readFileSync(path.join(ROOT, "site", "js", f), "utf8")).join("\n");
+// appens kod ligger sedan dec 2026 i en egen fil (js/app.<hash>.js), inte längre i index.html. Koden för egna listor ligger i js/lista.js.
+const appjs = fs.readdirSync(path.join(ROOT, "site", "js")).filter(f => /^app\.[0-9a-f]+\.js$|^lista\.js$/.test(f)).map(f => fs.readFileSync(path.join(ROOT, "site", "js", f), "utf8")).join("\n");
 for (const src of [html, appjs, runtime, konto]) for (const re of [/\$t\(\s*/g, /\$tn\([^,]+,\s*/g]) {
   let m; while ((m = re.exec(src))) {
     let p = m.index + m[0].length; const a = grab(src, p); if (!a) continue; keys.add(a.v);

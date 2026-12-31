@@ -269,6 +269,10 @@ for (const f of fs.readdirSync(path.join(SRC, "i18n")).filter(f => /^[a-z]{2}\.j
 let APPJS = "";
 { const re = /<script>([\s\S]*?)<\/script>/g; let m, big = null; while ((m = re.exec(html))) if (!big || m[1].length > big[1].length) big = m;
   APPJS = big[1];
+  // koden för egna listor (Excel, CSV) hämtas först när någon öppnar den: js/lista.js
+  { const li = /\/\/ -+ egen lista: många matcher på en gång -+\n[\s\S]*?\/\/ -+ slut egen lista -+\n/.exec(APPJS); if (!li) throw new Error("listans kod hittas inte i mallen");
+    new Function(li[0]); fs.writeFileSync(path.join(SITE, "js", "lista.js"), li[0]);
+    APPJS = APPJS.replace(li[0], () => "").replace('/*LISTAFIL*/"js/lista.js"', () => JSON.stringify("js/lista.js?v=" + require("crypto").createHash("md5").update(li[0]).digest("hex").slice(0, 8))); }
   const h = x => require("crypto").createHash("md5").update(x).digest("hex").slice(0, 10);
   const dataJs = "window.GD=" + JSON.stringify(GD) + ";\n";
   const dn = "data." + h(dataJs) + ".js", an = "app." + h(APPJS) + ".js", JS = path.join(SITE, "js");

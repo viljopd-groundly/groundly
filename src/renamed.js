@@ -3,6 +3,8 @@
 module.exports={
  "Bravida Arena":"Nordic Wellness Arena", // BK Häcken, BK Häcken (dam), Utsiktens BK – nytt namn från 1 jan 2026
  "Campo de San Francisco":"Estadio Mariano González", // Navalcarnero hade fått en annan klubbs arena i källan, rättat 28 dec 2026
+ // namn som arkivet gav gamla matcher före 31 dec 2026
+ "Camp Nou":"Spotify Camp Nou","Stadio Olimpico di Torino":"Stadio Olimpico Grande Torino",
  // samma arena under två namn i källan, hopslagna 28 dec 2026
  "Umeå Energi Arena SOL":"Umeå Energi Arena","Enskede IP 1":"Enskede IP","Gjemselund Stadion":"Gjemselund","St. Andrew's @ Knighthead Park":"St Andrew's",
  "Estadio Balaídos":"Balaídos","Ipurúa":"Estadio Municipal de Ipurua","Estadio Municipal Nuevo Matapiñonera":"Estadio Nuevo Matapiñonera","Stade Jean Bouin":"Stade Jean-Bouin",
