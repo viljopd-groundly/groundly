@@ -105,11 +105,10 @@ const arenas = [], arenaAt = {};
   // sudanesiska klubbar i Kigali: arenan ligger i det land som flest av klubbarna kommer från
   for (const a of arenas) if (a.clubs.some(c => c.country !== a.country)) { const n = {}; for (const c of a.clubs) n[c.country] = (n[c.country] || 0) + 1; a.country = Object.entries(n).sort((p, q) => q[1] - p[1])[0][0]; }
   const u = uniq(); arenas.slice().sort((a, b) => (b.cap || 0) - (a.cap || 0)).forEach(a => a.slug = u(a.s, a.city)); }
-// bilden överst på arenasidorna, samma som på arenakortet i appen (src/arenabild.js): ett fåtal filer som alla sidor delar
-const AB = require("../src/arenabild.js"), ABD = AB.delar(), GSLUG = Object.fromEntries(require("../src/guides.js").filter(g => ABD.stad[g.city]).map(g => [g.city, g.slug]));
-{ const d = path.join(SITE, "p", "arena"); fs.mkdirSync(d, { recursive: true });
-  AB.STORLEK.forEach((namn, k) => { for (const v of [0, 1]) fs.writeFileSync(path.join(d, namn + (v ? "-2" : "") + ".svg"), AB.bild(k, v, null, ABD)); for (const [ort, sl] of Object.entries(GSLUG)) fs.writeFileSync(path.join(d, sl + "-" + namn + ".svg"), AB.bild(k, 0, ort, ABD)); }); }
-const arenaBild = a => { const namn = AB.STORLEK[AB.storlek(a.cap, Math.min(...a.clubs.map(c => c.t || 9)))]; return GSLUG[a.city] ? GSLUG[a.city] + "-" + namn : namn + (AB.vand(slug(a.s).slice(0, 80)) ? "-2" : ""); };
+// fotot på arena- och stadssidorna, samma som på korten i appen: fria bilder från Wikimedia Commons med fotografens namn, licens och länkar under
+const FO = require("./foton.js"), arenaFoto = a => a.clubs.map(c => FO.arena(a.s, c.city)).find(Boolean) || null, stadsFoto = o => o.names.map(FO.stad).find(Boolean) || null;
+const fotoHtml = (f, namn, up, x) => { if (!f) return ""; const l = (u, t, ti) => `<a href="${esc(u)}" rel="nofollow noopener" target="_blank"${ti ? ` title="${esc(ti)}"` : ""}>${esc(t)}</a>`;
+  return `<figure class="foto${f.v ? " bred" : ""}"><img src="${up}foto/${f.i}.avif" width="960" height="${f.v ? 348 : 540}" alt="${esc(namn)}" onerror="this.parentNode.remove()"><figcaption>${x.foto.rad(l(f.u, f.n, f.f.replace(/\.\w+$/, "") + ", Wikimedia Commons"), f.lu ? l(f.lu, f.l) : x.foto.fri)} <a href="mailto:contact@groundly.football?subject=${encodeURIComponent(x.foto.ord + ": " + namn)}&amp;body=${encodeURIComponent(f.u + "\n\n")}">${x.foto.anmal}</a></figcaption></figure>`; };
 const arenaOf = c => arenaAt[c.id] || null;
 // ---------- städer ----------
 // Samma indelning som stadskorten i appen (cities() i src/template.html): en ort med ett längre namn (Palma de Mallorca) hör till staden,
@@ -130,10 +129,6 @@ const cities = (() => {
   for (const o of L) o.near = L.filter(p => p !== o && vag(GEO[o.n], GEO[p.n]) <= NEAR_KM).sort((a, b) => vag(GEO[o.n], GEO[a.n]) - vag(GEO[o.n], GEO[b.n]));
   return L; })();
 const cityPages = cities.filter(o => o.ar.length > 1).sort((a, b) => b.ar.length - a.ar.length), cityOf = {}; for (const o of cityPages) for (const n of o.names) cityOf[n] = o;
-// bilden överst: samma arenastorlekar ger samma fil, och städer med en guide har sin egen siluett
-{ const d = path.join(SITE, "p", "stad"); fs.mkdirSync(d, { recursive: true }); const gjort = new Set();
-  for (const o of cityPages) { const T = o.ar.slice(0, 7).map(a => AB.storlek(a.cap, Math.min(9, ...a.clubs.map(c => c.t || 9)))), v = AB.vand(slug(o.n)); o.bild = GSLUG[o.n] || T.join("") + (v ? "-2" : "");
-    if (!gjort.has(o.bild)) { gjort.add(o.bild); fs.writeFileSync(path.join(d, o.bild + ".svg"), AB.stadsbild(T, v, o.n, ABD)); } } }
 // ländernas flaggor, samma bilder som i appen: på lands- och seriesidorna och vid landslagens arenor
 const FLAGGA = {};
 { const F = read("flags.json") || {}, d = path.join(SITE, "p", "flagga"); fs.mkdirSync(d, { recursive: true });
@@ -172,7 +167,7 @@ const the = k => /^(USA|Netherlands|United |Dominican Republic|Philippines|Gambi
 const rada = (L, och) => L.length > 1 ? L.slice(0, -1).join(", ") + ` ${och} ` + L[L.length - 1] : L[0] || "";
 const korta = f => [3, 2, 1].map(f).find(t => t.length <= 165) || f(1);
 const X = {
-  sv: { locale: "sv-SE", ha: ["Hemma", "Borta"], prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
+  sv: { foto: { ord: "Foto", rad: (a, b) => `Foto: ${a}, ${b}, beskuren.`, fri: "fri bild", anmal: "Anmäl bilden" }, locale: "sv-SE", ha: ["Hemma", "Borta"], prel: "prel. tid", og: "sv_SE", crumbs: "Brödsmulor", clubs: "Klubbar", open: "Öppna appen", contact: "Kontakt",
     foot1: "Planera fotbollsresor och logga matcherna du sett. Matchtider visas i svensk tid och kan ändras; kontrollera alltid hos klubben.",
     foot2: "Klubbmärken tillhör respektive klubb och visas bara för att identifiera lagen. Groundly har ingen koppling till klubbar, ligor eller förbund. Tyska avsparkstider delvis från OpenLigaDB (ODbL).",
     tier: t => t === 1 ? "högsta serien" : t ? `nivå ${t}` : "", table: "Tabell", final: "Sluttabell", team: "Lag", mp: "M", pts: "P", res: { W: "V", D: "O", L: "F" },
@@ -195,7 +190,7 @@ const X = {
         d.nx ? `Nästa match i stan: ${d.nx}.${d.m30 > 1 ? ` De närmaste 30 dagarna spelas ${d.m30} matcher i ${d.p}${d.i30 ? ` och ${d.i30} i orterna intill` : ""}.` : ""}` : `Just nu finns ingen match i ${d.p} i schemat.${d.i30 ? ` I orterna intill spelas ${d.i30 === 1 ? "1 match" : d.i30 + " matcher"} de närmaste 30 dagarna.` : ""}`,
         d.nn === 1 ? `Tätt intill ligger ${d.nar} i ${d.orter}.` : d.nn ? `Tätt intill, inom 2,5 mil, finns ${d.nn} arenor till i ${d.orter}.` : ""] },
     allC: { h: "Fotbollsstäder", title: n => `Fotbollsstäder: arenor, klubbar och matcher i ${n} städer | Groundly`, desc: (n, l) => `${n} städer i ${l} länder med minst två fotbollsarenor. Se arenorna, klubbarna och matcherna i varje stad och planera din fotbollsresa.`, sub: (n, l) => `${n} städer i ${l} länder, alla med minst två arenor. Siffran visar hur många.`, ovr: "Fler länder", link: "Fotbollsstäder", sec: "Städer med flera arenor" } },
-  en: { locale: "en-GB", ha: ["Home", "Away"], prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
+  en: { foto: { ord: "Photo", rad: (a, b) => `Photo: ${a}, ${b}, cropped.`, fri: "public domain", anmal: "Report photo" }, locale: "en-GB", ha: ["Home", "Away"], prel: "time TBC", og: "en_GB", crumbs: "Breadcrumbs", clubs: "Clubs", open: "Open the app", contact: "Contact",
     foot1: "Plan football trips and log the matches you've been to. Kick-off times are local time at the stadium and can change; always check with the club.",
     foot2: "Club crests belong to each club and are shown only to identify the teams. Groundly has no connection to clubs, leagues or associations. German kick-off times partly from OpenLigaDB (ODbL).",
     tier: t => t === 1 ? "top flight" : t ? `tier ${t}` : "", table: "Table", final: "Final table", team: "Team", mp: "P", pts: "Pts", res: { W: "W", D: "D", L: "L" },
@@ -323,7 +318,7 @@ for (const a of arenas) {
   const dir = D.arena + "/" + a.slug, alt = OD.arena + "/" + a.slug, up = "../".repeat(dir.split("/").length), ids = new Set(a.clubs.map(c => c.id));
   const next = upcoming.filter(r => ids.has(r[0])).slice(0, 10), co = cityOf[a.city], op = co && ort({ city: co.n, country: co.country }, t);
   const desc = x.arenaDesc(a, next.length ? fmtKoL(next[0], lang) : "", next[0], lagen(a, 3));
-  const body = `<img class="apic" src="${up}p/arena/${arenaBild(a)}.svg" width="1400" height="250" alt=""><section class="hero"><div><h1>${esc(a.s)}</h1><p class="sub">${[a.city ? cityLink(a.city, a.country, up) : "", esc(t(a.country))].filter(Boolean).join(", ")}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>
+  const body = `<section class="hero"><div><h1>${esc(a.s)}</h1><p class="sub">${[a.city ? cityLink(a.city, a.country, up) : "", esc(t(a.country))].filter(Boolean).join(", ")}${a.cap ? " · " + x.seats(a.cap) : ""}</p></div></section>${fotoHtml(arenaFoto(a), a.s, up, x)}
 <h2>${x.homeTeams}</h2><ul class="clubs">${a.clubs.map(c => `<li>${crestImg(c.id, up, 28)}<a href="${up}${D.club}/${clubSlug[c.id]}/">${esc(c.n)}</a> <span class="meta">${esc(t(c.l) || "")}</span></li>`).join("")}</ul>
 <p class="cta"><a class="btn big" rel="nofollow" href="${planApp(up, a.clubs[0].id, next[0])}">${x.planHere}</a></p>${guideLine(lang, a.clubs.map(c => c.id), up)}
 ${next.length ? `<h2>${esc(x.upcomingAt(a.s))}</h2>${matchList(next, up, null)}` : `<p class="meta">${x.none}</p>`}${co ? `<h2>${esc(x.city.mer(op))}</h2>${arList(co.ar.filter(b => b !== a).slice(0, 5).map(b => [b, co]), up)}<p class="till"><a href="${up}${D.city}/${SL[lang].city[co.n]}/">${esc(x.city.alla(op))}</a></p>` : ""}`;
@@ -341,7 +336,7 @@ for (const o of cityPages) {
   const lead = x.city.lead({ p, n: o.ar.length, k: o.cl.length, a: o.ar[0], b: o.ar[1], tva: !o.ar.some(a => !a.cap && a.clubs.some(c => c.t < 3)), lag: a => lagen(a), nx: nxt, m30: n30(own), i30: n30(all) - n30(own), nn: near.length, nar: near.length === 1 ? near[0][0].s : "", orter: rada(orter.length > 4 ? [...orter.slice(0, 3), lang === "en" ? `${orter.length - 3} more places` : `${orter.length - 3} orter till`] : orter, x.city.och) }).filter(Boolean);
   const plats = r => { const c = C[r[0]]; return esc([c.s, egna.has(c.city) ? "" : ort(c, t)].filter(Boolean).join(", ") || p); }, f0 = nx ? dayPlus(nx[3], -1) : idag, fr = f0 > idag ? f0 : idag, lq = lang === "en" ? "&lang=en" : "";
   const grann = cityPages.filter(q => q !== o).map(q => [q, vag(GEO[o.n], GEO[q.n])]).filter(q => q[1] <= 300).sort((a, b) => a[1] - b[1]).slice(0, 8);
-  const body = `<img class="apic" src="${up}p/stad/${o.bild}.svg" width="1400" height="250" alt=""><section class="hero"><div><h1>${esc(x.city.h(p))}</h1><p class="sub">${ctryLink(o.country, up)} · ${x.city.nAr(o.ar.length)} · ${x.nClubs(o.cl.length)}</p></div></section>
+  const body = `<section class="hero"><div><h1>${esc(x.city.h(p))}</h1><p class="sub">${ctryLink(o.country, up)} · ${x.city.nAr(o.ar.length)} · ${x.nClubs(o.cl.length)}</p></div></section>${fotoHtml(stadsFoto(o), p, up, x)}
 ${lead.map(q => `<p class="lead">${esc(q)}</p>`).join("")}
 <p class="cta"><a class="btn big" rel="nofollow" href="${up}?resa=${encodeURIComponent([o.n, fr, dayPlus(fr, 13), 50, ""].join("|"))}&till=stad${lq}">${esc(x.planTo(p))}</a> <a class="btn ghost" rel="nofollow" href="${iApp(up, "stad", o.n)}">${esc(x.city.open(p))}</a></p>${guideLine(lang, o.cl.map(c => c.id), up)}
 <h2>${esc(x.city.ar(p))}</h2>${arList(o.ar.map(a => [a, o]), up)}
@@ -436,7 +431,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 main{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
 .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
 .hero{display:flex;align-items:center;gap:18px;margin:6px 0 18px}.hero>div{min-width:0}.hero h1{font:800 46px/1 BS,sans-serif;text-transform:uppercase;margin:0;overflow-wrap:anywhere;hyphens:auto}.sub{color:var(--muted);margin:6px 0 0}
-.apic{display:block;width:100%;height:clamp(118px,34vw,200px);object-fit:cover;object-position:50% 100%;border-radius:14px;margin:10px 0 18px;background:#063a24}.apic+.hero{margin-top:0}
+.foto{margin:0 0 20px;max-width:720px}.foto img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#dfe6e0}.foto.bred img{aspect-ratio:800/290}.foto figcaption{margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}.foto figcaption a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .flagga{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 1px var(--line);flex:none}@media(max-width:560px){.flagga{width:56px;height:56px}}
 h1{font:800 40px/1.05 BS,sans-serif;text-transform:uppercase;margin:14px 0 6px}h2 a{color:inherit}h2{font:800 26px BS,sans-serif;text-transform:uppercase;margin:30px 0 10px}h2 small{color:var(--muted);font:500 13px PS,sans-serif;text-transform:none}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0}.facts div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:2px 0 0;font-weight:600}@media(max-width:497px){.facts div:last-child:nth-child(odd){grid-column:1/-1}}

@@ -113,6 +113,13 @@ jobs:
           case "$kod" in 200) v="$RUNNER_TEMP/sidor.json.gz";; 404) v=ny;; *) v=okand;; esac
           echo "svar $kod: $v"; echo "SIDOR_FORRA=$v" >> "$GITHUB_ENV"
 
+      # fotona på arena- och stadskorten är många och ligger på en egen gren (foto.yml hämtar dem). Saknas de visas korten med bara text
+      - name: Hämta fotona
+        run: |
+          mkdir -p site/foto
+          for i in 1 2 3; do git fetch -q --depth 1 origin foto && git archive FETCH_HEAD | tar -x -C site/foto && break; echo "försök $i misslyckades"; sleep 10; done || true
+          rm -f site/foto/lista.json; echo "foton: $(ls site/foto | wc -l)"
+
       - name: Bygg sidan
         run: node scripts/build-web.js
 

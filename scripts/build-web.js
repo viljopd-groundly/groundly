@@ -45,11 +45,18 @@ function arenaLL() {
   const { key } = require("./find-arena-ll.js"), GEO = R("geo.js");
   return R("clubs.js").map(r => { const ll = r[8] && A[key(r[8], r[4])], g = GEO[r[4]]; return ll && g ? Math.round((ll[0] - g[0]) * 1000) + "," + Math.round((ll[1] - g[1]) * 1000) : ""; }).join(";").replace(/;+$/, "");
 }
+// foton på arenor och städer (tools/foto.json, se scripts/foto.js): fotots nummer per klubb i klubbarnas ordning och per stad i geo.js ordning,
+// W efter numret = bred bild. Fotografens namn, licens och länkar läggs i site/foto/<nr>.json. Själva bilderna ligger på grenen foto och läggs in av deploy.yml
+function foton() {
+  const { F, arena, stad } = require("./foton.js"), d = path.join(SITE, "foto"), nr = x => x ? x.i + (x.v ? "W" : "") : ""; fs.mkdirSync(d, { recursive: true });
+  for (const x of [...Object.values(F.a), ...Object.values(F.s)]) fs.writeFileSync(path.join(d, x.i + ".json"), JSON.stringify({ n: x.n, u: x.u, l: x.l, lu: x.lu }));
+  return { a: R("clubs.js").map(r => nr(arena(r[8], r[4]))).join(",").replace(/,+$/, ""), s: Object.keys(R("geo.js")).map(n => nr(stad(n))).join(",").replace(/,+$/, "") };
+}
 // appens data (klubbar, orter, tips, kartor m.m.) läggs i en egen fil js/data.<hash>.js som telefonen sparar,
 // i stället för att bäddas in i index.html (som hämtas från nätet vid varje start)
 const BUILD = new Date().toISOString().slice(0, 16).replace("T", " ");
 const GD = {
-  clubs: clubsWithTitles(), geo: R("geo.js"), arenall: arenaLL(), apic: R("arenabild.js").delar(), tips: R("tips.js"),
+  clubs: clubsWithTitles(), geo: R("geo.js"), arenall: arenaLL(), foto: foton(), tips: R("tips.js"),
   maps: Object.fromEntries(Object.entries(maps).map(([k, v]) => [k, { lon0: v.lon0, lon1: v.lon1, lat0: v.lat0, lat1: v.lat1, w: v.w, h: v.h, pts: v.pts }])),
   pubseed: R("pubseed.js"), renamed: R("renamed.js"), colors: R("colors.js"), cups: R("cups.js"), seasons: R("seasons.js"), web: webAll(), tix: R("tix.js"),
   wleagues: R("clubs_women.js").leagues.concat(R("clubs_x26.js").wleagues || []),
@@ -59,7 +66,7 @@ let html = fs.readFileSync(path.join(SRC, "template.html"), "utf8")
   .replace("/*CLUBS*/[]", "GD.clubs")
   .replace("/*GEO*/{}", "GD.geo")
   .replace('/*ARENALL*/""', "GD.arenall")
-  .replace("/*APIC*/null", "GD.apic")
+  .replace("/*FOTO*/null", "GD.foto")
   .replace("/*TIPS*/{derbies:[],cult:[]}", "GD.tips")
   .replace("/*MAPS*/{}", "GD.maps")
   .replace("/*PUBSEED*/[]", "GD.pubseed")

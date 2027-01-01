@@ -55,16 +55,16 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       });
       check("städer, tidszoner och arenornas lägen", !r.dubb.length && !r.utan.length && !r.tz.length && r.egna > 2500 && !r.langt.length && r.anfield && r.kan === "Atlantic/Canary" && !errs.length, JSON.stringify(r).slice(0, 300)); await ctx.close();
     }
-    // 1e. Sidhuvudet på surfplatta och dator: inget krockar, inte ens på språk med långa ord. Arenakortets bild finns och fyller kortets bredd
+    // 1e. Sidhuvudet på surfplatta och dator: inget krockar, inte ens på språk med långa ord. Arenans namn ligger överst i kortet och ryms på bredden
     {
       const { p, ctx, errs } = await page(b, { lang: "fr" }), ut = [];
       await p.evaluate(() => openArenaCard(clubArena(C.lfc).rk)); await p.waitForTimeout(500);
-      for (const w of [768, 820, 1024, 1280]) {
+      for (const w of [320, 390, 768, 820, 1024, 1280]) {
         await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(250);
-        const k = await p.evaluate(() => { const L = [...document.querySelectorAll(".topbar a,.topbar button")].map(e => e.getBoundingClientRect()).filter(r => r.width > 4 && r.height > 4); let n = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (Math.min(L[i].right, L[j].right) - Math.max(L[i].left, L[j].left) > 1 && Math.min(L[i].bottom, L[j].bottom) - Math.max(L[i].top, L[j].top) > 4) n++; const c = document.querySelector(".card.ax"), i = c && c.querySelector(".axpic svg"); return [n, !!i && Math.abs(i.getBoundingClientRect().width - c.getBoundingClientRect().width) < 4]; });
+        const k = await p.evaluate(() => { const L = [...document.querySelectorAll(".topbar a,.topbar button")].map(e => e.getBoundingClientRect()).filter(r => r.width > 4 && r.height > 4); let n = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (Math.min(L[i].right, L[j].right) - Math.max(L[i].left, L[j].left) > 1 && Math.min(L[i].bottom, L[j].bottom) - Math.max(L[i].top, L[j].top) > 4) n++; const c = document.querySelector(".card.ax"), h = c && c.querySelector(".kn"), R = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }; return [n, !!h && parseFloat(getComputedStyle(h).fontSize) >= 28 && R(h).top - c.getBoundingClientRect().top < 40 && [...h.children].every(e => R(e).right <= c.getBoundingClientRect().right - 8)]; });
         ut.push(w + ":" + k.join("/"));
       }
-      check("sidhuvudet och arenabilden på breda skärmar", ut.every(x => /:0\/true$/.test(x)) && !errs.length, ut.join(" ") + (errs[0] ? " " + errs[0] : "")); await ctx.close();
+      check("sidhuvudet på breda skärmar och arenans namn överst i kortet", ut.every(x => /:0\/true$/.test(x)) && !errs.length, ut.join(" ") + (errs[0] ? " " + errs[0] : "")); await ctx.close();
     }
     // 1f. De färdiga sidorna: klubb, arena och stad (med bild), serie, land och guide laddar allt de behöver och är inte bredare än mobilen
     {
@@ -72,8 +72,8 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       for (const v of ["klubb/liverpool/", "arena/anfield/", "en/stadium/anfield/", "stad/liverpool/", "en/city/london/", "stad/", "serie/premier-league/", "land/england/", "guide/liverpool/"]) {
         const p = await ctx.newPage(), fel = []; p.on("response", r => { if (r.status() >= 400) fel.push(r.status() + " " + r.url().slice(-60)); }); p.on("pageerror", e => fel.push(e.message));
         await p.goto(URL + v); await p.waitForTimeout(300);
-        const r = await p.evaluate(() => { const i = document.querySelector("img.apic"); return { h1: !!document.querySelector("h1"), bred: document.documentElement.scrollWidth - innerWidth, bild: i ? i.complete && i.naturalWidth > 0 : null }; });
-        if (!r.h1 || r.bred > 1 || fel.length || (/anfield|(stad|city)\/./.test(v) ? !r.bild : r.bild === false)) ut.push(v + " " + JSON.stringify(r) + " " + fel.slice(0, 2).join(" ")); await p.close();
+        const r = await p.evaluate(() => { const f = document.querySelector("figure.foto"), i = f && f.querySelector("img"), h = document.querySelector("h1"); return { h1: !!h, bred: document.documentElement.scrollWidth - innerWidth, foto: f ? i.complete && i.naturalWidth > 0 && f.querySelectorAll("figcaption a").length > 1 && h.getBoundingClientRect().top < f.getBoundingClientRect().top : null }; });
+        if (!r.h1 || r.bred > 1 || fel.length || r.foto === false) ut.push(v + " " + JSON.stringify(r) + " " + fel.slice(0, 2).join(" ")); await p.close();
       }
       check("de färdiga sidorna: klubb, arena, stad, serie, land och guide", !ut.length, ut.join(" | ")); await ctx.close();
     }
@@ -152,7 +152,7 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
     }
     // 1k. Städer: listan närmast hemma först, kortet med orterna intill, lika många matcher på kortet som i listan det leder till, och pilen tillbaka till rätt ställe
     {
-      const { p, ctx, errs } = await page(b), ut = [], lage = () => p.evaluate(() => ({ mode, stad: openStad, q: cq, y: Math.round(scrollY), pil: !document.getElementById("tbBack").hidden, kort: (document.querySelector("#stadList .card.sel .name") || {}).textContent || "" })), klick = async f => { await p.evaluate(f); await p.waitForTimeout(600); };
+      const { p, ctx, errs } = await page(b), ut = [], lage = () => p.evaluate(() => ({ mode, stad: openStad, q: cq, y: Math.round(scrollY), pil: !document.getElementById("tbBack").hidden, kort: (document.querySelector("#stadList .card.sel .kn") || {}).textContent || "" })), klick = async f => { await p.evaluate(f); await p.waitForTimeout(600); };
       await klick(`homeTown = "Jönköping"; goTop("stader")`);
       const l = await p.evaluate(() => ({ n: +document.querySelector("#cyCount b").textContent, namn: [...document.querySelectorAll("#stadList .cyr .name")].slice(0, 2).map(e => e.textContent), dubb: cities().filter(o => new Set(o.ar.map(x => x.k)).size < o.ar.length).map(o => o.n), utan: cities().filter(o => !GEO[o.n]).length }));
       if (l.n < 2000 || l.namn.join() !== "Jönköping,Huskvarna" || l.dubb.length || l.utan) ut.push("listan " + JSON.stringify(l));
@@ -161,10 +161,22 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       await klick(`openCityCard("Jönköping")`); const j = await p.evaluate(() => document.querySelector("#stadList .card.sel").innerText); if (!/Stadsparksvallen/.test(j) || !/Vapenvallen/.test(j)) ut.push("orterna intill saknas");
       await klick(`document.querySelector("#stadList .cynear [data-stad]").click()`); const c = await lage(); await klick(`document.getElementById("tbBack").click()`); const c2 = await lage(); if (c.kort === "Jönköping" || !c.pil || c2.kort !== "Jönköping") ut.push("nära " + JSON.stringify([c, c2]));
       const m = await p.evaluate(() => { const s = cySoon(), o = cities().map(o => [o, cyMatches(o).filter(s).length]).sort((a, b) => b[1] - a[1])[0][0]; openCityCard(o.n); return { stad: o.n, n: cyMatches(o, cyNear(o).length && cyMatches(o, 1).filter(s).length > cyMatches(o).filter(s).length).filter(s).length }; }); await p.waitForTimeout(600);
-      if (m.n) { await klick(`document.querySelector("#stadList .cxfacts [data-city]").click()`); const v = await p.evaluate(() => { const pl = resolvePlace(); return { mode, text: document.getElementById("matchCount").innerText, spelade: MATCHES.filter(x => inDates(x) && mPast(x) && placeDist(x, pl) !== null).length }; }); if (v.mode !== "matcher" || Math.abs(parseInt(v.text) - v.spelade - m.n) > 3) /* listan räknar även dagens redan spelade matcher, kortet bara de kommande */ ut.push("matcherna " + JSON.stringify([m, v])); await klick(`document.querySelector("#matchCount [data-stad]").click()`); if ((await lage()).kort === "") ut.push("från matcherna"); }
+      if (m.n) { await klick(`document.querySelector("#stadList .kfakta [data-city]").click()`); const v = await p.evaluate(() => { const pl = resolvePlace(); return { mode, text: document.getElementById("matchCount").innerText, spelade: MATCHES.filter(x => inDates(x) && mPast(x) && placeDist(x, pl) !== null).length }; }); if (v.mode !== "matcher" || Math.abs(parseInt(v.text) - v.spelade - m.n) > 3) /* listan räknar även dagens redan spelade matcher, kortet bara de kommande */ ut.push("matcherna " + JSON.stringify([m, v])); await klick(`document.querySelector("#matchCount [data-stad]").click()`); if ((await lage()).kort === "") ut.push("från matcherna"); }
       await klick(`goTop("stader")`); const t = await lage(); if (t.stad || t.q || t.pil) ut.push("fliken " + JSON.stringify(t));
       if (!await p.evaluate(() => { const a = upIndex(); cy30(); cyMatches(cities()[0], 1); return a === upIndex(); })) ut.push("matchindexet räknas om i onödan");
       check("städer: listan, kortet, orterna intill och vägen tillbaka", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
+    }
+    // 1k2. Foton på arena- och stadskorten: namnet ovanför, fotografens namn och licens under, och inget foto utan den texten. Platser utan foto har bara text
+    {
+      const fs = require("fs"), dir = require("path").join(__dirname, "..", "site", "foto"), ut = [], { p, ctx, errs } = await page(b), fil = fs.existsSync(dir) ? fs.readdirSync(dir) : [], bild = new Set(fil.filter(f => f.endsWith(".avif")).map(f => f.slice(0, -5)));
+      for (const f of fil.filter(f => f.endsWith(".json"))) { const x = JSON.parse(fs.readFileSync(dir + "/" + f, "utf8")); if (!x.n || !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(x.u) || !!x.l !== !!x.lu || (x.lu && !/^https:\/\/creativecommons\.org\//.test(x.lu))) ut.push("uppgifter " + f); }
+      const r = await p.evaluate(() => { const A = arenas().map(x => [x.rk, fotoA(x)]), S = cities().map(o => [o.n, fotoS(o)]), f = L => [(L.find(x => x[1]) || [])[0], (L.find(x => !x[1]) || [])[0]]; return { nr: [...A, ...S].map(x => x[1].replace("W", "")).filter(Boolean), a: f(A), s: f(S) }; });
+      const saknas = r.nr.filter(i => !bild.has(i) || !fil.includes(i + ".json")); if (saknas.length) ut.push("bilder saknas " + saknas.length);
+      for (const [fn, L] of [["openArenaCard", r.a], ["openCityCard", r.s]]) for (const [k, vill] of [[L[0], true], [L[1], false]]) { if (k === undefined) continue;
+        await p.evaluate(([fn, k]) => window.eval(fn)(k), [fn, k]); await p.waitForTimeout(700);
+        const o = await p.evaluate(() => { const c = [...document.querySelectorAll(".card.sel.kx")].find(e => e.offsetParent), f = c && c.querySelector(".kf"), i = f && f.querySelector("img"), a = f ? [...f.querySelectorAll("figcaption a")].map(x => x.href) : []; return { namn: !!c && !!c.querySelector(".kn"), foto: !!f, ok: !f || (i.complete && i.naturalWidth > 0 && a.length >= 2 && a[0].startsWith("https://commons.wikimedia.org/") && a[a.length - 1].startsWith("mailto:") && c.querySelector(".kn").getBoundingClientRect().bottom <= f.getBoundingClientRect().top + 1) }; });
+        if (!o.namn || o.foto !== vill || !o.ok) ut.push(k + " " + JSON.stringify(o)); }
+      check("foton på arenor och städer: namnet överst, fotograf och licens under", !ut.length && !errs.length, ut.slice(0, 4).concat(errs.slice(0, 1)).join(" | ") || (r.nr.length ? "" : "inga foton i bygget")); await ctx.close();
     }
     // 1l. Stadssidorna på webben: samma städer, och lika många arenor och klubbar, som på stadskorten i appen. "Planera en resa till …" öppnar planeraren med staden och en väg tillbaka till sidan
     {

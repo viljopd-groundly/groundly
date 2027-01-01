@@ -23,6 +23,7 @@
 - `site/flytt.html` används för att läsa in data från den gamla versionen på claude.ai.
 - `tools/` innehåller nattjobbet (`nightly.js`).
 - `firebase/` innehåller säkerhetsreglerna för Firestore och Storage.
+- Fotona på arenor och städer är fria bilder från Wikimedia Commons. `tools/foto.json` säger vilket foto varje plats har, med fotografens namn och licens. Bilderna ligger på grenen `foto`. **Ta bort ett anmält foto:** gå till *Actions → Foton → Run workflow* och klistra in länken till bilden. Allt är beskrivet i `scripts/foto.js`.
 - `.github/workflows/deploy.yml` bygger och publicerar sidan, och kör nattuppdateringen varje natt.
 
 ## Första gången

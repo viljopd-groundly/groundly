@@ -35,7 +35,6 @@ jobs:
     timeout-minutes: 180
     env:
       GH_TOKEN: ${{ github.token }}
-      FOTO_UNDANTAG: ${{ secrets.FOTO_UNDANTAG }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

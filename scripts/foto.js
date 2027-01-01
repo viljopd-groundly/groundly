@@ -7,11 +7,10 @@
 // människor, konstverk eller klubbmärken är huvudsaken. Bildtexten har alltid fotografens namn, licensen, länkar till båda och "beskuren".
 const fs = require("fs"), path = require("path"), FIL = path.join(__dirname, "..", "tools", "foto.json");
 const UA = "GroundlyBot/1.0 (https://groundly.football; https://github.com/viljopd-groundly/groundly)", sleep = ms => new Promise(r => setTimeout(r, ms));
-const UNDANTAG = process.env.FOTO_UNDANTAG ? new RegExp(process.env.FOTO_UNDANTAG, "i") : null; // namn som inte ska användas (hemligheten FOTO_UNDANTAG)
 const VILLKOR = /e-?mail|contact|kontakt|\bask\b|prior|not permitted|nicht gestattet|legal action|abmahn|prosecut|payment|invoice|\bfee\b|commercial use (is )?(not|only)|outside (of )?(wikipedia|wikimedia)|print media|exact(ly)?\b|in the immediate vicinity|genau|unverz[uü]glich|courtesy/i;
 const LIC = /^(CC BY(-SA)? [1-4]\.\d( [a-z]{2,4})?|CC0|Public domain)$/i;
 // varför ett foto inte får användas ("" = det får det). x = uppgifterna från info()
-const nej = x => !x ? "finns inte på Wikimedia Commons" : !LIC.test(x.li) ? `licensen ${x.li || "saknas"}` : x.re ? `begränsning: ${x.re}` : UNDANTAG && UNDANTAG.test([x.ar, x.att, x.cr, x.pe, x.arl].join(" ")) ? "undantag" : VILLKOR.test(x.pe) ? "egna villkor" : !/jpe?g|png|webp/i.test(x.m) ? "filtypen" : x.w < 600 || x.h < 300 ? "för liten" : (/unknown author|no machine-readable/i.test(x.ar) || !x.ar) && !x.att ? "fotografen är okänd" : "";
+const nej = x => !x ? "finns inte på Wikimedia Commons" : !LIC.test(x.li) ? `licensen ${x.li || "saknas"}` : x.re ? `begränsning: ${x.re}` : VILLKOR.test(x.pe) ? "egna villkor" : !/jpe?g|png|webp/i.test(x.m) ? "filtypen" : x.w < 600 || x.h < 300 ? "för liten" : (/unknown author|no machine-readable/i.test(x.ar) || !x.ar) && !x.att ? "fotografen är okänd" : "";
 // fotografens namn så som hen vill ha det, utan allt annat som brukar stå i fältet
 function namn(x) {
   let t = (x.att && !(x.ar && (x.att.length > 64 || x.att.endsWith(" by " + x.ar))) ? x.att : x.ar || "").replace(/[\u200b\u200e\u200f]/g, "").replace(/&gt;|&lt;/g, " ").replace(/\s+/g, " ").trim(), m;
