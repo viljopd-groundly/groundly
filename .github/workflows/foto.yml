@@ -1,0 +1,81 @@
+# Foton på arenor och städer, från Wikimedia Commons (scripts/foto.js). Bilderna ligger på grenen "foto".
+#  - körs själv när tools/foto.json ändras: hämtar nya bilder och publicerar
+#  - ett anmält foto tas bort så här: Actions → "Foton" → Run workflow → klistra in länken till bilden (den står i mejlet) i "Ta bort"
+name: Foton
+on:
+  push:
+    branches: [main]
+    paths: ["tools/foto.json"]
+  workflow_dispatch:
+    inputs:
+      bort:
+        description: "Ta bort: länken till bilden på Wikimedia Commons (flera: mellanslag emellan)"
+        type: string
+        default: ""
+      plats:
+        description: "Byt foto på: stadens namn eller arena|ort, t.ex. Råsunda|Solna"
+        type: string
+        default: ""
+      fil:
+        description: "… till det här fotot (länk på Wikimedia Commons)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: foton
+  cancel-in-progress: false
+
+jobs:
+  foton:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FOTO_UNDANTAG: ${{ secrets.FOTO_UNDANTAG }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - run: npm i --no-save --no-audit --no-fund --no-package-lock sharp@0.33.5
+
+      - name: Ta bort eller byt
+        if: inputs.bort || inputs.fil
+        env:
+          BORT: ${{ inputs.bort }}
+          PLATS: ${{ inputs.plats }}
+          NY: ${{ inputs.fil }}
+        run: |
+          set -f  # länkarna kan innehålla * och ?
+          if [ -n "$BORT" ]; then node scripts/foto.js bort $BORT; fi
+          if [ -n "$NY" ]; then node scripts/foto.js byt "$PLATS" "$NY"; fi
+          git config user.name "groundly-bot"; git config user.email "groundly-bot@users.noreply.github.com"
+          git add tools/foto.json; git diff --cached --quiet || git commit -q -m "Foton: borttaget eller bytt"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+
+      - name: Hämta bilderna
+        run: |
+          mkdir -p "$RUNNER_TEMP/foto"
+          if git fetch -q --depth 1 origin +foto:refs/remotes/origin/foto; then git archive origin/foto | tar -x -C "$RUNNER_TEMP/foto"; fi
+          node scripts/foto.js hamta "$RUNNER_TEMP/foto" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # grenen har alltid en enda version, så att repot inte växer
+      - name: Spara på grenen foto
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/foto" && [ -s lista.json ] || exit 0
+          export GIT_INDEX_FILE="$RUNNER_TEMP/fotoindex" GIT_DIR="$GITHUB_WORKSPACE/.git" GIT_WORK_TREE="$RUNNER_TEMP/foto"
+          git config user.name "groundly-bot"; git config user.email "groundly-bot@users.noreply.github.com"
+          git add -A .
+          T=$(git write-tree); F=$(git rev-parse -q --verify "refs/remotes/origin/foto^{tree}" || true)
+          if [ "$T" = "$F" ]; then echo "inget nytt"; exit 0; fi
+          C=$(git commit-tree "$T" -m "Foton till arena- och stadskorten")
+          git push -q -f origin "$C:refs/heads/foto" && echo "ny=1" >> "$GITHUB_ENV"
+
+      - name: Publicera
+        if: always() && env.ny == '1'
+        run: gh workflow run deploy.yml --ref main -f nightly=false
