@@ -69,11 +69,11 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
     // 1f. De färdiga sidorna: klubb, arena och stad (med bild), serie, land och guide laddar allt de behöver och är inte bredare än mobilen
     {
       const { ctx } = await page(b, { user: false }), ut = [];
-      for (const v of ["klubb/liverpool/", "arena/anfield/", "en/stadium/anfield/", "stad/liverpool/", "en/city/london/", "stad/", "serie/premier-league/", "land/england/", "guide/liverpool/"]) {
+      for (const v of ["klubb/liverpool/", "arena/anfield/", "en/stadium/anfield/", "stad/liverpool/", "en/city/london/", "stad/", "serie/premier-league/", "land/england/", "guide/", "guide/liverpool/", "en/guide/hamburg/"]) {
         const p = await ctx.newPage(), fel = []; p.on("response", r => { if (r.status() >= 400) fel.push(r.status() + " " + r.url().slice(-60)); }); p.on("pageerror", e => fel.push(e.message));
         await p.goto(URL + v); await p.waitForTimeout(300);
-        const r = await p.evaluate(() => { const f = document.querySelector("figure.foto"), i = f && f.querySelector("img"), h = document.querySelector("h1"); return { h1: !!h, bred: document.documentElement.scrollWidth - innerWidth, foto: f ? i.complete && i.naturalWidth > 0 && f.querySelectorAll("figcaption a").length > 1 && h.getBoundingClientRect().top < f.getBoundingClientRect().top : null }; });
-        if (!r.h1 || r.bred > 1 || fel.length || r.foto === false) ut.push(v + " " + JSON.stringify(r) + " " + fel.slice(0, 2).join(" ")); await p.close();
+        const r = await p.evaluate(() => { const f = document.querySelector("figure.foto"), i = f && f.querySelector("img"), h = document.querySelector("h1"); return { h1: !!h, bred: document.documentElement.scrollWidth - innerWidth, foto: f ? i.complete && i.naturalWidth > 0 && f.querySelectorAll("figcaption a").length > 1 && h.getBoundingClientRect().top < f.getBoundingClientRect().top : null, utan: [...document.querySelectorAll('img[src*="foto/"]')].filter(i => !i.complete || !i.naturalWidth || !(i.closest("figure,li") || i).querySelector('figcaption a[href*="commons.wikimedia.org"],.fk a[href*="commons.wikimedia.org"]')).length }; }); // utan = foton som inte laddas eller saknar fotografens namn
+        if (!r.h1 || r.bred > 1 || fel.length || r.foto === false || r.utan) ut.push(v + " " + JSON.stringify(r) + " " + fel.slice(0, 2).join(" ")); await p.close();
       }
       check("de färdiga sidorna: klubb, arena, stad, serie, land och guide", !ut.length, ut.join(" | ")); await ctx.close();
     }
@@ -176,6 +176,11 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
         await p.evaluate(([fn, k]) => window.eval(fn)(k), [fn, k]); await p.waitForTimeout(700);
         const o = await p.evaluate(() => { const c = [...document.querySelectorAll(".card.sel.kx")].find(e => e.offsetParent), f = c && c.querySelector(".kf"), i = f && f.querySelector("img"), a = f ? [...f.querySelectorAll("figcaption a")].map(x => x.href) : []; return { namn: !!c && !!c.querySelector(".kn"), foto: !!f, ok: !f || (i.complete && i.naturalWidth > 0 && a.length >= 2 && a[0].startsWith("https://commons.wikimedia.org/") && a[a.length - 1].startsWith("mailto:") && c.querySelector(".kn").getBoundingClientRect().bottom <= f.getBoundingClientRect().top + 1) }; });
         if (!o.namn || o.foto !== vill || !o.ok) ut.push(k + " " + JSON.stringify(o)); }
+      // guidernas bilder i appen: foton med fotografer och licenser på en rad under, och den tecknade bilden om fotot inte går att visa
+      await p.evaluate(() => { RESA_TAB = "top"; setMode("resa"); }); await p.waitForTimeout(900);
+      const gd = () => p.evaluate(() => { const k = [...document.querySelectorAll(".guides")].find(e => e.offsetParent), I = k ? [...k.querySelectorAll(".gdcard img")] : []; I.forEach(i => i.loading = "eager"); return { n: I.length, foto: I.filter(i => /foto\/\w+\.avif$/.test(i.src) && i.complete && i.naturalWidth).length, ritad: I.filter(i => /bild\.svg$/.test(i.src) && i.complete && i.naturalWidth).length, namn: k ? k.querySelectorAll('.gdfk a[href*="commons.wikimedia.org"]').length : 0 }; });
+      await gd(); await p.waitForTimeout(700); const g1 = await gd(); if (!g1.n || g1.foto + g1.ritad !== g1.n || g1.namn !== g1.foto) ut.push("guiderna " + JSON.stringify(g1));
+      if (g1.foto) { await p.evaluate(() => document.querySelectorAll(".guides [data-gdf]").forEach(i => i.src = "foto/finnsinte.avif")); await p.waitForTimeout(700); const g2 = await gd(); if (g2.ritad !== g2.n || g2.namn) ut.push("guiderna utan foton " + JSON.stringify(g2)); }
       check("foton på arenor och städer: namnet överst, fotograf och licens under", !ut.length && !errs.length, ut.slice(0, 4).concat(errs.slice(0, 1)).join(" | ") || (r.nr.length ? "" : "inga foton i bygget")); await ctx.close();
     }
     // 1l. Stadssidorna på webben: samma städer, och lika många arenor och klubbar, som på stadskorten i appen. "Planera en resa till …" öppnar planeraren med staden och en väg tillbaka till sidan

@@ -107,8 +107,10 @@ const arenas = [], arenaAt = {};
   const u = uniq(); arenas.slice().sort((a, b) => (b.cap || 0) - (a.cap || 0)).forEach(a => a.slug = u(a.s, a.city)); }
 // fotot på arena- och stadssidorna, samma som på korten i appen: fria bilder från Wikimedia Commons med fotografens namn, licens och länkar under
 const FO = require("./foton.js"), arenaFoto = a => a.clubs.map(c => FO.arena(a.s, c.city)).find(Boolean) || null, stadsFoto = o => o.names.map(FO.stad).find(Boolean) || null;
-const fotoHtml = (f, namn, up, x) => { if (!f) return ""; const l = (u, t, ti) => `<a href="${esc(u)}" rel="nofollow noopener" target="_blank"${ti ? ` title="${esc(ti)}"` : ""}>${esc(t)}</a>`;
-  return `<figure class="foto${f.v ? " bred" : ""}"><img src="${up}foto/${f.i}.avif" width="960" height="${f.v ? 348 : 540}" alt="${esc(namn)}" onerror="this.parentNode.remove()"><figcaption>${x.foto.rad(l(f.u, f.n, f.f.replace(/\.\w+$/, "") + ", Wikimedia Commons"), f.lu ? l(f.lu, f.l) : x.foto.fri)} <a href="mailto:contact@groundly.football?subject=${encodeURIComponent(x.foto.ord + ": " + namn)}&amp;body=${encodeURIComponent(f.u + "\n\n")}">${x.foto.anmal}</a></figcaption></figure>`; };
+// texten under ett foto: fotografen, licensen och Anmäl bilden
+const fotoText = (f, namn, x, kort) => { const l = (u, t, ti) => `<a href="${esc(u)}" rel="nofollow noopener" target="_blank"${ti ? ` title="${esc(ti)}"` : ""}>${esc(t)}</a>`;
+  return `${x.foto.rad(l(f.u, f.n, f.f.replace(/\.\w+$/, "") + ", Wikimedia Commons"), f.lu ? l(f.lu, f.l) : x.foto.fri)}${kort ? "" : ` <a href="mailto:contact@groundly.football?subject=${encodeURIComponent(x.foto.ord + ": " + namn)}&amp;body=${encodeURIComponent(f.u + "\n\n")}">${x.foto.anmal}</a>`}`; };
+const fotoHtml = (f, namn, up, x) => f ? `<figure class="foto${f.v ? " bred" : ""}"><img src="${up}foto/${f.i}.avif" width="960" height="${f.v ? 348 : 540}" alt="${esc(namn)}" onerror="this.parentNode.remove()"><figcaption>${fotoText(f, namn, x)}</figcaption></figure>` : "";
 const arenaOf = c => arenaAt[c.id] || null;
 // ---------- städer ----------
 // Samma indelning som stadskorten i appen (cities() i src/template.html): en ort med ett längre namn (Palma de Mallorca) hör till staden,
@@ -457,7 +459,7 @@ footer{max-width:1000px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);
 // guidens städer (guidens egen stad först, sedan klubbarnas) som knappar till stadssidorna
 const cityBtns = (lang, stad, ids, up) => { const L = [...new Set([stad, ...ids.map(id => (C[id] || {}).city)].map(n => cityOf[n]).filter(Boolean))].filter((o, i, A) => !A.slice(0, i).some(q => q.near.includes(o))).slice(0, 3); // orter intill (Norderstedt) finns redan på stadens sida
   return L.length ? `<p class="cta">${L.map(o => `<a class="btn ghost" href="${up}${DIR[lang].city}/${SL[lang].city[o.n]}/">${esc(X[lang].city.alla(ort({ city: o.n, country: o.country }, v => tr(lang, v))))}</a>`).join(" ")}</p>` : ""; };
-require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: allRows.map(fixRow).filter(r => r[2] ? Date.parse(r[2]) > now - 2 * 36e5 : r[3] >= new Date().toISOString().slice(0, 10)).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3]))), esc, crestImg, fmtKoL, tr, enClub, page, write, ST, tzFor, cityBtns });
+require("./build-guides.js")({ ROOT, SITE, BASE, C, clubSlug, arenaOf, upcoming: allRows.map(fixRow).filter(r => r[2] ? Date.parse(r[2]) > now - 2 * 36e5 : r[3] >= new Date().toISOString().slice(0, 10)).sort((a, b) => String(a[2] || a[3]).localeCompare(String(b[2] || b[3]))), esc, crestImg, fmtKoL, tr, enClub, page, write, ST, tzFor, cityBtns, foto: { stad: FO.stad, arena: FO.arena, html: fotoHtml, text: fotoText, X } });
 const urls = [["", 1.0], ...out];
 // datum per sida (scripts/sajtkarta.js). Startsidan är appen, där räknas en ändring i mallen.
 const kartan = require("./sajtkarta.js"), KD = kartan.datera(urls.map(([u]) => [u, fs.readFileSync(u ? path.join(SITE, u, "index.html") : path.join(ROOT, "src", "template.html"), "utf8")]), process.env.SIDOR_FORRA, new Date().toISOString().slice(0, 10));

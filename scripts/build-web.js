@@ -52,6 +52,13 @@ function foton() {
   for (const x of [...Object.values(F.a), ...Object.values(F.s)]) fs.writeFileSync(path.join(d, x.i + ".json"), JSON.stringify({ n: x.n, u: x.u, l: x.l, lu: x.lu }));
   return { a: R("clubs.js").map(r => nr(arena(r[8], r[4]))).join(",").replace(/,+$/, ""), s: Object.keys(R("geo.js")).map(n => nr(stad(n))).join(",").replace(/,+$/, "") };
 }
+// guiderna i appen: f = fotot av staden, fa = fotot av guidens första arena (på stadskortet, där stadens foto redan är överst)
+function guider() {
+  const { arena, stad } = require("./foton.js"), EN = require("../src/guides_en.js"), K = Object.fromEntries(R("clubs.js").map(r => [r[0], r]));
+  const f = x => x ? { i: x.i, n: x.n, u: x.u, l: x.l, lu: x.lu } : undefined;
+  return R("guides.js").filter(g => !g.draft).map(g => ({ slug: g.slug, city: g.city, land: g.country, ...(g.name && g.name !== g.city ? { name: g.name } : {}), short: g.short, pub: g.pub, ...(EN[g.slug] ? { en: EN[g.slug].short } : {}),
+    f: f(stad(g.city)), fa: f(g.arenas.map(a => K[a.club] && arena(K[a.club][8], K[a.club][4])).find(Boolean)) }));
+}
 // appens data (klubbar, orter, tips, kartor m.m.) läggs i en egen fil js/data.<hash>.js som telefonen sparar,
 // i stället för att bäddas in i index.html (som hämtas från nätet vid varje start)
 const BUILD = new Date().toISOString().slice(0, 16).replace("T", " ");
@@ -79,7 +86,7 @@ let html = fs.readFileSync(path.join(SRC, "template.html"), "utf8")
   .replace("/*WLEAGUES*/[]", "GD.wleagues")
   .replace('/*LIVEURL*/""', JSON.stringify((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "config", "site.json"), "utf8")).live || ""; } catch (e) { return ""; } })()))
   .replace("/*LOGOIDS*/[]", "GD.logoids")
-  .replace("/*GUIDES*/[]", JSON.stringify(require("../src/guides.js").filter(g => !g.draft).map(g => ({ slug: g.slug, city: g.city, land: g.country, ...(g.name && g.name !== g.city ? { name: g.name } : {}), short: g.short, pub: g.pub, ...(require("../src/guides_en.js")[g.slug] ? { en: require("../src/guides_en.js")[g.slug].short } : {}) }))))
+  .replace("/*GUIDES*/[]", JSON.stringify(guider()))
   .replace("/*KOFIX*/{}", JSON.stringify(require("../src/kofix.js")))
   .replace("/*PRELSKIP*/[]", JSON.stringify((() => { try { return require("../src/prel.js").together(JSON.parse(fs.readFileSync(path.join(ROOT, "site", "data", "fixtures.json"), "utf8")).rows); } catch (e) { return []; } })()));
 

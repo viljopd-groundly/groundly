@@ -3,11 +3,12 @@
 //    står öppen) via index.html?__check=1 om det finns en ny version; då sparas den och appen laddas om / visar "Ny version finns".
 //  - appens filer och data (js, data/*.json, archive/*.json, ikoner): sparad kopia direkt, uppdateras i bakgrunden
 //  - Firebase-biblioteken och typsnitt (versionerade): sparad kopia, hämtas bara en gång
+//  - fotona på arenor och städer: sparad kopia, hämtas bara en gång (de 80 senaste, ungefär 5 MB)
 //  - allt annat (inloggning, databasen, API:er): går direkt till nätet, sparas aldrig
-const V = "groundly-v6";
+const V = "groundly-v6", FOTO = "groundly-foto";
 const SHELL = ["./", "index.html", "js/runtime.js", "js/firebase-config.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "logos/dynamisk.png", "logos/g-farten-mork.png", "logos/splash-g-farten-mork.webp", "logos/splash-g-farten-vit.webp", "logos/splash-g-farten-gul.webp", "logos/g-farten-vit.png", "logos/g-farten-gul.png", "fonts/BigShoulders.woff", "fonts/PublicSans.woff"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => caches.match("index.html")).then(r => r && r.text()).then(t => t && warm(t)).catch(() => {})); self.skipWaiting(); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== FOTO).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 
 const put = (req, res) => { if (res && res.ok && (res.type === "basic" || res.type === "cors")) { const c = res.clone(); caches.open(V).then(x => x.put(req, c)); } return res; };
 const fromCache = req => caches.match(req);
@@ -69,6 +70,15 @@ self.addEventListener("fetch", e => {
   // versionerade bibliotek och typsnitt: sparad kopia
   if (url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/")) {
     e.respondWith(fromCache(req).then(r => r || fetch(req).then(x => put(req, x))));
+    return;
+  }
+  // fotona ändras aldrig (ett nytt foto får ett nytt nummer): sparad kopia direkt, så att de inte dyker upp i efterhand
+  if (same && /^foto\/[0-9a-z]+\.avif$/.test(rest)) {
+    e.respondWith(caches.open(FOTO).then(async c => {
+      const hit = await c.match(req); if (hit) return hit;
+      const r = await fetch(req); if (r.ok) c.put(req, r.clone()).then(() => c.keys()).then(ks => Promise.all(ks.slice(0, Math.max(0, ks.length - 80)).map(k => c.delete(k)))).catch(() => {});
+      return r;
+    }));
     return;
   }
   // arkivets innehållsförteckning: nätet först, så att nya serier syns direkt
