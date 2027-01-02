@@ -125,8 +125,8 @@ module.exports=[
 ["ge-iberia1999", "Iberia 1999", "iberia 1999 fc iberia 1999", "Georgien", "Tbilisi", 1999, "Erovnuli Liga", 1, "Mikheil Meskhis sakhelobis Stadioni", 25453, "", ["3 ligatitlar (senast 2025)"], 1],
 ["ge-gagra", "Gagra", "gagra", "Georgien", "Tbilisi", 2004, "Erovnuli Liga", 1, "David Petriashvili Arena", 2130, "", [], 1],
 ["ge-samgurali", "Samgurali", "samgurali", "Georgien", "Martvili", 1945, "Erovnuli Liga", 1, "Stadioni Murtaz Khurtsilava", 2000, "", [], 1],
-["ge-meshakhtetki", "Meshakhte Tkibuli", "meshakhte tkibuli meshakhte", "Georgien", "Tkibuli", null, "Erovnuli Liga", 1, "Stadioni Vladimer Bochorishvili", 6000, "", [], 1],
-["ge-spaeri", "Spaeri", "spaeri", "Georgien", "Tbilisi", null, "Erovnuli Liga", 1, null, null, "", [], 1],
+["ge-meshakhtetki", "Meshakhte Tkibuli", "meshakhte tkibuli meshakhte", "Georgien", "Tkibuli", null, "Erovnuli Liga", 1, "Stadioni Vladimer Bochorishvili", 6000, "", [], 0],
+["ge-spaeri", "Spaeri", "spaeri", "Georgien", "Tbilisi", null, "Erovnuli Liga", 1, null, null, "", [], 0],
 // ---- Gibraltar, Gibraltar Football League
 ["gi-lincolnredim", "Lincoln Red Imps", "lincoln red imps lincoln red imps fc", "Gibraltar", "Gibraltar", null, "Gibraltar Football League", 1, "Europa Point Stadium", 2000, "", [], 1],
 ["gi-stjosephs", "St Joseph's", "st joseph s st joseph s fc", "Gibraltar", "Gibraltar", 1912, "Gibraltar Football League", 1, "Victoria Stadium", 5000, "", [], 1],
