@@ -136,6 +136,8 @@ async function page(b, { lang = "sv", look = "", user = true, fs: data = null, h
       }
       // samma streck på webbens seriesidor (byggs av scripts/build-pages.js, finns inte om bara appen är byggd)
       const sida = require("path").join(__dirname, "..", "site", "serie", "ettan-sodra", "index.html"); if (require("fs").existsSync(sida)) { const h = require("fs").readFileSync(sida, "utf8"), n = (h.match(/<tr class="zl">/g) || []).length; if (n < 2 || !h.includes('class="tzleg"')) ut.push("webbsidan Ettan Södra: " + n + " streck"); }
+      // källan har skickat startår 2286 för en serie: inga säsonger i framtiden i arkivet
+      const arkiv = require("path").join(__dirname, "..", "site", "archive", "index.json"), fram = JSON.parse(require("fs").readFileSync(arkiv, "utf8")).filter(x => +x[2].slice(0, 4) > new Date().getFullYear() + 1 || +x[2].slice(0, 4) < 1900); if (fram.length) ut.push("orimlig säsong: " + fram.slice(0, 3).map(x => x[1] + " " + x[3]).join());
       check("strecken i färdigspelade tabeller", !ut.length && !errs.length, ut.concat(errs.slice(0, 1)).join(" | ")); await ctx.close();
     }
     // 1j. Matcher i en stad: hela ortnamnet ska stämma (Rom fick förut matcher i Tromsø), och "Matcher i …" på arenakortet leder direkt till listan, inte till kalendern ovanför

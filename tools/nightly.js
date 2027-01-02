@@ -234,7 +234,8 @@ if(process.env.API_FOOTBALL_KEY){const KEY=process.env.API_FOOTBALL_KEY.trim();c
       // en uppskjuten match som spelats om under ett nytt matchnummer (samma hemma/borta-par inom 45 dagar) ligger kvar hos API:et som PST – den hoppas över
       arc.push(...tail.filter(e=>!(e[9]==="PST"&&arc.some(x=>x[0]===e[0]&&x[1]===e[1]&&x[2]>e[2]&&Date.parse(x[2])-Date.parse(e[2])<=45*864e5))));
       // säsongsnyckel efter API:ets säsong: kalenderårsserier (Allsvenskan m.fl.) blir "2026", höst–vår blir "2026-27"
-      const y0=String(L.start||"").slice(0,4)||String(L.season),y1=String(L.end||"").slice(0,4)||y0;const SK=y0===y1?y0:`${y0}-${String((+y0+1)%100).padStart(2,"0")}`;
+      // (källan har skickat startår 2286: orimliga år byts mot säsongens eget år, och slutåret mot sista matchens)
+      const rimligt=y=>/^\d{4}$/.test(y)&&+y>=1990&&+y<=new Date().getFullYear()+3,y0=[String(L.start||"").slice(0,4),String(L.season)].find(rimligt),y1=[String(L.end||"").slice(0,4),...arc.map(m=>m[2].slice(0,4)).sort().reverse(),y0].find(rimligt);const SK=y0===y1?y0:`${y0}-${String((+y0+1)%100).padStart(2,"0")}`;
       fs.mkdirSync(path.join(OUT,"archive",code),{recursive:true});
       fs.writeFileSync(path.join(OUT,"archive",code,SK+".json"),JSON.stringify({l:lname,s:SK.replace("-","/"),c:country==="*"?"Europa":country,tier,t:teams,m:arc}));
       // källan flyttar ofta fram säsongens slutdatum, så samma säsong kan först ha hetat "2026" och sedan "2026-27": ta bort den korta kopian
