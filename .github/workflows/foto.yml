@@ -13,11 +13,11 @@ on:
         type: string
         default: ""
       plats:
-        description: "Byt foto på: stadens namn eller arena|ort, t.ex. Råsunda|Solna"
+        description: "Byt foto på: stadens namn eller arena|ort, t.ex. Råsunda|Solna (flera: semikolon emellan)"
         type: string
         default: ""
       fil:
-        description: "… till det här fotot (länk på Wikimedia Commons)"
+        description: "… till det här fotot (länk på Wikimedia Commons, flera: mellanslag emellan, i samma ordning)"
         type: string
         default: ""
 
@@ -51,7 +51,11 @@ jobs:
         run: |
           set -f  # länkarna kan innehålla * och ?
           if [ -n "$BORT" ]; then node scripts/foto.js bort $BORT; fi
-          if [ -n "$NY" ]; then node scripts/foto.js byt "$PLATS" "$NY"; fi
+          if [ -n "$NY" ]; then
+            IFS=';' read -ra P <<< "$PLATS"; read -ra N <<< "$NY"
+            [ "${#P[@]}" = "${#N[@]}" ] || { echo "::error::${#P[@]} platser men ${#N[@]} foton"; exit 1; }
+            for i in "${!N[@]}"; do node scripts/foto.js byt "$(sed 's/^ *//;s/ *$//' <<< "${P[$i]}")" "${N[$i]}"; done
+          fi
           git config user.name "groundly-bot"; git config user.email "groundly-bot@users.noreply.github.com"
           git add tools/foto.json; git diff --cached --quiet || git commit -q -m "Foton: borttaget eller bytt"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
